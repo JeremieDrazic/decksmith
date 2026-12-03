@@ -43,6 +43,7 @@ evolution history.
 | [0030](./0030-worker-database-access.md)                  | Worker Database Access — Prisma Direct            | Active | 2026-08-09 |
 | [0031](./0031-job-queue-bullmq-redis.md)                  | Job Queue — BullMQ + Self-Hosted Redis            | Active | 2026-08-09 |
 | [0032](./0032-card-search-architecture.md)                | Card Search Architecture                          | Active | 2026-08-10 |
+| [0033](./0033-local-jwt-verification.md)                  | Local JWT Verification with getClaims             | Active | 2026-12-01 |
 
 ---
 

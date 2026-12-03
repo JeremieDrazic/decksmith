@@ -1,4 +1,3 @@
-import type { AuthUser } from '@decksmith/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 declare module 'fastify' {
@@ -9,6 +8,10 @@ declare module 'fastify' {
     ) => (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
   interface FastifyRequest {
-    user: AuthUser;
+    /**
+     * The authenticated user, from the verified JWT claims (ADR-0033). Only the id
+     * (`sub`) is carried — any need for fresh profile fields reads the DB by id.
+     */
+    user: { id: string };
   }
 }

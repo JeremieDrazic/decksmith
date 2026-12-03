@@ -9,7 +9,7 @@ import type {
  * Sends an authenticated inject request as the given user.
  *
  * Sets the `access_token` cookie so the `authenticate` preHandler passes.
- * The actual token value doesn't matter — `supabase.auth.getUser` is mocked in tests.
+ * The actual token value doesn't matter — `supabase.auth.getClaims` is mocked in tests.
  *
  * @param app - The Fastify test instance
  * @param method - HTTP method

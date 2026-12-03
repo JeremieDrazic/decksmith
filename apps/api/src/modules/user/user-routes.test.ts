@@ -20,8 +20,8 @@ const getApp = createTestServer();
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(supabase.auth.getUser).mockResolvedValue({
-    data: { user: { id: USER_ID } as never },
+  vi.mocked(supabase.auth.getClaims).mockResolvedValue({
+    data: { claims: { sub: USER_ID } } as never,
     error: null,
   });
 });

@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 
 export const supabase = {
   auth: {
-    getUser: vi.fn(),
+    getClaims: vi.fn(),
     signUp: vi.fn(),
     signInWithPassword: vi.fn(),
     signOut: vi.fn(),

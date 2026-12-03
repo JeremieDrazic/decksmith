@@ -3,7 +3,7 @@ import type { AuthUser } from '@decksmith/db';
 /**
  * Builds a minimal Supabase AuthUser object with sensible defaults.
  *
- * Use this when mocking `supabase.auth.signUp` or `supabase.auth.getUser`.
+ * Use this when mocking `supabase.auth.signUp` or `supabase.auth.signInWithPassword`.
  *
  * @param overrides - Fields to override from the defaults
  */
