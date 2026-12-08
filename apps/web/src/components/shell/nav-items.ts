@@ -1,4 +1,4 @@
-import { LayoutGrid, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, WalletCards, type LucideIcon } from 'lucide-react';
 
 export type NavItem = {
   /** Target route path (a literal TanStack Router route). */
@@ -21,4 +21,5 @@ export type NavItem = {
  */
 export const NAV_ITEMS = [
   { to: '/dashboard', icon: LayoutGrid, labelKey: 'nav.dashboard' },
+  { to: '/cards', icon: WalletCards, labelKey: 'nav.cards' },
 ] as const satisfies readonly NavItem[];

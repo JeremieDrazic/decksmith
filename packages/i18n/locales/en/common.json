@@ -14,7 +14,14 @@
     "focusMode": "Focus mode",
     "focusEnter": "Enter focus mode",
     "focusExit": "Exit focus mode",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "cards": "Cards"
+  },
+  "cards": {
+    "title": "Cards",
+    "loading": "Loading cards…",
+    "empty": "No cards match your search.",
+    "error": "Something went wrong loading cards."
   },
   "account": {
     "title": "Account",

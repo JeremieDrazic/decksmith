@@ -27,7 +27,8 @@
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "^17.0.15"
+    "react-i18next": "^17.0.15",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@decksmith/config": "workspace:*",

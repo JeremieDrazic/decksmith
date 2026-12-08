@@ -15,6 +15,10 @@ const textVariants = cva('', {
       muted: 'text-text-muted',
       faint: 'text-text-faint',
       accent: 'text-accent-text',
+      error: 'text-error-text',
+      success: 'text-success-text',
+      warning: 'text-warning-text',
+      info: 'text-info-text',
     },
     weight: {
       normal: 'font-normal',

@@ -173,8 +173,8 @@ describe('resolveSort', () => {
     expect(resolveSort(undefined, true)).toBe('relevance');
   });
 
-  it('defaults to name when there is no query and no explicit sort', () => {
-    expect(resolveSort(undefined, false)).toBe('name');
+  it('defaults to released (newest-first) when there is no query and no explicit sort', () => {
+    expect(resolveSort(undefined, false)).toBe('released');
   });
 });
 

@@ -27,17 +27,22 @@ export default fp(
         throw createHttpError(UNAUTHORIZED, 'No access token. Please log in.', 401);
       }
 
-      const { data, error } = await supabase.auth.getUser(token);
+      // Verify the JWT locally against the project's public signing key (JWKS, cached on the
+      // client), instead of a per-request round-trip to the Auth server (ADR-0033). Signature
+      // AND expiry are validated by default (`allowExpired` is false), so an expired or
+      // tampered token is rejected here. Falls back to a network call only for symmetric keys
+      // or when WebCrypto is unavailable — neither applies (ECC key + Node WebCrypto).
+      const { data, error } = await supabase.auth.getClaims(token);
 
-      // Checking error first (before !data.user) is intentional: an expired or revoked
-      // JWT returns both a non-null error AND a null user. Merging into a single condition
-      // makes the order irrelevant and avoids a dead SESSION_EXPIRED branch.
-      // A present-but-rejected token maps to SESSION_EXPIRED; no token at all maps to UNAUTHORIZED.
-      if (error || !data.user) {
+      // A present-but-rejected token maps to SESSION_EXPIRED; no token at all maps to UNAUTHORIZED
+      // (handled above). `data` is null on both an error and the no-claims case — either means
+      // the token can't establish a session.
+      if (error || !data) {
         throw createHttpError(SESSION_EXPIRED, 'Session expired. Please log in again.', 401);
       }
 
-      req.user = data.user;
+      // `sub` is the user id. Only `req.user.id` is consumed anywhere in the API (ADR-0033).
+      req.user = { id: data.claims.sub };
     });
 
     app.decorate(
