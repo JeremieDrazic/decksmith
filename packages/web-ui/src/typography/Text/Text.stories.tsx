@@ -33,7 +33,9 @@ export const Tones: Story = {
   parameters: { a11y: { disable: true } },
   render: () => (
     <div className="flex flex-col gap-3">
-      {(['default', 'muted', 'faint', 'accent'] as const).map((tone) => (
+      {(
+        ['default', 'muted', 'faint', 'accent', 'error', 'success', 'warning', 'info'] as const
+      ).map((tone) => (
         <Text key={tone} tone={tone} as="p">
           {tone} — Build decks deliberately.
         </Text>

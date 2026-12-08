@@ -14,7 +14,14 @@
     "focusMode": "Mode focus",
     "focusEnter": "Activer le mode focus",
     "focusExit": "Quitter le mode focus",
-    "dashboard": "Tableau de bord"
+    "dashboard": "Tableau de bord",
+    "cards": "Cartes"
+  },
+  "cards": {
+    "title": "Cartes",
+    "loading": "Chargement des cartes…",
+    "empty": "Aucune carte ne correspond à ta recherche.",
+    "error": "Une erreur est survenue lors du chargement des cartes."
   },
   "account": {
     "title": "Compte",
