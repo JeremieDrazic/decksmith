@@ -130,7 +130,8 @@ export async function autocompleteCards(query: string): Promise<AutocompleteRow[
  *
  * An explicit `requested` sort always wins. With none, the default is
  * conditional: `relevance` ranks against the query text, so it only makes sense
- * when a query is present — otherwise fall back to `name`.
+ * when a query is present — otherwise browse newest-first (`released`), which
+ * surfaces recent sets on the default `/cards` view (and is index-backed).
  *
  * @param requested - The sort asked for, or undefined
  * @param hasQuery - Whether the search has full-text query
@@ -141,7 +142,7 @@ export function resolveSort(requested: CardSort | undefined, hasQuery: boolean):
     return requested;
   }
 
-  return hasQuery ? CardSortSchema.enum.relevance : CardSortSchema.enum.name;
+  return hasQuery ? CardSortSchema.enum.relevance : CardSortSchema.enum.released;
 }
 
 /**
@@ -203,16 +204,22 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
  * full-text score (`ts_rank` over the same expression as the index); the rest
  * come from a typed map (so a new sort value forces an entry — exhaustive).
  * `query` is defined whenever sort is `relevance` (guaranteed by `resolveSort`).
+ *
+ * Every branch ends with `c.oracle_id ASC` as a deterministic tie-breaker: the
+ * primary keys (release date, rank, name, cmc) all have ties, and without a
+ * unique last key Postgres orders tied rows arbitrarily — which makes LIMIT/OFFSET
+ * pagination duplicate or drop rows across pages. The `name`/`released` indexes
+ * carry the same trailing `oracle_id` so the sort stays index-backed.
  */
 function buildOrderBy(sort: CardSort, query: string | undefined): Prisma.Sql {
   if (sort === CardSortSchema.enum.relevance) {
-    return Prisma.sql`ts_rank(${ftsExpression()}, plainto_tsquery('english', ${query})) DESC`;
+    return Prisma.sql`ts_rank(${ftsExpression()}, plainto_tsquery('english', ${query})) DESC, c.oracle_id ASC`;
   }
 
   const staticOrderBy: Record<Exclude<CardSort, 'relevance'>, Prisma.Sql> = {
-    name: Prisma.sql`c.name ASC`,
-    cmc: Prisma.sql`c.cmc ASC`,
-    released: Prisma.sql`c.first_released_at DESC NULLS LAST`,
+    name: Prisma.sql`c.name ASC, c.oracle_id ASC`,
+    cmc: Prisma.sql`c.cmc ASC, c.oracle_id ASC`,
+    released: Prisma.sql`c.first_released_at DESC NULLS LAST, c.oracle_id ASC`,
   };
 
   return staticOrderBy[sort];
@@ -243,8 +250,12 @@ export type CardSearchResultSet = {
  * Searches cards (single-table, ADR-0032): one grid-ready row per matching card
  * with the most-recent print's image, plus the total match count for pagination.
  *
- * Sort defaults to relevance when a query is present, otherwise name
- * (see {@link resolveSort}). Both queries share the same WHERE fragment.
+ * Sort defaults to relevance when a query is present, otherwise released
+ * (newest-first); see {@link resolveSort}. Both queries share the same WHERE
+ * fragment.
+ *
+ * The page query and the count query are independent, so they run concurrently
+ * (`Promise.all`) — the total matches the page rather than being awaited after it.
  */
 export async function searchCards(params: CardSearchQuery): Promise<CardSearchResultSet> {
   const where = buildSearchWhere(params);
@@ -252,26 +263,27 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
   const orderBy = buildOrderBy(sort, params.query);
   const offset = (params.page - 1) * params.limit;
 
-  const rows = await prisma.$queryRaw<CardSearchRow[]>`
-    SELECT
-      c.oracle_id, c.name, c.mana_cost, c.type_line, c.colors, c.cmc,
-      recent.image_uris -> 'front' ->> 'normal' AS image_url
-    FROM cards c
-    LEFT JOIN LATERAL (
-      SELECT image_uris
-      FROM card_prints
-      WHERE oracle_id = c.oracle_id
-      ORDER BY released_at DESC NULLS LAST
-      LIMIT 1
-    ) recent ON true
-    ${where}
-    ORDER BY ${orderBy}
-    LIMIT ${params.limit} OFFSET ${offset}
-  `;
-
-  const [{ count }] = await prisma.$queryRaw<[{ count: bigint }]>`
-    SELECT COUNT(*) AS count FROM cards c ${where}
-  `;
+  const [rows, [{ count }]] = await Promise.all([
+    prisma.$queryRaw<CardSearchRow[]>`
+      SELECT
+        c.oracle_id, c.name, c.mana_cost, c.type_line, c.colors, c.cmc,
+        recent.image_uris -> 'front' ->> 'normal' AS image_url
+      FROM cards c
+      LEFT JOIN LATERAL (
+        SELECT image_uris
+        FROM card_prints
+        WHERE oracle_id = c.oracle_id
+        ORDER BY released_at DESC NULLS LAST
+        LIMIT 1
+      ) recent ON true
+      ${where}
+      ORDER BY ${orderBy}
+      LIMIT ${params.limit} OFFSET ${offset}
+    `,
+    prisma.$queryRaw<[{ count: bigint }]>`
+      SELECT COUNT(*) AS count FROM cards c ${where}
+    `,
+  ]);
 
   return { rows, total: Number(count) };
 }
