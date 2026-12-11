@@ -1,17 +1,15 @@
 # Project State
 
-_Updated: 2026-11-15 (**authenticated app shell session**). Four PRs merged: **#133** deps
-(devtooling + **Vitest 4→5**), **#134** `ResponsiveMenu` primitive (anchored menu ↔ bottom sheet),
-**#135** cookie/SSR foundations (`readCookie`/`writeCookie`, theme/lang migration, `useIsHydrated`,
-`shell-cookie` seed), **#136** the **authenticated app shell** (full-height rail / top bar /
-floating bottom-nav, focus mode + fold via an SSR-cookie-seeded reducer, no hydration flash). Design
-follows Codex's validated **"atelier"** exploration (continuous `bg`, document scroll) and its
-**tooltip = solid-accent label** restyle; `AccountMenu` (avatar + theme/language/logout),
-`useLogout`, `shadow-inset` token, `Logo sm`=18px, dev ports moved to **API 3100 / web 3101** +
-`pnpm dev:app`. Exploration comparators removed;
-`apps/docs/design/{shell,tooltip}-exploration-codex.md` kept as the validated-decision record. This
-file describes the **current** state only; per-session history lives in `decisions-log.md`, the
-merged PRs, and git — see also `retrospectives/`._
+_Updated: 2026-12-11 (**process-pivot session**). Shifted to **product learning mode** (#141, PR
+#145 → **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery
+(no file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
+also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
+cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues #146–#152).
+ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR **#144 is
+unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share the repo
+(Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file describes
+the **current** state only; per-session history lives in `decisions-log.md`, the merged PRs, and git
+— see also `retrospectives/`._
 
 ---
 
@@ -150,9 +148,11 @@ source-map E2E validation.
 
 ## Open PRs
 
-- None. This session: #133 (deps + Vitest 5), #134 (`ResponsiveMenu`), #135 (cookie/SSR
-  foundations), #136 (authenticated app shell) all **merged to `main`**. Not yet deployed/released
-  (no `chore(release)` tag since — the app-shell work lives on `main` ahead of the last prod tag).
+- **#144** — ADR-0035 (SSR data-fetching: `QueryClient` in router context). Open, **unmerged**; the
+  SSR foundation waits until the `/cards` browse UI needs it. Worktree `../decksmith-cards` holds
+  the branch (the ADR itself is already on `main`).
+- Merged this session: **#145** (#141 product learning mode) and **#153** (#142 Build a deck
+  milestone). Release **v1.14.0** cut (accumulated feats since 1.13.0).
 
 ---
 
@@ -190,9 +190,10 @@ source-map E2E validation.
 
 ## Current Branch
 
-- `main` — #133/#134/#135/#136 merged (deps + Vitest 5, `ResponsiveMenu`, cookie/SSR foundations,
-  authenticated app shell). Last prod tag **v1.11.3**; this session's work is on `main` ahead of it.
-  Next: **`/cards` browse UI**, then the header spotlight.
+- `main` at the #153 merge; latest release **v1.14.0**. Next: **issue #143 "Guardrails"** — last of
+  the #141→#142→#143 trilogy, delivered in 8 ordered PRs starting with §0 "protect production"
+  (dev/prod DB separation decided as a **local Supabase stack in Docker**, recorded on #143). In
+  parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
 
 ---
 
