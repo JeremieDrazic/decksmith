@@ -18,7 +18,7 @@ if (!serviceRoleKey) {
  * (apps/api, apps/worker). Never expose it to the browser.
  *
  * Capabilities:
- * - Verify JWTs: supabase.auth.getUser(token)
+ * - Verify JWTs locally: supabase.auth.getClaims(token) (ADR-0033)
  * - Admin auth operations: supabase.auth.admin.*
  */
 export const supabase = createClient(url, serviceRoleKey, {

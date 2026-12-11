@@ -1,6 +1,6 @@
 {
   "name": "decksmith",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -43,11 +43,11 @@
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "^5.1.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.1",
     "oxfmt": "^0.78.0",
-    "oxlint": "^1.93.0",
-    "oxlint-tsgolint": "^7.0.2006",
-    "turbo": "^2.11.10",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "turbo": "^2.11.11",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
