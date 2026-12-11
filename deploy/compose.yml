@@ -19,6 +19,24 @@ x-logging: &default-logging
     max-file: '3'
 
 services:
+  # One-shot migration runner (apps/api/Dockerfile `migrate` stage). Applies every pending
+  # Prisma migration against the production database, then exits. `restart: no` — it must run
+  # exactly once per deploy, not be restarted. The API and worker wait on its SUCCESSFUL exit
+  # (depends_on: condition: service_completed_successfully), so a failed migration (non-zero
+  # exit) blocks the new app from starting against a half-migrated database.
+  migrate:
+    image: ghcr.io/jeremiedrazic/decksmith-migrate:${IMAGE_TAG:-latest}
+    container_name: decksmith-migrate
+    restart: 'no'
+    logging: *default-logging
+    # Least privilege: migrate deploy needs ONLY DATABASE_URL, so inject just that (interpolated
+    # from ~/apps/decksmith/.env at compose parse time) instead of env_file: .env — this image keeps
+    # the full @decksmith/db devDependency tree, so it must not also carry the service-role key,
+    # cookie secret and Redis password. `:?` fails loudly if DATABASE_URL is unset.
+    environment:
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL is required — set it in ~/apps/decksmith/.env}
+    networks: [internal]
+
   api:
     image: ghcr.io/jeremiedrazic/decksmith-api:${IMAGE_TAG:-latest}
     container_name: decksmith-api
@@ -26,6 +44,9 @@ services:
     logging: *default-logging
     env_file: .env
     networks: [proxy, internal]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     labels:
       - traefik.enable=true
       - traefik.http.routers.decksmith-api.rule=Host(`${DECKSMITH_HOST}`) && PathPrefix(`/api`)
@@ -121,6 +142,10 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      # Same migration gate as the API: the worker writes Card tables, so it must not start
+      # until the schema is migrated.
+      migrate:
+        condition: service_completed_successfully
 
 networks:
   # Shared with the Traefik stack — how the proxy discovers and reaches this container.

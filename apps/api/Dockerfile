@@ -55,6 +55,29 @@ RUN pnpm turbo build --filter=...@decksmith/api
 #                 generate) in a --prod tree where the prisma CLI was dropped, and fails.
 RUN pnpm deploy --filter @decksmith/api --prod --no-optional --ignore-scripts --legacy /deploy
 
+# A second, self-contained tree for the DB package — WITHOUT --prod, so the Prisma CLI (a
+# devDependency, dropped from the API image to save ~240MB) is KEPT. This is what runs
+# `prisma migrate deploy` at deploy time; see the `migrate` stage below.
+# --ignore-scripts skips the postinstall `prisma generate`: migrate deploy applies SQL through
+# the migration engine from the committed migrations + schema, and needs no generated client.
+RUN pnpm deploy --filter @decksmith/db --ignore-scripts --legacy /migrate
+
+# ── migrate ──────────────────────────────────────────────────────────────────
+# One-shot image run by the deploy (compose service `migrate`) BEFORE the API starts.
+# It applies every pending migration and exits; a failure exits non-zero, so the API —
+# which waits on `depends_on: migrate: condition: service_completed_successfully` — never
+# starts against a half-migrated database. Shares the node:alpine base layer with the other
+# images, so the incremental disk cost on the server is just the Prisma CLI layer.
+FROM node:22.23.4-alpine3.24 AS migrate
+WORKDIR /app
+COPY --from=builder --chown=node:node /migrate .
+ENV NODE_ENV=production
+USER node
+# DATABASE_URL MUST be present in the container's environment at run time (compose injects only
+# that one variable — see the `migrate` service). prisma.config.ts reads it from the environment:
+# its `../../.env` dotenv load is a no-op here and falls back to process.env.
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+
 # ── runner ───────────────────────────────────────────────────────────────────
 # Plain node:22-alpine — no corepack/pnpm at runtime, only `node`.
 # The runner receives only /deploy: the pnpm global store stays in the builder stage.

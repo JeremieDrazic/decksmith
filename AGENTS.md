@@ -14,6 +14,10 @@ about to do.
 - **A test in the same session** as the code it tests. Never later.
 - **Never add a dependency silently.**
 - **Stop at the pull request.** Do not chain the next feature.
+- **Never touch the production database.** Your local `.env` points at the local Supabase stack
+  (127.0.0.1) and never holds cloud credentials. Schema changes are committed migrations applied by
+  the deploy — never `db push` / `db seed` / `migrate reset` against a shared database, never a
+  manual deploy. → [database.md](apps/docs/deployment/database.md)
 - Code, comments and docs in English; conversations with Jérémie in French.
 
 ## Before you start a feature

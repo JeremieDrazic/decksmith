@@ -4,6 +4,40 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-11] — Protect production: dev/prod DB split, real migrations, migrate image (#143 §0)
+
+**Context:** One Supabase project served dev and prod; schema drift was applied with `db push` (no
+history) and the deploy applied no migration. With agents about to add tables, one stray push could
+destroy production. First PR of #143.
+
+**Decisions:**
+
+- **Dev/prod separation = Supabase local stack in Docker** (recorded on #143). The cloud project is
+  production-only; dev + journey tests run on the local stack, which §6 needs for sign-in anyway.
+  Rejected: a second free-tier cloud project (free projects were already purged once after a pause,
+  and it would not give the tests a local auth).
+- **Baseline migration + real migrations thereafter.** A single baseline (`20261211000000_baseline`)
+  describes the current production schema (`migrate diff --from-empty`
+  - the raw expression/trigram/sort indexes); prod is marked `migrate resolve --applied` on it, then
+    every change is a committed migration.
+- **Migrations applied at deploy by a dedicated one-shot image** (`decksmith-migrate`, the `migrate`
+  stage of `apps/api/Dockerfile`), not by the API image — which deliberately drops the Prisma CLI
+  (~240MB). Rejected: keeping the CLI in the API image (permanent bloat) or pulling a generic image
+  in the SSH script (fragile). The one-shot container exits after migrating, so runtime RAM cost is
+  ~zero; `api`/`worker` wait on its successful exit.
+- **`db push` / `seed` / `migrate dev` guarded to the local stack** (`scripts/assert-local-db.mjs`,
+  refuses a non-127.0.0.1 `DATABASE_URL`); raw `prisma db push` / `migrate reset` denied in
+  `.claude/settings.json`. Codex is bound by the same structural walls + the AGENTS.md rule; its own
+  sandbox config is a deferred follow-up (not touched here, to avoid disrupting its in-flight #146
+  work).
+
+**Impact:** `supabase/`, `packages/db/prisma/migrations/`, `packages/db/package.json`,
+`scripts/assert-local-db.mjs`, `apps/api/Dockerfile`, `deploy/compose.yml`,
+`.github/workflows/deploy.yml`, `.claude/settings.json`, `AGENTS.md`, `.env.example`,
+`apps/docs/deployment/database.md`. Full rationale in that doc.
+
+---
+
 ## [2026-11-15] — App shell: "atelier" direction, 3-state nav, SSR cookie seeding
 
 **Context:** building the authenticated shell (#136). Two external design explorations (by Codex,

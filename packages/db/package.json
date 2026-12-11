@@ -12,10 +12,10 @@
     "postinstall": "prisma generate",
     "build": "tsc -p tsconfig.build.json",
     "db:generate": "prisma generate",
-    "db:push": "prisma db push && prisma db execute --file sql/card-search-indexes.sql",
-    "db:migrate:dev": "prisma migrate dev",
+    "db:push": "node ../../scripts/assert-local-db.mjs && prisma db push && prisma db execute --file sql/card-search-indexes.sql",
+    "db:migrate:dev": "node ../../scripts/assert-local-db.mjs && prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed",
+    "db:seed": "node ../../scripts/assert-local-db.mjs && prisma db seed",
     "db:studio": "prisma studio",
     "lint": "oxlint .",
     "typecheck": "tsc --noEmit"
