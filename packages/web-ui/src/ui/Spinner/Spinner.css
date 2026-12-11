@@ -1,0 +1,49 @@
+[data-slot='spinner'] > svg {
+  visibility: hidden;
+  animation: loading-mana-frame calc(var(--duration-loading-mana-frame) * 5) step-end infinite;
+  animation-delay: calc(var(--duration-loading-mana-frame) * var(--loading-mana-frame-index));
+}
+
+[data-slot='spinner'] > svg:nth-child(1) {
+  --loading-mana-frame-index: 0;
+}
+
+[data-slot='spinner'] > svg:nth-child(2) {
+  --loading-mana-frame-index: 1;
+}
+
+[data-slot='spinner'] > svg:nth-child(3) {
+  --loading-mana-frame-index: 2;
+}
+
+[data-slot='spinner'] > svg:nth-child(4) {
+  --loading-mana-frame-index: 3;
+}
+
+[data-slot='spinner'] > svg:nth-child(5) {
+  --loading-mana-frame-index: 4;
+}
+
+[data-slot='spinner'][data-playing='false'] > svg {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='spinner'] > svg {
+    animation: none;
+  }
+
+  [data-slot='spinner'] > svg:first-child {
+    visibility: visible;
+  }
+}
+
+@keyframes loading-mana-frame {
+  0% {
+    visibility: visible;
+  }
+  20%,
+  100% {
+    visibility: hidden;
+  }
+}

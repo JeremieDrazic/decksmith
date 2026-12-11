@@ -1,0 +1,23 @@
+[data-slot='forge-scan'] {
+  animation: forge-scan var(--duration-loading-forge-scan) var(--ease-in-out) infinite alternate;
+}
+
+[data-slot='mana-forge'][data-playing='false'] [data-slot='forge-scan'] {
+  animation-play-state: paused;
+}
+
+@keyframes forge-scan {
+  from {
+    transform: translateY(-42px);
+  }
+  to {
+    transform: translateY(46px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='forge-scan'] {
+    animation: none;
+    visibility: hidden;
+  }
+}

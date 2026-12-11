@@ -140,6 +140,18 @@ When a new mistake is caught and corrected during a session, add it to the relev
 Before implementing any feature: read the corresponding spec in `apps/docs/specs/`. Confirm it aligns
 with the current Prisma schema and Zod schemas. Flag any divergence before writing code.
 
+Record newly validated UI, design, and frontend coding rules during the session, before continuing
+implementation. Use the appropriate source of truth:
+
+- Design-system rules → `apps/docs/design/` (keep `DESIGN.md` as a short reference)
+- Architectural decisions → `apps/docs/adr/`
+- Local design/architecture decisions → `apps/docs/context/decisions-log.md`
+- Corrected mistakes → the relevant `apps/docs/context/pitfalls/` file
+- Collaboration preferences → `.claude/PROFILE.md`
+
+Keep proposals explicitly marked as proposals until validated. Reference existing rules instead of
+duplicating them. Documentation changes follow the same one-file-at-a-time validation workflow.
+
 After any session:
 
 1. `/session.end` — updates ROADMAP + project-state + decisions-log

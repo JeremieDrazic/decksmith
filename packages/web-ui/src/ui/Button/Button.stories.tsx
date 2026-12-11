@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Text } from '../../typography/Text/Text';
+import { Input } from '../Input/Input';
 import { Button } from './Button';
 
 const meta = {
@@ -119,6 +123,137 @@ export const Loading: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const indicators = [
+        ...canvasElement.querySelectorAll('[data-slot="button-loading-indicator"]'),
+      ];
+      expect(indicators).toHaveLength(6);
+      expect(indicators.every((indicator) => Number(getComputedStyle(indicator).opacity) > 0)).toBe(
+        true
+      );
+    });
+    for (const spinner of canvasElement.querySelectorAll('[data-slot="spinner"]')) {
+      await expect(spinner.getBoundingClientRect().width).toBe(16);
+    }
+  },
+};
+
+function LoadingBehaviorDemo() {
+  const [pending, setPending] = useState(false);
+  const [submissions, setSubmissions] = useState(0);
+
+  return (
+    <div className="space-y-4">
+      <form
+        className="flex items-center gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmissions((current) => current + 1);
+        }}
+      >
+        <Input aria-label="Deck name" defaultValue="Sample deck" />
+        <Button type="submit" isLoading={pending} loadingLabel="Saving deck">
+          Save deck
+        </Button>
+      </form>
+      <Button variant="secondary" onClick={() => setPending((current) => !current)}>
+        Toggle pending
+      </Button>
+      <Text as="p" role="status">
+        Submissions: {submissions}
+      </Text>
+    </div>
+  );
+}
+
+async function seekLoading(button: HTMLElement, time: number) {
+  const content = button.querySelector('[data-slot="button-content"]');
+  const indicator = button.querySelector('[data-slot="button-loading-indicator"]');
+  if (!content || !indicator) throw new Error('Expected button loading slots');
+
+  const animations = button
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation instanceof CSSAnimation);
+  await expect(animations).toHaveLength(7);
+  for (const animation of animations) animation.pause();
+  await Promise.all(animations.map((animation) => animation.ready));
+  for (const animation of animations) animation.currentTime = time;
+
+  return { content, indicator };
+}
+
+export const LoadingBehavior: Story = {
+  render: () => <LoadingBehaviorDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const save = canvas.getByRole('button', { name: 'Save deck' });
+    const toggle = canvas.getByRole('button', { name: 'Toggle pending' });
+    const input = canvas.getByRole('textbox', { name: 'Deck name' });
+    const width = save.getBoundingClientRect().width;
+
+    await userEvent.click(toggle);
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).toHaveAttribute('aria-busy', 'true');
+
+    const { content, indicator } = await seekLoading(save, 159);
+    await expect(getComputedStyle(content).opacity).toBe('1');
+    await expect(getComputedStyle(indicator).opacity).toBe('0');
+    await seekLoading(save, 160);
+    await expect(getComputedStyle(content).opacity).toBe('0');
+    await expect(getComputedStyle(indicator).opacity).toBe('0');
+    await seekLoading(save, 260);
+    await expect(Number(getComputedStyle(indicator).opacity)).toBeGreaterThan(0);
+    await expect(Number(getComputedStyle(indicator).opacity)).toBeLessThan(1);
+    await userEvent.click(save);
+    await expect(save).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await userEvent.click(input);
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByText('Submissions: 0')).toBeVisible();
+
+    await expect(save.getBoundingClientRect().width).toBe(width);
+
+    await userEvent.click(toggle);
+    await expect(save.querySelector('[data-slot="spinner"]')).toBeNull();
+    await expect(save).not.toHaveAttribute('aria-busy');
+    await expect(save).not.toHaveAttribute('aria-disabled');
+    await expect(getComputedStyle(content).opacity).toBe('1');
+    await expect(save.getBoundingClientRect().width).toBe(width);
+
+    await userEvent.click(input);
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByText('Submissions: 1')).toBeVisible();
+    await userEvent.click(save);
+    await expect(canvas.getByText('Submissions: 2')).toBeVisible();
+  },
+};
+
+export const FastLoading: Story = {
+  render: () => <LoadingBehaviorDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const save = canvas.getByRole('button', { name: 'Save deck' });
+    const toggle = canvas.getByRole('button', { name: 'Toggle pending' });
+
+    await userEvent.click(toggle);
+    const { content, indicator } = await seekLoading(save, 80);
+    await expect(getComputedStyle(content).opacity).toBe('1');
+    await expect(getComputedStyle(indicator).opacity).toBe('0');
+
+    await userEvent.click(toggle);
+    await expect(save.querySelector('[data-slot="button-loading-indicator"]')).toBeNull();
+    await expect(getComputedStyle(content).opacity).toBe('1');
+    await expect(save).not.toHaveAttribute('aria-busy');
+
+    await userEvent.click(toggle);
+    const next = await seekLoading(save, 159);
+    await expect(next.indicator).not.toBe(indicator);
+    await expect(getComputedStyle(next.indicator).opacity).toBe('0');
+    await expect(getComputedStyle(next.content).opacity).toBe('1');
+    await userEvent.click(toggle);
+  },
 };
 
 export const Disabled: Story = {

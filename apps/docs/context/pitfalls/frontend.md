@@ -20,6 +20,15 @@ export const Route = createFileRoute('/login')({ component: LoginPage })
 function LoginPage() { ... }
 ```
 
+## Native controls — default props must not override caller props
+
+`IconButton` accepted the native `type` prop but rendered `type="button"` after `{...props}`,
+silently overriding `type="submit"` and preventing form submission even when idle.
+
+Put overridable defaults before the prop spread; keep component-owned state attributes after it. For
+example: `<button type="button" {...props} aria-busy={isLoading || undefined}>`. Verify both idle
+submission and loading-time prevention, including implicit submission via Enter.
+
 **`<ScrollRestoration />` is deprecated — use the router option instead.** Pass
 `scrollRestoration: true` to `createRouter` in `router.tsx`. The component variant is deprecated
 since TanStack Router 1.170.
@@ -226,13 +235,18 @@ runs. Place it first in the `decorators` array (outermost wrapper).
 ```tsx
 // apps/storybook/.storybook/preview.tsx
 const withSyncTheme: Decorator = (Story, context) => {
-  const isDark = (context.globals['theme'] ?? 'dark') === 'dark';
+  const isDark = (context.globals['theme'] || 'dark') === 'dark';
   document.documentElement.classList.toggle('dark', isDark);
   return <Story />;
 };
 
 decorators: [withSyncTheme, withThemeByClassName({ ... })]
 ```
+
+The themes addon initializes its global to an empty string, meaning "use the default theme". Use
+`||`, matching the addon, rather than `??`: an empty string is not nullish. Otherwise the sync
+decorator applies light mode while the addon effect applies dark mode. Updating Controls reruns the
+sync decorator without rerunning the unchanged addon effect, switching the preview to light.
 
 Keep the `#storybook-root { background-color: literal }` rules in `preview.css` — axe-core reads the
 `background-color` property by traversing ancestors, and literal values bypass the CSS var chain.
@@ -564,6 +578,20 @@ Only `message` is needed for display. The other fields (`code`, `path`, `format`
 component.
 
 ---
+
+## Tailwind v4 — tokens consumed by separately imported component CSS can be pruned
+
+Tailwind emits ordinary `@theme` variables only when its compilation detects a use. A component
+stylesheet imported from TSX is compiled separately from the main stylesheet, so its `var(...)`
+references may not retain the corresponding token in the main output.
+
+**Caught:** Spinner's five glyphs were all hidden and `getAnimations()` returned no animations:
+`--duration-loading-mana-frame` was absent, invalidating the animation shorthand.
+
+**Fix:** Put tokens required by separately imported CSS in a targeted `@theme static` block in
+`packages/tokens`. Keep component animation CSS colocated with the component. Do not copy token
+values into component styles or rely on an unrelated utility class to retain them. Verify the
+computed token and actual animation in a browser test.
 
 ## Tailwind v4 — `@source` path is relative to the CSS file, not the project root
 

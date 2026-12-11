@@ -1,32 +1,33 @@
-import { Loader2 } from 'lucide-react';
-
+import { useDocumentVisibility } from '../../hooks/use-document-visibility/use-document-visibility';
 import { cn } from '../../lib/cn';
-import { ICON_SIZE } from '../../lib/sizing/icon-size';
+import { ManaIcon } from '../../mtg/ManaIcon/ManaIcon';
+import { SPINNER_SIZE } from './spinner-size-map';
+import type { SpinnerProps } from './spinner.types';
 
-// ─── Spinner ──────────────────────────────────────────────────────────────────
+import './Spinner.css';
 
-export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
-
-export type SpinnerProps = {
-  /** Visual size of the spinner. @default 'md' */
-  size?: SpinnerSize;
-  className?: string;
-};
+const MANA_ORDER = ['w', 'u', 'b', 'r', 'g'] as const;
 
 /**
- * Loading indicator — a spinning `Loader2` icon from Lucide.
- * Respects `prefers-reduced-motion` via `motion-safe:animate-spin`.
- * Hidden from the a11y tree (`aria-hidden`) — announce loading state
- * on the parent element via `aria-busy` or `aria-label`.
+ * Decorative WUBRG flipbook driven by CSS. Pauses when inactive or the tab is hidden;
+ * reduced motion displays a static glyph. Announce loading on the owning region.
  *
  * @example
  * <Spinner size="sm" />
  */
-export function Spinner({ size = 'md', className }: SpinnerProps) {
+export function Spinner({ size = 'md', playing = true, className }: SpinnerProps) {
+  const visible = useDocumentVisibility();
+
   return (
-    <Loader2
+    <span
+      data-slot="spinner"
+      data-playing={playing && visible}
       aria-hidden="true"
-      className={cn('motion-safe:animate-spin', ICON_SIZE[size], className)}
-    />
+      className={cn('inline-grid shrink-0 align-middle', SPINNER_SIZE[size], className)}
+    >
+      {MANA_ORDER.map((symbol) => (
+        <ManaIcon key={symbol} symbol={symbol} className="col-start-1 row-start-1 size-full" />
+      ))}
+    </span>
   );
 }
