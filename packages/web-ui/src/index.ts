@@ -350,6 +350,9 @@ export type { CardProps, LinkCardProps, ButtonCardProps } from './ui/Card';
 
 // ─── MTG ─────────────────────────────────────────────────────────────────────
 
+export { ManaLoader } from './mtg/ManaLoader';
+export type { ManaLoaderProps } from './mtg/ManaLoader';
+
 export { ManaIcon } from './mtg/ManaIcon';
 export type { ManaIconProps, ManaSym } from './mtg/ManaIcon';
 
@@ -372,6 +375,7 @@ export { usePrefersReducedMotion } from './hooks/use-prefers-reduced-motion';
 export { useMediaQuery, useBreakpoint, BREAKPOINTS } from './hooks/use-media-query';
 export type { Breakpoint } from './hooks/use-media-query';
 export { useIsHydrated } from './hooks/use-is-hydrated';
+export { useDocumentVisibility } from './hooks/use-document-visibility/use-document-visibility';
 export { useKeyboardShortcut } from './hooks/use-keyboard-shortcut';
 export type { KeyboardShortcutOptions } from './hooks/use-keyboard-shortcut';
 export { useLocalStorage } from './hooks/use-local-storage';

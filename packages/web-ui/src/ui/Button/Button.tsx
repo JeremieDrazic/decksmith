@@ -1,10 +1,20 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import * as React from 'react';
+import type * as React from 'react';
 
 import { cn } from '../../lib/cn';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
 import { ICON_INLINE } from '../../lib/sizing/icon-inline';
 import { Spinner } from '../Spinner/Spinner';
+import type { SpinnerSize } from '../Spinner/spinner.types';
+
+import './button-loading.css';
+
+const LOADING_ICON_SIZE = {
+  xs: 'xs',
+  sm: 'sm',
+  md: 'sm',
+  lg: 'md',
+} as const satisfies Record<keyof typeof CONTROL_HEIGHT, SpinnerSize>;
 
 /**
  * CVA variants factory — exported so consumers can apply button styles to
@@ -69,7 +79,7 @@ export const buttonVariants = cva(
 
 export type ButtonProps = React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
-    /** Renders a spinner and blocks interaction without applying disabled styling. */
+    /** Blocks interaction immediately; shows a spinner after 160ms without disabled styling. */
     isLoading?: boolean;
     /**
      * Screen-reader label announced during loading (e.g. "Saving…").
@@ -109,6 +119,7 @@ export function Button({
   disabled,
   children,
   'aria-label': ariaLabel,
+  'aria-disabled': ariaDisabled,
   onClick,
   ...props
 }: ButtonProps) {
@@ -117,21 +128,31 @@ export function Button({
       type="button"
       data-slot="button"
       {...props}
+      data-loading={isLoading ? true : undefined}
       ref={ref}
       disabled={disabled}
-      onClick={isLoading ? undefined : onClick}
+      onClick={(event) => {
+        if (isLoading) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onClick?.(event);
+      }}
+      aria-disabled={isLoading ? true : ariaDisabled}
       aria-busy={isLoading ? true : undefined}
       aria-label={isLoading && loadingLabel ? loadingLabel : ariaLabel}
       className={cn(
         buttonVariants({ variant, size }),
-        isLoading && 'cursor-wait pointer-events-none',
+        isLoading ? 'cursor-wait' : undefined,
         className
       )}
     >
-      {/* visibility:hidden preserves layout width while the spinner is shown */}
+      {/* Opacity preserves the original accessible name when no loadingLabel is provided. */}
       <span
-        aria-hidden={isLoading ? true : undefined}
-        className={cn('inline-flex items-center gap-2', isLoading && 'invisible')}
+        data-slot="button-content"
+        aria-hidden={isLoading && loadingLabel ? true : undefined}
+        className="inline-flex items-center gap-2"
       >
         {startIcon ? (
           <span className={cn('shrink-0', ICON_INLINE[size ?? 'md'])} aria-hidden="true">
@@ -147,8 +168,12 @@ export function Button({
       </span>
 
       {isLoading ? (
-        <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-          <Spinner className="size-[1.1em]" />
+        <span
+          data-slot="button-loading-indicator"
+          className="absolute inset-0 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <Spinner size={LOADING_ICON_SIZE[size ?? 'md']} />
         </span>
       ) : null}
     </button>

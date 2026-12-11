@@ -190,6 +190,7 @@
   --color-accent-icon: var(--accent-icon);
   --color-brand: var(--brand);
   --shadow-accent: var(--shadow-accent);
+  --drop-shadow-accent: 0 0 0.3rem var(--accent-border);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);

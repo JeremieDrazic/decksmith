@@ -1,0 +1,60 @@
+[data-slot='sigil-outer'],
+[data-slot='sigil-inner'] {
+  transform-origin: 50% 50%;
+  transform-box: view-box;
+}
+
+[data-slot='sigil-outer'] {
+  animation: sigil-orbit var(--duration-loading-sigil-outer) linear infinite;
+}
+
+[data-slot='sigil-inner'] {
+  animation: sigil-orbit var(--duration-loading-sigil-inner) linear infinite reverse;
+}
+
+/* Spinner owns this discrete timeline; markers follow the same WUBRG cadence. */
+[data-slot='sigil-active-markers'] > circle {
+  visibility: hidden;
+  animation: loading-mana-frame calc(var(--duration-loading-mana-frame) * 5) step-end infinite;
+  animation-delay: calc(var(--duration-loading-mana-frame) * var(--sigil-marker-index));
+}
+
+[data-slot='sigil-active-markers'] > circle:nth-child(1) {
+  --sigil-marker-index: 0;
+}
+[data-slot='sigil-active-markers'] > circle:nth-child(2) {
+  --sigil-marker-index: 1;
+}
+[data-slot='sigil-active-markers'] > circle:nth-child(3) {
+  --sigil-marker-index: 2;
+}
+[data-slot='sigil-active-markers'] > circle:nth-child(4) {
+  --sigil-marker-index: 3;
+}
+[data-slot='sigil-active-markers'] > circle:nth-child(5) {
+  --sigil-marker-index: 4;
+}
+
+[data-slot='mana-sigil'][data-playing='false'] [data-slot='sigil-outer'],
+[data-slot='mana-sigil'][data-playing='false'] [data-slot='sigil-inner'],
+[data-slot='mana-sigil'][data-playing='false'] [data-slot='sigil-active-markers'] > circle {
+  animation-play-state: paused;
+}
+
+@keyframes sigil-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='sigil-outer'],
+  [data-slot='sigil-inner'],
+  [data-slot='sigil-active-markers'] > circle {
+    animation: none;
+  }
+
+  [data-slot='sigil-active-markers'] > circle:first-child {
+    visibility: visible;
+  }
+}

@@ -1,0 +1,23 @@
+[data-slot='button'][data-loading='true'] > [data-slot='button-content'] {
+  animation: button-hide-content 0s var(--duration-loading-appearance-delay) forwards;
+}
+
+[data-slot='button-loading-indicator'] {
+  animation: button-show-indicator var(--duration-normal) var(--ease-out)
+    var(--duration-loading-appearance-delay) both;
+}
+
+@keyframes button-hide-content {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes button-show-indicator {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

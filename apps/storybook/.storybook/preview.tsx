@@ -7,7 +7,7 @@ import './preview.css';
 // withThemeByClassName applies .dark via useEffect — axe-core may scan before it fires.
 // This decorator applies the class synchronously during render so it's present immediately.
 const withSyncTheme: Decorator = (Story, context) => {
-  const isDark = (context.globals['theme'] ?? 'dark') === 'dark';
+  const isDark = (context.globals['theme'] || 'dark') === 'dark';
   document.documentElement.classList.toggle('dark', isDark);
   return <Story />;
 };
