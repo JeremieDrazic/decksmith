@@ -4,6 +4,41 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
 
 ---
 
+## 🎯 Milestone: Build a deck (current focus)
+
+> Cuts across phases 4, 6, 7 and 8. The reason Decksmith exists: import a real deck, see what I own,
+> and what the rest would cost. Decided 2026-12 (#142); tracked as the GitHub milestone "Build a
+> deck". Each step ships its journey test on the infrastructure from #143. `/cards` is the first
+> feature built in "product learning mode" (`AGENTS.md`).
+
+1. ⬜ **`/cards` browse page** — search, filters in the URL, grid, pagination. Treated as the trial
+   run of product learning mode (reviewed closely, short retrospective before step 2). Route
+   scaffold exists (#138); the browse UI is in progress. _Journey test: browse and filter cards._
+   (Phase 4)
+2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
+   deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
+   "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)
+3. ⬜ **Minimal deck builder** — sections + their cards, add/remove from `/cards` or search. No
+   statistics, no format validation yet. _Journey test: add and remove a card in the builder._
+   (Phase 7)
+4. ⬜ **Coverage: owned or to proxy** — the smallest collection slice (owned cards + quantities,
+   added or pasted). No folders, tags, saved views or conditions. _Journey test: mark a card owned,
+   see coverage change._ (Phase 6)
+5. ⬜ **Deck cost in EUR (unowned)** — computed from `CardPrint.prices` (already synced by
+   Scryfall); EUR shown as unknown when absent, never converted from USD. _Journey test: read the
+   deck's cost._ (Phase 8)
+
+**Done when** I can import one of my real decks, mark what I own, and read what is missing and what
+it would cost — the whole journey covered by journey tests running in CI.
+
+**Moved behind the milestone** (not dropped): header spotlight; the Scryfall backlog (#100–#108),
+`foil`→`finish` (#85), GIN index on keywords; collection folders / tags / saved views / conditions /
+custom fields / valuation; deck format validation + banlists, statistics, public sharing; PDF proxy
+sheets (the natural next milestone — coverage says what to proxy); 3D viewer, craft guide,
+recommendations, mobile app; OAuth providers + email confirmation.
+
+---
+
 ## Phase 0: Infrastructure
 
 - ✅ Monorepo scaffold (pnpm + Turborepo)
