@@ -29,7 +29,12 @@ services:
     container_name: decksmith-migrate
     restart: 'no'
     logging: *default-logging
-    env_file: .env # DATABASE_URL (the only variable migrate deploy needs)
+    # Least privilege: migrate deploy needs ONLY DATABASE_URL, so inject just that (interpolated
+    # from ~/apps/decksmith/.env at compose parse time) instead of env_file: .env — this image keeps
+    # the full @decksmith/db devDependency tree, so it must not also carry the service-role key,
+    # cookie secret and Redis password. `:?` fails loudly if DATABASE_URL is unset.
+    environment:
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL is required — set it in ~/apps/decksmith/.env}
     networks: [internal]
 
   api:

@@ -73,8 +73,9 @@ WORKDIR /app
 COPY --from=builder --chown=node:node /migrate .
 ENV NODE_ENV=production
 USER node
-# DATABASE_URL is supplied at run time by compose (env_file: .env). prisma.config.ts reads it
-# from the environment (its `../../.env` dotenv load is a no-op here and falls back to process.env).
+# DATABASE_URL MUST be present in the container's environment at run time (compose injects only
+# that one variable — see the `migrate` service). prisma.config.ts reads it from the environment:
+# its `../../.env` dotenv load is a no-op here and falls back to process.env.
 CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 # ── runner ───────────────────────────────────────────────────────────────────
