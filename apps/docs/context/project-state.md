@@ -123,28 +123,28 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
 
 ## Next Up
 
-- **`/cards` browse UI — the next build.** The app shell is **done** (#136); the search stack exists
-  end-to-end (DB → service → routes → `useCardSearch`). Remaining of the re-sequenced frontend plan
-  (decisions-log 2026-11-11):
-  1. ✅ **Authenticated app shell** — done (#136): full-height rail / top bar / floating bottom-nav,
-     focus + fold, SSR-cookie-seeded, mobile-first.
-  2. **`/cards`** — the browse _destination_ (a noun, not a "/search" utility page): `useCardSearch`
-     - filters in the **URL** (TanStack Router search params) + grid + pagination. Fully unblocked;
-       the top-bar **search slot is reserved** in `TopBar` and lands with this route (deferred so
-       far to avoid a dead affordance).
-  3. **Header spotlight** — grafts onto the shell, points to `/cards?q=…`; needs a new
-     `useAutocomplete` hook. **Follow-up to remember: its DECKS/COLLECTION result groups wait on
-     those features** (open a GH issue when building it). Deck-builder slide-over = Phase 7.
-- **#113** — unify the duplicated MTG enums (`Rarity`/`Color`: schema Zod vs domain type) into a
-  single source of truth (small ADR). Surfaced while adding `special`/`bonus` rarities.
-- **Scryfall feature backlog** — survey in `scryfall-capabilities.md`, issues #100–#108 (Tier 1:
-  oracle tags / all_parts / edhrec_rank are the high-leverage next data wins).
-- `foil`→`finish` enum (#85); GIN index on `Card.keywords`.
-- Phase 2.2 remainder: enable OAuth providers (Google, GitHub); email confirmation + password reset
-  flow (blocked on OAuth/deep-link spec)
-- Consolidation backlog P1: 30-min service-layer walkthrough (retro E2)
-- Follow-up: source-map E2E validation — trigger a real prod web error, confirm GlitchTip shows
-  `file:line` instead of minified output
+**Milestone "Build a deck"** (roadmap top, #142) is the current focus — and the first work done in
+**product learning mode** (agents implement everywhere, Jérémie decides & reviews; #141). Steps in
+order, one small PR each; each ships its journey test on the infrastructure from #143:
+
+1. **`/cards` browse page** — the trial run. Route scaffold exists (#138); the browse UI is in
+   progress (Codex). Reviewed closely + a short retrospective before step 2.
+2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
+   `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
+   Importing a Decklist.
+3. **Minimal deck builder** — add/remove cards from `/cards` or search; no stats or validation yet.
+4. **Coverage (owned / to proxy)** — the smallest collection slice (owned cards + quantities).
+5. **Deck cost in EUR (unowned)** — from `CardPrint.prices` (already synced); unknown when no EUR,
+   never USD-converted.
+
+**Sequencing:** #141 (product learning mode) ✅ merged → #142 (this re-sequencing) → **#143**
+(guardrails: import walls, `pnpm verify`, journey-test infra, prod/db protection) lands before the
+milestone is enforced. `/cards` is already underway in parallel.
+
+**Moved behind the milestone** (backlog, not dropped): header spotlight (+ its DECKS/COLLECTION
+groups); #113 MTG enum unification; Scryfall backlog #100–#108; `foil`→`finish` (#85); GIN on
+`Card.keywords`; OAuth + email confirmation; consolidation P1 (service-layer walkthrough);
+source-map E2E validation.
 
 ---
 
