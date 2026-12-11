@@ -24,7 +24,7 @@
   --duration-loading-appearance-delay: 160ms;
   --duration-loading-sigil-outer: 16s;
   --duration-loading-sigil-inner: 24s;
-  --duration-loading-forge-scan: 3.8s;
+  --duration-loading-forge-scan: 2s;
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
 

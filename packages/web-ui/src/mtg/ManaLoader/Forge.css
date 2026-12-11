@@ -1,5 +1,5 @@
 [data-slot='forge-scan'] {
-  animation: forge-scan var(--duration-loading-forge-scan) var(--ease-in-out) infinite alternate;
+  animation: forge-scan var(--duration-loading-forge-scan) linear infinite alternate;
 }
 
 [data-slot='mana-forge'][data-playing='false'] [data-slot='forge-scan'] {

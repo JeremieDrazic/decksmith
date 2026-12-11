@@ -43,7 +43,7 @@ evolution history.
 | [0030](./0030-worker-database-access.md)                  | Worker Database Access — Prisma Direct                | Active | 2026-08-09 |
 | [0031](./0031-job-queue-bullmq-redis.md)                  | Job Queue — BullMQ + Self-Hosted Redis                | Active | 2026-08-09 |
 | [0032](./0032-card-search-architecture.md)                | Card Search Architecture                              | Active | 2026-08-10 |
-| [0034](./0034-loading-feedback-and-motion.md)             | Loading Feedback, Skeletons, and Mana Motion Language | Draft  | 2026-12-03 |
+| [0034](./0034-loading-feedback-and-motion.md)             | Loading Feedback, Skeletons, and Mana Motion Language | Active | 2026-12-03 |
 
 ---
 

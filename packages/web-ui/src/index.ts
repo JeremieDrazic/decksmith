@@ -350,6 +350,9 @@ export type { CardProps, LinkCardProps, ButtonCardProps } from './ui/Card';
 
 // ─── MTG ─────────────────────────────────────────────────────────────────────
 
+export { ManaLoader } from './mtg/ManaLoader';
+export type { ManaLoaderProps } from './mtg/ManaLoader';
+
 export { ManaIcon } from './mtg/ManaIcon';
 export type { ManaIconProps, ManaSym } from './mtg/ManaIcon';
 

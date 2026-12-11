@@ -1,6 +1,8 @@
 import { useDocumentVisibility } from '../../hooks/use-document-visibility/use-document-visibility';
 import { Spinner } from '../../ui/Spinner/Spinner';
-import type { SigilProps } from './sigil.types';
+import { cn } from '../../lib/cn';
+import { MANA_LOADER_SIZE } from './mana-loader-size-map';
+import type { ManaLoaderVisualProps } from './mana-loader.types';
 
 import './Sigil.css';
 
@@ -18,7 +20,7 @@ const MANA_MARKERS = [
  * Decorative workspace-loading composition with a synchronized mana flipbook.
  * The owning region supplies status text and loading semantics.
  */
-export function Sigil({ playing = true }: SigilProps) {
+export function Sigil({ size = 'md', playing = true }: ManaLoaderVisualProps) {
   const visible = useDocumentVisibility();
   const active = playing && visible;
 
@@ -27,7 +29,7 @@ export function Sigil({ playing = true }: SigilProps) {
       data-slot="mana-sigil"
       data-playing={active}
       aria-hidden="true"
-      className="relative grid size-56 place-items-center text-accent-text"
+      className={cn('relative grid place-items-center text-accent-text', MANA_LOADER_SIZE[size])}
     >
       <svg viewBox="0 0 240 240" focusable="false" className="absolute inset-0 size-full">
         <g className="fill-none stroke-current" strokeWidth="0.8" opacity="0.48">
@@ -74,7 +76,7 @@ export function Sigil({ playing = true }: SigilProps) {
           ))}
         </g>
       </svg>
-      <div className="relative size-14">
+      <div className="relative size-1/4">
         <Spinner size="full" playing={active} />
       </div>
     </div>

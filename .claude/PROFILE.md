@@ -35,13 +35,13 @@ poids.
 
 ## Rythme de travail
 
-**Un fichier à la fois.** Écrire un fichier, s'arrêter, attendre les questions ou la validation. Ne
-jamais enchaîner plusieurs fichiers dans le même tour.
+**Une partie cohérente à la fois.** Avancer par parties limitées et compréhensibles, plutôt que par
+fichier.
 
-**Expliquer avant d'écrire.** Toujours poser le WHY avant chaque fichier. Jamais en silence.
+**Expliquer avant d'écrire.** Toujours poser le WHY avant chaque partie. Jamais en silence.
 
 **Montrer et expliquer chaque modification.** Présenter le diff de chaque fichier et une courte
-explication de son fonctionnement. Attendre un « go » explicite avant le fichier suivant ; les
+explication de son fonctionnement. Attendre un « go » explicite avant la partie suivante ; les
 questions et objections ouvrent une discussion, pas une autorisation de continuer.
 
 **Réponses courtes.** Pas de récapitulatifs en fin de réponse ("voilà ce qu'on a fait"). Pas de

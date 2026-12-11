@@ -23,24 +23,39 @@ const meta = {
       </div>
     ),
   ],
-  args: { playing: true },
-  argTypes: { playing: { control: 'boolean' } },
+  args: { playing: true, size: 'md' },
+  argTypes: {
+    playing: { control: 'boolean' },
+    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+  },
 } satisfies Meta<typeof Sigil>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const sigil = canvasElement.querySelector('[data-slot="mana-sigil"]');
     const spinner = canvasElement.querySelector('[data-slot="spinner"]');
     await expect(sigil).toHaveAttribute('aria-hidden', 'true');
-    await expect(sigil?.getBoundingClientRect().width).toBe(224);
-    await expect(spinner?.getBoundingClientRect().width).toBe(56);
+    const dimensions = { sm: 96, md: 144, lg: 224 } as const;
+    await expect(sigil?.getBoundingClientRect().width).toBe(dimensions[args.size ?? 'md']);
+    const glyphDimensions = { sm: 24, md: 36, lg: 56 } as const;
+    await expect(spinner?.getBoundingClientRect().width).toBe(glyphDimensions[args.size ?? 'md']);
     await expect(
       canvasElement.querySelectorAll('[data-slot="sigil-active-markers"] > circle')
     ).toHaveLength(5);
   },
+};
+
+export const Compact: Story = {
+  ...Playground,
+  args: { size: 'sm' },
+};
+
+export const Large: Story = {
+  ...Playground,
+  args: { size: 'lg' },
 };
 
 export const Paused: Story = {

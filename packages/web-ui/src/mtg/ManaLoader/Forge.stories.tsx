@@ -2,97 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect } from 'storybook/test';
 
-import { useDocumentVisibility } from '../../hooks/use-document-visibility/use-document-visibility';
 import { Text } from '../../typography/Text/Text';
-import { Spinner } from '../../ui/Spinner/Spinner';
-
-import './Forge.css';
-
-const STAGE_SIZE = 240;
-const CARD_WIDTH = 122;
-const CARD_HEIGHT = 212;
-const CARD_LEFT = (STAGE_SIZE - CARD_WIDTH) / 2;
-const CARD_TOP = (STAGE_SIZE - CARD_HEIGHT) / 2;
-const WINDOW_LEFT = CARD_LEFT + 16;
-const WINDOW_RIGHT = CARD_LEFT + CARD_WIDTH - 16;
-const WINDOW_TOP = CARD_TOP + 29;
-const WINDOW_BOTTOM = CARD_TOP + CARD_HEIGHT - 38;
-
-function ForgePreview({ playing = true }: { playing?: boolean }) {
-  const visible = useDocumentVisibility();
-  const active = playing && visible;
-
-  return (
-    <div
-      data-slot="mana-forge"
-      data-playing={active}
-      aria-hidden="true"
-      className="relative grid size-56 place-items-center text-accent-text"
-    >
-      <svg
-        viewBox={`0 0 ${STAGE_SIZE} ${STAGE_SIZE}`}
-        focusable="false"
-        className="absolute inset-0 size-full"
-      >
-        <rect
-          data-slot="forge-frame"
-          x={CARD_LEFT}
-          y={CARD_TOP}
-          width={CARD_WIDTH}
-          height={CARD_HEIGHT}
-          rx="9"
-          className="fill-surface stroke-brand"
-          strokeWidth="1.2"
-        />
-        <g className="fill-none stroke-current" strokeWidth="0.8">
-          <rect
-            x={CARD_LEFT + 6}
-            y={CARD_TOP + 6}
-            width={CARD_WIDTH - 12}
-            height={CARD_HEIGHT - 12}
-            rx="6"
-            opacity="0.22"
-          />
-          <rect
-            data-slot="forge-window"
-            x={WINDOW_LEFT}
-            y={WINDOW_TOP}
-            width={WINDOW_RIGHT - WINDOW_LEFT}
-            height={WINDOW_BOTTOM - WINDOW_TOP}
-            rx="3"
-            opacity="0.48"
-          />
-          <path
-            d={`M${WINDOW_LEFT + 14} ${CARD_TOP + CARD_HEIGHT - 30}H${WINDOW_RIGHT - 14}`}
-            opacity="0.22"
-          />
-        </g>
-        <path
-          d="M75 60V40q0-7 7-7h18M165 60V40q0-7-7-7h-18M75 170v28q0 7 7 7h18M165 170v28q0 7-7 7h-18"
-          className="fill-none stroke-current"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          opacity="0.74"
-        />
-        <path
-          data-slot="forge-scan"
-          d={`M${WINDOW_LEFT + 7} 112H${WINDOW_RIGHT - 7}`}
-          className="fill-none stroke-current"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          opacity="0.65"
-        />
-      </svg>
-      <div className="relative size-15 drop-shadow-accent">
-        <Spinner size="full" playing={active} />
-      </div>
-    </div>
-  );
-}
+import { Forge } from './Forge';
 
 const meta = {
   title: 'Components/MTG/ManaLoader/Forge',
-  component: ForgePreview,
+  component: Forge,
   parameters: { layout: 'centered' },
   decorators: [
     (Story) => (
@@ -108,24 +23,47 @@ const meta = {
       </div>
     ),
   ],
-  args: { playing: true },
-  argTypes: { playing: { control: 'boolean' } },
-} satisfies Meta<typeof ForgePreview>;
+  args: { playing: true, size: 'md' },
+  argTypes: {
+    playing: { control: 'boolean' },
+    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+  },
+} satisfies Meta<typeof Forge>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const forge = canvasElement.querySelector('[data-slot="mana-forge"]');
     const spinner = canvasElement.querySelector('[data-slot="spinner"]');
     const frame = canvasElement.querySelector('[data-slot="forge-frame"]')?.getBoundingClientRect();
     await expect(forge).toHaveAttribute('aria-hidden', 'true');
-    await expect(forge?.getBoundingClientRect().width).toBe(224);
-    await expect(spinner?.getBoundingClientRect().width).toBe(60);
+    await expect(canvasElement.querySelector('[data-slot="forge-signature"]')).toHaveTextContent(
+      'DECKSMITH'
+    );
+    const scan = canvasElement.querySelector('[data-slot="forge-scan"]');
+    if (!scan) throw new Error('Expected the Forge scan beam');
+    const glow = scan.querySelector('[data-slot="forge-scan-glow"]');
+    await expect(glow).toHaveAttribute('stroke-width', '10');
+    await expect(glow?.getAttribute('filter')).toMatch(/^url\(#.+\)$/);
+    const dimensions = { sm: 96, md: 144, lg: 224 } as const;
+    await expect(forge?.getBoundingClientRect().width).toBe(dimensions[args.size ?? 'md']);
+    const glyphDimensions = { sm: 26, md: 38, lg: 60 } as const;
+    await expect(spinner?.getBoundingClientRect().width).toBe(glyphDimensions[args.size ?? 'md']);
     if (!frame) throw new Error('Expected the Forge card frame');
     await expect(frame.width / frame.height).toBeCloseTo(122 / 212, 4);
   },
+};
+
+export const Compact: Story = {
+  ...Playground,
+  args: { size: 'sm' },
+};
+
+export const Large: Story = {
+  ...Playground,
+  args: { size: 'lg' },
 };
 
 export const Paused: Story = {
@@ -158,12 +96,12 @@ export const ScanBounds: Story = {
     await expect(animations).toHaveLength(1);
     const animation = animations[0];
     if (!animation) throw new Error('Expected the Forge scan animation');
-    await expect(animation.effect?.getTiming().duration).toBe(3800);
+    await expect(animation.effect?.getTiming().duration).toBe(2000);
     animation.pause();
     await animation.ready;
     const positions: number[] = [];
 
-    for (const time of [0, 1900, 3800, 7600]) {
+    for (const time of [0, 1000, 2000, 4000]) {
       animation.currentTime = time;
       const beam = scan.getBoundingClientRect();
       positions.push(beam.y);
@@ -174,6 +112,7 @@ export const ScanBounds: Story = {
     }
 
     await expect(positions[2]).toBeGreaterThan(positions[0] ?? 0);
+    await expect(positions[1]).toBeCloseTo(((positions[0] ?? 0) + (positions[2] ?? 0)) / 2, 1);
     animation.play();
   },
 };

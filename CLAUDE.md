@@ -150,7 +150,7 @@ implementation. Use the appropriate source of truth:
 - Collaboration preferences → `.claude/PROFILE.md`
 
 Keep proposals explicitly marked as proposals until validated. Reference existing rules instead of
-duplicating them. Documentation changes follow the same one-file-at-a-time validation workflow.
+duplicating them. Documentation changes follow the validation workflow in `.claude/PROFILE.md`.
 
 After any session:
 
