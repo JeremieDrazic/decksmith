@@ -4,6 +4,31 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-15] — Architecture walls enforced in the linter (#143 §1)
+
+**Context:** ADR-0005's dependency graph lived only in prose; nothing stopped `apps/web` importing
+Prisma or a package crossing a boundary, and Codex never reads `CLAUDE.md`. The linter, which every
+agent runs whatever wrote the code, is where the rules have to live. Second PR of #143.
+
+**Decisions:**
+
+- **Enforce with `no-restricted-imports` per zone in `.oxlintrc.json`** — one override per workspace
+  zone, denying the `@decksmith/*` packages it may not import, with a message pointing at ADR-0005.
+  Rejected: `@manypkg/cli` (a new dependency for direction checks oxlint already covers) and a
+  bespoke dependency-graph script (reinvents what the linter does).
+- **Match the package-root specifier** (`@decksmith/db`), the way the repo imports. Deep subpaths do
+  not resolve (one `.` export per package) and relative cross-package escapes break the build, so
+  both are caught by typecheck/build rather than needing extra patterns.
+- **Prove each wall + require every package to have one** — `scripts/prove-walls.mjs`
+  (`pnpm walls:prove`) plants a forbidden import per wall and fails if the lint accepts it, and
+  fails if any workspace package has no wall override (so a new package without a decided zone
+  fails). CI wiring lands with `pnpm verify` (#143 §4); the walls themselves already fail the Lint
+  job today.
+- **Two exceptions recorded in ADR-0005**, not silently allowed: `web-ui`/`native-ui` → `domain`
+  (ADR-0016; pure utilities reach the client only through the UI layer) and `scryfall` → `domain`
+  (the original "only schema" was already false — `normalizeCard` has used it since Phase 3.1).
+  `utils` is importable everywhere **except `domain`**, which stays strictly `schema`-only.
+
 ## [2026-12-11] — Protect production: dev/prod DB split, real migrations, migrate image (#143 §0)
 
 **Context:** One Supabase project served dev and prod; schema drift was applied with `db push` (no
