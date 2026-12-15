@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { mergeConfig } from 'vite';
 import type { StorybookConfig } from '@storybook/react-vite';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -33,15 +34,10 @@ const config: StorybookConfig = {
     // TS source alongside the compiled "import" → dist. Storybook never builds those packages, so
     // resolve them from source; without this, Vite hits the dist entry (absent) and fails.
     viteConfig.resolve ??= {};
-    viteConfig.plugins.push({
-      name: 'decksmith-storybook-test',
-      enforce: 'pre',
-      resolveId(id: string) {
-        if (id === 'storybook/test') return require.resolve('storybook/test');
-      },
-    });
     viteConfig.resolve.conditions = ['source', 'module', 'browser', 'development|production'];
-    return viteConfig;
+    return mergeConfig(viteConfig, {
+      resolve: { alias: { 'storybook/test': require.resolve('storybook/test') } },
+    });
   },
 };
 
