@@ -194,11 +194,12 @@ source-map E2E validation.
   PRs. **PR 1 / §0 "protect production" = PR #156** (`chore/protect-production`): dev/prod DB split
   on a **local Supabase stack in Docker**, baseline migration + deploy applies migrations (one-shot
   `decksmith-migrate` image), `db:push`/seed/`migrate reset` guarded local-only, branch protection
-  on `main`. **Prod cutover done 2026-12-15** (baseline `resolve --applied` in prod; backup taken +
-  restore-tested). ⚠️ On the first deploy after merge, flip the new `decksmith-migrate` GHCR package
-  to **public** (private by default; the VPS pull is unauthenticated). Next: **PR 2** = architecture
-  walls in oxlint + ADR-0005 update. In parallel, Codex builds the `/cards` browse UI (#146) in its
-  own worktree.
+  on `main`. **Prod cutover done + merged + deployed 2026-12-15**: baseline `resolve --applied` in
+  prod (backup taken + restore-tested), PR #156 merged, and the first deploy on the new flow
+  succeeded — the `migrate` container ran `migrate deploy`, found the baseline already applied, and
+  `api`/`worker` restarted. The `decksmith-migrate` GHCR package published public automatically
+  (public repo), so no visibility flip was needed. Next: **PR 2** = architecture walls in oxlint +
+  ADR-0005 update. In parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
 
 ---
 

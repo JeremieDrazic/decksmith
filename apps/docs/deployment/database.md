@@ -95,9 +95,11 @@ new app never starts against a half-migrated database.
 > deploy runs `migrate deploy` automatically; if the baseline has not been resolved in prod first,
 > it tries to `CREATE TABLE` objects that already exist, fails, and the `depends_on` gate takes
 > `api` + `worker` down. So run steps 1–5 here in the same sitting as the merge, not "whenever".
-> Also flip the new `decksmith-migrate` GHCR package to **public** after its first build (new GHCR
-> packages are private by default, and the VPS `docker compose pull` is unauthenticated — same
-> one-time step the other images needed).
+>
+> (The new `decksmith-migrate` GHCR package is published **public automatically** — this repo is
+> public, so the package inherits its visibility and the VPS's unauthenticated `docker compose pull`
+> works on the first deploy. No manual visibility flip is needed. Verified on the 2026-12-15
+> deploy.)
 
 These touch production or need the cloud credentials agents never hold. Run them **once**, in order,
 from a shell whose `.env` still points at the cloud (before switching `.env` to the local stack).
