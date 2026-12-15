@@ -240,9 +240,11 @@ export const LongForm: Story = {
     const last = panel.getByRole('checkbox', { name: 'Option 40' });
     const done = panel.getByRole('button', { name: 'Done' });
     last.focus();
-    await waitFor(() => {
-      expect(last.getBoundingClientRect().bottom).toBeLessThan(done.getBoundingClientRect().top);
-      expect(grip.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    await waitFor(async () => {
+      await expect(last.getBoundingClientRect().bottom).toBeLessThan(
+        done.getBoundingClientRect().top
+      );
+      await expect(grip.getBoundingClientRect().top).toBeGreaterThanOrEqual(
         dialog.getBoundingClientRect().top
       );
     });

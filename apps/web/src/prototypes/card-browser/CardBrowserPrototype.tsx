@@ -642,7 +642,7 @@ export function CardBrowserPrototype({
                     dismissLabel={t('cardBrowser.removeFilter', {
                       filter: t(`cardBrowser.colors.${color}` as 'cardBrowser.colors.G'),
                     })}
-                    className={`h-7 gap-1.5 pl-2 [&_button]:grid [&_button]:size-6 [&_button]:place-items-center ${MANA_CHIP[color] ?? MANA_CHIP['C']}`}
+                    className={`h-7 gap-1.5 pl-2 [&_button]:grid [&_button]:size-6 [&_button]:place-items-center ${MANA_CHIP[color] ?? MANA_CHIP['C'] ?? ''}`}
                   >
                     <span aria-hidden="true" className="flex items-center">
                       <ManaSymbol symbol={color} size="sm" />

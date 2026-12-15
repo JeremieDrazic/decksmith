@@ -325,12 +325,12 @@ export function ManaMistCanvas({
       <span
         ref={firstRef}
         aria-hidden="true"
-        className={`hidden ${MANA_TEXT[first] ?? MANA_TEXT['C']}`}
+        className={`hidden ${MANA_TEXT[first] ?? MANA_TEXT['C'] ?? ''}`}
       />
       <span
         ref={secondRef}
         aria-hidden="true"
-        className={`hidden ${MANA_TEXT[second] ?? MANA_TEXT['C']}`}
+        className={`hidden ${MANA_TEXT[second] ?? MANA_TEXT['C'] ?? ''}`}
       />
       <canvas
         ref={canvasRef}

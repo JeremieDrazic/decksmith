@@ -5,6 +5,11 @@ in full before anything that touches the architecture: a new package, an import 
 boundary, or moving where logic lives. This page is the short version an agent needs before writing
 an import. Where they disagree, the ADR wins and this page is fixed.
 
+These rules are **machine-enforced** (#143 §1): each zone has a `no-restricted-imports` override in
+`.oxlintrc.json`, so a forbidden import fails `pnpm lint`. Adding a workspace package means adding
+its wall — `pnpm walls:prove` plants a forbidden import per wall to prove each refuses, and fails if
+any package has none.
+
 - Prisma models never leave `packages/db` and the server side; every boundary uses DTOs from
   `packages/schema`.
 - Domain logic lives only in `packages/domain`: pure functions, no I/O, no HTTP, no React.

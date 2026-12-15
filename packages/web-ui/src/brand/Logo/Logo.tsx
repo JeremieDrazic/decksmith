@@ -57,7 +57,7 @@ export function Logo({
   className,
   ...props
 }: LogoProps) {
-  const resolvedSize = (size ?? 'md') as 'sm' | 'md' | 'lg';
+  const resolvedSize = size ?? 'md';
   const wordCls = WORD_CLASS[resolvedSize];
 
   return (

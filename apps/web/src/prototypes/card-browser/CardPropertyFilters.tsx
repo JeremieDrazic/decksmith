@@ -80,7 +80,7 @@ export function CardPropertyFilters({
               {t('cardBrowser.criteria.finish')}
             </Text>
             <ToggleGroup
-              value={[criteria.finish || 'all']}
+              value={[criteria.finish === '' ? 'all' : (criteria.finish ?? 'all')]}
               onValueChange={([finish]) =>
                 onChange('finish', finish === 'all' ? '' : (finish ?? ''))
               }

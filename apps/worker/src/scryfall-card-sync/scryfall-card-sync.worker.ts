@@ -62,10 +62,10 @@ export async function startScryfallCardSyncWorker(): Promise<ScryfallCardSyncHan
   );
 
   worker.on('completed', (job) => {
-    console.info(`[scryfall-card-sync] job ${job.id} completed`);
+    console.info(`[scryfall-card-sync] job ${job.id ?? 'unknown'} completed`);
   });
   worker.on('failed', (job, error) => {
-    console.error(`[scryfall-card-sync] job ${job?.id} failed:`, error);
+    console.error(`[scryfall-card-sync] job ${job?.id ?? 'unknown'} failed:`, error);
   });
 
   const close = async (): Promise<void> => {

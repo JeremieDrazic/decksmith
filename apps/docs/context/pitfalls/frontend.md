@@ -683,3 +683,32 @@ Symptom is invisible in a local `vite build` (that bypasses turbo) and in an SSR
 
 Verify the baked value in the client bundle: `import.meta.env` should contain `VITE_API_URL:""`
 (empty → same-origin relative `/api`), not `VITE_API_URL:void 0`.
+
+## Effects — the last tool, not the first (#143 §3)
+
+A React effect is the last rung of a ladder, reached only to synchronise with something outside
+React. The incident that gave us the rule: Codex solved with a `useEffect` something a few lines of
+CSS already did — plausible code, green checks, the wrong tool. Nothing failed; the effect was
+simply the wrong altitude.
+
+Before `useEffect`, walk the ladder (full version in [coding-rules.md](../../agents/coding-rules.md)
+§ Effects) and stop at the first rung that works:
+
+1. **HTML / CSS** — hover, focus, open/close, sticky, media and container queries, `:has()`,
+   transitions. No JS.
+2. **A value derived during render** — compute from props/state (or `useMemo`); never mirror a prop
+   into state and sync it with an effect.
+3. **An event handler** — if it happens _because the user did something_, do it where the cause is.
+4. **An effect, last** — only to sync with the DOM, a cookie, `localStorage`, a subscription or a
+   timer. Prefer `useSyncExternalStore` for a subscription (see `use-media-query`, the
+   counter-example: it reads an external store without an effect).
+
+When an effect is genuine it lives in a **named `use-*` hook** with a colocated test, never inline
+in a component. `pnpm effects:ratchet` enforces both: every effect call sits in a `use-*` file, and
+the total is frozen at a budget that may only move by a deliberate PR (which raises the number and
+explains, in **Learned**, which rungs above did not work).
+
+> Why a script and not a lint rule: `no-restricted-imports` on `useEffect` also flags
+> `import * as React` (the namespace could expose it), which web-ui uses pervasively for
+> `forwardRef`. Matching the call site in `scripts/ratchet-effects.mjs` is precise and also catches
+> `React.useEffect(...)`.

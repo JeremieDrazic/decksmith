@@ -4,10 +4,9 @@ Status — implementation brief for Claude and other agents. The visual directio
 reviewed with Jérémie in Storybook. API integration and production acceptance remain separate work.
 
 This contract audit was written against `b11f419` and rechecked after updating the design branch to
-`0b5ffad`. The intervening production-protection changes do not alter the audited card contracts.
-Recheck the target branch before changing a contract. The current milestone starts with production
-browsing in `/cards`. The design exploration includes future collection, deck and advanced-search
-capabilities.
+`0d4e1c4`. The intervening guardrail changes do not alter the audited card DTOs. Recheck the target
+branch before changing a contract. The current milestone starts with production browsing in
+`/cards`. The design exploration includes future collection, deck and advanced-search capabilities.
 
 ## Start here
 

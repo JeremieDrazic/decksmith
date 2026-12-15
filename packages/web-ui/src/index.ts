@@ -381,6 +381,8 @@ export { useDocumentVisibility } from './hooks/use-document-visibility/use-docum
 export { useKeyboardShortcut } from './hooks/use-keyboard-shortcut';
 export type { KeyboardShortcutOptions } from './hooks/use-keyboard-shortcut';
 export { useLocalStorage } from './hooks/use-local-storage';
+export { usePersistWhenHydrated } from './hooks/use-persist-when-hydrated/use-persist-when-hydrated';
+export { useTokenValue } from './hooks/use-token-value/use-token-value';
 export {
   ThemeProvider,
   useTheme,

@@ -7,7 +7,7 @@ import { ZodError } from 'zod';
 // Colorize and render the live progress line only on a TTY. A headless prod
 // worker (BullMQ, no terminal) then gets plain one-line logs and never emits
 // cursor/clear control codes into its log stream.
-const IS_TTY = process.stdout.isTTY === true;
+const IS_TTY = process.stdout.isTTY;
 const RENDER_THROTTLE_MS = 150;
 
 const numberFmt = new Intl.NumberFormat('en-US');

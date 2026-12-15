@@ -1,15 +1,16 @@
 # Project State
 
-_Updated: 2026-12-15 (#143 §0 "protect production", PR #156). Shifted to **product learning mode**
-(#141, PR #145 → **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR
-delivery (no file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md`
-(by-action, also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap
-around a cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues
-#146–#152). ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR
-**#144 is unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share
-the repo (Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file
-describes the **current** state only; per-session history lives in `decisions-log.md`, the merged
-PRs, and git — see also `retrospectives/`._
+_Updated: 2026-12-15 (#143 §3 "effects", PR for `chore/effects-rules`; §2 "generic guardrail tools"
+merged as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145
+→ **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery (no
+file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
+also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
+cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues #146–#152).
+ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR **#144 is
+unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share the repo
+(Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file describes
+the **current** state only; per-session history lives in `decisions-log.md`, the merged PRs, and git
+— see also `retrospectives/`._
 
 ---
 
@@ -32,12 +33,17 @@ PRs, and git — see also `retrospectives/`._
 
 ## What's Working (today)
 
-**Quality gates** — `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), `pnpm typecheck` (TypeScript
-7): 0 errors. `pnpm test`: 362 passing (30 domain · 76 schema · 56 api · 24 api-client · 21 query ·
-23 utils · 41 web-ui · 50 services · 14 web · 22 scryfall · 5 worker). Storybook tests run as
-**Vitest browser tests** (Playwright/Chromium) — interaction + a11y (`a11y.test: 'error'`) on every
-story, via `@storybook/addon-vitest` (migrated off the deprecated jest `test-runner`, #129; jest is
-gone from the repo).
+**Quality gates** — `pnpm lint` (oxlint, **now `--type-aware`**: tsgolint type-checked rules on),
+`pnpm format:check` (oxfmt), `pnpm typecheck` (TypeScript 7), `pnpm walls:prove` (architecture
+walls, #143 §1), `pnpm knip` (dead files/exports/duplicates, #143 §2), `pnpm dupes` (jscpd
+duplication ratchet ≤ 1.3 %, #143 §2), `pnpm effects:ratchet` (every React effect in a named `use-*`
+hook, total frozen at a budget, #143 §3): 0 errors. Size ratchets (lines/function 222, lines/file
+397, depth 4, params 4) are oxlint rules frozen at today's worst source value, may only go down;
+`react/exhaustive-deps` is on. `pnpm test`: 362 passing (30 domain · 76 schema · 56 api · 24
+api-client · 21 query · 23 utils · 41 web-ui · 50 services · 14 web · 22 scryfall · 5 worker).
+Storybook tests run as **Vitest browser tests** (Playwright/Chromium) — interaction + a11y
+(`a11y.test: 'error'`) on every story, via `@storybook/addon-vitest` (migrated off the deprecated
+jest `test-runner`, #129; jest is gone from the repo).
 
 **Backend** — Fastify API (`pnpm dev:api` → `localhost:3000`): user CRUD + all 7 auth routes
 (register, login, logout, refresh, forgot/reset-password, `GET /me`), **card search — four public
@@ -212,8 +218,35 @@ source-map E2E validation.
   prod (backup taken + restore-tested), PR #156 merged, and the first deploy on the new flow
   succeeded — the `migrate` container ran `migrate deploy`, found the baseline already applied, and
   `api`/`worker` restarted. The `decksmith-migrate` GHCR package published public automatically
-  (public repo), so no visibility flip was needed. Next: **PR 2** = architecture walls in oxlint +
-  ADR-0005 update. In parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+  (public repo), so no visibility flip was needed.
+
+  **PR 2 / §1 "architecture walls" = PR #158 (merged 2026-12-15)**: ADR-0005 rewritten to match the
+  real repo (adds `services`/`utils`/`i18n`/`test-utils`, the `web-ui`/`scryfall` → `domain`
+  exceptions), the dependency graph encoded as `no-restricted-imports` overrides per zone in
+  `.oxlintrc.json` (a forbidden import fails `pnpm lint`), and `scripts/prove-walls.mjs`
+  (`pnpm walls:prove`) proving all 21 walls refuse + every package has one.
+
+  **PR 3 / §2 "generic guardrail tools"** (`chore/generic-tools`, in review): `pnpm lint` now runs
+  `--type-aware` (tsgolint type-checked rules, 46 genuine source findings fixed, two over-strict
+  rules tuned, test/story/route/script relaxations recorded); **Knip** (`pnpm knip`) for dead
+  files/exports/duplicates (dependency check deferred — Knip can't resolve the apps' `.js`/NodeNext
+  imports yet); **jscpd** (`pnpm dupes`) as a duplication ratchet frozen at 1.3 %; **size ratchets**
+  (lines/function 222, lines/file 397, depth 4, params 4) as oxlint rules frozen at today's worst
+  source value. Merged as PR #159.
+
+  **PR 4 / §3 "effects"** (`chore/effects-rules`, in review): the first drift family of #143 — "the
+  wrong tool". A **decision ladder** (`coding-rules.md` § Effects + `pitfalls/frontend.md`):
+  HTML/CSS → derived value → event handler → an effect last, only to sync outside React. Effects
+  must live in a named `use-*` hook, enforced by **`pnpm effects:ratchet`** (a script, not a lint
+  rule: `no-restricted-imports` on `useEffect` also flags the pervasive `import * as React`; the
+  script matches the call site and freezes the total at a budget of 4). The two `AppShell` cookie
+  effects and the design-system CSS-var reader moved into `usePersistWhenHydrated` + `useTokenValue`
+  (generic web-ui hooks, tested) — `apps/web` now has zero inline effects. `react/exhaustive-deps`
+  turned on (code already passed). `type`≠`interface` left `coding-rules.md` (now
+  `consistent-type-definitions`); `x && <El/>` and `var(--…)` stay prose (no oxlint rule). Like the
+  other guardrail scripts, `effects:ratchet` reaches CI via `pnpm verify` in **PR 6**. Next: **PR
+  5** (references/stories). In parallel, Codex builds the `/cards` browse UI (#146) in its own
+  worktree.
 
 ---
 

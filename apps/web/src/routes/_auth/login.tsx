@@ -48,7 +48,7 @@ function LoginPage() {
       </Heading>
       <Separator className="my-4" />
 
-      <form onSubmit={makeSubmitHandler(form.handleSubmit)}>
+      <form onSubmit={makeSubmitHandler(() => form.handleSubmit())}>
         <FieldGroup>
           <form.Field name="email" validators={{ onChange: LoginInputSchema.shape.email }}>
             {(field) => {

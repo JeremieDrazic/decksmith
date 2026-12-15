@@ -19,7 +19,7 @@ import { createHttpError } from '../utils/http-errors/http-errors.js';
  * fastify.get('/:id', { preHandler: [app.authenticate, app.assertOwnership('id')] }, handler)
  */
 export default fp(
-  async (app: FastifyInstance) => {
+  (app: FastifyInstance) => {
     app.decorate('authenticate', async (req: FastifyRequest, _reply: FastifyReply) => {
       const token = req.cookies['access_token'];
 
@@ -47,6 +47,9 @@ export default fp(
 
     app.decorate(
       'assertOwnership',
+      // The decorator contract types the handler as returning Promise<void> (Fastify
+      // preHandler), so it must be async even though it only throws synchronously.
+      // oxlint-disable-next-line typescript/require-await
       (paramName: string) => async (req: FastifyRequest, _reply: FastifyReply) => {
         const resourceId = (req.params as Record<string, string>)[paramName];
         if (req.user.id !== resourceId) {

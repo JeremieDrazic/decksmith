@@ -26,6 +26,97 @@ semantic surface tokens and the linked design guides. No new dependency or API c
 
 ---
 
+## [2026-12-15] — Effects: decision ladder, named hooks, effect ratchet, exhaustive-deps (#143 §3)
+
+**Context:** The first known drift family of #143 — "the wrong tool": a `useEffect` reached for to
+do what a few lines of CSS already did (Codex, the day before). Plausible code, green checks, wrong
+altitude. Fourth PR of #143. Tooling choices, so recorded here, not as an ADR.
+
+**Decisions:**
+
+- **A decision ladder** in `coding-rules.md` § Effects (and `pitfalls/frontend.md`): HTML/CSS →
+  value derived at render → event handler → an effect last, only to synchronise with something
+  outside React. A PR adding an effect says in **Learned** which rungs above did not work.
+- **Effects live in named `use-*` hooks, never inline.** Enforced by a **script**
+  (`pnpm effects:ratchet`), not a lint rule: `no-restricted-imports` on `useEffect` also flags
+  `import * as React` (the namespace could expose it), which web-ui uses pervasively for
+  `forwardRef` — unusable false positives. Matching the call site in `scripts/ratchet-effects.mjs`
+  is precise and also catches `React.useEffect(...)`. Rejected the import-restriction approach for
+  that reason; `no-restricted-syntax` is not implemented in oxlint either.
+- **The script is a ratchet**: the effect total is frozen (`EFFECT_BUDGET = 4`) and may only move by
+  a deliberate PR that edits the number — never grow silently. It also fails any effect outside a
+  `use-*` file. Like `walls:prove`/`knip`/`dupes`, it is a script for now; `pnpm verify` (PR 6)
+  bundles them into CI.
+- **`react/exhaustive-deps` turned on** (`error`) — it was unset and the code already passed, so no
+  churn; it now stays passing.
+- **Refactor to satisfy the invariant**: the two cookie-persist effects in `AppShell` and the
+  CSS-var reader in the design-system docs moved into `usePersistWhenHydrated` and `useTokenValue`
+  (generic web-ui hooks, colocated tests). `apps/web` now has zero inline effects; the four
+  remaining effects all sit in `use-*` hooks. The issue's "11 effects / three in AppShell" predated
+  recent cookie/SSR refactors — the real count was already far lower.
+- **Coding rules → linter**: `type` not `interface` left `coding-rules.md` — it is
+  `@typescript-eslint/consistent-type-definitions`, already `error`. `x && <El/>` and `var(--…)`
+  **stay as prose**: oxlint has no `jsx-no-leaked-render`, and no rule can read a className string.
+
+## [2026-12-15] — Generic guardrail tools: type-aware lint, Knip, jscpd, size ratchets (#143 §2)
+
+**Context:** Walls catch crossed boundaries, but not how code is written. These four tools each
+catch a whole family of drift nobody listed in advance. Third PR of #143. Each is a dev tool, so it
+is recorded here rather than as an ADR.
+
+**Decisions:**
+
+- **Type-aware lint turned on** — `oxlint-tsgolint` was installed but `pnpm lint` never passed
+  `--type-aware`, so ~15 type-checked rules already set to `error` were silent. `pnpm lint` is now
+  `oxlint . --type-aware`. Turning it on surfaced 299 pre-existing findings; the 46 genuine ones in
+  source were fixed, the rest were auto-fixed or came from two over-strict defaults tuned to their
+  standard options: `no-confusing-void-expression` → `ignoreArrowShorthand`, and
+  `restrict-template-expressions` → `allowNumber`/`allowBoolean`. The `unsafe`/`unbound-method`
+  family is relaxed on `*.test.*` and `*.stories.tsx` (noise against test doubles, not product
+  code), `only-throw-error` is off under `apps/web/src/routes/**` (TanStack Router guards throw
+  `redirect()` objects by design), and Node scripts skip the `unsafe`/template rules (they parse
+  untyped JSON).
+- **Dead code: Knip** (decided, minor dev tool). Rejected: `ts-prune` (exports only, unmaintained)
+  and `depcheck` (dependencies only). Scoped to **dead files, exports and duplicates** for now
+  (`pnpm knip`); the **unused-dependency check is deferred** — Knip does not follow the `extends`
+  chain into `@decksmith/config` to learn the apps are `NodeNext`, so it fails to map the `.js`
+  import specifiers back to `.ts` and reports ~60 workspace/npm dependencies as unused. The
+  dependency family is already covered by the architecture walls and (later) the diff check (#143
+  §2). Follow-up: give Knip a resolvable TS config so the dependency check can be turned on.
+- **Duplication: jscpd as a ratchet** (decided, minor dev tool). `.jscpd.json`, tests/stories/
+  generated excluded. Threshold frozen at **1.3 %** (today's rate is 1.25 %); it may only go down.
+  Starting at today's rate instead of 0 avoids an evening of triaging pre-existing clones.
+- **Size ratchets = oxlint native rules** frozen at today's worst **source** value (option A, chosen
+  by Jérémie): `max-lines-per-function` 222, `max-lines` 397, `max-depth` 4, `max-params` 4. Tests
+  and stories are exempt (they are legitimately long), and barrel `index.ts` files are exempt from
+  `max-lines` (they aggregate exports and grow with the public API). The ceiling may only be
+  lowered, never raised — a one-way ratchet, not a fixed budget.
+
+## [2026-12-15] — Architecture walls enforced in the linter (#143 §1)
+
+**Context:** ADR-0005's dependency graph lived only in prose; nothing stopped `apps/web` importing
+Prisma or a package crossing a boundary, and Codex never reads `CLAUDE.md`. The linter, which every
+agent runs whatever wrote the code, is where the rules have to live. Second PR of #143.
+
+**Decisions:**
+
+- **Enforce with `no-restricted-imports` per zone in `.oxlintrc.json`** — one override per workspace
+  zone, denying the `@decksmith/*` packages it may not import, with a message pointing at ADR-0005.
+  Rejected: `@manypkg/cli` (a new dependency for direction checks oxlint already covers) and a
+  bespoke dependency-graph script (reinvents what the linter does).
+- **Match the package-root specifier** (`@decksmith/db`), the way the repo imports. Deep subpaths do
+  not resolve (one `.` export per package) and relative cross-package escapes break the build, so
+  both are caught by typecheck/build rather than needing extra patterns.
+- **Prove each wall + require every package to have one** — `scripts/prove-walls.mjs`
+  (`pnpm walls:prove`) plants a forbidden import per wall and fails if the lint accepts it, and
+  fails if any workspace package has no wall override (so a new package without a decided zone
+  fails). CI wiring lands with `pnpm verify` (#143 §4); the walls themselves already fail the Lint
+  job today.
+- **Two exceptions recorded in ADR-0005**, not silently allowed: `web-ui`/`native-ui` → `domain`
+  (ADR-0016; pure utilities reach the client only through the UI layer) and `scryfall` → `domain`
+  (the original "only schema" was already false — `normalizeCard` has used it since Phase 3.1).
+  `utils` is importable everywhere **except `domain`**, which stays strictly `schema`-only.
+
 ## [2026-12-11] — Protect production: dev/prod DB split, real migrations, migrate image (#143 §0)
 
 **Context:** One Supabase project served dev and prod; schema drift was applied with `db push` (no

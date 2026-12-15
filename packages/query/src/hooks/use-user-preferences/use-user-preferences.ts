@@ -15,7 +15,7 @@ export const userPreferencesKeys = {
   detail: (id: string) => ['user', id, 'preferences'] as const,
 };
 
-type UseUserPreferencesResult = UseQueryResult<UserPreferences, Error> & {
+type UseUserPreferencesResult = UseQueryResult<UserPreferences> & {
   /** Typed error code from the API, or null if the error is not an ApiError. */
   errorCode: ErrorCode | null;
 };
@@ -31,7 +31,7 @@ type UseUserPreferencesResult = UseQueryResult<UserPreferences, Error> & {
 export function useUserPreferences(id: string | undefined): UseUserPreferencesResult {
   const client = useApiClient();
 
-  const query = useQuery<UserPreferences, Error>({
+  const query = useQuery<UserPreferences>({
     queryKey: id ? userPreferencesKeys.detail(id) : ['user', 'preferences'],
     queryFn: () => {
       if (!id) throw new Error('useUserPreferences: id is required');

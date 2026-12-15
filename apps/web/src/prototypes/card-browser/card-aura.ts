@@ -84,5 +84,5 @@ export function cardAura(
   const second = AURA[(colors.at(1) ?? colors.at(0) ?? 'C') as keyof typeof AURA] ?? AURA.C;
   if (strength === 'panel') return `${first[6]} ${second[7]} ${second[8]}`;
   const offset = strength === 'soft' ? 0 : strength === 'line' ? 4 : 2;
-  return `${first[offset]} ${second[offset + 1]} to-transparent`;
+  return `${first[offset] ?? ''} ${second[offset + 1] ?? ''} to-transparent`;
 }

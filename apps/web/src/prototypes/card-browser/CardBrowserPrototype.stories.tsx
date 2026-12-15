@@ -22,8 +22,8 @@ import { CardBrowserPrototype } from './CardBrowserPrototype';
 
 const Content = createContext<ReactNode>(null);
 
-async function unavailable(): Promise<never> {
-  throw new Error('This prototype has no backend.');
+function unavailable(): Promise<never> {
+  return Promise.reject(new Error('This prototype has no backend.'));
 }
 
 // Every method is local, including the account menu's logout action.
@@ -31,11 +31,11 @@ const localClient: ApiClient = {
   auth: {
     register: unavailable,
     login: unavailable,
-    logout: async () => ({ message: 'Local preview' }),
+    logout: () => Promise.resolve({ message: 'Local preview' }),
     refresh: unavailable,
     forgotPassword: unavailable,
     resetPassword: unavailable,
-    me: async () => null,
+    me: () => Promise.resolve(null),
   },
   cards: {
     search: unavailable,
@@ -155,7 +155,7 @@ const meta = {
     (Story, context) => (
       <PrototypeFrame theme={context.globals['theme'] === 'light' ? 'light' : 'dark'} language="fr">
         <Story
-          key={`${context.args.initialView}-${context.args.state}-${context.args.missingImages}`}
+          key={`${String(context.args.initialView)}-${String(context.args.state)}-${String(context.args.missingImages)}`}
         />
       </PrototypeFrame>
     ),
@@ -539,7 +539,7 @@ export const PointerRepulsion: Story = {
     const surface = canvasElement.querySelector<HTMLCanvasElement>('canvas[data-shader-state]');
     if (surface?.dataset['shaderState'] !== 'ready') return;
     await waitFor(() => expect(surface).toHaveAttribute('data-shader-active', 'true'));
-    const bounds = surface.getBoundingClientRect();
+    const bounds: DOMRect = surface.getBoundingClientRect();
     await userEvent.pointer({
       target: trigger,
       coords: {
@@ -689,7 +689,7 @@ export const ManaComparison: Story = {
       await userEvent.click(dialog.getByRole('combobox', { name: 'Comparaison de mana' }));
       const option = await within(document.body).findByRole('option', { name: 'Au moins' });
       await waitFor(() => {
-        const { x, y, width, height } = option.getBoundingClientRect();
+        const { x, y, width, height }: DOMRect = option.getBoundingClientRect();
         expect(option.contains(document.elementFromPoint(x + width / 2, y + height / 2))).toBe(
           true
         );
@@ -741,8 +741,8 @@ export const MobileFilterSheet: Story = {
     const button = within(sheet).getByRole('button', { name: 'Rouge' });
     const pip = button.querySelector('[aria-hidden]');
     if (!pip) throw new globalThis.Error('Missing mana pip');
-    const target = button.getBoundingClientRect(),
-      glyph = pip.getBoundingClientRect();
+    const target: DOMRect = button.getBoundingClientRect();
+    const glyph: DOMRect = pip.getBoundingClientRect();
     await expect(Math.abs(target.x + target.width / 2 - glyph.x - glyph.width / 2)).toBeLessThan(
       0.1
     );
@@ -1122,8 +1122,8 @@ export const MobileCardTitle: Story = {
     const mana = heading.parentElement?.querySelector('[role=img]');
     await expect(mana).toBeVisible();
     if (mana) {
-      const titleBox = heading.getBoundingClientRect();
-      const manaBox = mana.getBoundingClientRect();
+      const titleBox: DOMRect = heading.getBoundingClientRect();
+      const manaBox: DOMRect = mana.getBoundingClientRect();
       await expect(manaBox.left).toBeGreaterThanOrEqual(titleBox.right);
       await expect(
         Math.abs((titleBox.top + titleBox.bottom) / 2 - (manaBox.top + manaBox.bottom) / 2)

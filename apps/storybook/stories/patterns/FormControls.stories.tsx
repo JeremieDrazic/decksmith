@@ -186,9 +186,9 @@ export const Invalid: Story = {
       field.focus();
       const box = name === 'Select' ? field : field.parentElement;
       if (!box) throw new Error('Missing composite field');
-      await waitFor(() => {
-        expect(getComputedStyle(box).borderColor).toBe(errorBorder);
-        expect(getComputedStyle(box).getPropertyValue('--tw-ring-color')).toBe(errorRing);
+      await waitFor(async () => {
+        await expect(getComputedStyle(box).borderColor).toBe(errorBorder);
+        await expect(getComputedStyle(box).getPropertyValue('--tw-ring-color')).toBe(errorRing);
       });
     }
   },

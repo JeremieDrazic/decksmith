@@ -51,7 +51,7 @@ describe('GET /api/v1/users/:id', () => {
   });
 
   it('returns 200 with the user profile', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser() as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser());
     const res = await asUser(getApp(), 'GET', `/api/v1/users/${USER_ID}`);
     expect(res.statusCode).toBe(200);
     expect(res.json<{ id: string; email: string }>()).toMatchObject({
@@ -90,10 +90,8 @@ describe('PATCH /api/v1/users/:id', () => {
   });
 
   it('returns 200 with the updated profile', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser() as never);
-    vi.mocked(prisma.user.update).mockResolvedValue(
-      buildPrismaUser({ username: 'newname' }) as never
-    );
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser());
+    vi.mocked(prisma.user.update).mockResolvedValue(buildPrismaUser({ username: 'newname' }));
 
     const res = await asUser(getApp(), 'PATCH', `/api/v1/users/${USER_ID}`, {
       username: 'newname',
@@ -107,7 +105,7 @@ describe('PATCH /api/v1/users/:id', () => {
   });
 
   it('returns 409 USERNAME_TAKEN when the username is already taken', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser() as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser());
     vi.mocked(prisma.user.update).mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
         code: 'P2002',
@@ -141,7 +139,7 @@ describe('GET /api/v1/users/:id/preferences', () => {
 
   it('returns 200 with preferences', async () => {
     vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(
-      buildPrismaPreferences({ userId: USER_ID }) as never
+      buildPrismaPreferences({ userId: USER_ID })
     );
     const res = await asUser(getApp(), 'GET', `/api/v1/users/${USER_ID}/preferences`);
     expect(res.statusCode).toBe(200);
@@ -170,10 +168,10 @@ describe('PATCH /api/v1/users/:id/preferences', () => {
 
   it('returns 200 with the updated preferences', async () => {
     vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(
-      buildPrismaPreferences({ userId: USER_ID }) as never
+      buildPrismaPreferences({ userId: USER_ID })
     );
     vi.mocked(prisma.userPreferences.update).mockResolvedValue(
-      buildPrismaPreferences({ userId: USER_ID, language: 'fr' }) as never
+      buildPrismaPreferences({ userId: USER_ID, language: 'fr' })
     );
 
     const res = await asUser(getApp(), 'PATCH', `/api/v1/users/${USER_ID}/preferences`, {

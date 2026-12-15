@@ -64,7 +64,7 @@ export function SearchableSelect({
           <Combobox.Input
             id={id}
             aria-label={label}
-            aria-invalid={invalid || undefined}
+            aria-invalid={invalid ? true : undefined}
             aria-describedby={describedBy}
             placeholder={selected?.label}
             onFocus={(event) => event.currentTarget.select()}

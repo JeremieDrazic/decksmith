@@ -124,14 +124,14 @@ export const Loading: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const indicators = [
         ...canvasElement.querySelectorAll('[data-slot="button-loading-indicator"]'),
       ];
-      expect(indicators).toHaveLength(6);
-      expect(indicators.every((indicator) => Number(getComputedStyle(indicator).opacity) > 0)).toBe(
-        true
-      );
+      await expect(indicators).toHaveLength(6);
+      await expect(
+        indicators.every((indicator) => Number(getComputedStyle(indicator).opacity) > 0)
+      ).toBe(true);
     });
     for (const spinner of canvasElement.querySelectorAll('[data-slot="spinner"]')) {
       await expect(spinner.getBoundingClientRect().width).toBe(16);

@@ -295,7 +295,7 @@ export function CardResults({
     setMist(null);
   }
   function blurMist(event: FocusEvent<HTMLLIElement>) {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMist(null);
+    if (!event.currentTarget.contains(event.relatedTarget)) setMist(null);
   }
   const price = (card: PrototypeCard) =>
     card.price === null

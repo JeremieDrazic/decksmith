@@ -29,9 +29,7 @@ import '../styles/globals.css';
 const $getServerLanguage = createServerFn({ method: 'GET' }).handler(async () => {
   const { getCookie } = await import('@tanstack/react-start/server');
   const stored = getCookie(LANGUAGE_COOKIE);
-  return (SUPPORTED_LANGUAGES as readonly string[]).includes(stored ?? '')
-    ? (stored as string)
-    : 'en';
+  return stored && (SUPPORTED_LANGUAGES as readonly string[]).includes(stored) ? stored : 'en';
 });
 
 function getClientLanguage(): string {

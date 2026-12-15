@@ -14,7 +14,7 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   // Required transitively by @decksmith/db (its Supabase client throws at import
   // if absent). Validated here so a missing value fails fast with a clear message.
-  SUPABASE_URL: z.string().url(),
+  SUPABASE_URL: z.url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   // BullMQ's Redis connection. Defaults to the local dev container (docker-compose).
   REDIS_URL: z.string().default('redis://localhost:6379'),
@@ -24,7 +24,7 @@ const parsed = EnvSchema.safeParse(process.env);
 
 if (!parsed.success) {
   throw new Error(
-    `Invalid environment variables:\n${JSON.stringify(parsed.error.flatten().fieldErrors, null, 2)}`
+    `Invalid environment variables:\n${JSON.stringify(z.treeifyError(parsed.error), null, 2)}`
   );
 }
 
