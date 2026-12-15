@@ -1,0 +1,41 @@
+# Reference examples
+
+Agents imitate the code around them. One exemplary file per kind of thing prevents more drift than
+any list of rules (#143 §2). **Before you write a new file of a kind listed below, read its
+reference first** — match its shape, not a random neighbour's.
+
+When a reference stops being the best example, replace it here in the same PR that improves on it. A
+reference is a claim ("this is how we do it"), so it is kept honest, not frozen.
+
+## Code references
+
+| Kind                                      | Reference                                                                                                                                                               | What makes it the model                                                                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain function                           | [`packages/domain/src/get-color-identity-name/`](../../../packages/domain/src/get-color-identity-name/) (+ test)                                                        | Pure, a table instead of a chain of conditions, JSDoc that earns its place.                                                                          |
+| Service                                   | `getCardWithPrints` in [`packages/services/src/card/card-service/`](../../../packages/services/src/card/card-service/)                                                  | Plain value out, typed error, `@throws` documented. The _function_, not the file — the file is four services and a size-ratchet candidate.           |
+| API route                                 | [`apps/api/src/modules/card/card-routes.ts`](../../../apps/api/src/modules/card/card-routes.ts) + [`card-mapper.ts`](../../../apps/api/src/modules/card/card-mapper.ts) | Pure HTTP glue: Zod validation, one service call, a mapping to the DTO. No business logic.                                                           |
+| api-client module                         | [`packages/api-client/src/modules/cards/cards.ts`](../../../packages/api-client/src/modules/cards/cards.ts) (+ test)                                                    | Short, typed, documented.                                                                                                                            |
+| Query hook                                | [`packages/query/src/hooks/use-card-search/`](../../../packages/query/src/hooks/use-card-search/) (+ test)                                                              | Explicit cache-key factory, typed error code.                                                                                                        |
+| Hook syncing with something outside React | [`packages/web-ui/src/hooks/use-media-query/`](../../../packages/web-ui/src/hooks/use-media-query/) (+ test)                                                            | `useSyncExternalStore`, **not** `useEffect` — the counter-example to the effects incident (#143 §3, [coding-rules.md](./coding-rules.md) § Effects). |
+| Screen                                    | _None yet._ `/cards`, once reviewed and accepted, becomes it.                                                                                                           | Auth pages are special cases. (`AppShell` is the frame, not a screen.)                                                                               |
+
+## Component references
+
+A component reference is only a model if its **stories** are: `Playground` first, one story per
+state, and a `play` function for every interaction — pointer **and** keyboard — asserting the
+accessible result. The full standard lives in [testing.md](./testing.md) § The story standard.
+
+These eight are the kinds every component falls into. They are being brought to the standard as part
+of #143 §5 (their `play` functions land in follow-up PRs, split by kind); until a row is checked it
+is the chosen reference but not yet the finished model.
+
+| Kind                        | Reference                                                                                           | Story focus                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Display, with a variant API | [`Tag`](../../../packages/web-ui/src/ui/Tag/Tag.stories.tsx)                                        | Dismiss by click and by keyboard calls `onDismiss`; the dismiss button has its label.       |
+| Action                      | [`Button`](../../../packages/web-ui/src/ui/Button/Button.stories.tsx)                               | Click and `Enter`/`Space` call the handler; disabled and loading do not.                    |
+| Selection / toggle          | [`Switch`](../../../packages/web-ui/src/ui/Switch/Switch.stories.tsx)                               | Click and `Space` toggle; `aria-checked` follows; disabled does not.                        |
+| Form field                  | [`NumberField`](../../../packages/web-ui/src/ui/NumberField/NumberField.stories.tsx) (with `Field`) | Label associated; keyboard steps the value; bounds respected; error via `aria-describedby`. |
+| Overlay                     | [`Dialog`](../../../packages/web-ui/src/ui/Dialog/Dialog.stories.tsx)                               | Focus moves in, `Escape` closes, focus returns to the trigger, background inert.            |
+| Responsive composite        | [`ResponsiveMenu`](../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories.tsx)       | Keyboard navigation, `Escape`, focus return; the bottom sheet at phone width.               |
+| MTG domain component        | [`ColorIdentity`](../../../packages/web-ui/src/mtg/ColorIdentity/ColorIdentity.stories.tsx)         | Accessible name of the identity (not colours alone); every identity size.                   |
+| App component (`apps/web`)  | [`ThemeControl`](../../../apps/web/src/components/ThemeControl.stories.tsx)                         | Choosing a theme updates the `.dark` class and the control's state.                         |

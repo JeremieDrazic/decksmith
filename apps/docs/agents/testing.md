@@ -4,7 +4,28 @@
   in every layer: `domain`, `utils`, `services`, `web-ui`, `api-client`, `apps/api`.
 - Minimum: the ordinary case and two that are not (absent input, invalid value, a likely misuse).
 - Every component gets a story. `Playground` is the first export of every `*.stories.tsx`. Stories
-  run interaction and accessibility checks in CI.
+  run interaction and accessibility checks in CI (Vitest browser mode, Playwright/Chromium).
 
 > Why: in session 17, `parseThemeFromCookieString` had no test. Its misuse in `$getServerTheme` went
 > undetected until end-to-end testing in the browser.
+
+## The story standard
+
+A component story file is a model only if it proves the component works, not just that it renders.
+The reference components in [references.md](./references.md) meet this standard; imitate them.
+
+- **`Playground` first**, then **one story per state** the component can be in: default, every
+  variant that changes behaviour, and whichever of disabled / loading / empty / error / long-content
+  the component has. A state with no story is a state nobody tested.
+- **A `play` function for every interaction**, asserting three things:
+  1. **Pointer _and_ keyboard** both drive it — click and the matching key (`Enter`/`Space`, arrows
+     for a field, `Escape` to dismiss).
+  2. **The callback fires** when it should, and **does not** when it should not (disabled, loading).
+  3. **The accessible result** is correct: the `aria-*` state (`aria-checked`, `aria-expanded`,
+     `aria-describedby`…), the role, and the accessible name — not just a visual class.
+- **Anything that opens** (overlay, menu, sheet): focus moves in, `Escape` closes, focus returns to
+  the trigger, and the background is inert.
+- **Anything responsive**: a story at phone width as well as desktop.
+
+Writing the `play` functions is not paperwork — if one reveals a bug or a missing state, fix it in
+the same PR. That is the point of the standard, not a side effect.
