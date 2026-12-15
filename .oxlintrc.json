@@ -444,6 +444,668 @@
         "no-empty-function": "off",
         "react/no-array-index-key": "off"
       }
+    },
+
+    {
+      "files": ["apps/web/**/*.ts", "apps/web/**/*.tsx", "apps/web/**/*.mts", "apps/web/**/*.cts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/db",
+                  "@decksmith/domain",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/native-ui",
+                  "@decksmith/services"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/web talks to apps/api over HTTP and reaches domain only through web-ui. It cannot import db, domain, scryfall, pdf, native-ui or services."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/mobile/**/*.ts",
+        "apps/mobile/**/*.tsx",
+        "apps/mobile/**/*.mts",
+        "apps/mobile/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/db",
+                  "@decksmith/domain",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/web-ui",
+                  "@decksmith/services"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/mobile talks to apps/api over HTTP and reaches domain only through native-ui. It cannot import db, domain, scryfall, pdf, web-ui or services."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/**/*.ts", "apps/api/**/*.tsx", "apps/api/**/*.mts", "apps/api/**/*.cts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/query",
+                  "@decksmith/api-client",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/tokens",
+                  "@decksmith/i18n",
+                  "@decksmith/pdf"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/api is backend only. It cannot import client/UI packages (query, api-client, web-ui, native-ui, tokens, i18n) or pdf (worker-only)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/worker/**/*.ts",
+        "apps/worker/**/*.tsx",
+        "apps/worker/**/*.mts",
+        "apps/worker/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/query",
+                  "@decksmith/api-client",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/tokens",
+                  "@decksmith/i18n"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/worker is backend only. It cannot import client/UI packages (query, api-client, web-ui, native-ui, tokens, i18n)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/docs/**/*.ts",
+        "apps/docs/**/*.tsx",
+        "apps/docs/**/*.mts",
+        "apps/docs/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/docs is the VitePress site. It imports no application packages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/storybook/**/*.ts",
+        "apps/storybook/**/*.tsx",
+        "apps/storybook/**/*.mts",
+        "apps/storybook/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/native-ui",
+                  "@decksmith/services"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/storybook hosts web-ui stories. It cannot import backend/server packages (db, scryfall, pdf, services) or native-ui."
+              }
+            ]
+          }
+        ]
+      }
+    },
+
+    {
+      "files": [
+        "packages/domain/**/*.ts",
+        "packages/domain/**/*.tsx",
+        "packages/domain/**/*.mts",
+        "packages/domain/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/domain is pure and depends only on schema. No I/O, no React, not even utils."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/db/**/*.ts",
+        "packages/db/**/*.tsx",
+        "packages/db/**/*.mts",
+        "packages/db/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/db depends only on schema. Prisma models never leave this package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/scryfall/**/*.ts",
+        "packages/scryfall/**/*.tsx",
+        "packages/scryfall/**/*.mts",
+        "packages/scryfall/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/db",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/scryfall depends only on schema, domain and utils. It has no database or service access."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/services/**/*.ts",
+        "packages/services/**/*.tsx",
+        "packages/services/**/*.mts",
+        "packages/services/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/services orchestrates server-side (schema, db, domain, scryfall, utils). It cannot import client/UI packages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/api-client/**/*.ts",
+        "packages/api-client/**/*.tsx",
+        "packages/api-client/**/*.mts",
+        "packages/api-client/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/api-client is a typed HTTP client (schema, utils). It cannot import query, domain, db, services or UI packages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/query/**/*.ts",
+        "packages/query/**/*.tsx",
+        "packages/query/**/*.mts",
+        "packages/query/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/query wraps api-client (schema, utils). It cannot import domain, db, services or UI packages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/web-ui/**/*.ts",
+        "packages/web-ui/**/*.tsx",
+        "packages/web-ui/**/*.mts",
+        "packages/web-ui/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/web-ui depends on tokens, utils, domain and schema. It is presentational: no data fetching (api-client, query), no server packages, no i18n (labels come via props)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/native-ui/**/*.ts",
+        "packages/native-ui/**/*.tsx",
+        "packages/native-ui/**/*.mts",
+        "packages/native-ui/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/services",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/native-ui depends on tokens, utils, domain and schema. Same presentational rules as web-ui."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/utils/**/*.ts",
+        "packages/utils/**/*.tsx",
+        "packages/utils/**/*.mts",
+        "packages/utils/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/utils is a low-level leaf. It depends only on schema."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/i18n/**/*.ts",
+        "packages/i18n/**/*.tsx",
+        "packages/i18n/**/*.mts",
+        "packages/i18n/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/utils",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/i18n depends only on schema."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/pdf/**/*.ts",
+        "packages/pdf/**/*.tsx",
+        "packages/pdf/**/*.mts",
+        "packages/pdf/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/i18n",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/pdf depends on schema, domain and utils. Used only by apps/worker."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/tokens/**/*.ts",
+        "packages/tokens/**/*.tsx",
+        "packages/tokens/**/*.mts",
+        "packages/tokens/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/schema",
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/tokens is a zero-dependency contract. It imports no other @decksmith package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/schema/**/*.ts",
+        "packages/schema/**/*.tsx",
+        "packages/schema/**/*.mts",
+        "packages/schema/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/tokens",
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/schema is a zero-dependency contract. Both frontend and backend depend on it, so it depends on neither."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/test-utils/**/*.ts",
+        "packages/test-utils/**/*.tsx",
+        "packages/test-utils/**/*.mts",
+        "packages/test-utils/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/tokens"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/test-utils depends only on schema."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/config/**/*.ts",
+        "packages/config/**/*.tsx",
+        "packages/config/**/*.mts",
+        "packages/config/**/*.cts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/schema",
+                  "@decksmith/tokens",
+                  "@decksmith/utils",
+                  "@decksmith/i18n",
+                  "@decksmith/domain",
+                  "@decksmith/db",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/api-client",
+                  "@decksmith/query",
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/services",
+                  "@decksmith/test-utils"
+                ],
+                "message": "Architecture wall (ADR-0005): packages/config is shared tooling config only. It imports no @decksmith package."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

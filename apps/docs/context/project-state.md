@@ -198,8 +198,15 @@ source-map E2E validation.
   prod (backup taken + restore-tested), PR #156 merged, and the first deploy on the new flow
   succeeded — the `migrate` container ran `migrate deploy`, found the baseline already applied, and
   `api`/`worker` restarted. The `decksmith-migrate` GHCR package published public automatically
-  (public repo), so no visibility flip was needed. Next: **PR 2** = architecture walls in oxlint +
-  ADR-0005 update. In parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+  (public repo), so no visibility flip was needed.
+
+  **PR 2 / §1 "architecture walls"** (`chore/architecture-walls`, in review): ADR-0005 rewritten to
+  match the real repo (adds `services`/`utils`/`i18n`/`test-utils`, the `web-ui`/`scryfall` →
+  `domain` exceptions), the dependency graph encoded as `no-restricted-imports` overrides per zone
+  in `.oxlintrc.json` (a forbidden import fails `pnpm lint`), and `scripts/prove-walls.mjs`
+  (`pnpm walls:prove`) proving all 21 walls refuse + every package has one. Next: **PR 3** =
+  type-aware lint, Knip, jscpd, size ratchets. In parallel, Codex builds the `/cards` browse UI
+  (#146) in its own worktree.
 
 ---
 
