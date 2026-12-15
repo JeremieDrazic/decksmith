@@ -188,6 +188,27 @@ Search and pagination must operate across the full dataset on the service. Filte
 fetched page locally changes totals and yields incorrect results. Extend the DTO, mapper and service
 together where required.
 
+## Prototype composition map
+
+The reviewed JSX is separated into focused app compositions. Their Storybook screens and interaction
+tests remain the acceptance reference.
+
+| Responsibility                           | Local source                                                                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Search, recent searches and active chips | BrowserSearchField, BrowserSearchHistory, BrowserHistoryInput, BrowserHistoryPanel, BrowserActiveFilters                                |
+| Filter sheet and field groups            | BrowserFilterPanel, BrowserFilterControls, BrowserManaFilter, BrowserAdvancedFilters, CardPropertyFilters, KeywordFilterField           |
+| Sort, representation and pagination      | BrowserSortControl, BrowserSortDirection, BrowserResultsToolbar, BrowserPagination                                                      |
+| Result rendering                         | MobileCardResults, GalleryCardResults, ListCardResults, TableCardResults                                                                |
+| Shared card context                      | CardOptions, CardImage, EditionCode, DeckUsage, CardCopyBadges                                                                          |
+| Detail rendering                         | CardDetailIllustration, CardDetailIdentity, CardDetailInformation, CardDetailDecks, CardLegalities, CardDetailRulings, CardEditionsView |
+| Local prototype state                    | use-browser-controller, use-card-results-model, use-folio-model                                                                         |
+| External browser lifecycles              | use-card-navigation, use-mist-renderer, use-mist-target                                                                                 |
+
+All files are under `apps/web/src/prototypes/card-browser/`. The local controllers coordinate
+fixtures and preview-only state. Production adapters must use route/query contracts instead of
+treating these controllers as remote-data infrastructure. The hook test harness is test-only. It
+uses React's native APIs and adds no dependency.
+
 ## Reuse and migration
 
 Reuse the public controls in web-ui, including SearchableSelect, NumberField, InputGroup, Tag,

@@ -21,6 +21,14 @@ production filtering, ownership or pricing semantics. The handoff lists those co
 deferred designs and unresolved integration choices, rather than treating mock behavior as API
 truth.
 
+**Guardrail alignment:** After #159/#161 landed during PR preparation, the reviewed markup was split
+into focused compositions and typed local controllers. All source-size ceilings remain unchanged.
+Four prototype effects are retained in named, tested hooks, raising the explicit effect budget from
+4 to 8. Transition teardown needs unmount cleanup; folio focus needs the committed DOM; the optional
+WebGL experiment owns GPU resources/subscriptions and reads computed mana colors. CSS,
+render-derived values and click handlers cannot provide those external lifecycle guarantees. The
+local controller/state hooks add no effects and remain preview infrastructure.
+
 **Impact:** Storybook prototypes and pattern documentation, shared web-ui controls, shell density,
 semantic surface tokens and the linked design guides. No new dependency or API change.
 

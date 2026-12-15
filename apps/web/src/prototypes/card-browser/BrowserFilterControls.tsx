@@ -1,13 +1,6 @@
-import { useId } from 'react';
-import { Check, SlidersHorizontal } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
 import {
-  NumberField,
-  NumberFieldGroup,
-  NumberFieldInput,
-  NumberFieldDecrement,
-  NumberFieldIncrement,
   useMediaQuery,
   BREAKPOINTS,
   ManaSymbol,
@@ -20,35 +13,12 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   RarityBadge,
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsiblePanel,
-  SearchableSelect,
-  Field,
-  FieldLabel,
   FieldDescription,
 } from '@decksmith/web-ui';
 import { ColorSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
-import { KeywordFilterField } from './KeywordFilterField';
-import { CardPropertyFilters } from './CardPropertyFilters';
-import { EditionIcon } from './EditionIcon';
-import { prototypeCards } from './prototype-cards';
-import type { AdvancedCriteria, BrowserFilters } from './card-browser.types';
-
-const editions = [
-  ...new Map(
-    prototypeCards.map((card) => [card.setCode, card.setName ?? card.setCode.toUpperCase()])
-  ),
-].sort((left, right) => left[1].localeCompare(right[1]));
-const formats = {
-  commander: 'Commander',
-  standard: 'Standard',
-  pioneer: 'Pioneer',
-  modern: 'Modern',
-  legacy: 'Legacy',
-  vintage: 'Vintage',
-} as const;
-
+import type { BrowserFilters } from './card-browser.types';
+import { BrowserAdvancedFilters } from './BrowserAdvancedFilters';
+import { BrowserManaFilter } from './BrowserManaFilter';
 /** Desktop quick controls and the complete mobile sheet share the same local filter state. */
 export function BrowserFilterControls({
   filters,
@@ -65,18 +35,8 @@ export function BrowserFilterControls({
   rarityOnly?: boolean;
   priceRangeInvalid?: boolean;
 }) {
-  const { t, i18n } = useTranslation('common');
-  const fieldId = useId();
-  const criteria = filters.criteria ?? {};
-  function changeCriterion(key: keyof AdvancedCriteria, value: string) {
-    onChange({ ...filters, criteria: { ...criteria, [key]: value } });
-  }
+  const { t } = useTranslation('common');
   const wide = useMediaQuery(BREAKPOINTS.md);
-  function changeOperator(values: string[]) {
-    const manaOperator = values.at(0);
-    if (manaOperator === 'eq' || manaOperator === 'gte' || manaOperator === 'lte')
-      onChange({ ...filters, manaOperator });
-  }
   return (
     <div
       className={
@@ -131,85 +91,7 @@ export function BrowserFilterControls({
           ) : null}
         </div>
       )}
-      {advanced ? (
-        <div>
-          <Text as="p" size="sm" weight="medium" className="mb-2">
-            {t('cardBrowser.manaValue')}
-          </Text>
-          <div className="flex flex-wrap items-center gap-2">
-            {wide ? (
-              <Select
-                value={filters.manaOperator}
-                onValueChange={(value) => {
-                  if (value) changeOperator([value]);
-                }}
-              >
-                <SelectTrigger
-                  aria-label={t('cardBrowser.manaOperator')}
-                  controlSize={wide ? 'sm' : 'lg'}
-                  className="w-36"
-                >
-                  <SelectValue>
-                    {t(`cardBrowser.manaOperators.${filters.manaOperator}`)}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent className="bg-surface">
-                  {(['eq', 'gte', 'lte'] as const).map((value) => (
-                    <SelectItem key={value} value={value}>
-                      {t(`cardBrowser.manaOperators.${value}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <ToggleGroup
-                multiple={false}
-                value={[filters.manaOperator]}
-                onValueChange={changeOperator}
-                aria-label={t('cardBrowser.manaOperator')}
-                spacing={0}
-                variant="secondary"
-                size="lg"
-                className="w-full"
-              >
-                {(['eq', 'gte', 'lte'] as const).map((value) => (
-                  <ToggleGroupItem
-                    key={value}
-                    value={value}
-                    className="min-w-0 flex-1 border-border-interactive px-2 aria-pressed:font-bold"
-                  >
-                    <Text size="xs">{t(`cardBrowser.manaOperators.${value}`)}</Text>
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-            <NumberField
-              className="w-full md:w-auto"
-              min={0}
-              step={1}
-              value={filters.manaValue === '' ? null : Number(filters.manaValue)}
-              onValueChange={(value) =>
-                onChange({ ...filters, manaValue: value === null ? '' : String(value) })
-              }
-            >
-              <NumberFieldGroup size={wide ? 'sm' : 'lg'} className="w-full">
-                <NumberFieldDecrement
-                  className="min-w-11 justify-center md:min-w-0"
-                  aria-label={t('cardBrowser.decreaseMana')}
-                />
-                <NumberFieldInput
-                  aria-label={t('cardBrowser.manaValue')}
-                  className="flex-1 md:w-11 md:flex-none"
-                />
-                <NumberFieldIncrement
-                  className="min-w-11 justify-center md:min-w-0"
-                  aria-label={t('cardBrowser.increaseMana')}
-                />
-              </NumberFieldGroup>
-            </NumberField>
-          </div>
-        </div>
-      ) : null}
+      {advanced ? <BrowserManaFilter filters={filters} onChange={onChange} /> : null}
       {colorsOnly ? null : (
         <div className={advanced ? '' : 'w-40'}>
           {!wide && advanced ? (
@@ -294,106 +176,11 @@ export function BrowserFilterControls({
         </div>
       )}
       {advanced ? (
-        <Collapsible className="pt-1">
-          <CollapsibleTrigger className="min-h-11 cursor-pointer justify-between bg-surface px-3 font-semibold md:min-h-9">
-            <span className="inline-flex items-center gap-2">
-              <SlidersHorizontal aria-hidden="true" className="size-4 text-accent-text" />
-              {t('cardBrowser.moreCriteria')}
-            </span>
-          </CollapsibleTrigger>
-          <CollapsiblePanel className="grid gap-5 px-1 pt-3 pb-2">
-            <CardPropertyFilters criteria={criteria} onChange={changeCriterion} />
-            {(['edition', 'format'] as const).map((key) => {
-              const options = key === 'edition' ? editions : Object.entries(formats);
-              const emptyLabel = t(
-                key === 'edition' ? 'cardBrowser.anyEdition' : 'cardBrowser.anyFormat'
-              );
-              const id = `${fieldId}-${key}`;
-              return (
-                <Field key={key} className="gap-1.5">
-                  <FieldLabel variant="body" htmlFor={id}>
-                    {t(`cardBrowser.criteria.${key}`)}
-                  </FieldLabel>
-                  <SearchableSelect
-                    controlSize={wide ? 'sm' : 'lg'}
-                    id={id}
-                    label={t(`cardBrowser.criteria.${key}`)}
-                    emptyMessage={t('cardBrowser.noMatchingOption')}
-                    value={criteria[key] ?? ''}
-                    options={[
-                      { value: '', label: emptyLabel },
-                      ...options.map(([value, name]) => ({
-                        value,
-                        label: name,
-                        icon: key === 'edition' ? <EditionIcon code={value} /> : undefined,
-                      })),
-                    ]}
-                    onChange={(value) => changeCriterion(key, value)}
-                  />
-                </Field>
-              );
-            })}
-            {(['cardType', 'oracle'] as const).map((key) => (
-              <KeywordFilterField
-                key={key}
-                kind={key}
-                value={criteria[key] ?? ''}
-                onChange={(value) => changeCriterion(key, value)}
-              />
-            ))}
-            <div className="grid grid-cols-2 gap-3">
-              {(['minimumPrice', 'maximumPrice'] as const).map((key) => {
-                const id = `${fieldId}-${key}`;
-                const value = criteria[key];
-                return (
-                  <Field key={key} className="min-w-0 gap-1.5" invalid={priceRangeInvalid}>
-                    <FieldLabel variant="body" htmlFor={id}>
-                      {t(`cardBrowser.criteria.${key}`)}
-                    </FieldLabel>
-                    <NumberField
-                      id={id}
-                      locale={i18n.resolvedLanguage}
-                      min={0}
-                      step={0.01}
-                      format={{ maximumFractionDigits: 2 }}
-                      value={value ? Number(value) : null}
-                      onValueChange={(next) =>
-                        changeCriterion(key, next === null ? '' : String(next))
-                      }
-                    >
-                      <NumberFieldGroup size={wide ? 'sm' : 'lg'} className="w-full">
-                        <NumberFieldDecrement
-                          aria-label={t('cardBrowser.lowerPrice', {
-                            label: t(`cardBrowser.criteria.${key}`),
-                          })}
-                        />
-                        <NumberFieldInput
-                          inputMode="decimal"
-                          aria-invalid={priceRangeInvalid || undefined}
-                          aria-describedby={
-                            priceRangeInvalid ? `${fieldId}-price-error` : undefined
-                          }
-                          className="min-w-0 flex-1 px-1"
-                        />
-                        <NumberFieldIncrement
-                          aria-label={t('cardBrowser.raisePrice', {
-                            label: t(`cardBrowser.criteria.${key}`),
-                          })}
-                        />
-                      </NumberFieldGroup>
-                    </NumberField>
-                  </Field>
-                );
-              })}
-            </div>
-            {priceRangeInvalid ? (
-              <p id={`${fieldId}-price-error`} role="alert" className="text-sm text-error-text">
-                {t('cardBrowser.invalidPriceRange')}
-              </p>
-            ) : null}
-            <CardPropertyFilters section="stats" criteria={criteria} onChange={changeCriterion} />
-          </CollapsiblePanel>
-        </Collapsible>
+        <BrowserAdvancedFilters
+          filters={filters}
+          onChange={onChange}
+          priceRangeInvalid={priceRangeInvalid}
+        />
       ) : null}
     </div>
   );

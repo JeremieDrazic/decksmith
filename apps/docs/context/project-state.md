@@ -135,7 +135,7 @@ rendering to existing contracts and explicitly lists missing data and decisions.
 local fixtures and does not complete the production browse milestone. Shared controls, shell density
 and surface tokens also apply to existing app consumers.
 
-The design worktree has passed 415 Storybook interaction/accessibility tests, 44 web tests and 71
+The design worktree has passed 415 Storybook interaction/accessibility tests, 68 web tests and 78
 web-ui tests, plus targeted typechecks and visual checks. Production acceptance still requires
 route/query integration, full-dataset filtering and user-scoped inventory/deck data.
 
