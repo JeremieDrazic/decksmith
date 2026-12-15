@@ -1,32 +1,32 @@
 # Project State
 
-_Updated: 2026-12-11 (**process-pivot session**). Shifted to **product learning mode** (#141, PR
-#145 → **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery
-(no file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
-also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
-cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues #146–#152).
-ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR **#144 is
-unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share the repo
-(Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file describes
-the **current** state only; per-session history lives in `decisions-log.md`, the merged PRs, and git
-— see also `retrospectives/`._
+_Updated: 2026-12-15 (#143 §0 "protect production", PR #156). Shifted to **product learning mode**
+(#141, PR #145 → **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR
+delivery (no file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md`
+(by-action, also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap
+around a cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues
+#146–#152). ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR
+**#144 is unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share
+the repo (Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file
+describes the **current** state only; per-session history lives in `decisions-log.md`, the merged
+PRs, and git — see also `retrospectives/`._
 
 ---
 
 ## Environment
 
-| Variable                    | Status                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`              | ✅ Configured (Session Pooler port 5432 — `wcvexyibmjkuzufbvuyh`, eu-west-1)                 |
-| Supabase project            | ✅ Active (`wcvexyibmjkuzufbvuyh.supabase.co`) — recreated session 21                        |
-| `SUPABASE_URL`              | ✅ Configured                                                                                |
-| `SUPABASE_ANON_KEY`         | ✅ Configured (`sb_publishable_*` format)                                                    |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ Configured (`sb_secret_*` format)                                                         |
-| `COOKIE_SECRET`             | ✅ Configured (real 64-char secret)                                                          |
-| `NODE_ENV`                  | ✅ `development` — required for `secure: false` cookies on localhost                         |
-| Redis                       | ✅ Dev: `docker-compose.yml` (localhost:6379, passwordless). Prod: internal container        |
-| `REDIS_PASSWORD`            | ✅ Prod only — server `~/apps/decksmith/.env` (never committed; `openssl rand -hex 32`)      |
-| `.env.example`              | ✅ Up to date — dev ports now **API 3100 / web 3101** (`VITE_API_URL=http://localhost:3100`) |
+| Variable                    | Status                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`              | ✅ **Dev** = Supabase local stack (`127.0.0.1:54322`); **prod** = cloud pooler, server `.env` only (#143 §0) |
+| Supabase project            | ✅ Cloud project is **production-only**; dev + journey tests run on the local stack (`supabase start`)       |
+| `SUPABASE_URL`              | ✅ Dev `http://127.0.0.1:54421` (API port moved off 54321 — CleanMyMac clash); prod on the server only       |
+| `SUPABASE_ANON_KEY`         | ✅ Dev = fixed public local demo JWT (`.env.example`); prod `sb_publishable_*` on the server                 |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ Dev = fixed public local demo JWT; prod `sb_secret_*` on the server only                                  |
+| `COOKIE_SECRET`             | ✅ Configured (real 64-char secret)                                                                          |
+| `NODE_ENV`                  | ✅ `development` — required for `secure: false` cookies on localhost                                         |
+| Redis                       | ✅ Dev: `docker-compose.yml` (localhost:6379, passwordless). Prod: internal container                        |
+| `REDIS_PASSWORD`            | ✅ Prod only — server `~/apps/decksmith/.env` (never committed; `openssl rand -hex 32`)                      |
+| `.env.example`              | ✅ Up to date — dev ports now **API 3100 / web 3101** (`VITE_API_URL=http://localhost:3100`)                 |
 
 ---
 
@@ -106,8 +106,8 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
   seeding
 - `apps/api` tests use mocked Prisma/Supabase — real-DB CI (Docker PostgreSQL) pending, see
   `test-strategy.md`
-- Dev docker-compose now exists but Redis-only (Postgres stays on Supabase cloud); needs OrbStack/
-  Docker running for the worker
+- Dev Postgres is now the **Supabase local stack** (`supabase start`, needs OrbStack); Redis still
+  via `docker-compose.yml`. Local DB seeded with real card data from a prod backup (#143 §0)
 - Deploy workflow actions target deprecated Node 20 — bump in a future session
 - Storybook preview: brief light-theme flash on story change (cosmetic)
 - Postgres log noise: `42P01`/`3F000` on `supabase_migrations.schema_migrations` (we use Prisma
@@ -190,10 +190,15 @@ source-map E2E validation.
 
 ## Current Branch
 
-- `main` at the #153 merge; latest release **v1.14.0**. Next: **issue #143 "Guardrails"** — last of
-  the #141→#142→#143 trilogy, delivered in 8 ordered PRs starting with §0 "protect production"
-  (dev/prod DB separation decided as a **local Supabase stack in Docker**, recorded on #143). In
-  parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+- **#143 "Guardrails"** (last of the #141→#142→#143 trilogy) in progress, delivered in 8 ordered
+  PRs. **PR 1 / §0 "protect production" = PR #156** (`chore/protect-production`): dev/prod DB split
+  on a **local Supabase stack in Docker**, baseline migration + deploy applies migrations (one-shot
+  `decksmith-migrate` image), `db:push`/seed/`migrate reset` guarded local-only, branch protection
+  on `main`. **Prod cutover done 2026-12-15** (baseline `resolve --applied` in prod; backup taken +
+  restore-tested). ⚠️ On the first deploy after merge, flip the new `decksmith-migrate` GHCR package
+  to **public** (private by default; the VPS pull is unauthenticated). Next: **PR 2** = architecture
+  walls in oxlint + ADR-0005 update. In parallel, Codex builds the `/cards` browse UI (#146) in its
+  own worktree.
 
 ---
 
