@@ -180,7 +180,7 @@ describe('GET /api/v1/cards/autocomplete', () => {
 
 describe('GET /api/v1/cards/:oracleId', () => {
   it('returns 200 with the card and its prints', async () => {
-    vi.mocked(prisma.card.findUnique).mockResolvedValue(prismaCard as never);
+    vi.mocked(prisma.card.findUnique).mockResolvedValue(prismaCard);
 
     const res = await asGuest(getApp(), 'GET', `/api/v1/cards/${CARD_ID}`);
     const body = res.json<{ oracleId: string; prints: { setCode: string }[] }>();
@@ -191,7 +191,7 @@ describe('GET /api/v1/cards/:oracleId', () => {
   });
 
   it('returns 404 CARD_NOT_FOUND when the card does not exist', async () => {
-    vi.mocked(prisma.card.findUnique).mockResolvedValue(null as never);
+    vi.mocked(prisma.card.findUnique).mockResolvedValue(null);
 
     const res = await asGuest(getApp(), 'GET', `/api/v1/cards/${CARD_ID}`);
 

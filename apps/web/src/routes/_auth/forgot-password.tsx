@@ -57,7 +57,7 @@ function ForgotPasswordPage() {
         {t('forgotPassword.description')}
       </Text>
 
-      <form onSubmit={makeSubmitHandler(form.handleSubmit)}>
+      <form onSubmit={makeSubmitHandler(() => form.handleSubmit())}>
         <FieldGroup>
           <form.Field name="email" validators={{ onChange: ForgotPasswordInputSchema.shape.email }}>
             {(field) => {

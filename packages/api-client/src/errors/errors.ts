@@ -50,7 +50,7 @@ export type ApiErrorResponse = {
   statusCode: number;
   error: string;
   /** Known code from `@decksmith/schema`, or an unknown string on unexpected errors. */
-  code: ErrorCode | string;
+  code: ErrorCode | (string & {});
   message: string;
 };
 
@@ -72,7 +72,7 @@ export type ApiErrorResponse = {
  */
 export class ApiError extends Error {
   readonly statusCode: number;
-  readonly code: ErrorCode | string;
+  readonly code: ErrorCode | (string & {});
   readonly error: string;
 
   constructor(response: ApiErrorResponse) {

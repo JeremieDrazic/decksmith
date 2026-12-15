@@ -71,7 +71,7 @@ export function Swatch({ token, bg, text, usage, warn }: SwatchProps) {
           </span>
         </div>
       ) : (
-        <div className={`${bg} h-16 rounded-surface border border-border`} />
+        <div className={`${bg ?? ''} h-16 rounded-surface border border-border`} />
       )}
       <div className="flex flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -311,7 +311,7 @@ export function MotionDemo({
         type="button"
       >
         <div
-          className={`h-8 w-8 ${MODE_COLOR[mode]} rounded-interactive`}
+          className={`h-8 w-8 ${MODE_COLOR[mode] ?? ''} rounded-interactive`}
           style={{
             transform: active ? 'translateX(52px)' : 'translateX(-52px)',
             transition: `transform ${durationMs} ${easingCss}`,

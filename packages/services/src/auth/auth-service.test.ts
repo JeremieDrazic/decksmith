@@ -68,8 +68,8 @@ describe('registerUser', () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValue({
       data: { user: authUser, session: null },
       error: null,
-    } as never);
-    vi.mocked(prisma.user.create).mockResolvedValue(buildPrismaUser() as never);
+    });
+    vi.mocked(prisma.user.create).mockResolvedValue(buildPrismaUser());
 
     const result = await registerUser({
       email: 'user@example.com',
@@ -84,7 +84,7 @@ describe('registerUser', () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValue({
       data: { user: buildAuthUser(), session: null },
       error: null,
-    } as never);
+    });
     vi.mocked(prisma.user.create).mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
         code: 'P2002',
@@ -135,7 +135,7 @@ describe('registerUser', () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValue({
       data: { user: null, session: null },
       error: null,
-    } as never);
+    });
 
     await expect(
       registerUser({ email: 'user@example.com', password: 'Password123' })
@@ -158,7 +158,7 @@ describe('loginUser', () => {
       data: { user: authUser, session },
       error: null,
     } as never);
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(prismaUser as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(prismaUser);
 
     const result = await loginUser('user@example.com', 'Password123');
 
@@ -295,7 +295,7 @@ describe('resetPassword', () => {
 describe('getMe', () => {
   it('returns the prisma user when found', async () => {
     const prismaUser = buildPrismaUser();
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(prismaUser as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(prismaUser);
 
     const result = await getMe('user-id-123');
 

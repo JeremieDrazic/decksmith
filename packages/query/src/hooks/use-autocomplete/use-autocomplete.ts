@@ -19,7 +19,7 @@ export const autocompleteKeys = {
   all: (query: string) => ['cards', 'autocomplete', query] as const,
 };
 
-type UseAutocompleteResult = UseQueryResult<CardAutocompleteResponse, Error> & {
+type UseAutocompleteResult = UseQueryResult<CardAutocompleteResponse> & {
   /** Typed error code from the API, or undefined if the error is not an ApiError. */
   errorCode: ErrorCode | undefined;
 };
@@ -40,7 +40,7 @@ export function useAutocomplete(query: string): UseAutocompleteResult {
   const client = useApiClient();
   const trimmed = query.trim();
 
-  const result = useQuery<CardAutocompleteResponse, Error>({
+  const result = useQuery<CardAutocompleteResponse>({
     queryKey: autocompleteKeys.all(trimmed),
     queryFn: () => client.cards.autocomplete(trimmed),
     enabled: trimmed.length >= MIN_QUERY_LENGTH,

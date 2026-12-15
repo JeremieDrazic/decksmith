@@ -139,7 +139,7 @@ const authRoutes: FastifyPluginCallbackZod = (app, _opts, done) => {
         const { accessToken, refreshToken } = await refreshSession(token);
         reply.setCookie('access_token', accessToken, ACCESS_COOKIE);
         reply.setCookie('refresh_token', refreshToken, REFRESH_COOKIE);
-        return reply.send({ message: 'Session refreshed.' });
+        return await reply.send({ message: 'Session refreshed.' });
       } catch (error) {
         reply.clearCookie('access_token', { path: '/' });
         reply.clearCookie('refresh_token', { path: '/api/v1/auth/refresh' });

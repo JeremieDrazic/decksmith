@@ -83,7 +83,7 @@
     "no-array-constructor": "error",
     "@typescript-eslint/no-array-delete": "error",
     "@typescript-eslint/no-base-to-string": "error",
-    "@typescript-eslint/no-confusing-void-expression": "error",
+    "@typescript-eslint/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
     "@typescript-eslint/no-deprecated": "error",
     "@typescript-eslint/no-duplicate-enum-values": "error",
     "@typescript-eslint/no-duplicate-type-constituents": "error",
@@ -124,6 +124,13 @@
     "@typescript-eslint/no-unsafe-unary-minus": "error",
     "no-unused-expressions": "error",
     "no-useless-constructor": "error",
+    "max-lines-per-function": [
+      "error",
+      { "max": 222, "skipBlankLines": false, "skipComments": false }
+    ],
+    "max-lines": ["error", { "max": 397, "skipBlankLines": false, "skipComments": false }],
+    "max-depth": ["error", { "max": 4 }],
+    "max-params": ["error", { "max": 4 }],
     "@typescript-eslint/no-wrapper-object-types": "error",
     "@typescript-eslint/only-throw-error": "error",
     "@typescript-eslint/prefer-as-const": "error",
@@ -148,10 +155,10 @@
       "error",
       {
         "allowAny": false,
-        "allowBoolean": false,
+        "allowBoolean": true,
         "allowNever": false,
         "allowNullish": false,
-        "allowNumber": false,
+        "allowNumber": true,
         "allowRegExp": false
       }
     ],
@@ -428,7 +435,17 @@
     {
       "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"],
       "rules": {
-        "unicorn/no-useless-undefined": "off"
+        "unicorn/no-useless-undefined": "off",
+        "max-lines-per-function": "off",
+        "max-lines": "off",
+        "@typescript-eslint/no-confusing-void-expression": "off",
+        "@typescript-eslint/require-await": "off",
+        "@typescript-eslint/unbound-method": "off",
+        "@typescript-eslint/no-unsafe-argument": "off",
+        "@typescript-eslint/no-unsafe-assignment": "off",
+        "@typescript-eslint/no-unsafe-call": "off",
+        "@typescript-eslint/no-unsafe-member-access": "off",
+        "@typescript-eslint/no-unsafe-return": "off"
       }
     },
     {
@@ -442,7 +459,38 @@
       "rules": {
         "unicorn/consistent-function-scoping": "off",
         "no-empty-function": "off",
-        "react/no-array-index-key": "off"
+        "react/no-array-index-key": "off",
+        "max-lines-per-function": "off",
+        "max-lines": "off",
+        "@typescript-eslint/unbound-method": "off",
+        "@typescript-eslint/no-unsafe-argument": "off",
+        "@typescript-eslint/no-unsafe-assignment": "off",
+        "@typescript-eslint/no-unsafe-call": "off",
+        "@typescript-eslint/no-unsafe-member-access": "off",
+        "@typescript-eslint/no-unsafe-return": "off"
+      }
+    },
+    {
+      "files": ["**/index.ts"],
+      "rules": {
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": ["apps/web/src/routes/**/*.ts", "apps/web/src/routes/**/*.tsx"],
+      "rules": {
+        "@typescript-eslint/only-throw-error": "off"
+      }
+    },
+    {
+      "files": ["scripts/**/*.mjs", "scripts/**/*.js"],
+      "rules": {
+        "@typescript-eslint/restrict-template-expressions": "off",
+        "@typescript-eslint/no-unsafe-argument": "off",
+        "@typescript-eslint/no-unsafe-assignment": "off",
+        "@typescript-eslint/no-unsafe-call": "off",
+        "@typescript-eslint/no-unsafe-member-access": "off",
+        "@typescript-eslint/no-unsafe-return": "off"
       }
     },
 

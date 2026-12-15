@@ -4,6 +4,40 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-15] — Generic guardrail tools: type-aware lint, Knip, jscpd, size ratchets (#143 §2)
+
+**Context:** Walls catch crossed boundaries, but not how code is written. These four tools each
+catch a whole family of drift nobody listed in advance. Third PR of #143. Each is a dev tool, so it
+is recorded here rather than as an ADR.
+
+**Decisions:**
+
+- **Type-aware lint turned on** — `oxlint-tsgolint` was installed but `pnpm lint` never passed
+  `--type-aware`, so ~15 type-checked rules already set to `error` were silent. `pnpm lint` is now
+  `oxlint . --type-aware`. Turning it on surfaced 299 pre-existing findings; the 46 genuine ones in
+  source were fixed, the rest were auto-fixed or came from two over-strict defaults tuned to their
+  standard options: `no-confusing-void-expression` → `ignoreArrowShorthand`, and
+  `restrict-template-expressions` → `allowNumber`/`allowBoolean`. The `unsafe`/`unbound-method`
+  family is relaxed on `*.test.*` and `*.stories.tsx` (noise against test doubles, not product
+  code), `only-throw-error` is off under `apps/web/src/routes/**` (TanStack Router guards throw
+  `redirect()` objects by design), and Node scripts skip the `unsafe`/template rules (they parse
+  untyped JSON).
+- **Dead code: Knip** (decided, minor dev tool). Rejected: `ts-prune` (exports only, unmaintained)
+  and `depcheck` (dependencies only). Scoped to **dead files, exports and duplicates** for now
+  (`pnpm knip`); the **unused-dependency check is deferred** — Knip does not follow the `extends`
+  chain into `@decksmith/config` to learn the apps are `NodeNext`, so it fails to map the `.js`
+  import specifiers back to `.ts` and reports ~60 workspace/npm dependencies as unused. The
+  dependency family is already covered by the architecture walls and (later) the diff check (#143
+  §2). Follow-up: give Knip a resolvable TS config so the dependency check can be turned on.
+- **Duplication: jscpd as a ratchet** (decided, minor dev tool). `.jscpd.json`, tests/stories/
+  generated excluded. Threshold frozen at **1.3 %** (today's rate is 1.25 %); it may only go down.
+  Starting at today's rate instead of 0 avoids an evening of triaging pre-existing clones.
+- **Size ratchets = oxlint native rules** frozen at today's worst **source** value (option A, chosen
+  by Jérémie): `max-lines-per-function` 222, `max-lines` 397, `max-depth` 4, `max-params` 4. Tests
+  and stories are exempt (they are legitimately long), and barrel `index.ts` files are exempt from
+  `max-lines` (they aggregate exports and grow with the public API). The ceiling may only be
+  lowered, never raised — a one-way ratchet, not a fixed budget.
+
 ## [2026-12-15] — Architecture walls enforced in the linter (#143 §1)
 
 **Context:** ADR-0005's dependency graph lived only in prose; nothing stopped `apps/web` importing

@@ -142,7 +142,7 @@ describe('autocompleteCards', () => {
         cmc: 1,
       },
     ];
-    vi.mocked(prisma.$queryRaw).mockResolvedValue(rows as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue(rows);
 
     const result = await autocompleteCards('bolt');
 
@@ -196,7 +196,7 @@ describe('searchCards', () => {
       },
     ];
     vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce(rows as never) // data query
+      .mockResolvedValueOnce(rows) // data query
       .mockResolvedValueOnce([{ count: 128n }] as never); // count query
 
     const result = await searchCards({ page: 1, limit: 20 });

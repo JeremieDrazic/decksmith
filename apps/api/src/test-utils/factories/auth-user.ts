@@ -16,5 +16,5 @@ export function buildAuthUser(overrides?: Partial<AuthUser>): AuthUser {
     user_metadata: { username: 'testuser' },
     created_at: '2026-01-01T00:00:00.000Z',
     ...overrides,
-  } as AuthUser;
+  };
 }

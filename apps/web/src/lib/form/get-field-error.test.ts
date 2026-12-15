@@ -26,7 +26,7 @@ describe('getFieldError', () => {
 
   it('translates error codes when a translation function is passed', () => {
     const t = vi.fn(() => 'Password is too short');
-    const result = getFieldError({ isTouched: true, errors: ['PASSWORD_TOO_SHORT'] }, t as never);
+    const result = getFieldError({ isTouched: true, errors: ['PASSWORD_TOO_SHORT'] }, t);
 
     expect(t).toHaveBeenCalledWith('PASSWORD_TOO_SHORT');
     expect(result.errors).toEqual(['Password is too short']);
