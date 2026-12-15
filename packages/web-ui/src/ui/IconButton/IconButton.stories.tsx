@@ -207,14 +207,14 @@ export const Loading: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const indicators = [
         ...canvasElement.querySelectorAll('[data-slot="button-loading-indicator"]'),
       ];
-      expect(indicators).toHaveLength(4);
-      expect(indicators.every((indicator) => Number(getComputedStyle(indicator).opacity) > 0)).toBe(
-        true
-      );
+      await expect(indicators).toHaveLength(4);
+      await expect(
+        indicators.every((indicator) => Number(getComputedStyle(indicator).opacity) > 0)
+      ).toBe(true);
     });
   },
 };

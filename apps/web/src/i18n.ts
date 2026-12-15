@@ -34,7 +34,7 @@ function getInitialLanguage(): string {
   return parseLangFromCookieString(document.cookie);
 }
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   lng: getInitialLanguage(),
   fallbackLng: 'en',
   defaultNS: 'common',

@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { makeSubmitHandler } from './make-submit-handler';
@@ -7,7 +7,7 @@ function fakeEvent() {
   return {
     preventDefault: vi.fn(),
     stopPropagation: vi.fn(),
-  } as unknown as FormEvent<HTMLFormElement>;
+  } as unknown as SyntheticEvent<HTMLFormElement>;
 }
 
 describe('makeSubmitHandler', () => {

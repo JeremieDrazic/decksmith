@@ -59,7 +59,7 @@ beforeEach(() => {
 describe('getUserById', () => {
   it('returns the user when found', async () => {
     const user = buildPrismaUser();
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(user as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(user);
 
     const result = await getUserById('user-id-123');
 
@@ -81,8 +81,8 @@ describe('updateUser', () => {
   it('returns the updated user on success', async () => {
     const existing = buildPrismaUser();
     const updated = buildPrismaUser({ displayName: 'Updated Name' });
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(existing as never);
-    vi.mocked(prisma.user.update).mockResolvedValue(updated as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(existing);
+    vi.mocked(prisma.user.update).mockResolvedValue(updated);
 
     const result = await updateUser('user-id-123', { displayName: 'Updated Name' });
 
@@ -99,7 +99,7 @@ describe('updateUser', () => {
   });
 
   it('throws USERNAME_TAKEN on unique constraint violation', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser() as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser());
     vi.mocked(prisma.user.update).mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError('Unique constraint violated', {
         code: 'P2002',
@@ -120,7 +120,7 @@ describe('updateUser', () => {
 describe('getUserPreferences', () => {
   it('returns preferences when found', async () => {
     const prefs = buildPrismaPreferences();
-    vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(prefs as never);
+    vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(prefs);
 
     const result = await getUserPreferences('user-id-123');
 
@@ -150,8 +150,8 @@ describe('updateUserPreferences', () => {
       language: 'fr',
       notificationPreferences: { emailOnPdfReady: true },
     });
-    vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(existing as never);
-    vi.mocked(prisma.userPreferences.update).mockResolvedValue(updated as never);
+    vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(existing);
+    vi.mocked(prisma.userPreferences.update).mockResolvedValue(updated);
 
     await updateUserPreferences('user-id-123', {
       language: 'fr',

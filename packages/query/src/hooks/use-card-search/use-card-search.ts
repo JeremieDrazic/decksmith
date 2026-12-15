@@ -17,7 +17,7 @@ export const cardKeys = {
   search: (params: CardSearchQuery) => ['cards', 'search', params] as const,
 };
 
-type UseCardSearchResult = UseQueryResult<CardSearchResponse, Error> & {
+type UseCardSearchResult = UseQueryResult<CardSearchResponse> & {
   /** Typed error code from the API, or undefined if the error is not an ApiError. */
   errorCode: ErrorCode | undefined;
 };
@@ -34,7 +34,7 @@ type UseCardSearchResult = UseQueryResult<CardSearchResponse, Error> & {
 export function useCardSearch(params: CardSearchQuery): UseCardSearchResult {
   const client = useApiClient();
 
-  const query = useQuery<CardSearchResponse, Error>({
+  const query = useQuery<CardSearchResponse>({
     queryKey: cardKeys.search(params),
     queryFn: () => client.cards.search(params),
     placeholderData: keepPreviousData,

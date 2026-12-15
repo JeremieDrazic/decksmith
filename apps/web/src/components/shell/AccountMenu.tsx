@@ -60,7 +60,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
 
   function handleLogout() {
     logout(undefined, {
-      onSuccess: () => navigate({ to: '/login', search: { redirectTo: undefined } }),
+      onSuccess: () => void navigate({ to: '/login', search: { redirectTo: undefined } }),
     });
   }
 

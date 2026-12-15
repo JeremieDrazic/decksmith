@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 /**
  * Wraps a TanStack Form `handleSubmit` call in a native form submit handler.
@@ -10,7 +10,7 @@ import type { FormEvent } from 'react';
  * @param handleSubmit - `form.handleSubmit` from `useForm()`.
  */
 export function makeSubmitHandler(handleSubmit: () => unknown) {
-  return (e: FormEvent<HTMLFormElement>) => {
+  return (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
     void handleSubmit();

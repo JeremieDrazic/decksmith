@@ -1,0 +1,22 @@
+{
+  "threshold": 1.3,
+  "reporters": ["console"],
+  "absolute": true,
+  "gitignore": true,
+  "pattern": "**/*.{ts,tsx}",
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.turbo/**",
+    "**/.output/**",
+    "**/coverage/**",
+    "**/.vitepress/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.stories.ts",
+    "**/*.stories.tsx",
+    "**/*.gen.ts",
+    "**/*.generated.ts"
+  ]
+}
