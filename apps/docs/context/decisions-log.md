@@ -4,6 +4,38 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-15] — Effects: decision ladder, named hooks, effect ratchet, exhaustive-deps (#143 §3)
+
+**Context:** The first known drift family of #143 — "the wrong tool": a `useEffect` reached for to
+do what a few lines of CSS already did (Codex, the day before). Plausible code, green checks, wrong
+altitude. Fourth PR of #143. Tooling choices, so recorded here, not as an ADR.
+
+**Decisions:**
+
+- **A decision ladder** in `coding-rules.md` § Effects (and `pitfalls/frontend.md`): HTML/CSS →
+  value derived at render → event handler → an effect last, only to synchronise with something
+  outside React. A PR adding an effect says in **Learned** which rungs above did not work.
+- **Effects live in named `use-*` hooks, never inline.** Enforced by a **script**
+  (`pnpm effects:ratchet`), not a lint rule: `no-restricted-imports` on `useEffect` also flags
+  `import * as React` (the namespace could expose it), which web-ui uses pervasively for
+  `forwardRef` — unusable false positives. Matching the call site in `scripts/ratchet-effects.mjs`
+  is precise and also catches `React.useEffect(...)`. Rejected the import-restriction approach for
+  that reason; `no-restricted-syntax` is not implemented in oxlint either.
+- **The script is a ratchet**: the effect total is frozen (`EFFECT_BUDGET = 4`) and may only move by
+  a deliberate PR that edits the number — never grow silently. It also fails any effect outside a
+  `use-*` file. Like `walls:prove`/`knip`/`dupes`, it is a script for now; `pnpm verify` (PR 6)
+  bundles them into CI.
+- **`react/exhaustive-deps` turned on** (`error`) — it was unset and the code already passed, so no
+  churn; it now stays passing.
+- **Refactor to satisfy the invariant**: the two cookie-persist effects in `AppShell` and the
+  CSS-var reader in the design-system docs moved into `usePersistWhenHydrated` and `useTokenValue`
+  (generic web-ui hooks, colocated tests). `apps/web` now has zero inline effects; the four
+  remaining effects all sit in `use-*` hooks. The issue's "11 effects / three in AppShell" predated
+  recent cookie/SSR refactors — the real count was already far lower.
+- **Coding rules → linter**: `type` not `interface` left `coding-rules.md` — it is
+  `@typescript-eslint/consistent-type-definitions`, already `error`. `x && <El/>` and `var(--…)`
+  **stay as prose**: oxlint has no `jsx-no-leaked-render`, and no rule can read a className string.
+
 ## [2026-12-15] — Generic guardrail tools: type-aware lint, Knip, jscpd, size ratchets (#143 §2)
 
 **Context:** Walls catch crossed boundaries, but not how code is written. These four tools each

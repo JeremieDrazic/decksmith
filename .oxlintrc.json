@@ -297,6 +297,7 @@
     "import/no-cycle": "error",
     "import/no-self-import": "error",
     "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
     "react/jsx-key": "error",
     "react/button-has-type": "error",
     "react/no-unknown-property": "error",

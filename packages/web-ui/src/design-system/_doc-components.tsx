@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+
+import { useTokenValue } from '../hooks/use-token-value/use-token-value';
 
 // ─── Shared ────────────────────────────────────────────────────────────────────
 
@@ -19,32 +21,6 @@ export function SectionLabel({ children }: { children: string }) {
 }
 
 // ─── Colors ────────────────────────────────────────────────────────────────────
-
-function useTokenValue(token: string): string {
-  const [value, setValue] = useState('');
-
-  useEffect(() => {
-    function read() {
-      const style = getComputedStyle(document.documentElement);
-      const v =
-        style.getPropertyValue(`--${token}`).trim() ||
-        style.getPropertyValue(`--color-${token}`).trim();
-      setValue(v);
-    }
-
-    read();
-
-    const observer = new MutationObserver(read);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    return () => observer.disconnect();
-  }, [token]);
-
-  return value;
-}
 
 export type SwatchProps = {
   /** CSS var name without the -- prefix: 'bg', 'surface', 'accent-text' */
