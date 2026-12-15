@@ -1,0 +1,44 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Badge from '../../../../packages/web-ui/src/ui/Badge/Badge.stories';
+import * as Tag from '../../../../packages/web-ui/src/ui/Tag/Tag.stories';
+
+<Meta title="Patterns/Collection indicators" />
+
+# Collection indicators
+
+Use a `Badge` for a reported count and a `Tag` for an annotation or removable filter. Keep a
+readable label when a number and an icon could mean several things.
+
+<Canvas of={Badge.Examples} meta={Badge} />
+
+<Canvas of={Tag.Dismissible} meta={Tag} />
+
+## Read a card in context
+
+In the [card browser](?path=/story/screens-card-browser--playground), compare these fixtures.
+
+| Card              | Originals | Proxies | Decks | What to notice                                   |
+| ----------------- | --------- | ------- | ----- | ------------------------------------------------ |
+| Arcane Signet     | 0         | 0       | 4     | Deck usage and owned copies are separate counts. |
+| Birds of Paradise | 0         | 2       | 3     | Keep the proxy count visible on its own.         |
+| Cultivate         | 4         | 3       | 3     | Separate both quantities from the deck action.   |
+
+On a result card, omit zero quantities. Use medium badges with readable labels in standard cards and
+card detail. Reserve small icon/count badges for the compact grid and table cells with explicit
+headers. Open the list of decks from a named button. Keep the action easy to reach on touch screens.
+The screen supplies counts, plural forms and the scope of each quantity. Never derive inventory from
+deck usage.
+
+[Open mobile results](?path=/story/screens-card-browser--mobile) ·
+[Open the collection example](?path=/story/screens-card-browser--collection-context)
+
+[Compare two printings](?path=/story/screens-card-browser--compare-printings) of Cultivate. Use one
+price per printing. Quantities in the card detail cover all printings.
+
+## Distinguish permission from inventory
+
+[Desktop legality](?path=/story/screens-card-browser--legalities) and
+[mobile legality](?path=/story/screens-card-browser--mobile-legalities) show the four format
+statuses on Sol Ring. These come from the Oracle card. A printing choice or stock count does not
+determine the status. Keep common formats visible and disclose the rest with `Collapsible`. Pair
+each icon with text and keep mana tints decorative.

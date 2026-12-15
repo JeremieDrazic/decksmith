@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field/Field';
 import {
@@ -45,6 +46,16 @@ export const Playground: Story = {
       </NumberField>
     </Field>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Quantity' });
+    await userEvent.click(input);
+    const group = input.closest('[data-slot=number-field-group]');
+    if (!group) throw new globalThis.Error('Missing number group');
+    await expect(getComputedStyle(group).getPropertyValue('--tw-ring-offset-width')).toBe('0px');
+    await userEvent.click(canvas.getByRole('button', { name: 'Increase' }));
+    await expect(input).toHaveValue('2');
+  },
 };
 
 // ─── Sizes ────────────────────────────────────────────────────────────────────

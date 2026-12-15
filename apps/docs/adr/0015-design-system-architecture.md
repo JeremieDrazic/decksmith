@@ -1,6 +1,7 @@
 # ADR-0015: Design System Architecture — Tokens, Theming, and No-Figma Workflow
 
-**Last Updated:** 2026-05-30  
+**Last Updated:** 2026-12-14
+
 **Status:** Active  
 **Context:** Decksmith
 
@@ -22,10 +23,9 @@ Four interrelated decisions had to be made:
 3. **How do we design without Figma?** (no-Figma workflow)
 4. **How are MTG mana symbols rendered?** (Keyrune vs custom icons vs coloured circles)
 
-> **Note:** Phase 4.0 produced documentation. `packages/tokens` and `packages/web-ui` are not yet
-> built. Specific values (colour hex codes, spacing scale, typography sizes, component APIs) are
-> current best thinking and will be refined during Phase 4.1 implementation. The architectural
-> patterns documented here — CSS custom properties, token package, Keyrune — are stable.
+> In Phase 4.0 the design existed as documentation. The implemented foundations now live in
+> `packages/tokens` and `packages/web-ui`. See [ADR-0017](./0017-packages-tokens-architecture.md)
+> for the token implementation and [ADR-0019](./0019-web-ui-component-architecture.md) for reuse.
 
 ---
 
@@ -35,8 +35,9 @@ Four interrelated decisions had to be made:
 
 All design tokens are defined once in `packages/tokens` and consumed by platform packages:
 
-- `apps/web/tailwind.config.ts` imports `decksmithPreset` from `packages/tokens/src/tailwind.ts`
-- `apps/mobile` (future) reads raw token values directly from `packages/tokens/src/tokens.ts`
+The web app and Storybook import the Tailwind v4 CSS theme from
+`packages/tokens/src/web/tokens.css`. Platform-specific consumers use the appropriate output from
+the token package.
 
 Token categories:
 
@@ -53,56 +54,32 @@ colour identity system, not UI states. `mtg-red` ≠ `error` even though both ar
 
 ### 2. CSS Custom Properties for Theming
 
-Dark/light theme is implemented via CSS custom properties on `:root` (light) and `.dark` (dark
-override), not via Tailwind's `dark:` class variant.
+The web theme uses CSS custom properties on `:root` and overrides them under `.dark` on `<html>`.
+Tailwind v4 exposes these values through semantic utilities such as `bg-surface` and
+`text-text-muted`. See [the design reference](../design/DESIGN.md) for the current palette.
 
-```css
-:root {
-  --color-bg: #faf9f4;
-  --color-surface: #ffffff;
-  --color-text: #1c1b22;
-}
+### 3. Screen design in Storybook {#screen-design-in-storybook}
 
-.dark {
-  --color-bg: #0f0e17;
-  --color-surface: #1a1827;
-  --color-text: #e8e6f0;
-}
-```
+Start from the user task and its spec. Historical wireframes are useful context. Use the real shell,
+public components and local fixtures for interactive exploration in Storybook. Keep prototype
+interactions local and independent of the backend. Review the journey on mobile and desktop,
+including intermediate widths, both themes, loading, empty and error states.
 
-Tailwind classes reference the CSS var through `decksmithPreset`:
+Before moving to the next journey, review the visuals with Jérémie and record the component
+decisions using [ADR-0019](./0019-web-ui-component-architecture.md#component-lifecycle). Distinguish
+accepted direction, work still proposed and behavior visible today.
 
-```ts
-// packages/tokens/src/tailwind.ts
-colors: {
-  bg: 'var(--color-bg)',
-  surface: 'var(--color-surface)',
-  text: 'var(--color-text)',
-}
-```
+| Question                                        | Where to look or update                                                                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| What governs component ownership and lifecycle? | [ADR-0019](./0019-web-ui-component-architecture.md)                                                                         |
+| What do we already have?                        | Public exports in `packages/web-ui/src/index.ts` and Storybook **Design System** and **Components**                         |
+| How do we combine controls?                     | Storybook **Patterns** in `apps/storybook/stories/patterns/`. Embed or link real stories and identify what the screen owns. |
+| How does the journey work?                      | Storybook **Screens** and the corresponding [screen note](../design/screens/)                                               |
+| Which visual decisions were accepted?           | [Design decisions](../design/decisions.md) and the [quick reference](../design/DESIGN.md)                                   |
 
-Components use semantic class names (`bg-bg`, `bg-surface`, `text-text-muted`). Theme switches by
-toggling `.dark` on `<html>` — no page reload, no class proliferation in JSX.
-
-### 3. No-Figma Workflow
-
-Figma is not used as design source of truth. The design-to-code workflow is:
-
-```
-ASCII mocks (apps/docs/design/screens/)
-    ↓
-packages/tokens  (visual language — colours, type, spacing)
-    ↓
-Tailwind config  (decksmithPreset applied to apps/web)
-    ↓
-packages/web-ui  (shadcn/ui base + Decksmith-specific components)
-    ↓
-Storybook        (visual iteration + living documentation)
-```
-
-ASCII mocks in `apps/docs/design/screens/` define screen structure and layout regions. They live in
-version control alongside the specs they reference. `packages/web-ui` + Storybook replace Figma for
-visual component iteration.
+A pattern is a documented composition. It can be useful before a shared component exists. A screen
+can follow a pattern without importing another prototype. Keep policy in its owning ADR so agents
+can find it without starting Storybook.
 
 ### 4. Mana Symbol Icons — Inline SVG (mana-font paths)
 
@@ -211,6 +188,11 @@ The mana-font SVG path data covers the same symbol set as Keyrune (including `{W
 ---
 
 ## Evolution History
+
+### 2026-12-14: Screen review and Storybook patterns
+
+Defined where decisions, working examples and screen reviews live. Aligned the current workflow with
+the CSS theme recorded in ADR-0017 and component ownership in ADR-0019.
 
 ### 2026-06-10: Web output format updated — Tailwind v4 CSS-first confirmed
 

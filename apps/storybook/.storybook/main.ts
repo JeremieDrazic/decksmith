@@ -1,8 +1,12 @@
+import { createRequire } from 'node:module';
 import type { StorybookConfig } from '@storybook/react-vite';
 
 import tailwindcss from '@tailwindcss/vite';
 
+const require = createRequire(import.meta.url);
+
 const config: StorybookConfig = {
+  staticDirs: ['../public'],
   stories: [
     '../stories/**/*.mdx',
     '../stories/**/*.stories.@(ts|tsx)',
@@ -29,6 +33,10 @@ const config: StorybookConfig = {
     // TS source alongside the compiled "import" → dist. Storybook never builds those packages, so
     // resolve them from source; without this, Vite hits the dist entry (absent) and fails.
     viteConfig.resolve ??= {};
+    viteConfig.resolve.alias = {
+      ...viteConfig.resolve.alias,
+      'storybook/test': require.resolve('storybook/test'),
+    };
     viteConfig.resolve.conditions = ['source', 'module', 'browser', 'development|production'];
     return viteConfig;
   },

@@ -1,0 +1,53 @@
+/* The loading projection keeps the result layout and type metrics, replacing only its paint.
+   Fixture text reserves wrapping and intrinsic table widths; the entire projection is inert and
+   hidden from assistive technology. Images are replaced with Skeleton, never fetched while loading. */
+[data-result-loading] [data-result-placeholder] {
+  color: transparent;
+  background-color: var(--border-subtle);
+  border-color: transparent;
+  border-radius: var(--radius-interactive);
+  animation: var(--animate-pulse);
+}
+[data-result-loading] [data-result-placeholder] > * {
+  visibility: hidden;
+}
+[data-result-loading] [data-result-placeholder='badge'] {
+  border-radius: var(--radius-badge);
+}
+[data-result-loading] .card-result-mana > * {
+  background-color: var(--border-subtle);
+  box-shadow: none;
+  animation: var(--animate-pulse);
+}
+[data-result-loading] .card-result-mana svg {
+  visibility: hidden;
+}
+[data-result-loading] .card-result-rarity polygon {
+  fill: var(--border-subtle);
+}
+[data-result-loading] .card-mana-base,
+[data-result-loading] .card-result-decoration {
+  visibility: hidden;
+}
+[data-result-loading] .card-mtg-image {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-result-loading] [data-result-placeholder],
+  [data-result-loading] .card-result-mana > * {
+    animation: none;
+  }
+}
+
+/* Preserve line wrapping and the folio grid while the local fixture is pending. */
+[data-folio-loading] :is(h1, h2, p, a, button, span, dt, dd):not(:has(span, button)) {
+  color: transparent;
+  background: var(--border-subtle);
+  border-radius: var(--radius-interactive);
+  box-shadow: none;
+  border-color: transparent;
+}
+[data-folio-loading] svg,
+[data-folio-loading] [aria-hidden='true']:not([data-slot='skeleton']) {
+  visibility: hidden;
+}

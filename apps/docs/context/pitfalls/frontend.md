@@ -613,8 +613,9 @@ From `apps/web/src/styles/globals.css` (4 levels deep from monorepo root), reach
 are in a separate `@import`), but `Input`, `Button`, and other components from `web-ui` have no
 visible styling — their Tailwind classes are never generated.
 
-Compare to `apps/storybook/.storybook/preview.css` which is also 4 levels deep and uses the same
-`../../../../` prefix.
+`apps/storybook/.storybook/preview.css` is **three** levels deep, so its path is
+`../../../packages/web-ui/src/**/*.{ts,tsx}`. Do not copy the four-level web-app prefix into
+Storybook: the extra `../` points outside the repository and silently drops component styles.
 
 ---
 

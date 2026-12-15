@@ -25,7 +25,7 @@ type TopBarProps = {
 };
 
 /**
- * The bar over the content column: 68px tall and sticky in every state. On
+ * The sticky bar over the content column: 48px on desktop, 56px on mobile. On
  * desktop it carries the focus toggle and the account menu; on mobile, where
  * there is no rail, the brand returns on the left. The search slot joins when
  * `/cards` ships. No page title — the heading lives in the content.
@@ -34,7 +34,7 @@ export function TopBar({ wide, focusActive, onToggleFocus, user }: TopBarProps) 
   const { t } = useTranslation('common');
 
   return (
-    <header className="sticky top-0 z-sticky flex h-17 shrink-0 items-center gap-2 bg-bg px-4">
+    <header className="sticky top-0 z-sticky flex h-14 shrink-0 md:h-12 items-center gap-2 bg-bg px-4">
       {wide ? null : (
         <Link
           to="/dashboard"

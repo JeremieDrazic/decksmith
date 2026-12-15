@@ -1,6 +1,6 @@
 # ADR-0019: `packages/web-ui` — Component Architecture and Definition of Done
 
-**Last Updated:** 2026-06-08 **Status:** Active **Context:** Decksmith
+**Last Updated:** 2026-12-14 **Status:** Active **Context:** Decksmith
 
 ---
 
@@ -18,31 +18,18 @@ inconsistently and the boundary between shared UI and app-specific code drifts.
 
 ```
 packages/web-ui/src/
-  ui/           → shadcn/ui + Base UI generated components (Button, Input, Dialog…)
-  components/   → Decksmith custom prop-driven components (DeckCard, ManaSymbol…)
-  typography/   → Semantic type components (Heading, Body, Label, Overline)
-  icons/        → Custom animated SVG icon components (BellIcon, TrashIcon…)
-  index.ts      → Re-exports everything
+  ui/             → General controls and compositions (Button, Drawer, ResponsiveMenu)
+  mtg/            → Magic presentation (ManaSymbol, ManaCost, RarityBadge)
+  typography/     → Semantic type components (Heading, Text)
+  brand/          → Brand assets and components
+  design-system/  → Foundation stories
+  index.ts        → Public package exports
 ```
 
-Each component is colocated with its files:
-
-```
-ui/Button/
-  Button.tsx
-  Button.stories.tsx
-  Button.mdx
-  index.ts
-```
-
-**`apps/web` structure (app-specific components):**
-
-```
-apps/web/src/
-  components/   → Functional components coupled to the app (Navbar, Sidebar…)
-  routes/       → Pages and loaders
-  store/        → Zustand UI state
-```
+Colocate the implementation, types, stories, tests and component documentation with their owner. In
+`apps/web/src`, shared app-specific UI lives in `components/`, routes and loaders in `routes/` and
+isolated screen explorations in `prototypes/`. Storybook composition guides live under
+`apps/storybook/stories/patterns/`.
 
 ### 2. The `packages/web-ui` vs `apps/web` Boundary
 
@@ -60,20 +47,42 @@ Components in `packages/web-ui` **never** import from:
 - `packages/api-client`
 - `apps/api`
 
-| Component                       | Location                      | Reason                |
-| ------------------------------- | ----------------------------- | --------------------- |
-| `<Button>`                      | `packages/web-ui/ui/`         | Pure UI, props only   |
-| `<ManaSymbol symbol="W">`       | `packages/web-ui/components/` | Pure UI, props only   |
-| `<DeckCard name format colors>` | `packages/web-ui/components/` | Prop-driven, reusable |
-| `<Navbar>`                      | `apps/web/src/components/`    | Uses router + Zustand |
-| `<Sidebar>`                     | `apps/web/src/components/`    | Uses global UI state  |
-| `<CardSearchSlideOver>`         | `apps/web/src/components/`    | Uses TanStack Query   |
+For example, `ManaSymbol` belongs in `packages/web-ui/src/mtg/` because it renders supplied values.
+`AccountMenu` belongs in `apps/web/src/components/shell/` because it supplies application actions to
+the reusable `ResponsiveMenu`.
 
-### 3. When to Create a Component
+### 3. Component lifecycle {#component-lifecycle}
 
-**Rule of three:** Don't create a component preemptively. When a pattern repeats in 3 different
-contexts, extract it. Building abstractions before seeing 3 real uses produces components that don't
-fit actual usage and must be refactored immediately.
+<!-- reuse:start -->
+
+**Before a screen**, inventory the closest working examples in Components, Patterns and Screens.
+Check public exports and identify the user task, the common behavior and what varies by context.
+
+**During iteration**, fix a shared defect at its source as soon as one real use exposes it. Keep
+experimental layout, fixture state and navigation with the prototype. Document useful compositions
+as patterns while their shared API is still uncertain.
+
+**At visual review**, record one decision per need before moving to the next journey.
+
+| Decision   | When to use it                                                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reuse      | An existing component already covers the behavior. Compose its public parts.                                                                                                                                            |
+| Extend     | The behavior belongs to an existing component. Review affected callers and cover the change with stories and tests.                                                                                                     |
+| Keep local | The need is specific to one screen or the common behavior is still uncertain. Record a working example.                                                                                                                 |
+| Promote    | Three distinct real contexts share a contract. Extract the common behavior and migrate callers. App-independent presentation enters `packages/web-ui` at v1. Shared app workflows belong in `apps/web/src/components/`. |
+| Retire     | Identify a replacement. Migrate consumers, stories, tests and documentation. Check remaining references before removing old props, variants or exports.                                                                 |
+
+**Rule of three.** Count distinct uses of the same interaction. Themes, breakpoints, variants and
+stories of one use count once. Planned screens provide hypotheses. The rule applies to new shared
+abstractions. It never delays a correction to an existing control.
+
+Record evidence, ownership and the next step. Keep shared mechanics in component tests and user
+outcomes in screen stories. Validate in context before marking a candidate as adopted.
+<!-- reuse:end -->
+
+See the [review template](../design/component-reuse.md) and
+[screen workflow](./0015-design-system-architecture.md#screen-design-in-storybook). The **Patterns /
+Start here** page reads the marked passage above directly from this file.
 
 ### 4. Definition of Done — Two Levels
 
@@ -82,6 +91,7 @@ fit actual usage and must be refactored immediately.
 A component reaches v1 when it is safe to use in the app. It is not yet considered stable.
 
 - [ ] Functional — all main use cases work
+- [ ] Colocated coverage follows the [testing rules](../agents/testing.md) in the same session
 - [ ] TypeScript strict — explicit props, no `any`
 - [ ] JSDoc on the component export and non-obvious props
 - [ ] Semantic tokens only — no hardcoded values
@@ -159,10 +169,9 @@ Do not comment _what_ code does — well-named identifiers already do that.
 
 ## Rationale
 
-**Why separate `ui/` from `components/`:** `ui/` files are regenerable via `npx shadcn add` — they
-are scaffolded first and customized after. `components/` files are written from scratch and
-represent Decksmith's visual identity. The distinction signals intent and prevents accidentally
-overwriting custom code with a shadcn regeneration.
+**Why separate UI and MTG families.** General controls carry interaction conventions. The MTG family
+combines those foundations with Magic symbols and visual conventions. Both families expose
+presentation through props and can be exercised outside the application.
 
 **Why `typography/` is separate:** `<Heading>`, `<Body>`, and `<Label>` are not UI components in the
 traditional sense — they are contracts on the type scale. A `<Heading level={2}>` encodes "text-2xl,
@@ -204,6 +213,12 @@ creates a bottleneck — nothing ships while components are being perfected. v1 
 ---
 
 ## Evolution History
+
+### 2026-12-14: Component lifecycle and composition guides
+
+Clarified the three-context rule, the distinction between shared fixes and new abstractions, and the
+migration sequence for retiring UI. Added the Patterns catalogue and aligned the package map with
+the existing UI and MTG families. The v1 and stable levels remain in force.
 
 ### 2026-06-08: Initial decision
 

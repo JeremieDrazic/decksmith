@@ -4,6 +4,28 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-15] — Reviewed card browser reference and reusable form controls
+
+**Context:** Jérémie reviewed search, result representations, card details, editions and responsive
+interactions in an isolated Storybook design worktree.
+
+**Decision:** Keep the executable stories as the visual reference, record approved screen decisions
+in [the design log](../design/decisions.md), and use
+[the implementation handoff](../design/card-browser-implementation.md) for production work. ADR-0015
+describes screen review, while ADR-0019 defines component ownership and migration. Shared form
+boundaries now use one internal styling contract and explicit 32/36/44px sizes. MTG-specific
+compositions remain in apps/web until real reuse establishes a generic contract.
+
+**Trade-off:** Fixtures make UX review independent of backend readiness. They cannot establish
+production filtering, ownership or pricing semantics. The handoff lists those contract gaps,
+deferred designs and unresolved integration choices, rather than treating mock behavior as API
+truth.
+
+**Impact:** Storybook prototypes and pattern documentation, shared web-ui controls, shell density,
+semantic surface tokens and the linked design guides. No new dependency or API change.
+
+---
+
 ## [2026-12-11] — Protect production: dev/prod DB split, real migrations, migrate image (#143 §0)
 
 **Context:** One Supabase project served dev and prod; schema drift was applied with `db push` (no

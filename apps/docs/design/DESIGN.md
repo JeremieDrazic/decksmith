@@ -3,8 +3,13 @@
 _This file is @imported in CLAUDE.md as session context. Keep it short. Full details in the files
 linked below._
 
-> **Status:** `packages/tokens` complete — Session A values + violet/brand additions (ADR-0017).
-> `packages/web-ui` not yet scaffolded — Phase 4.5.
+Use the semantic values in `packages/tokens` and the public exports of `@decksmith/web-ui`. In
+Storybook, look under **Components/UI**, **Components/MTG**, **Patterns** and **Screens** before
+building. For card screens, read the [implementation handoff](./card-browser-implementation.md)
+before integrating the prototype. Read the [component reuse guide](./component-reuse.md) when
+planning or reviewing a screen. Follow [ADR-0015](../adr/0015-design-system-architecture.md) for
+screen review and [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for
+component decisions.
 
 ---
 
@@ -12,9 +17,10 @@ linked below._
 
 | Token          | Dark mode | Light mode | Notes                                                         |
 | -------------- | --------- | ---------- | ------------------------------------------------------------- |
-| Background     | `#0f0e17` | `#faf9f4`  | Warm purple-black / parchment                                 |
-| Surface        | `#1a1827` | `#ffffff`  |                                                               |
-| Surface raised | `#232135` | `#f2f0e6`  |                                                               |
+| Background     | `#0f0e17` | `#f1eff6`  | Warm purple-black / lavender off-white                        |
+| Surface        | `#1a1827` | `#faf9fd`  |                                                               |
+| Surface raised | `#2b2740` | `#ffffff`  |                                                               |
+| Control border | `#867fab` | `#80799e`  | Form controls at rest, `border-interactive`                   |
 | Accent         | `#e8b84b` | `#5b4fcf`  | Amber (dark) / Violet (light) — buttons, active states        |
 | Accent hover   | `#c49a1a` | `#4a3db0`  |                                                               |
 | Accent text    | `#e8b84b` | `#3d319a`  | Colored text — passes WCAG AA in both modes                   |
@@ -38,7 +44,7 @@ linked below._
 ## Semantic Token Names (`packages/tokens`)
 
 ```
-bg · surface · surface-raised · surface-hover · border · border-subtle · border-focus
+bg · surface · surface-raised · surface-hover · border · border-subtle · border-interactive · border-focus
 text · text-muted · text-faint
 accent · accent-hover · accent-subtle · accent-border · accent-text · on-accent · brand
 mtg-white · mtg-blue · mtg-black · mtg-red · mtg-green · mtg-colorless · mtg-multi
@@ -101,7 +107,7 @@ Tailwind v4 reads `@theme` and generates utility classes automatically — no JS
 | MTG tokens separate from semantic tokens                                                     | `mtg-red` ≠ `error` — different semantic meaning                                                                                                                                         |
 | `on-accent` is mode-specific — dark on amber, white on violet                                | Contrast-driven: white on `#e8b84b` = 1.8:1 (fails); dark on `#5b4fcf` = 1.1:1 (fails)                                                                                                   |
 | `brand` (amber) is for ornaments only — never the logo mark                                  | Logo mark uses `accent` (amber dark / violet light) — theme-adaptive, coherent with halo color                                                                                           |
-| `brand` text fails AA in light mode (`#c49a1a` on `#faf9f4` ≈ 2.9:1)                         | Dark mode is fine (9.8:1) but light mode fails — treat like `text-faint`, never for readable content                                                                                     |
+| `brand` text fails AA in light mode                                                          | Dark mode is fine (9.8:1) but light mode fails — treat like `text-faint`, never for readable content                                                                                     |
 | `text-faint` for decoration only                                                             | 2.5:1 ratio — fails AA for readable content                                                                                                                                              |
 | Raw Tailwind type classes never in feature JSX                                               | Encapsulated in `<Heading>`, `<Body>`, `<Label>`                                                                                                                                         |
 | Semantic radius tokens in components — never raw values                                      | `radius-interactive` / `radius-surface` / `radius-modal` / `radius-badge` / `radius-stamp` — one rule per context, no drift                                                              |

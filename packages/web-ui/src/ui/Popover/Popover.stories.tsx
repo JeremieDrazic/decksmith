@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../Button/Button';
 import { Input } from '../Input/Input';
@@ -20,13 +21,11 @@ const meta = {
     side: 'bottom',
     align: 'center',
     sideOffset: 8,
-    showArrow: true,
   },
   argTypes: {
     side: { control: 'select', options: ['top', 'right', 'bottom', 'left'] },
     align: { control: 'select', options: ['start', 'center', 'end'] },
     sideOffset: { control: 'number' },
-    showArrow: { control: 'boolean' },
   },
 } satisfies Meta<typeof PopoverContent>;
 
@@ -46,6 +45,16 @@ export const Playground: Story = {
       </PopoverContent>
     </Popover>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open popover' });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog');
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(getComputedStyle(dialog).borderTopWidth).toBe('0px');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
 };
 
 export const Default: Story = {
@@ -79,18 +88,6 @@ export const WithForm: Story = {
   ),
 };
 
-export const WithArrow: Story = {
-  render: () => (
-    <Popover>
-      <PopoverTrigger render={<Button variant="secondary" />}>With arrow</PopoverTrigger>
-      <PopoverContent showArrow side="bottom" align="center">
-        <PopoverTitle>Tip</PopoverTitle>
-        <PopoverDescription>The arrow points back at its trigger.</PopoverDescription>
-      </PopoverContent>
-    </Popover>
-  ),
-};
-
 export const Sides: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
@@ -101,7 +98,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>top</PopoverTrigger>
           <PopoverContent side="top" align="center">
             <PopoverTitle>Appears on top</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -111,7 +110,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>left</PopoverTrigger>
           <PopoverContent side="left" align="center">
             <PopoverTitle>Appears on left</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -121,7 +122,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>right</PopoverTrigger>
           <PopoverContent side="right" align="center">
             <PopoverTitle>Appears on right</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -131,7 +134,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>bottom</PopoverTrigger>
           <PopoverContent side="bottom" align="center">
             <PopoverTitle>Appears on bottom</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>

@@ -191,3 +191,55 @@ var, not the class. Tailwind consumes the var references, not hardcoded values.
 **Trade-off:** Slightly less obvious in JSX than `dark:bg-gray-900`, but much cleaner as the token
 system grows. The semantic layer (`surface`, `muted`) is more meaningful than raw colour names
 anyway.
+
+### Floating surfaces and desktop density (2026-12-13)
+
+Use small controls for desktop toolbars; preserve larger touch targets on mobile. Composed search
+has one container focus ring, with no residual input ring offset. Filter tags representing mana use
+canonical mana colours and contrast-derived foregrounds, never semantic status colours.
+
+Floating panels use their surface and semantic depth shadow, without ornamental border or rim-light.
+Popovers have no arrow. These choices replace the earlier rim-light treatment of floating panels;
+card ornament and actual keyboard focus indicators remain separate concerns.
+
+### Responsive form panels and comparison views (2026-12-14)
+
+Use `DrawerBody` between the title and `DrawerFooter` for long forms. Keep the grip and actions
+outside the scroll area. Sibling sheets such as history and filters need independent roots so each
+has its own backdrop and focus restoration. Use semantic `border-interactive` for form boundaries
+and an additional visible cue for selection.
+
+Size contextual tools against their available width, including changes to the rail. A change of
+presentation preserves search, filter criteria, sort direction and page. Clearing incompatible
+filters preserves the query. Only display pagination when a second page exists. See the
+[card journey review](./card-browser-exploration.md#card-journey-review-2026-12-14).
+
+### Sort choice and card identity
+
+A gallery or list exposes sort through one button with a double-arrow icon, an action label and a
+badge containing the current criterion and direction. The desktop popover and mobile sheet show
+direction first, followed by labeled criteria with icons. Choosing a criterion preserves direction,
+closes the panel and resets pagination. See Storybook Patterns → Sort choice for the working
+composition and caller responsibilities.
+
+Card detail places mana cost beside the card name. The mobile name truncates visually with an
+ellipsis while retaining the complete heading text and title. Mana stays visible. Desktop allows the
+full name to wrap beside the mana cost.
+
+On mobile card detail, the image precedes the name, mana cost, type and rarity. Keep return
+navigation above the image. Identity then leads directly into the rules text.
+
+### Form control appearance
+
+Input, SelectTrigger, SearchableSelect, NumberFieldGroup and InputGroup share the internal
+FIELD_CONTROL visual contract. Fields use surface backgrounds, semantic interactive borders, the
+same radius and a 2px focus ring with no offset. A composed field owns one ring for input and
+stepper focus. Invalid state uses the same error treatment across direct and composed controls.
+Disabled composed fields fade once.
+
+Sizes are small 32px, medium 36px and large 44px. Medium is the shared default. Use controlSize on
+Input, InputGroup, SelectTrigger and SearchableSelect. NumberFieldGroup keeps its existing size
+prop. Native Input size retains its HTML meaning. Responsive sizing belongs to the caller.
+Searchable option panels retain their own positioning and selection semantics.
+
+See Storybook Patterns → Form controls to compare sizes, states and backgrounds.

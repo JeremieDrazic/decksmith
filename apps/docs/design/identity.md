@@ -39,12 +39,12 @@ no blue primary CTA.
 
 | Token            | Dark (`.dark`) | Light (`:root`) | Usage                               |
 | ---------------- | -------------- | --------------- | ----------------------------------- |
-| `bg`             | `#0f0e17`      | `#faf9f4`       | Page background                     |
-| `surface`        | `#1a1827`      | `#ffffff`       | Cards, panels                       |
-| `surface-raised` | `#232135`      | `#f2f0e6`       | Elevated surfaces                   |
-| `surface-hover`  | `#2a2840`      | `#ede9d8`       | Hover state on interactive surfaces |
-| `border`         | `#2e2b47`      | `#d5d0be`       | Borders                             |
-| `border-subtle`  | `#232135`      | `#e8e5d8`       | Dividers                            |
+| `bg`             | `#0f0e17`      | `#f1eff6`       | Page background                     |
+| `surface`        | `#1a1827`      | `#faf9fd`       | Cards, panels                       |
+| `surface-raised` | `#2b2740`      | `#ffffff`       | Elevated surfaces                   |
+| `surface-hover`  | `#38324f`      | `#e9e5f4`       | Hover state on interactive surfaces |
+| `border`         | `#2e2b47`      | `#bfb8d0`       | Borders                             |
+| `border-subtle`  | `#302b44`      | `#dcd7e7`       | Dividers                            |
 | `border-focus`   | `#e8b84b`      | `#5b4fcf`       | Focus ring                          |
 | `text`           | `#f0eef8`      | `#0f0e17`       | Primary text                        |
 | `text-muted`     | `#a8a2cc`      | `#524d80`       | Secondary text                      |
@@ -65,12 +65,12 @@ Mode-specific. Dark mode: amber (warm, crafted feel). Light mode: violet (contra
 
 ### Brand Amber (decorative only)
 
-| Token   | Dark      | Light     | Usage                                          |
-| ------- | --------- | --------- | ---------------------------------------------- |
-| `brand` | `#e8b84b` | `#c49a1a` | Logo mark, ornaments, `─────◈─────` separators |
+| Token   | Dark      | Light     | Usage                               |
+| ------- | --------- | --------- | ----------------------------------- |
+| `brand` | `#e8b84b` | `#c49a1a` | Ornaments, `─────◈─────` separators |
 
-**Warning:** `brand` in light mode (`#c49a1a` on `#faf9f4`) = 3.75:1 — fails AA. Never use for
-readable text. Decorative and ornamental use only (same rule as `text-faint`).
+**Warning:** `brand` in light mode (`#c49a1a` on `#f1eff6`) fails AA. Never use for readable text.
+Decorative and ornamental use only (same rule as `text-faint`).
 
 ### Status Colours
 
@@ -140,16 +140,16 @@ Both fonts are self-hosted from `apps/web/public/fonts/`, `font-display: optiona
 
 ### Semantic roles — use these in components
 
-| Token                | Value  | Use cases                                               |
-| -------------------- | ------ | ------------------------------------------------------- |
-| `radius-interactive` | 8px    | Buttons, inputs, selects, toggles, checkboxes, tooltips |
-| `radius-surface`     | 12px   | Cards, panels, popovers, dropdowns                      |
-| `radius-modal`       | 16px   | Modals, dialogs, drawers, bottom sheets                 |
-| `radius-badge`       | 9999px | Pills, tags, avatars, mana symbol backgrounds, dots     |
+| Role             | Usage                                  |
+| ---------------- | -------------------------------------- |
+| `shadow-popover` | Popovers, menus and floating selectors |
+| `shadow-overlay` | Dialogs and drawers                    |
+| `shadow-card`    | Cards and panels                       |
+| `shadow-accent`  | Accent glow for interactive surfaces   |
 
-**Rule:** components always use a semantic role, never a scale token directly. **Exception:**
-`radius-sm` (4px) for stamp/seal elements — MTG format badges, rarity chips — with an inline
-comment. These intentionally look crisp/printed, not rounded.
+Use semantic roles. Floating panels use `surface-raised` and a shadow without an ornamental rim.
+Preserve visible keyboard focus. See
+[the decision](./decisions.md#floating-surfaces-and-desktop-density-2026-12-13).
 
 ### Scale — reference only
 

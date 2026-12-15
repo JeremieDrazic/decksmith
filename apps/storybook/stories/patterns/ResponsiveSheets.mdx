@@ -1,0 +1,33 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Menu from '../../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories';
+import * as Drawer from '../../../../packages/web-ui/src/ui/Drawer/Drawer.stories';
+
+<Meta title="Patterns/Responsive sheets" />
+
+# Responsive sheets
+
+## Choose an action
+
+Use `ResponsiveMenu` for a short list of commands. Resize the preview and open the account menu. The
+component chooses the menu or bottom sheet and handles dismissal. The caller supplies the title,
+actions and destinations.
+
+<Canvas of={Menu.Playground} meta={Menu} />
+
+## Edit several values
+
+Use `Drawer` for a form that stays open across multiple edits. The bottom sheet has a grip that can
+also be activated by keyboard. Provide the translated close label and a visible title.
+
+<Canvas of={Drawer.BottomSheet} meta={Drawer} />
+
+## Keep actions within reach
+
+Place `DrawerTitle`, `DrawerBody` and `DrawerFooter` as siblings inside `DrawerContent`. Only the
+body scrolls in the long form below. Tab to the last option and check the grip, focus ring and
+action. Independent sheets need separate roots to retain their backdrops.
+
+<Canvas of={Drawer.LongForm} meta={Drawer} />
+
+[Open the mobile browser and choose Filters](?path=/story/screens-card-browser--mobile) ·
+[Open the card actions example](?path=/story/screens-card-browser--mobile-card-options)

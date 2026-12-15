@@ -1,5 +1,9 @@
 # Card Search
 
+> The reviewed card browser layout and current implementation guidance are in the
+> [implementation handoff](../card-browser-implementation.md). The diagrams below retain earlier
+> exploration context.
+
 _Spec: `apps/docs/specs/card-search.md`_
 
 > **Convention mana :** `{W}{U}{B}{R}{G}` = icônes SVG Keyrune (officielles MTG).
@@ -151,3 +155,10 @@ overlay centré, fond semi-transparent, résultats groupés par type.
 - Clic sur une carte → page détail `/cards/:oracle_id`
 - `[+ Charger plus]` → pagination (scroll infini optionnel)
 - Depuis le deck builder : le slide-over permet d'ajouter directement sans naviguer
+
+## Storybook exploration (pending review)
+
+The card browser now has an isolated Storybook exploration, under **Screens / Card browser**. See
+[card-browser-exploration.md](../card-browser-exploration.md) for scope, references, view modes,
+contract differences and the decisions still awaiting visual review. The historical `/search`
+wireframes above are reference material; the current route is `/cards`.

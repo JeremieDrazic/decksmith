@@ -27,8 +27,8 @@ de l’exploration.
 | ------------------------- | --------------------------------------------------------- |
 | Rail déployé              | 204 px de large, icônes et libellés                       |
 | Rail réduit               | 68 px de large, icônes seules avec noms accessibles       |
-| Top bar                   | **68 px de haut dans tous les états**                     |
-| Zone du logo dans le rail | 68 px de haut ; logo centré verticalement avec la top bar |
+| Top bar                   | **48 px desktop / 56 px mobile**                          |
+| Zone du logo dans le rail | 48 px de haut ; logo centré verticalement avec la top bar |
 | Défilement                | **Scroll du document**, pas de scroll interne au contenu  |
 | Barre et rail             | Sticky, ancrés en haut à 0                                |
 
@@ -41,7 +41,7 @@ jamais déplacer verticalement le contenu.
 - Il masque complètement le rail ; un second clic le réaffiche **dans son état précédent**, réduit
   ou déployé.
 - Réduire/déployer reste une commande distincte dans le rail.
-- La barre, la recherche et le compte restent accessibles en focus ; la hauteur reste de 68 px.
+- La barre, la recherche et le compte restent accessibles en focus ; la hauteur reste de 48 px.
 - Même fond continu `bg`, sans nouvel aplat violet clair. Marges symétriques.
 - Bouton `aria-pressed`, nom accessible « Mode focus », infobulle Activer/Quitter ; œil barré
   lorsque le mode est actif.

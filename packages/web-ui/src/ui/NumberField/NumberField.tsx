@@ -4,7 +4,7 @@ import { Minus, MoveHorizontal, Plus } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../../lib/cn';
-import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
+import { FIELD_CONTROL } from '../../lib/field-control';
 
 // ─── NumberField ──────────────────────────────────────────────────────────────
 
@@ -41,35 +41,10 @@ export function NumberField(props: NumberFieldProps) {
 
 // ─── NumberFieldGroup ─────────────────────────────────────────────────────────
 
-const numberFieldGroupVariants = cva(
-  [
-    'relative flex w-fit items-center',
-    'rounded-interactive border border-border-interactive bg-surface',
-    'transition-[border-color,box-shadow] duration-fast',
-    // Focus ring via :has — same pattern as InputGroup
-    '[&:has([data-slot=number-field-control]:focus-visible)]:border-border-focus',
-    '[&:has([data-slot=number-field-control]:focus-visible)]:ring-2',
-    '[&:has([data-slot=number-field-control]:focus-visible)]:ring-border-focus',
-    '[&:has([data-slot=number-field-control]:focus-visible)]:ring-offset-2',
-    '[&:has([data-slot=number-field-control]:focus-visible)]:ring-offset-bg',
-    '[&:has(:disabled)]:cursor-not-allowed',
-    // Whole-field disabled: fade the group only when the input itself is disabled,
-    // not when a single stepper is disabled at a min/max boundary.
-    '[&:has([data-slot=number-field-control]:disabled)]:opacity-disabled',
-    '[&:has([aria-invalid=true])]:border-error',
-    '[&:has([aria-invalid=true])]:ring-2 [&:has([aria-invalid=true])]:ring-error/20',
-  ],
-  {
-    variants: {
-      size: {
-        sm: [CONTROL_HEIGHT.sm, 'text-xs [&_svg]:size-3'],
-        md: [CONTROL_HEIGHT.md, 'text-sm [&_svg]:size-4'],
-        lg: [CONTROL_HEIGHT.lg, 'text-sm [&_svg]:size-5'],
-      },
-    },
-    defaultVariants: { size: 'md' },
-  }
-);
+const numberFieldGroupVariants = cva([...FIELD_CONTROL.base, 'relative flex w-fit items-center'], {
+  variants: { size: FIELD_CONTROL.sizes },
+  defaultVariants: { size: 'md' },
+});
 
 export type NumberFieldGroupProps = NumberFieldPrimitive.Group.Props &
   VariantProps<typeof numberFieldGroupVariants>;
@@ -132,7 +107,7 @@ export function NumberFieldInput({ className, ...props }: NumberFieldInputProps)
         'h-full w-16 min-w-0 bg-transparent',
         'text-center tabular-nums text-text',
         'outline-none',
-        'placeholder:text-text-faint',
+        'placeholder:text-text-muted',
         className
       )}
       {...props}

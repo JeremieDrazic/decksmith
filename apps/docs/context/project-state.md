@@ -119,6 +119,20 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
 
 ---
 
+## Card browser design reference
+
+The reviewed design is executable in Storybook under **Screens / Card browser** and **Patterns**. It
+covers desktop/mobile results, detail and editions, shared controls, local interactions, both
+themes, and pending/empty/error states. Start with the
+[implementation handoff](../design/card-browser-implementation.md), which maps the reviewed
+rendering to existing contracts and explicitly lists missing data and decisions. The prototype uses
+local fixtures and does not complete the production browse milestone. Shared controls, shell density
+and surface tokens also apply to existing app consumers.
+
+The design worktree has passed 415 Storybook interaction/accessibility tests, 44 web tests and 71
+web-ui tests, plus targeted typechecks and visual checks. Production acceptance still requires
+route/query integration, full-dataset filtering and user-scoped inventory/deck data.
+
 ## Next Up
 
 **Milestone "Build a deck"** (roadmap top, #142) is the current focus — and the first work done in

@@ -1,0 +1,26 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Toggle from '../../../../packages/web-ui/src/ui/ToggleGroup/ToggleGroup.stories';
+
+<Meta title="Patterns/Results toolbar" />
+
+# Results toolbar
+
+Use a named `ToggleGroup` for mutually exclusive representations of the same results. Give each icon
+an accessible name. In the screen, add a tooltip and keep the selected view controlled.
+
+<Canvas of={Toggle.ViewSwitcher} meta={Toggle} />
+
+## What the caller owns
+
+Keep one query, filter set, sort key, direction and page for the result set. A table exposes sort
+controls through its column headers and announces direction with `aria-sort`. Other views use the
+[sort choice pattern](?path=/docs/patterns-sort-choice--docs). A single mobile layout needs no view
+switcher.
+
+[Follow the sort across views](?path=/story/screens-card-browser--table-sorting). The example sorts
+by price, moves to page two, then cycles through the four views. Keep the first result and
+direction. Omit pagination on single-page lists.
+
+[Table](?path=/story/screens-card-browser--table-view) ·
+[List](?path=/story/screens-card-browser--list-view) ·
+[Compact grid](?path=/story/screens-card-browser--compact-grid)

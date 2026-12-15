@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { cn } from '../../lib/cn';
 import { BACKDROP_ANIMATION, POPUP_ANIMATION } from '../../lib/floating/animations';
+import { FIELD_CONTROL } from '../../lib/field-control';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
 import { Separator } from '../Separator/Separator';
 
@@ -67,6 +68,7 @@ export type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
    * @default true
    */
   showIcon?: boolean;
+  controlSize?: keyof typeof FIELD_CONTROL.sizes;
 };
 
 /**
@@ -89,21 +91,17 @@ export function SelectTrigger({
   className,
   children,
   showIcon = true,
+  controlSize = 'md',
   ...props
 }: SelectTriggerProps) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        `group flex ${CONTROL_HEIGHT.md} w-full items-center justify-between gap-2`,
-        'rounded-interactive border border-border-interactive bg-transparent',
-        'px-3 py-1 text-sm text-text',
-        'outline-none transition-[border-color,box-shadow] duration-fast',
-        'focus-visible:border-border-focus focus-visible:ring-2 focus-visible:ring-border-focus',
-        'focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+        FIELD_CONTROL.base,
+        FIELD_CONTROL.sizes[controlSize],
+        'group flex w-full items-center justify-between gap-2 px-3 py-1',
         'data-[popup-open]:border-border-focus',
-        'aria-invalid:border-error aria-invalid:ring-2 aria-invalid:ring-error/20',
-        'disabled:cursor-not-allowed disabled:opacity-disabled',
         className
       )}
       {...props}
@@ -199,6 +197,7 @@ export function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        className="z-modal"
         sideOffset={sideOffset}
         side={side}
         align={align}
@@ -209,8 +208,8 @@ export function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            'z-dropdown min-w-[var(--anchor-width)]',
-            'rounded-surface border border-border bg-surface shadow-popover',
+            'min-w-[var(--anchor-width)]',
+            'rounded-surface bg-surface-raised shadow-popover',
             'outline-none',
             POPUP_ANIMATION,
             className
@@ -243,7 +242,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
       className={cn(
         `relative flex ${CONTROL_HEIGHT.md} cursor-default select-none items-center gap-2`,
         'rounded-sm px-2.5 pr-8 text-sm text-text outline-none',
-        'data-[highlighted]:bg-surface-raised',
+        'data-[highlighted]:bg-surface-hover',
         'data-[selected]:text-accent-text',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled',
         className

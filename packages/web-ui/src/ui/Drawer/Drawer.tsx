@@ -9,6 +9,7 @@ import {
 } from '../NavigationButton/NavigationButton';
 import { DRAWER_BACKDROP_ANIMATION, DRAWER_PANEL_ANIMATION } from './animations';
 import type {
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerDescriptionProps,
@@ -21,6 +22,7 @@ import type {
 
 export type {
   DrawerCloseIcon,
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerDescriptionProps,
@@ -57,14 +59,14 @@ const VIEWPORT_ALIGN: Record<DrawerSide, string> = {
 };
 
 /**
- * Popup size + inner-edge border + rounded corner per side.
+ * Popup size and rounded corner per side.
  * max-h/max-w caps prevent the panel from covering the full screen on large viewports.
  */
 const POPUP_SIDE: Record<DrawerSide, string> = {
-  top: 'w-full max-h-[85dvh] border-b rounded-b-modal',
-  right: 'h-full w-full max-w-md border-l rounded-l-modal',
-  bottom: 'w-full max-h-[85dvh] border-t rounded-t-modal',
-  left: 'h-full w-full max-w-md border-r rounded-r-modal',
+  top: 'w-full max-h-[85dvh] rounded-b-modal',
+  right: 'h-full w-full max-w-md rounded-l-modal',
+  bottom: 'w-full max-h-[85dvh] rounded-t-modal',
+  left: 'h-full w-full max-w-md rounded-r-modal',
 };
 
 /**
@@ -164,6 +166,8 @@ export function DrawerContent({
   children,
   showCloseButton = true,
   closeIcon = 'close',
+  showHandle = true,
+  closeLabel = 'Close',
   ...props
 }: DrawerContentProps) {
   const side = React.useContext(DrawerSideContext);
@@ -182,18 +186,27 @@ export function DrawerContent({
         <DrawerPrimitive.Popup
           data-slot="drawer-content"
           className={cn(
-            'relative flex flex-col overflow-y-auto outline-none',
-            'border-border bg-surface p-6 shadow-overlay',
+            'relative flex flex-col overflow-y-auto outline-none [&>:not([data-slot=drawer-body])]:shrink-0',
+            'bg-surface-raised p-6 shadow-overlay',
             POPUP_SIDE[side],
             DRAWER_PANEL_ANIMATION[side],
             className
           )}
           {...props}
         >
-          {showCloseButton ? (
+          {side === 'bottom' && showHandle ? (
+            <DrawerPrimitive.Close
+              data-slot="drawer-handle"
+              aria-label={closeLabel}
+              className="mx-auto -mt-4 mb-2 flex min-h-11 w-20 shrink-0 items-center justify-center rounded-interactive outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
+              <span aria-hidden="true" className="h-1 w-10 rounded-badge bg-text-muted/50" />
+            </DrawerPrimitive.Close>
+          ) : null}
+          {side !== 'bottom' && showCloseButton ? (
             <DrawerPrimitive.Close
               data-slot="drawer-close-button"
-              render={<NavigationButton variant={navVariant} aria-label="Close" size="sm" />}
+              render={<NavigationButton variant={navVariant} aria-label={closeLabel} size="sm" />}
               className="absolute right-4 top-4"
             />
           ) : null}
@@ -252,6 +265,20 @@ export function DrawerClose(props: DrawerCloseProps) {
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
 }
 
+/**
+ * Scrollable content between the grip or heading and persistent actions.
+ * The inline gutter keeps control focus rings inside the scrollable area.
+ */
+export function DrawerBody({ className, ...props }: DrawerBodyProps) {
+  return (
+    <div
+      data-slot="drawer-body"
+      className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain -mx-2 px-2 py-1', className)}
+      {...props}
+    />
+  );
+}
+
 // ─── DrawerFooter ─────────────────────────────────────────────────────────────
 
 /**
@@ -268,7 +295,7 @@ export function DrawerFooter({ className, ...props }: DrawerFooterProps) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn('mt-6 flex justify-end gap-2', className)}
+      className={cn('mt-6 flex flex-wrap justify-end gap-2', className)}
       {...props}
     />
   );

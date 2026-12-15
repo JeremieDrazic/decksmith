@@ -1,0 +1,37 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Cards from '../../../web/src/prototypes/card-browser/CardBrowserPrototype.stories';
+
+<Meta title="Patterns/Sort choice" />
+
+# Sort choice
+
+Use this pattern to order a result set in a gallery or list. The trigger combines a double-arrow
+icon, the action label and an inner Badge with the current criterion and direction icon. Give the
+trigger an accessible description of the selection. Keep the badge inside the button so there is one
+focus target.
+
+<Canvas of={Cards.SortPopover} meta={Cards} />
+
+## Compose the controls
+
+Use Button, Badge, Popover and ToggleGroup from the public web-ui exports. Put the two direction
+choices first, then list the criteria as direct buttons. Each criterion has an icon and label. Show
+a check on the selected criterion. The direction group owns one outer border and fixed height. Both
+items fill its inner height, giving the selected fill and the inactive surface equal dimensions.
+
+Keep the popover open when direction changes. Close it when a criterion is chosen and restore focus
+to the trigger. Preserve direction when changing criterion. Reset pagination to page one after a
+sort change. Query and filtering state belong to the caller.
+
+## Mobile and tables
+
+Use the same trigger with a bottom sheet on mobile. Show direction first and large touch targets.
+Table views use sortable headers with aria-sort.
+
+[Try the mobile sheet](?path=/story/screens-card-browser--mobile-sort-direction).
+
+## Reuse
+
+Copy the composition for a new screen, adapting its criteria and icons. Keep domain-specific sort
+keys and result logic in the caller. Component extraction follows ADR-0019 when real uses establish
+the shared API.

@@ -25,11 +25,11 @@ evolution history.
 | [0012](./0012-prisma-database-package.md)                 | Prisma Database Package Configuration                 | Active | 2026-02-06 |
 | [0013](./0013-migrate-to-oxlint-and-oxfmt.md)             | Migrate to Oxlint and Oxfmt                           | Active | 2026-03-15 |
 | [0014](./0014-auth-api-proxied.md)                        | API-Proxied Auth                                      | Active | 2026-03-17 |
-| [0015](./0015-design-system-architecture.md)              | Design System Architecture                            | Active | 2026-05-30 |
+| [0015](./0015-design-system-architecture.md)              | Design System Architecture                            | Active | 2026-12-14 |
 | [0016](./0016-tanstack-start.md)                          | TanStack Start for apps/web                           | Active | 2026-05-31 |
 | [0017](./0017-packages-tokens-architecture.md)            | `packages/tokens` Implementation Architecture         | Active | 2026-06-08 |
 | [0018](./0018-frontend-library-stack.md)                  | Frontend Library Stack                                | Active | 2026-06-08 |
-| [0019](./0019-web-ui-component-architecture.md)           | `packages/web-ui` Component Architecture              | Active | 2026-06-08 |
+| [0019](./0019-web-ui-component-architecture.md)           | `packages/web-ui` Component Architecture              | Active | 2026-12-14 |
 | [0020](./0020-tanstack-db-reactive-store.md)              | TanStack DB — Reactive Client Store                   | Draft  | 2026-06-19 |
 | [0021](./0021-icon-sizing-convention.md)                  | Icon Sizing Convention in `packages/web-ui`           | Active | 2026-06-27 |
 | [0022](./0022-row-level-security.md)                      | Row Level Security Strategy                           | Active | 2026-06-30 |

@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Checkbox } from '../Checkbox/Checkbox';
 import { Button } from '../Button/Button';
 import {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -207,4 +210,44 @@ export const LongContent: Story = {
       </DrawerContent>
     </Drawer>
   ),
+};
+
+export const LongForm: Story = {
+  render: () => (
+    <Drawer side="bottom">
+      <DrawerTrigger render={<Button />}>Edit preferences</DrawerTrigger>
+      <DrawerContent closeLabel="Dismiss preferences">
+        <DrawerTitle>Preferences</DrawerTitle>
+        <DrawerBody>
+          {Array.from({ length: 40 }, (_, index) => (
+            <label key={index} className="flex min-h-11 items-center gap-2">
+              <Checkbox /> Option {index + 1}
+            </label>
+          ))}
+        </DrawerBody>
+        <DrawerFooter>
+          <DrawerClose render={<Button />}>Done</DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Edit preferences' });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Preferences' });
+    const panel = within(dialog);
+    const grip = panel.getByRole('button', { name: 'Dismiss preferences' });
+    const last = panel.getByRole('checkbox', { name: 'Option 40' });
+    const done = panel.getByRole('button', { name: 'Done' });
+    last.focus();
+    await waitFor(() => {
+      expect(last.getBoundingClientRect().bottom).toBeLessThan(done.getBoundingClientRect().top);
+      expect(grip.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        dialog.getBoundingClientRect().top
+      );
+    });
+    await userEvent.click(grip);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await expect(trigger).toHaveFocus();
+  },
 };

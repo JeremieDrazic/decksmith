@@ -1,0 +1,32 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Input from '../../../../packages/web-ui/src/ui/InputGroup/InputGroup.stories';
+import * as NumberField from '../../../../packages/web-ui/src/ui/NumberField/NumberField.stories';
+
+<Meta title="Patterns/Search and filters" />
+
+# Search and filters
+
+Use a composed field to refine the current list. Focus the field and the notes area below. The group
+supplies the visible focus ring, including when an input has an adjacent icon.
+
+<Canvas of={Input.Playground} meta={Input} />
+
+## Give typing room
+
+Keep the input, history or clear action, and filter trigger together. When the rail leaves too
+little space, move quick controls into the filter panel. On mobile, show one filter action with the
+active count. Open history explicitly so focusing the input leaves the keyboard available.
+
+## Separate a value from its meaning
+
+<Canvas of={NumberField.Sizes} meta={NumberField} />
+
+`NumberField` owns entry and stepping. The card browser owns the comparison, the result count and
+the distinction between blank and zero. Pass labels and callbacks into reusable controls.
+
+[Try incompatible filters](?path=/story/screens-card-browser--conflicting-filters). Lightning Bolt
+with a green filter has no matches. When clearing filters would restore results, offer that action
+in the sheet and the empty state. Preserve the query.
+
+[Open card search](?path=/story/screens-card-browser--playground) ·
+[Open mobile filters](?path=/story/screens-card-browser--mobile-filter-sheet)

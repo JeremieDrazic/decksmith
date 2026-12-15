@@ -7,9 +7,6 @@
   /* Durations */
   --duration-instant: 50ms;
   --duration-fast: 100ms;
-  --duration-slow: 350ms;
-  --duration-page: 300ms;
-  --duration-story: 500ms;
 
   /* Easings */
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -19,6 +16,9 @@
 
 /* Consumed by separately imported component CSS, outside the main Tailwind compilation. */
 @theme static {
+  --duration-slow: 350ms;
+  --duration-page: 300ms;
+  --duration-story: 500ms;
   --duration-normal: 200ms;
   --duration-loading-mana-frame: 120ms;
   --duration-loading-appearance-delay: 160ms;
