@@ -8,8 +8,9 @@
 
   "api": {
     "enabled": true,
-    // Port to use for the API URL.
-    "port": 54321,
+    // Port to use for the API URL. Moved off Supabase's default 54321 because CleanMyMac's
+    // menu agent listens there on this machine and blocks Kong's health check.
+    "port": 54421,
     // Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
     // endpoints. `public` and `graphql_public` schemas are included by default.
     "schemas": ["public", "graphql_public"],

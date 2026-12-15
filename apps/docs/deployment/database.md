@@ -38,7 +38,7 @@ Point your root `.env` at it (these are fixed public local values — not secret
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
-SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_URL=http://127.0.0.1:54421   # 54321 by default; moved to avoid a local port clash — see supabase/config.jsonc
 SUPABASE_ANON_KEY=<supabase status → anon key>
 SUPABASE_SERVICE_ROLE_KEY=<supabase status → service_role key>
 ```
@@ -118,14 +118,26 @@ pg_restore --no-owner --no-privileges --clean --if-exists \
 
 **3. Verify prod has not drifted from the schema** — `migrate resolve --applied` only writes a "this
 ran" row; it never checks. It is safe only if the baseline SQL really is what is live in prod. This
-read-only diff must print **nothing**; anything it prints is real drift (a hand-run `ALTER`, a
-half-applied push) to reconcile in `schema.prisma` or prod _before_ baselining, never after:
+read-only diff reads the datasource from `.env` (still the cloud at this point):
 
 ```bash
-# .env still pointing at the cloud
 pnpm --filter @decksmith/db exec prisma migrate diff \
-  --from-url "$DATABASE_URL" --to-schema prisma/schema.prisma --script
+  --from-config-datasource --to-schema prisma/schema.prisma
 ```
+
+The **only** expected output is these two lines — the raw sort indexes from
+`sql/card-search-indexes.sql`, which cannot live in `schema.prisma` (`DESC NULLS LAST`), so the diff
+always reports them as "extra in the database". This is not drift:
+
+```
+[*] Changed the `cards` table
+  [-] Removed index on columns (first_released_at, oracle_id)
+  [-] Removed index on columns (name, oracle_id)
+```
+
+**Anything else** it prints is real drift (a hand-run `ALTER`, a half-applied push) to reconcile in
+`schema.prisma` or prod _before_ baselining, never after. (The full-text and trigram GIN indexes do
+not appear — Prisma does not introspect expression / non-default-opclass indexes.)
 
 **4. Mark the baseline as already applied in production** — its schema already exists (it was built
 with `db push`), so Prisma must record the baseline as applied without re-running it:
