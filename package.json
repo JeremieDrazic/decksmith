@@ -33,6 +33,7 @@
     "lint": "oxlint . --type-aware",
     "lint:fix": "oxlint . --type-aware --fix",
     "walls:prove": "node scripts/prove-walls.mjs",
+    "effects:ratchet": "node scripts/ratchet-effects.mjs",
     "knip": "knip --exclude dependencies,devDependencies,unlisted,unresolved,binaries",
     "dupes": "jscpd",
     "format": "oxfmt",

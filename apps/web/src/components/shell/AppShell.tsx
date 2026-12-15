@@ -1,9 +1,14 @@
-import { useEffect, useReducer } from 'react';
+import { useReducer } from 'react';
 
 import { Outlet } from '@tanstack/react-router';
 
 import type { User } from '@decksmith/schema/user/user';
-import { BREAKPOINTS, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
+import {
+  BREAKPOINTS,
+  useIsHydrated,
+  useMediaQuery,
+  usePersistWhenHydrated,
+} from '@decksmith/web-ui';
 
 import { BottomNav } from './BottomNav';
 import { Rail } from './Rail';
@@ -43,10 +48,8 @@ export function AppShell({ initialWide, initialFolded, user }: AppShellProps) {
   const wide = isHydrated ? measured : initialWide;
 
   // Remember the measured shape for the next request, so a reload paints the right
-  // navigation on the server. Every render: a window resized past the breakpoint says so.
-  useEffect(() => {
-    if (isHydrated) writeWideCookie(measured);
-  }, [isHydrated, measured]);
+  // navigation on the server — a window resized past the breakpoint says so.
+  usePersistWhenHydrated(measured, writeWideCookie, isHydrated);
 
   const [nav, dispatch] = useReducer(shellNavigationReducer, {
     folded: initialFolded,
@@ -54,9 +57,7 @@ export function AppShell({ initialWide, initialFolded, user }: AppShellProps) {
   });
 
   // Persist only the fold — focus (hidden) is deliberately session-local.
-  useEffect(() => {
-    if (isHydrated) writeFoldedCookie(nav.folded);
-  }, [isHydrated, nav.folded]);
+  usePersistWhenHydrated(nav.folded, writeFoldedCookie, isHydrated);
 
   return (
     <div className="flex min-h-dvh bg-bg">
