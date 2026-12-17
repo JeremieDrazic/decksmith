@@ -12,7 +12,7 @@ export function ThemeControl() {
 
   return (
     <Field orientation="horizontal" className="items-center">
-      <FieldLabel variant="body" htmlFor="theme-control" className="text-text-muted text-sm">
+      <FieldLabel variant="body" className="text-text-muted text-sm">
         {label}
       </FieldLabel>
       <ThemeToggle id="theme-control" aria-label={label} />

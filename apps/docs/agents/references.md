@@ -43,10 +43,14 @@ field / responsive ones.
 
 Two things to know when copying these:
 
-- **Error association is wired by the caller, not by `Field`.** `FieldError` renders `role="alert"`
-  but does not connect itself to the control. `NumberField`'s `Behavior` story shows the pattern:
-  `aria-invalid` + `aria-describedby` on the input pointing at a `FieldError` with the matching
-  `id`. Automating this in `Field` is a possible follow-up.
+- **`Field` wires error association for you.** Built on Base UI's `Field` primitive, it associates
+  the `FieldLabel` with the control and points the control's `aria-describedby` at the
+  `FieldDescription` and `FieldError` automatically — no `htmlFor` / `aria-describedby` at the call
+  site. Validation stays with the form library: pass `invalid` to `Field` for error styling and set
+  `aria-invalid` on the control yourself (Base UI runs no validation, so it survives). The caller
+  only wires it manually for a **native** control (a bare `<input>`), which does not join Base UI's
+  field context — see `Field`'s `HorizontalWithContent` story. `Field`'s `WithError` and
+  `NumberField`'s `Behavior` stories prove the automatic path.
 - **Test a responsive component at both widths with the viewport parameter.** A story that sets
   `parameters: { viewport: { defaultViewport: 'mobile1' } }` makes Vitest resize the test browser
   (Storybook's addon does this through a dynamic import, a no-op in the Storybook UI — so never

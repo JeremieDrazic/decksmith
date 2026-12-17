@@ -64,7 +64,7 @@ function ForgotPasswordPage() {
               const { hasError, errors } = getFieldError(field.state.meta, tError);
               return (
                 <Field invalid={hasError}>
-                  <FieldLabel htmlFor={field.name}>{t('forgotPassword.email')}</FieldLabel>
+                  <FieldLabel>{t('forgotPassword.email')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="email"

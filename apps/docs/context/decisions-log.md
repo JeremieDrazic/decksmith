@@ -4,6 +4,32 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-17] — `Field` wires error association automatically (on Base UI's Field primitive)
+
+**Context:** Closing the finding from §5 PR 5c: `Field` was a hand-rolled `<div role="group">`, so
+the caller had to wire `htmlFor` on the label and `aria-invalid` + `aria-describedby` on the control
+by hand — and the auth forms did not, so the `FieldError` was never associated with its input (a
+screen reader did not announce it on focus).
+
+**Decision:** Rebuild `Field` / `FieldLabel` / `FieldDescription` / `FieldError` on Base UI's
+`Field` primitive (`@base-ui/react/field`). Now the label auto-associates and the control's
+`aria-describedby` auto-wires to the description and error — our Base UI controls (Input, Textarea,
+NumberField, …) join the field context for free. Chosen over re-implementing our own field context
+("Base UI, not reinvention"). Validation stays external (TanStack Form): Base UI's `Field.Root` has
+**no external `invalid` prop** — it owns validity via native constraints / `validate`, which we do
+not use — so the caller keeps setting `aria-invalid` on the control (one line, and it survives since
+Base UI runs no validation), and `FieldError` is shown via `Field.Error match`. No conflict with
+TanStack Form: we give Base UI no `name`/`validate`.
+
+**Notes:** `FieldError` used **outside** a `Field` (a form-level request error) stays a plain
+`role="alert"` — a private `InField` context switches it to Base UI's `Field.Error` only inside a
+`Field`. A **native** `<input>` does not join the context, so it still wires `aria-describedby` by
+hand (see `Field`'s `HorizontalWithContent` story). Spike confirmed label association + external
+`aria-invalid` preserved + describedby auto-wired before the rewrite. `htmlFor` dropped from the
+auth routes + ThemeControl.
+
+---
+
 ## [2026-12-17] — Story `play` functions: overlay / field / responsive references (#143 §5, PR 5c)
 
 **Context:** The last three of the eight component references reach the story standard — the harder,

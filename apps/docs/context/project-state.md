@@ -250,11 +250,18 @@ source-map E2E validation.
   Dialog (focus-in, inert background via `data-base-ui-inert`, `Escape` + close-button dismiss with
   focus return), ResponsiveMenu (desktop keyboard nav + `Escape` + focus return, **plus** the
   phone-width bottom sheet via a `viewport` parameter). Completes §5 — all eight component
-  references are finished models. Two findings recorded: `Field` does not auto-wire
-  `aria-describedby` (the caller does, as the NumberField story models — to be automated next in its
-  own PR), and a responsive component is tested at phone width by setting `parameters.viewport`
-  (Vitest resizes the test browser; never import from Vitest in a story). In parallel, Codex builds
-  the `/cards` browse UI (#146) in its own worktree.
+  references are finished models. Two findings recorded: `Field` did not auto-wire
+  `aria-describedby`, and a responsive component is tested at phone width by setting
+  `parameters.viewport` (Vitest resizes the test browser; never import from Vitest in a story). In
+  parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+
+  **Follow-up (branch `feat/field-base-ui-wiring`, in review):** closed the first finding — `Field`
+  / `FieldLabel` / `FieldDescription` / `FieldError` rebuilt on Base UI's `Field` primitive, so the
+  label auto-associates and the control's `aria-describedby` auto-wires to the description/error (no
+  `htmlFor` / `aria-describedby` at the call site). Validation stays with TanStack Form (`invalid` +
+  `aria-invalid` from the caller; Base UI gets no `name`/`validate`). `FieldError` outside a `Field`
+  stays a plain `role="alert"`; native `<input>`s still wire by hand. Auth routes + ThemeControl
+  dropped `htmlFor`.
 
 ---
 
