@@ -35,6 +35,7 @@ about to do.
 | You are about to touch                   | Read first                                                                                                                                          |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Any code                                 | [coding-rules.md](apps/docs/agents/coding-rules.md), [testing.md](apps/docs/agents/testing.md)                                                      |
+| A new file of a kind that has a model    | [references.md](apps/docs/agents/references.md) — read its reference and match its shape                                                            |
 | Package imports, a new package           | [architecture.md](apps/docs/agents/architecture.md)                                                                                                 |
 | `apps/api`, `packages/services`, Fastify | [fastify.md](apps/docs/context/pitfalls/fastify.md)                                                                                                 |
 | Auth, Supabase, the database             | [supabase.md](apps/docs/context/pitfalls/supabase.md)                                                                                               |

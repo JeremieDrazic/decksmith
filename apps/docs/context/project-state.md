@@ -1,6 +1,7 @@
 # Project State
 
-_Updated: 2026-12-15 (#143 §3 "effects", PR for `chore/effects-rules`; §2 "generic guardrail tools"
+_Updated: 2026-12-15 (#143 §5 "references + story standard", PR 5a for
+`docs/story-standard-references`; §3 "effects" merged as PR #161; §2 "generic guardrail tools"
 merged as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145
 → **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery (no
 file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
@@ -244,9 +245,18 @@ source-map E2E validation.
   (generic web-ui hooks, tested) — `apps/web` now has zero inline effects. `react/exhaustive-deps`
   turned on (code already passed). `type`≠`interface` left `coding-rules.md` (now
   `consistent-type-definitions`); `x && <El/>` and `var(--…)` stay prose (no oxlint rule). Like the
-  other guardrail scripts, `effects:ratchet` reaches CI via `pnpm verify` in **PR 6**. Next: **PR
-  5** (references/stories). In parallel, Codex builds the `/cards` browse UI (#146) in its own
-  worktree.
+  other guardrail scripts, `effects:ratchet` reaches CI via `pnpm verify` in **PR 6**. Merged as PR
+  #161.
+
+  **PR 5 / §5 "references and stories"** — split by component kind (the issue allows it past the
+  size limit), delivered in parts. **PR 5a** (`docs/story-standard-references`, in review): docs
+  foundation — `apps/docs/agents/references.md` (the decided code + component references, each with
+  why it is the model; `AGENTS.md` routes new files to it) and **the story standard** in
+  `testing.md` (`Playground` first, one story per state, a `play` per interaction asserting
+  pointer+keyboard and the accessible result, focus/`Escape`/inert for overlays, phone width for
+  responsive). Ratifies the standard before conforming code to it. **PR 5b/5c** will write the eight
+  reference components' `play` functions, grouped by kind (today only `Button` and `ResponsiveMenu`
+  have any). In parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
 
 ---
 

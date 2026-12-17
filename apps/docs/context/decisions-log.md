@@ -34,6 +34,28 @@ semantic surface tokens and the linked design guides. No new dependency or API c
 
 ---
 
+## [2026-12-15] — Reference examples + the story standard (#143 §5, PR 5a)
+
+**Context:** Agents imitate neighbouring code; pointing them at one model per kind prevents more
+drift than rules. Fifth PR of #143, delivered in parts. This first part is the **foundation**: the
+references and the standard the component stories must then meet.
+
+**Decisions:**
+
+- **`apps/docs/agents/references.md` created** — the code references decided in #143 (domain
+  function, service, API route, api-client module, query hook, the `useSyncExternalStore` hook as
+  the counter-example to the effects incident) and the eight component references, each with one or
+  two lines on what makes it the model. `AGENTS.md` now routes "a new file of a kind that has a
+  model" to it.
+- **The story standard written into `testing.md`** — `Playground` first, one story per state, a
+  `play` function per interaction (pointer **and** keyboard, the callback firing or not, the
+  accessible result), focus/`Escape`/inert for overlays, phone width for responsive.
+- **PR 5 split by kind** (the issue allows it past the size limit). This part is docs only, so the
+  standard is ratified before eight components' `play` functions are written against it. The `play`
+  functions follow in 5b/5c, grouped by component kind, each verified against the browser
+  test-runner. Today only `Button` (3) and `ResponsiveMenu` (2) have `play` functions; the other six
+  references have none.
+
 ## [2026-12-15] — Effects: decision ladder, named hooks, effect ratchet, exhaustive-deps (#143 §3)
 
 **Context:** The first known drift family of #143 — "the wrong tool": a `useEffect` reached for to
