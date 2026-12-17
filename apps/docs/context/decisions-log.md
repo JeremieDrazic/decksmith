@@ -18,7 +18,11 @@ eight references are finished models and §5 "references and stories" is complet
   `toHaveAccessibleDescription`).
 - **Dialog** — opens by pointer and keyboard; named by its title; focus moves inside; the background
   is inert (Base UI marks it `aria-hidden` + `data-base-ui-inert`, **not** `aria-modal`); `Escape`
-  and the close button both dismiss and return focus to the trigger.
+  and the close button both dismiss and return focus to the trigger. Testing gotcha for Base UI
+  overlays: wait for the enter animation to settle (`data-starting-style` gone) before dismissing,
+  and dispatch `Escape` with `fireEvent.keyDown(document, …)` — floating-ui listens on `document`,
+  and `userEvent`'s active-element keydown was not reliably caught as the first dismissal (flaked in
+  CI).
 - **ResponsiveMenu** — both shapes: the desktop menu (`Enter` opens onto the first item, arrows move
   between items, `Escape` closes and returns focus to the trigger) and the phone-width bottom sheet
   (a titled dialog, not a menu), driven by a viewport parameter.
