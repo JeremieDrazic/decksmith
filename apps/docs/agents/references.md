@@ -26,18 +26,28 @@ A component reference is only a model if its **stories** are: `Playground` first
 state, and a `play` function for every interaction — pointer **and** keyboard — asserting the
 accessible result. The full standard lives in [testing.md](./testing.md) § The story standard.
 
-These eight are the kinds every component falls into. A **✓** marks a reference whose stories meet
-the standard in full; the rest are the chosen reference but not yet the finished model, brought up
-in follow-up PRs split by kind. Done so far: the five simple-interaction kinds (#143 §5, PR 5b).
-Pending (PR 5c, overlay / field / responsive): NumberField, Dialog, ResponsiveMenu.
+These eight are the kinds every component falls into, and all eight now meet the standard (a **✓**
+marks it), delivered across #143 §5: PR 5b the five simple-interaction kinds, PR 5c the overlay /
+field / responsive ones.
 
-| Kind                        | Reference                                                                                           | Story focus                                                                                 |
-| --------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Display, with a variant API | **✓** [`Tag`](../../../packages/web-ui/src/ui/Tag/Tag.stories.tsx)                                  | Dismiss by click and by keyboard calls `onDismiss`; the dismiss button has its label.       |
-| Action                      | **✓** [`Button`](../../../packages/web-ui/src/ui/Button/Button.stories.tsx)                         | Click and `Enter`/`Space` call the handler; disabled and loading do not.                    |
-| Selection / toggle          | **✓** [`Switch`](../../../packages/web-ui/src/ui/Switch/Switch.stories.tsx)                         | Click and `Space` toggle; `aria-checked` follows; disabled does not.                        |
-| Form field                  | [`NumberField`](../../../packages/web-ui/src/ui/NumberField/NumberField.stories.tsx) (with `Field`) | Label associated; keyboard steps the value; bounds respected; error via `aria-describedby`. |
-| Overlay                     | [`Dialog`](../../../packages/web-ui/src/ui/Dialog/Dialog.stories.tsx)                               | Focus moves in, `Escape` closes, focus returns to the trigger, background inert.            |
-| Responsive composite        | [`ResponsiveMenu`](../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories.tsx)       | Keyboard navigation, `Escape`, focus return; the bottom sheet at phone width.               |
-| MTG domain component        | **✓** [`ColorIdentity`](../../../packages/web-ui/src/mtg/ColorIdentity/ColorIdentity.stories.tsx)   | Accessible name of the identity (not colours alone); every identity size.                   |
-| App component (`apps/web`)  | **✓** [`ThemeControl`](../../../apps/web/src/components/ThemeControl.stories.tsx)                   | Choosing a theme updates the `.dark` class and the control's state.                         |
+| Kind                        | Reference                                                                                            | Story focus                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Display, with a variant API | **✓** [`Tag`](../../../packages/web-ui/src/ui/Tag/Tag.stories.tsx)                                   | Dismiss by click and by keyboard calls `onDismiss`; the dismiss button has its label.       |
+| Action                      | **✓** [`Button`](../../../packages/web-ui/src/ui/Button/Button.stories.tsx)                          | Click and `Enter`/`Space` call the handler; disabled and loading do not.                    |
+| Selection / toggle          | **✓** [`Switch`](../../../packages/web-ui/src/ui/Switch/Switch.stories.tsx)                          | Click and `Space` toggle; `aria-checked` follows; disabled does not.                        |
+| Form field                  | **✓** [`NumberField`](../../../packages/web-ui/src/ui/NumberField/NumberField.stories.tsx) (`Field`) | Label associated; keyboard steps the value; bounds respected; error via `aria-describedby`. |
+| Overlay                     | **✓** [`Dialog`](../../../packages/web-ui/src/ui/Dialog/Dialog.stories.tsx)                          | Focus moves in, `Escape` closes, focus returns to the trigger, background inert.            |
+| Responsive composite        | **✓** [`ResponsiveMenu`](../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories.tsx)  | Keyboard navigation, `Escape`, focus return; the bottom sheet at phone width.¹              |
+| MTG domain component        | **✓** [`ColorIdentity`](../../../packages/web-ui/src/mtg/ColorIdentity/ColorIdentity.stories.tsx)    | Accessible name of the identity (not colours alone); every identity size.                   |
+| App component (`apps/web`)  | **✓** [`ThemeControl`](../../../apps/web/src/components/ThemeControl.stories.tsx)                    | Choosing a theme updates the `.dark` class and the control's state.                         |
+
+Two things to know when copying these:
+
+- **Error association is wired by the caller, not by `Field`.** `FieldError` renders `role="alert"`
+  but does not connect itself to the control. `NumberField`'s `Behavior` story shows the pattern:
+  `aria-invalid` + `aria-describedby` on the input pointing at a `FieldError` with the matching
+  `id`. Automating this in `Field` is a possible follow-up.
+- **¹ `ResponsiveMenu`'s shape is chosen from the live viewport**, and the Vitest browser runs at a
+  fixed desktop width, so the `play` exercises the desktop (menu) shape. The mobile bottom-sheet is
+  reviewed visually (resize the Storybook preview under 768px); asserting it in the browser test
+  needs viewport control the harness does not yet expose.

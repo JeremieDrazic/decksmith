@@ -1,17 +1,18 @@
 # Project State
 
-_Updated: 2026-12-17 (#143 §5 "references + story standard": PR 5a merged as **#162**; PR 5b for
-`docs/story-play-simple` — the simple-interaction components' `play` functions; §3 "effects" merged
-as PR #161; §2 "generic guardrail tools" merged as PR #159; §1 walls merged as PR #158). Shifted to
-**product learning mode** (#141, PR #145 → **v1.14.0**): agents implement in every zone, Jérémie
-decides & reviews, whole-PR delivery (no file-by-file). Agent rules now live once under
-`apps/docs/agents/`, with `AGENTS.md` (by-action, also read by Codex) and `CLAUDE.md` (@import) as
-thin indexes. Re-sequenced the roadmap around a cross-phase **"Build a deck"** milestone (#142, PR
-#153; GitHub milestone #3 + issues #146–#152). ADR-0035 (SSR data-fetching — `QueryClient` in router
-context) written, but its PR **#144 is unmerged** — the SSR foundation is on hold until `/cards`
-needs it. Two agents now share the repo (Claude Code + Codex, separate worktrees). Next: **issue
-#143 "Guardrails"**. This file describes the **current** state only; per-session history lives in
-`decisions-log.md`, the merged PRs, and git — see also `retrospectives/`._
+_Updated: 2026-12-17 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
+as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components'
+`play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged
+as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
+**v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery (no
+file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
+also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
+cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues #146–#152).
+ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR **#144 is
+unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share the repo
+(Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file describes
+the **current** state only; per-session history lives in `decisions-log.md`, the merged PRs, and git
+— see also `retrospectives/`._
 
 ---
 
@@ -240,13 +241,18 @@ source-map E2E validation.
   model — including the Zod schema/DTO reference; `AGENTS.md` routes new files to it) and **the
   story standard** in `testing.md` (`Playground` first, one story per state, a `play` per
   interaction asserting pointer+keyboard and the accessible result, focus/`Escape`/inert for
-  overlays, phone width for responsive). **PR 5b** (`docs/story-play-simple`, in review): the `play`
-  functions of the five simple-interaction references — Tag, Button, Switch, ColorIdentity,
-  ThemeControl — each driven by pointer **and** keyboard, asserting the accessible result
-  (`aria-checked`, the `.dark` class, `role="img"` name, labelled dismiss). Added `storybook` as an
-  `apps/web` devDependency so its stories can import `storybook/test`. **PR 5c** (pending) finishes
-  the overlay / field / responsive references: NumberField, Dialog, ResponsiveMenu. In parallel,
-  Codex builds the `/cards` browse UI (#146) in its own worktree.
+  overlays, phone width for responsive). **PR 5b** (merged as **#164**): the `play` functions of the
+  five simple-interaction references — Tag, Button, Switch, ColorIdentity, ThemeControl — each
+  driven by pointer **and** keyboard, asserting the accessible result (`aria-checked`, the `.dark`
+  class, `role="img"` name, labelled dismiss). Added `storybook` as an `apps/web` devDependency so
+  its stories can import `storybook/test`. **PR 5c** (`docs/story-play-overlay`, in review): the
+  last three references — NumberField (label/keyboard-step/bounds/error via `aria-describedby`),
+  Dialog (focus-in, inert background via `data-base-ui-inert`, `Escape` + close-button dismiss with
+  focus return), ResponsiveMenu (desktop keyboard nav + `Escape` + focus return). Completes §5 — all
+  eight component references are finished models. Two findings recorded: `Field` does not auto-wire
+  `aria-describedby` (the caller does, as the NumberField story models), and a responsive
+  component's shape can't be forced in the fixed-viewport browser test (the mobile sheet is reviewed
+  visually). In parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
 
 ---
 

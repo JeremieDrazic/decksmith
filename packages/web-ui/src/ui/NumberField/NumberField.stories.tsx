@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field/Field';
 import {
@@ -45,6 +46,71 @@ export const Playground: Story = {
       </NumberField>
     </Field>
   ),
+};
+
+// ─── Behavior ───────────────────────────────────────────────────────────────────
+
+export const Behavior: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <Field>
+        <FieldLabel id="nf-behavior-label" htmlFor="nf-behavior">
+          Quantity
+        </FieldLabel>
+        <NumberField id="nf-behavior" defaultValue={2} min={0} max={4} step={1}>
+          <NumberFieldGroup>
+            <NumberFieldDecrement aria-label="Decrease quantity" />
+            <NumberFieldInput aria-labelledby="nf-behavior-label" />
+            <NumberFieldIncrement aria-label="Increase quantity" />
+          </NumberFieldGroup>
+        </NumberField>
+      </Field>
+
+      <Field invalid>
+        <FieldLabel id="nf-invalid-label" htmlFor="nf-invalid">
+          Copies
+        </FieldLabel>
+        <NumberField id="nf-invalid" defaultValue={5} min={0} max={4}>
+          <NumberFieldGroup>
+            <NumberFieldDecrement aria-label="Decrease copies" />
+            <NumberFieldInput
+              aria-labelledby="nf-invalid-label"
+              aria-invalid="true"
+              aria-describedby="nf-invalid-error"
+            />
+            <NumberFieldIncrement aria-label="Increase copies" />
+          </NumberFieldGroup>
+        </NumberField>
+        <FieldError id="nf-invalid-error">Maximum is 4 copies.</FieldError>
+      </Field>
+    </div>
+  ),
+  // Label association (reachable by its text), stepping by pointer and by keyboard,
+  // bounds clamped at min/max, and an error that is programmatically associated —
+  // not merely visible. The error wiring (aria-invalid + aria-describedby → a
+  // FieldError with the matching id) is done here with the primitives: Field does
+  // not auto-wire it, so this story is the pattern to copy.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const input = canvas.getByLabelText('Quantity');
+    await expect(input).toHaveValue('2');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Increase quantity' }));
+    await expect(input).toHaveValue('3');
+
+    input.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(input).toHaveValue('4');
+    await userEvent.keyboard('{ArrowUp}'); // clamped at max
+    await expect(input).toHaveValue('4');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}'); // clamped at min
+    await expect(input).toHaveValue('0');
+
+    const invalid = canvas.getByLabelText('Copies');
+    await expect(invalid).toHaveAttribute('aria-invalid', 'true');
+    await expect(invalid).toHaveAccessibleDescription('Maximum is 4 copies.');
+  },
 };
 
 // ─── Sizes ────────────────────────────────────────────────────────────────────

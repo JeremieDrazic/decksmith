@@ -80,6 +80,62 @@ export const Playground: Story = {
 };
 
 /**
+ * The keyboard contract of the desktop (menu) shape: the trigger opens on `Enter`,
+ * focus moves onto the first item, arrows move between items, and `Escape` closes
+ * and returns focus to the trigger. The mobile (bottom-sheet) shape is chosen from
+ * the live viewport — see the note on the meta; the fixed-viewport browser test
+ * runs the desktop shape.
+ */
+export const Keyboard: Story = {
+  render: () => (
+    <ResponsiveMenu>
+      <ResponsiveMenuTrigger
+        render={
+          <IconButton
+            variant="secondary"
+            aria-label="Account"
+            icon={<User className={ICON_SIZE.sm} aria-hidden={true} />}
+          />
+        }
+      />
+      <ResponsiveMenuContent title="Account">
+        <ResponsiveMenuItem render={<a href="#settings" />}>
+          <Settings className={ICON_SIZE.sm} aria-hidden={true} />
+          Settings
+        </ResponsiveMenuItem>
+        <ResponsiveMenuSeparator />
+        <ResponsiveMenuItem onClick={fn()}>
+          <LogOut className={ICON_SIZE.sm} aria-hidden={true} />
+          Log out
+        </ResponsiveMenuItem>
+      </ResponsiveMenuContent>
+    </ResponsiveMenu>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Account' });
+
+    // Open by keyboard; focus moves into the menu, onto the first item.
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true));
+
+    // Arrow keys move focus between items.
+    const settings = screen.getByRole('menuitem', { name: 'Settings' });
+    const logout = screen.getByRole('menuitem', { name: 'Log out' });
+    await waitFor(() => expect(settings).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(logout).toHaveFocus();
+
+    // Escape closes and returns focus to the trigger.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/**
  * The shell's account menu: a navigation item (a real link) and a sign-out
  * action. In `apps/web` the Settings item injects the router's `Link` via
  * `render`; here a plain `<a>` stands in to keep `web-ui` router-agnostic.

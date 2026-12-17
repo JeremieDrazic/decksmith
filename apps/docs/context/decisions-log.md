@@ -4,6 +4,36 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-17] — Story `play` functions: overlay / field / responsive references (#143 §5, PR 5c)
+
+**Context:** The last three of the eight component references reach the story standard — the harder,
+stateful ones: NumberField (field), Dialog (overlay), ResponsiveMenu (responsive). With this, all
+eight references are finished models and §5 "references and stories" is complete.
+
+**Decisions / what the `play` functions proved:**
+
+- **NumberField** — label reachable by text; the value steps by pointer (steppers) and keyboard
+  (arrows); bounds clamp at min/max; and the error is **programmatically associated**
+  (`aria-invalid` + `aria-describedby` → a `FieldError` with the matching `id`,
+  `toHaveAccessibleDescription`).
+- **Dialog** — opens by pointer and keyboard; named by its title; focus moves inside; the background
+  is inert (Base UI marks it `aria-hidden` + `data-base-ui-inert`, **not** `aria-modal`); `Escape`
+  and the close button both dismiss and return focus to the trigger.
+- **ResponsiveMenu** — the desktop (menu) shape: `Enter` opens onto the first item, arrows move
+  between items, `Escape` closes and returns focus to the trigger.
+
+**Two findings worth keeping:**
+
+- **`Field` does not wire `aria-describedby`.** `FieldError` is a `role="alert"` live region only;
+  to associate it with the control the caller sets `aria-invalid` + `aria-describedby` and gives the
+  `FieldError` an `id`. The NumberField reference models this. Automating it in `Field` is a
+  possible follow-up (not taken — it touches every form).
+- **A responsive component's shape can't be forced in the browser test.** `ResponsiveMenu` picks
+  menu vs bottom-sheet from `useMediaQuery`, and the Vitest browser runs at a fixed desktop width; a
+  story cannot resize it without importing the Vitest page API (which breaks the Storybook UI). So
+  the `play` covers the desktop shape; the mobile sheet is reviewed visually. A harness-level
+  viewport hook would close this — tracked as a possible follow-up.
+
 ## [2026-12-17] — Story `play` functions: simple-interaction references (#143 §5, PR 5b)
 
 **Context:** With the standard ratified (PR 5a), the eight component references are brought up to

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../Button/Button';
 import {
@@ -41,6 +42,55 @@ export const Playground: Story = {
       </DialogContent>
     </Dialog>
   ),
+};
+
+/**
+ * The overlay contract: opens by pointer and keyboard, is named by its title,
+ * traps focus, marks the background inert (`aria-modal`), and on `Escape` — or any
+ * close — returns focus to the trigger. Base UI owns the mechanics; this proves
+ * the wiring (a title is present, so the dialog is named) end to end.
+ */
+export const Behavior: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary" />}>Open dialog</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Save changes</DialogTitle>
+        <DialogDescription>You have unsaved changes.</DialogDescription>
+        <DialogFooter>
+          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          <Button>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
+
+    // Open by pointer. The dialog is named by its title; focus moves inside.
+    // (The panel is portalled — query the document.)
+    await userEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+    await expect(dialog).toHaveAccessibleName('Save changes');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    // Background inert: the content outside the portalled popup — the trigger
+    // included — sits in an inert / aria-hidden subtree, unreachable by AT or Tab.
+    await expect(trigger.closest('[inert], [aria-hidden="true"]')).not.toBeNull();
+
+    // Close via the Cancel button; focus returns to the trigger.
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 2000 });
+    await expect(trigger).toHaveFocus();
+
+    // Reopen by keyboard (Enter on the focused trigger); Escape closes and returns
+    // focus to the trigger.
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 2000 });
+    await expect(trigger).toHaveFocus();
+  },
 };
 
 /** Standard trigger-driven dialog with a cancel + confirm footer. */
