@@ -136,6 +136,57 @@ export const Keyboard: Story = {
 };
 
 /**
+ * The mobile shape: below the `md` breakpoint the same menu becomes a bottom
+ * `Drawer`. The viewport is set to a phone via the story parameter — Storybook's
+ * Vitest addon resizes the browser page for the test (and a no-op elsewhere), so
+ * `useMediaQuery` picks the sheet. Opening it yields a titled dialog, not a menu;
+ * `Escape` dismisses and returns focus to the trigger.
+ */
+export const Mobile: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <ResponsiveMenu>
+      <ResponsiveMenuTrigger
+        render={
+          <IconButton
+            variant="secondary"
+            aria-label="Account"
+            icon={<User className={ICON_SIZE.sm} aria-hidden={true} />}
+          />
+        }
+      />
+      <ResponsiveMenuContent title="Account">
+        <ResponsiveMenuItem render={<a href="#settings" />}>
+          <Settings className={ICON_SIZE.sm} aria-hidden={true} />
+          Settings
+        </ResponsiveMenuItem>
+        <ResponsiveMenuSeparator />
+        <ResponsiveMenuItem onClick={fn()}>
+          <LogOut className={ICON_SIZE.sm} aria-hidden={true} />
+          Log out
+        </ResponsiveMenuItem>
+      </ResponsiveMenuContent>
+    </ResponsiveMenu>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Account' });
+
+    // The sheet is a titled dialog (the Drawer), not a menu.
+    await userEvent.click(trigger);
+    const sheet = await screen.findByRole('dialog', { name: 'Account' });
+    await expect(within(sheet).getByText('Settings')).toBeVisible();
+    await expect(within(sheet).getByText('Log out')).toBeVisible();
+    await expect(screen.queryByRole('menu')).toBeNull();
+
+    // Escape dismisses and returns focus to the trigger.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 2000 });
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/**
  * The shell's account menu: a navigation item (a real link) and a sign-out
  * action. In `apps/web` the Settings item injects the router's `Link` via
  * `render`; here a plain `<a>` stands in to keep `web-ui` router-agnostic.

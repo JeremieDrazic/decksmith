@@ -37,7 +37,7 @@ field / responsive ones.
 | Selection / toggle          | **✓** [`Switch`](../../../packages/web-ui/src/ui/Switch/Switch.stories.tsx)                          | Click and `Space` toggle; `aria-checked` follows; disabled does not.                        |
 | Form field                  | **✓** [`NumberField`](../../../packages/web-ui/src/ui/NumberField/NumberField.stories.tsx) (`Field`) | Label associated; keyboard steps the value; bounds respected; error via `aria-describedby`. |
 | Overlay                     | **✓** [`Dialog`](../../../packages/web-ui/src/ui/Dialog/Dialog.stories.tsx)                          | Focus moves in, `Escape` closes, focus returns to the trigger, background inert.            |
-| Responsive composite        | **✓** [`ResponsiveMenu`](../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories.tsx)  | Keyboard navigation, `Escape`, focus return; the bottom sheet at phone width.¹              |
+| Responsive composite        | **✓** [`ResponsiveMenu`](../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories.tsx)  | Keyboard navigation, `Escape`, focus return; the bottom sheet at phone width.               |
 | MTG domain component        | **✓** [`ColorIdentity`](../../../packages/web-ui/src/mtg/ColorIdentity/ColorIdentity.stories.tsx)    | Accessible name of the identity (not colours alone); every identity size.                   |
 | App component (`apps/web`)  | **✓** [`ThemeControl`](../../../apps/web/src/components/ThemeControl.stories.tsx)                    | Choosing a theme updates the `.dark` class and the control's state.                         |
 
@@ -47,7 +47,8 @@ Two things to know when copying these:
   but does not connect itself to the control. `NumberField`'s `Behavior` story shows the pattern:
   `aria-invalid` + `aria-describedby` on the input pointing at a `FieldError` with the matching
   `id`. Automating this in `Field` is a possible follow-up.
-- **¹ `ResponsiveMenu`'s shape is chosen from the live viewport**, and the Vitest browser runs at a
-  fixed desktop width, so the `play` exercises the desktop (menu) shape. The mobile bottom-sheet is
-  reviewed visually (resize the Storybook preview under 768px); asserting it in the browser test
-  needs viewport control the harness does not yet expose.
+- **Test a responsive component at both widths with the viewport parameter.** A story that sets
+  `parameters: { viewport: { defaultViewport: 'mobile1' } }` makes Vitest resize the test browser
+  (Storybook's addon does this through a dynamic import, a no-op in the Storybook UI — so never
+  import anything from Vitest in a story). `ResponsiveMenu`'s `Keyboard` story covers the desktop
+  menu; its `Mobile` story drives the phone-width bottom sheet.

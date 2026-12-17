@@ -248,11 +248,13 @@ source-map E2E validation.
   its stories can import `storybook/test`. **PR 5c** (`docs/story-play-overlay`, in review): the
   last three references — NumberField (label/keyboard-step/bounds/error via `aria-describedby`),
   Dialog (focus-in, inert background via `data-base-ui-inert`, `Escape` + close-button dismiss with
-  focus return), ResponsiveMenu (desktop keyboard nav + `Escape` + focus return). Completes §5 — all
-  eight component references are finished models. Two findings recorded: `Field` does not auto-wire
-  `aria-describedby` (the caller does, as the NumberField story models), and a responsive
-  component's shape can't be forced in the fixed-viewport browser test (the mobile sheet is reviewed
-  visually). In parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+  focus return), ResponsiveMenu (desktop keyboard nav + `Escape` + focus return, **plus** the
+  phone-width bottom sheet via a `viewport` parameter). Completes §5 — all eight component
+  references are finished models. Two findings recorded: `Field` does not auto-wire
+  `aria-describedby` (the caller does, as the NumberField story models — to be automated next in its
+  own PR), and a responsive component is tested at phone width by setting `parameters.viewport`
+  (Vitest resizes the test browser; never import from Vitest in a story). In parallel, Codex builds
+  the `/cards` browse UI (#146) in its own worktree.
 
 ---
 
