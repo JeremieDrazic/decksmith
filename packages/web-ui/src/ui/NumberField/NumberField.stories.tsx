@@ -67,29 +67,23 @@ export const Behavior: Story = {
       </Field>
 
       <Field invalid>
-        <FieldLabel id="nf-invalid-label" htmlFor="nf-invalid">
-          Copies
-        </FieldLabel>
+        <FieldLabel id="nf-invalid-label">Copies</FieldLabel>
         <NumberField id="nf-invalid" defaultValue={5} min={0} max={4}>
           <NumberFieldGroup>
             <NumberFieldDecrement aria-label="Decrease copies" />
-            <NumberFieldInput
-              aria-labelledby="nf-invalid-label"
-              aria-invalid="true"
-              aria-describedby="nf-invalid-error"
-            />
+            <NumberFieldInput aria-labelledby="nf-invalid-label" aria-invalid="true" />
             <NumberFieldIncrement aria-label="Increase copies" />
           </NumberFieldGroup>
         </NumberField>
-        <FieldError id="nf-invalid-error">Maximum is 4 copies.</FieldError>
+        <FieldError>Maximum is 4 copies.</FieldError>
       </Field>
     </div>
   ),
   // Label association (reachable by its text), stepping by pointer and by keyboard,
   // bounds clamped at min/max, and an error that is programmatically associated —
-  // not merely visible. The error wiring (aria-invalid + aria-describedby → a
-  // FieldError with the matching id) is done here with the primitives: Field does
-  // not auto-wire it, so this story is the pattern to copy.
+  // not merely visible. `Field` wires the control's `aria-describedby` to the
+  // `FieldError` automatically (Base UI field context); the caller only sets
+  // `aria-invalid`.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
