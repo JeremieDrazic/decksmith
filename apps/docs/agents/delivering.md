@@ -4,11 +4,23 @@
 
 - One branch and one PR per feature. Never commit to `main`.
 - Conventional commits (`feat`, `fix`, `chore`…): semantic-release reads them.
-- Format, lint, typecheck and tests green.
+- **`pnpm verify` is green.** It is exactly what CI runs — the one command equal to CI (#143 §4):
+  format, lint (walls + type-aware), the walls probe, the effects ratchet, dead code, duplication,
+  typecheck, tests and the Storybook tests. Green locally means green in CI.
+- **`pnpm review` has run** on the branch (uncommitted work included). It is the pre-PR diff check:
+  it refuses the certain (size over the limit, a new source file with no test, a new component with
+  no story) and lists the judgement calls (a dependency added, a new effect, the spread across
+  packages). It is agent-agnostic, so it covers Codex too. Fix what it refuses; answer what it lists
+  in the PR.
 - Any UI you changed has been looked at in a browser or in Storybook.
 - The reviewers matching the diff have run (Claude Code: see
   [WORKFLOW.md](../../.claude/WORKFLOW.md)). Their findings are fixed or listed in the PR. An
   opinion is never applied silently: it goes to Jérémie.
+- **Cross-review** (#143 §2): a PR opened by one agent is read by the other before it reaches
+  Jérémie — Codex's PRs go through Claude Code's reviewers, and the reverse when useful. The review
+  reads the diff against [drift-families.md](./drift-families.md). Every drift it catches becomes a
+  rule in the same PR (linter or `pnpm review` if a machine can see it, otherwise a pitfall file)
+  and is filed under its family in `drift-families.md`.
 - Docs updated: [roadmap.md](../roadmap.md), [project-state.md](../context/project-state.md), and
   [decisions-log.md](../context/decisions-log.md) if a decision was taken.
 
