@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fireEvent, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../Button/Button';
 import {
@@ -41,6 +42,79 @@ export const Playground: Story = {
       </DialogContent>
     </Dialog>
   ),
+};
+
+const DialogSample = () => (
+  <Dialog>
+    <DialogTrigger render={<Button variant="secondary" />}>Open dialog</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>Save changes</DialogTitle>
+      <DialogDescription>You have unsaved changes.</DialogDescription>
+      <DialogFooter>
+        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <Button>Save changes</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+);
+
+// Base UI plays an enter animation; wait for it to settle (`data-starting-style`
+// gone) before dismissing, so the close is deterministic, not a race.
+//
+// Escape is dispatched with `fireEvent.keyDown(document, …)`, not `userEvent`:
+// floating-ui listens for Escape on `document`, and `userEvent.keyboard` targets
+// the active element, whose event was not reliably caught as the first dismissal
+// (flaked in CI). A direct document keydown is what the real listener receives.
+async function settledDialog() {
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(() => expect(dialog).not.toHaveAttribute('data-starting-style'));
+  await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+  return dialog;
+}
+
+/**
+ * Keyboard-open + `Escape`-close. The dialog is named by its title, focus moves
+ * inside, the background is inert, and `Escape` closes and returns focus to the
+ * trigger.
+ */
+export const Behavior: Story = {
+  render: () => <DialogSample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
+
+    // Open by keyboard. (The panel is portalled — query the document.)
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await settledDialog();
+    await expect(dialog).toHaveAccessibleName('Save changes');
+    // Background inert: the content outside the portalled popup — the trigger
+    // included — sits in an inert / aria-hidden subtree, unreachable by AT or Tab.
+    await expect(trigger.closest('[inert], [aria-hidden="true"]')).not.toBeNull();
+
+    await fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/**
+ * Pointer-open + button-close — the other half of the contract. A click opens the
+ * dialog; the Cancel `DialogClose` closes it and focus returns to the trigger.
+ */
+export const PointerOpenButtonClose: Story = {
+  render: () => <DialogSample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open dialog' });
+
+    await userEvent.click(trigger);
+    await settledDialog();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
+    await expect(trigger).toHaveFocus();
+  },
 };
 
 /** Standard trigger-driven dialog with a cancel + confirm footer. */

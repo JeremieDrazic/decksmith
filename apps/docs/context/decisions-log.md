@@ -4,6 +4,43 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-17] — Story `play` functions: overlay / field / responsive references (#143 §5, PR 5c)
+
+**Context:** The last three of the eight component references reach the story standard — the harder,
+stateful ones: NumberField (field), Dialog (overlay), ResponsiveMenu (responsive). With this, all
+eight references are finished models and §5 "references and stories" is complete.
+
+**Decisions / what the `play` functions proved:**
+
+- **NumberField** — label reachable by text; the value steps by pointer (steppers) and keyboard
+  (arrows); bounds clamp at min/max; and the error is **programmatically associated**
+  (`aria-invalid` + `aria-describedby` → a `FieldError` with the matching `id`,
+  `toHaveAccessibleDescription`).
+- **Dialog** — opens by pointer and keyboard; named by its title; focus moves inside; the background
+  is inert (Base UI marks it `aria-hidden` + `data-base-ui-inert`, **not** `aria-modal`); `Escape`
+  and the close button both dismiss and return focus to the trigger. Testing gotcha for Base UI
+  overlays: wait for the enter animation to settle (`data-starting-style` gone) before dismissing,
+  and dispatch `Escape` with `fireEvent.keyDown(document, …)` — floating-ui listens on `document`,
+  and `userEvent`'s active-element keydown was not reliably caught as the first dismissal (flaked in
+  CI).
+- **ResponsiveMenu** — both shapes: the desktop menu (`Enter` opens onto the first item, arrows move
+  between items, `Escape` closes and returns focus to the trigger) and the phone-width bottom sheet
+  (a titled dialog, not a menu), driven by a viewport parameter.
+
+**Two findings worth keeping:**
+
+- **`Field` does not wire `aria-describedby`.** `FieldError` is a `role="alert"` live region only;
+  to associate it with the control the caller sets `aria-invalid` + `aria-describedby` and gives the
+  `FieldError` an `id`. The NumberField reference models this. We decided to **automate it in
+  `Field` next** (its own PR): cheap now with a single form built, expensive to retrofit once there
+  are many.
+- **A responsive component _can_ be tested at phone width** with
+  `parameters: { viewport: { defaultViewport: 'mobile1' } }`. Storybook's Vitest addon resizes the
+  test browser through a dynamic `import('@vitest/browser/context')` guarded by `.catch` — a no-op
+  in the Storybook UI. So a story must **never import from Vitest directly** (that breaks the
+  Storybook build, which has no Vitest); the viewport parameter is the only hook needed.
+  `ResponsiveMenu`'s `Mobile` story uses it to assert the real bottom-sheet shape.
+
 ## [2026-12-17] — Story `play` functions: simple-interaction references (#143 §5, PR 5b)
 
 **Context:** With the standard ratified (PR 5a), the eight component references are brought up to
