@@ -26,17 +26,18 @@ A component reference is only a model if its **stories** are: `Playground` first
 state, and a `play` function for every interaction — pointer **and** keyboard — asserting the
 accessible result. The full standard lives in [testing.md](./testing.md) § The story standard.
 
-These eight are the kinds every component falls into. They are being brought to the standard as part
-of #143 §5 (their `play` functions land in follow-up PRs, split by kind); until a row is checked it
-is the chosen reference but not yet the finished model.
+These eight are the kinds every component falls into. A **✓** marks a reference whose stories meet
+the standard in full; the rest are the chosen reference but not yet the finished model, brought up
+in follow-up PRs split by kind. Done so far: the five simple-interaction kinds (#143 §5, PR 5b).
+Pending (PR 5c, overlay / field / responsive): NumberField, Dialog, ResponsiveMenu.
 
 | Kind                        | Reference                                                                                           | Story focus                                                                                 |
 | --------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Display, with a variant API | [`Tag`](../../../packages/web-ui/src/ui/Tag/Tag.stories.tsx)                                        | Dismiss by click and by keyboard calls `onDismiss`; the dismiss button has its label.       |
-| Action                      | [`Button`](../../../packages/web-ui/src/ui/Button/Button.stories.tsx)                               | Click and `Enter`/`Space` call the handler; disabled and loading do not.                    |
-| Selection / toggle          | [`Switch`](../../../packages/web-ui/src/ui/Switch/Switch.stories.tsx)                               | Click and `Space` toggle; `aria-checked` follows; disabled does not.                        |
+| Display, with a variant API | **✓** [`Tag`](../../../packages/web-ui/src/ui/Tag/Tag.stories.tsx)                                  | Dismiss by click and by keyboard calls `onDismiss`; the dismiss button has its label.       |
+| Action                      | **✓** [`Button`](../../../packages/web-ui/src/ui/Button/Button.stories.tsx)                         | Click and `Enter`/`Space` call the handler; disabled and loading do not.                    |
+| Selection / toggle          | **✓** [`Switch`](../../../packages/web-ui/src/ui/Switch/Switch.stories.tsx)                         | Click and `Space` toggle; `aria-checked` follows; disabled does not.                        |
 | Form field                  | [`NumberField`](../../../packages/web-ui/src/ui/NumberField/NumberField.stories.tsx) (with `Field`) | Label associated; keyboard steps the value; bounds respected; error via `aria-describedby`. |
 | Overlay                     | [`Dialog`](../../../packages/web-ui/src/ui/Dialog/Dialog.stories.tsx)                               | Focus moves in, `Escape` closes, focus returns to the trigger, background inert.            |
 | Responsive composite        | [`ResponsiveMenu`](../../../packages/web-ui/src/ui/ResponsiveMenu/ResponsiveMenu.stories.tsx)       | Keyboard navigation, `Escape`, focus return; the bottom sheet at phone width.               |
-| MTG domain component        | [`ColorIdentity`](../../../packages/web-ui/src/mtg/ColorIdentity/ColorIdentity.stories.tsx)         | Accessible name of the identity (not colours alone); every identity size.                   |
-| App component (`apps/web`)  | [`ThemeControl`](../../../apps/web/src/components/ThemeControl.stories.tsx)                         | Choosing a theme updates the `.dark` class and the control's state.                         |
+| MTG domain component        | **✓** [`ColorIdentity`](../../../packages/web-ui/src/mtg/ColorIdentity/ColorIdentity.stories.tsx)   | Accessible name of the identity (not colours alone); every identity size.                   |
+| App component (`apps/web`)  | **✓** [`ThemeControl`](../../../apps/web/src/components/ThemeControl.stories.tsx)                   | Choosing a theme updates the `.dark` class and the control's state.                         |

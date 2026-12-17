@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { noop } from '@decksmith/utils';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Tag } from './Tag';
 
@@ -84,6 +85,27 @@ export const Dismissible: Story = {
       </Tag>
     </div>
   ),
+};
+
+export const Dismissing: Story = {
+  args: { onDismiss: fn(), dismissLabel: 'Remove Competitive tag' },
+  // The dismiss affordance is a real, labelled button: pointer and keyboard both
+  // reach onDismiss, and its accessible name is the localised dismissLabel (not
+  // the bare glyph). The Tag does not remove itself — that is the parent's job.
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const dismiss = canvas.getByRole('button', { name: 'Remove Competitive tag' });
+
+    await userEvent.click(dismiss);
+    await expect(args.onDismiss).toHaveBeenCalledTimes(1);
+
+    dismiss.focus();
+    await expect(dismiss).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onDismiss).toHaveBeenCalledTimes(2);
+    await userEvent.keyboard(' ');
+    await expect(args.onDismiss).toHaveBeenCalledTimes(3);
+  },
 };
 
 export const Examples: Story = {

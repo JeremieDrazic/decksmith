@@ -4,6 +4,32 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-17] — Story `play` functions: simple-interaction references (#143 §5, PR 5b)
+
+**Context:** With the standard ratified (PR 5a), the eight component references are brought up to
+it, split by kind. This part is the five simple-interaction kinds: Tag (display), Button (action),
+Switch (toggle), ColorIdentity (MTG display), ThemeControl (app). Overlay / field / responsive
+(NumberField, Dialog, ResponsiveMenu) follow in PR 5c.
+
+**Decisions / what the `play` functions proved:**
+
+- **Each interaction is driven by pointer _and_ keyboard**, asserting the accessible result: Tag's
+  dismiss button (click + `Enter`/`Space` → `onDismiss`, labelled by `dismissLabel`); Switch
+  (click + `Space` → `aria-checked` flips, `onCheckedChange` reports the value); Button (click +
+  `Enter`/`Space` → handler, disabled and loading do not); ThemeControl (click + `Space` → the
+  `.dark` class on `<html>`, `aria-checked` and the localised label all flip together);
+  ColorIdentity (single `role="img"` named by the guild/wedge name, order-independent).
+- **Two real framework details surfaced by writing the assertions**, now encoded so the next agent
+  does not relearn them: a Base UI disabled `Switch` is a
+  `<span role="switch" aria-disabled="true" tabindex="-1">`, **not** a native `disabled` control
+  (assert the ARIA state, not `toBeDisabled()`); a native disabled `<button>` has
+  `pointer-events: none`, so proving "the handler never fires" needs
+  `userEvent.click(el, { pointerEventsCheck: 0 })`.
+- **`storybook` added as a devDependency of `apps/web`** (`^10.6.3`, matching web-ui /
+  apps/storybook — storybook is pinned directly, not via the catalog) so `apps/web` component
+  stories can import `storybook/test` for their `play` functions. Dev-only; not bundled into the
+  app.
+
 ## [2026-12-15] — Reference examples + the story standard (#143 §5, PR 5a)
 
 **Context:** Agents imitate neighbouring code; pointing them at one model per kind prevents more

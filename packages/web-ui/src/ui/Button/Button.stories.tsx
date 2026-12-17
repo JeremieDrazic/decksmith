@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Text } from '../../typography/Text/Text';
 import { Input } from '../Input/Input';
@@ -35,6 +35,38 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   parameters: { controls: { disable: false } },
+};
+
+export const Behavior: Story = {
+  args: { onClick: fn() },
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args}>Save deck</Button>
+      <Button {...args} disabled>
+        Disabled
+      </Button>
+    </div>
+  ),
+  // The action contract: pointer and keyboard (Enter and Space) each call the
+  // handler; a disabled button is inert and never does. Loading has the same
+  // "does not fire" guarantee — proved under LoadingBehavior.
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const save = canvas.getByRole('button', { name: 'Save deck' });
+    const disabled = canvas.getByRole('button', { name: 'Disabled' });
+
+    await userEvent.click(save);
+    save.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await expect(args.onClick).toHaveBeenCalledTimes(3);
+
+    // A native disabled button has `pointer-events: none`, so force the click past
+    // userEvent's guard to prove the handler still never fires.
+    await expect(disabled).toBeDisabled();
+    await userEvent.click(disabled, { pointerEventsCheck: 0 });
+    await expect(args.onClick).toHaveBeenCalledTimes(3);
+  },
 };
 
 export const Variants: Story = {

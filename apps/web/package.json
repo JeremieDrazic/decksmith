@@ -41,6 +41,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "jsdom": "^29.1.1",
     "nitro": "3.0.260610-beta",
+    "storybook": "^10.6.3",
     "typescript": "catalog:",
     "vite": "^8.3.3",
     "vitest": "catalog:"
