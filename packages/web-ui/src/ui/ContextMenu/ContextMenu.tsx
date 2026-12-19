@@ -49,7 +49,7 @@ export function ContextMenuContent({ className, children, ...props }: ContextMen
           className={cn(
             // --available-height is injected by Base UI's positioner
             'relative z-dropdown min-w-[11rem] max-h-[var(--available-height)] overflow-y-auto p-1',
-            'rounded-surface border border-border bg-surface',
+            'rounded-surface bg-surface-raised',
             'text-sm text-text shadow-popover',
             POPUP_ANIMATION,
             className

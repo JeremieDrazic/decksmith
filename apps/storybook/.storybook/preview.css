@@ -3,11 +3,14 @@
 @import '@decksmith/tokens/web/tokens.css';
 
 @source '../../../packages/web-ui/src/**/*.{ts,tsx}';
-@source '../../web/src';
+@source '../../web/src/**/*.{ts,tsx}';
 @source '../stories';
 @source './components';
 
-body {
+/* Embedded examples follow the selected theme independently of the docs page. */
+html,
+body,
+.sbdocs .docs-story {
   background-color: var(--bg);
   color: var(--text);
 }
@@ -16,11 +19,27 @@ body {
    the two-level chain that axe-core can't follow. The real timing fix is withSyncTheme
    in preview.tsx which applies .dark synchronously before axe-core scans. */
 #storybook-root {
-  background-color: #faf9f4;
+  background-color: #f1eff6;
   color: #0f0e17;
 }
 
 html.dark #storybook-root {
   background-color: #0f0e17;
   color: #f0eef8;
+}
+
+/* Local fonts for screen evaluation, shared with the existing typography tokens. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('/prototype-fonts/outfit.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/prototype-fonts/jetbrains-mono.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: optional;
 }

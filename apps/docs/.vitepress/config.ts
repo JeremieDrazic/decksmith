@@ -58,6 +58,9 @@ export default withMermaid({
         items: [
           { text: 'Quick Reference', link: '/design/DESIGN' },
           { text: 'Visual Identity', link: '/design/identity' },
+          { text: 'Component Reuse', link: '/design/component-reuse' },
+          { text: 'Card Browser Implementation', link: '/design/card-browser-implementation' },
+          { text: 'Card Browser Review', link: '/design/card-browser-exploration' },
           { text: 'Decisions', link: '/design/decisions' },
           {
             text: 'Screens',

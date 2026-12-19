@@ -14,8 +14,10 @@ users with visual, motor, or cognitive disabilities, and passes WCAG 2.1 AA comp
 
 ## Project Context
 
-Decksmith is a React SPA using shadcn/ui (built on Radix UI) and Tailwind. Radix UI handles many
-accessibility primitives automatically, but custom implementations still require explicit attention.
+Decksmith uses React with TanStack Start SSR, Base UI behavioral primitives and Tailwind through
+`packages/web-ui`. Read the current agent design/testing rules and component references first.
+Primitive defaults do not prove a composed screen's focus, labeling or accessibility behavior;
+exercise the actual composition and its loading, empty and error states.
 
 Target: **WCAG 2.1 AA**
 

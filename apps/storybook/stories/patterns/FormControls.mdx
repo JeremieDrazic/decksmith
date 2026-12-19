@@ -1,0 +1,29 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Controls from './FormControls.stories';
+
+<Meta title="Patterns/Form control guide" />
+
+# Form controls
+
+Compose fields from existing components. Compare their boundaries, text and focus before adding a
+local override.
+
+<Canvas of={Controls.AllSizes} meta={Controls} />
+
+Use controlSize for Input, InputGroup, SelectTrigger and SearchableSelect, and size for
+NumberFieldGroup. Small is 32px, medium 36px and large 44px. The caller chooses responsive sizes.
+Input's native size prop keeps its HTML meaning.
+
+For SelectValue without explicit children, pass an items map to Select so internal keys display
+their intended labels. Alternatively render the translated value explicitly. Do not rely on an
+option's text remaining mounted after the popup closes.
+
+All boundaries use the surface background, interactive border, shared radius and one focus ring
+without an offset. A composite field owns the border and ring. Its inner input remains transparent.
+Invalid states keep the same error border and ring, with a description linked by aria-describedby.
+
+<Canvas of={Controls.Invalid} meta={Controls} />
+<Canvas of={Controls.Disabled} meta={Controls} />
+
+The opened option list remains a separate surface. Keep labels and keyboard behavior appropriate to
+text entry, fixed selection or searchable selection.

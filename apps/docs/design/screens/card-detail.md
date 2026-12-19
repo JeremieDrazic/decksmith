@@ -1,5 +1,9 @@
 # Card Detail
 
+> The reviewed card browser layout and current implementation guidance are in the
+> [implementation handoff](../card-browser-implementation.md). The diagrams below retain earlier
+> exploration context.
+
 _Spec: `apps/docs/specs/card-details.md`_
 
 > **Convention mana :** `{W}{U}{B}{R}{G}{C}{X}` = icônes SVG Keyrune (officielles MTG).

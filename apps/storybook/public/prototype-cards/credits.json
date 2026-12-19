@@ -1,0 +1,138 @@
+[
+  {
+    "name": "Birds of Paradise",
+    "artist": "Kevin Sidharta",
+    "source": "https://scryfall.com/card/msc/170/birds-of-paradise?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230"
+  },
+  {
+    "name": "Cultivate",
+    "artist": "Ariel Orea",
+    "source": "https://scryfall.com/card/trc/460/cultivate?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/a/7/a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba.jpg?1793281380",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/a/7/a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba.jpg?1793281380"
+  },
+  {
+    "name": "Kodama's Reach",
+    "artist": "John Avon",
+    "source": "https://scryfall.com/card/ecc/113/kodamas-reach?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/9/0/90c423cc-1264-4067-9c50-e7c88c68ef2d.jpg?1783904544",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/9/0/90c423cc-1264-4067-9c50-e7c88c68ef2d.jpg?1783904544"
+  },
+  {
+    "name": "Nature's Lore",
+    "artist": "Monztre",
+    "source": "https://scryfall.com/card/trc/467/natures-lore?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413"
+  },
+  {
+    "name": "Three Visits",
+    "artist": "Eugene Maslovski",
+    "source": "https://scryfall.com/card/msc/181/three-visits?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227"
+  },
+  {
+    "name": "Sol Ring",
+    "artist": "Hector Ortiz",
+    "source": "https://scryfall.com/card/trc/499/sol-ring?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181"
+  },
+  {
+    "name": "Arcane Signet",
+    "artist": "Tomáš Honz",
+    "source": "https://scryfall.com/card/trc/485/arcane-signet?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/7/9/795df2ee-fbfc-4961-852c-e3ec50cc52da.jpg?1793021117",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/7/9/795df2ee-fbfc-4961-852c-e3ec50cc52da.jpg?1793021117"
+  },
+  {
+    "name": "Counterspell",
+    "artist": "Zack Stella",
+    "source": "https://scryfall.com/card/dsc/114/counterspell?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/4/f/4f616706-ec97-4923-bb1e-11a69fbaa1f8.jpg?1783909630",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/4/f/4f616706-ec97-4923-bb1e-11a69fbaa1f8.jpg?1783909630"
+  },
+  {
+    "name": "Swords to Plowshares",
+    "artist": "Pablo Mendoza",
+    "source": "https://scryfall.com/card/trc/429/swords-to-plowshares?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861"
+  },
+  {
+    "name": "Lightning Bolt",
+    "artist": "Milivoj Ćeran",
+    "source": "https://scryfall.com/card/msc/806/lightning-bolt?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008"
+  },
+  {
+    "name": "Llanowar Elves",
+    "artist": "Kev Walker",
+    "source": "https://scryfall.com/card/fdn/227/llanowar-elves?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+  },
+  {
+    "name": "Beast Within",
+    "artist": "Filipe Pagliuso",
+    "source": "https://scryfall.com/card/trc/459/beast-within?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/1/9/1929cf4b-0d18-4f7d-a631-621a378ff015.jpg?1793281367",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/1/9/1929cf4b-0d18-4f7d-a631-621a378ff015.jpg?1793281367"
+  },
+  {
+    "name": "Sakura-Tribe Elder",
+    "artist": "Anastasia Ovchinnikova",
+    "source": "https://scryfall.com/card/soc/285/sakura-tribe-elder?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/7/a/7a8b1c49-8594-426d-b585-41140235bb0e.jpg?1783903761",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/7/a/7a8b1c49-8594-426d-b585-41140235bb0e.jpg?1783903761"
+  },
+  {
+    "name": "Eternal Witness",
+    "artist": "Chris Rahn",
+    "source": "https://scryfall.com/card/cmm/286/eternal-witness?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/3/9/39704000-65d3-4d39-849e-a3b617376bbc.jpg?1783915632",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/3/9/39704000-65d3-4d39-849e-a3b617376bbc.jpg?1783915632"
+  },
+  {
+    "name": "Tireless Provisioner",
+    "artist": "Josu Hernaiz",
+    "source": "https://scryfall.com/card/j25/728/tireless-provisioner?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/5/d/5dbc2162-238d-492b-b629-94f771230d92.jpg?1783908616",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/5/d/5dbc2162-238d-492b-b629-94f771230d92.jpg?1783908616"
+  },
+  {
+    "name": "Growth Spiral",
+    "artist": "David Álvarez",
+    "source": "https://scryfall.com/card/trc/476/growth-spiral?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/4/e/4e518ba7-371d-4996-bebb-9f618e02db63.jpg?1793281444",
+    "artCrop": "https://cards.scryfall.io/art_crop/front/4/e/4e518ba7-371d-4996-bebb-9f618e02db63.jpg?1793281444"
+  },
+  {
+    "name": "Cultivate",
+    "artist": "Anthony Palumbo",
+    "source": "https://scryfall.com/card/m21/177/cultivate?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/4/a/4a433310-3fe2-4156-864d-7a6b2638340b.jpg?1783930678"
+  },
+  {
+    "name": "Cultivate",
+    "artist": "Billy Christian",
+    "source": "https://scryfall.com/card/m21/317/cultivate?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/3/1/31233339-c5ec-40fb-badd-94ef7f0ff7c0.jpg?1783930623"
+  },
+  {
+    "name": "Birds of Paradise",
+    "artist": "Marcelo Vignali",
+    "source": "https://scryfall.com/card/m11/165/birds-of-paradise?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/3/1/31c9d029-c568-4728-bf74-9d02b6772f48.jpg?1783941801"
+  },
+  {
+    "name": "Birds of Paradise",
+    "artist": "Marcelo Vignali",
+    "source": "https://scryfall.com/card/rvr/133/birds-of-paradise?utm_source=api",
+    "image": "https://cards.scryfall.io/normal/front/3/d/3d69a3e0-6a2e-475a-964e-0affed1c017d.jpg?1783913307"
+  }
+]

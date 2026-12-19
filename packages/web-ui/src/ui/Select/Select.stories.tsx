@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ChevronsUpDown } from 'lucide-react';
 
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '../Field/Field';
@@ -266,10 +267,26 @@ export const AllStates: Story = {
 // ─── WithGroups ───────────────────────────────────────────────────────────────
 
 export const WithGroups: Story = {
-  render: () => (
+  args: { onValueChange: fn() },
+  render: (args) => (
     <Field className="w-72">
       <FieldLabel htmlFor="select-grouped">Format</FieldLabel>
-      <Select name="format">
+      <Select
+        name="format"
+        {...args}
+        items={{
+          standard: 'Standard',
+          pioneer: 'Pioneer',
+          modern: 'Modern',
+          legacy: 'Legacy',
+          vintage: 'Vintage',
+          commander: 'Commander',
+          oathbreaker: 'Oathbreaker',
+          brawl: 'Brawl',
+          draft: 'Draft',
+          sealed: 'Sealed',
+        }}
+      >
         <SelectTrigger id="select-grouped">
           <SelectValue placeholder="Pick a format" />
         </SelectTrigger>
@@ -299,7 +316,34 @@ export const WithGroups: Story = {
       </Select>
     </Field>
   ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement),
+      body = within(document.body);
+    const trigger = canvas.getByRole('combobox', { name: 'Format' });
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(trigger);
+    const group = await body.findByRole('group', { name: 'Constructed' });
+    await waitFor(() => expect(group).toBeVisible());
+    await userEvent.click(body.getByRole('option', { name: 'Modern' }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith('modern', expect.any(Object));
+    await expect(trigger).toHaveTextContent('Modern');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+    await userEvent.keyboard('{End}{Enter}');
+    await expect(args.onValueChange).toHaveBeenLastCalledWith('sealed', expect.any(Object));
+    await expect(trigger).toHaveTextContent('Sealed');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    // Keep group labels visible for the story's automatic accessibility scan.
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+  },
 };
+export const LightGroups: Story = { ...WithGroups, globals: { theme: 'light' } };
 
 // ─── AlignItemWithTrigger ─────────────────────────────────────────────────────
 

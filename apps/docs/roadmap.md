@@ -14,7 +14,10 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
 1. ⬜ **`/cards` browse page** — search, filters in the URL, grid, pagination. Treated as the trial
    run of product learning mode (reviewed closely, short retrospective before step 2). Route
    scaffold exists (#138); the browse UI is in progress. _Journey test: browse and filter cards._
-   (Phase 4)
+   (Phase 4) The reviewed Storybook design and
+   [implementation handoff](./design/card-browser-implementation.md) provide the visual reference,
+   including reusable patterns and current control contracts. Production API integration remains in
+   progress.
 2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
    deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
    "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)

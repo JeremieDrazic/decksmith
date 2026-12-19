@@ -27,7 +27,7 @@ const preview: Preview = {
     a11y: { test: 'error' },
     options: {
       storySort: {
-        order: ['Design System', 'Components', '*'],
+        order: ['Design System', 'Components', 'Patterns', ['Start here', '*'], 'Screens', '*'],
       },
     },
   },

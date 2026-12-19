@@ -1,4 +1,13 @@
+import { useState } from 'react';
+import {
+  Drawer,
+  DrawerTrigger,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+} from '../Drawer/Drawer';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../Button/Button';
 import { Input } from '../Input/Input';
@@ -20,13 +29,11 @@ const meta = {
     side: 'bottom',
     align: 'center',
     sideOffset: 8,
-    showArrow: true,
   },
   argTypes: {
     side: { control: 'select', options: ['top', 'right', 'bottom', 'left'] },
     align: { control: 'select', options: ['start', 'center', 'end'] },
     sideOffset: { control: 'number' },
-    showArrow: { control: 'boolean' },
   },
 } satisfies Meta<typeof PopoverContent>;
 
@@ -46,6 +53,16 @@ export const Playground: Story = {
       </PopoverContent>
     </Popover>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open popover' });
+    await userEvent.click(trigger);
+    const dialog = await within(document.body).findByRole('dialog');
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(getComputedStyle(dialog).borderTopWidth).toBe('0px');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
 };
 
 export const Default: Story = {
@@ -79,18 +96,6 @@ export const WithForm: Story = {
   ),
 };
 
-export const WithArrow: Story = {
-  render: () => (
-    <Popover>
-      <PopoverTrigger render={<Button variant="secondary" />}>With arrow</PopoverTrigger>
-      <PopoverContent showArrow side="bottom" align="center">
-        <PopoverTitle>Tip</PopoverTitle>
-        <PopoverDescription>The arrow points back at its trigger.</PopoverDescription>
-      </PopoverContent>
-    </Popover>
-  ),
-};
-
 export const Sides: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
@@ -101,7 +106,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>top</PopoverTrigger>
           <PopoverContent side="top" align="center">
             <PopoverTitle>Appears on top</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -111,7 +118,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>left</PopoverTrigger>
           <PopoverContent side="left" align="center">
             <PopoverTitle>Appears on left</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -121,7 +130,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>right</PopoverTrigger>
           <PopoverContent side="right" align="center">
             <PopoverTitle>Appears on right</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -131,7 +142,9 @@ export const Sides: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="sm" />}>bottom</PopoverTrigger>
           <PopoverContent side="bottom" align="center">
             <PopoverTitle>Appears on bottom</PopoverTitle>
-            <PopoverDescription>Arrow points toward the trigger.</PopoverDescription>
+            <PopoverDescription>
+              The surface floats without an ornamental outline.
+            </PopoverDescription>
           </PopoverContent>
         </Popover>
       </div>
@@ -163,4 +176,55 @@ export const WithClose: Story = {
       </PopoverContent>
     </Popover>
   ),
+};
+
+export const InsideDrawer: Story = {
+  render: function NestedDrawerPopover() {
+    const [applied, setApplied] = useState(false);
+    return (
+      <Drawer side="right">
+        <DrawerTrigger render={<Button />}>Open settings drawer</DrawerTrigger>
+        <DrawerContent>
+          <DrawerTitle>Deck settings</DrawerTitle>
+          <DrawerDescription>Choose a nested setting without closing this panel.</DrawerDescription>
+          <Popover>
+            <PopoverTrigger render={<Button variant="secondary" />}>Nested choices</PopoverTrigger>
+            <PopoverContent>
+              <PopoverTitle>Choose a setting</PopoverTitle>
+              <PopoverClose render={<Button onClick={() => setApplied(true)} />}>
+                Apply setting
+              </PopoverClose>
+            </PopoverContent>
+          </Popover>
+          {applied ? <p role="status">Setting applied</p> : null}
+        </DrawerContent>
+      </Drawer>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(document.body);
+    const outerTrigger = canvas.getByRole('button', { name: 'Open settings drawer' });
+    await userEvent.click(outerTrigger);
+    const drawer = await page.findByRole('dialog', { name: 'Deck settings' });
+    const trigger = within(drawer).getByRole('button', { name: 'Nested choices' });
+    await userEvent.click(trigger);
+    const popover = await page.findByRole('dialog', { name: 'Choose a setting' });
+    const action = within(popover).getByRole('button', { name: 'Apply setting' });
+    await waitFor(async () => {
+      const rect = action.getBoundingClientRect();
+      const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      await expect(target !== null && action.contains(target)).toBe(true);
+    });
+    await userEvent.click(action);
+    await expect(within(drawer).getByRole('status')).toHaveTextContent('Setting applied');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.click(trigger);
+    await page.findByRole('dialog', { name: 'Choose a setting' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(drawer).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(outerTrigger).toHaveFocus());
+  },
 };

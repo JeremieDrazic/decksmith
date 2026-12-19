@@ -187,6 +187,7 @@ export type {
 
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -196,6 +197,7 @@ export {
 } from './ui/Drawer';
 export type {
   DrawerCloseIcon,
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerDescriptionProps,
@@ -397,3 +399,9 @@ export type { ThemeToggleProps } from './ui/ThemeToggle';
 
 export { writeCookie, ONE_YEAR_SECONDS } from './lib/write-cookie/write-cookie';
 export type { WriteCookieOptions } from './lib/write-cookie/write-cookie';
+
+export {
+  SearchableSelect,
+  type SearchableSelectProps,
+  type SearchOption,
+} from './ui/SearchableSelect/SearchableSelect';

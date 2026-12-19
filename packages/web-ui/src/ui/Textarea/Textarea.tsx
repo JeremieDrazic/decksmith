@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { cn } from '../../lib/cn';
+import { FIELD_CONTROL } from '../../lib/field-control';
 
 export type TextareaProps = React.ComponentProps<'textarea'>;
 
@@ -20,14 +21,8 @@ export function Textarea({ className, ...props }: TextareaProps) {
       data-slot="textarea"
       className={cn(
         'flex field-sizing-content min-h-16 w-full',
-        'rounded-interactive border border-border-interactive bg-transparent',
-        'px-3 py-2 text-sm text-text',
-        'placeholder:text-text-faint',
-        'transition-[border-color,box-shadow] duration-fast outline-none',
-        'focus-visible:border-border-focus focus-visible:ring-2 focus-visible:ring-border-focus',
-        'focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
-        'disabled:cursor-not-allowed disabled:opacity-disabled',
-        'aria-invalid:border-error aria-invalid:ring-2 aria-invalid:ring-error/20',
+        FIELD_CONTROL.base,
+        'px-3 py-2 text-sm placeholder:text-text-muted',
         className
       )}
       {...props}

@@ -77,7 +77,11 @@ export function AppShell({ initialWide, initialFolded, user }: AppShellProps) {
         <div
           id={CONTENT_ID}
           tabIndex={-1}
-          className={wide ? 'px-2 pt-2 pb-8 outline-none' : 'px-5 pt-5 pb-28 outline-none'}
+          className={
+            wide
+              ? 'relative isolate z-base px-2 pt-2 pb-8 outline-none'
+              : 'relative isolate z-base px-5 pt-5 pb-28 outline-none'
+          }
         >
           <Outlet />
         </div>

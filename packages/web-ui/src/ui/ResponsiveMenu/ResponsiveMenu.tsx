@@ -155,6 +155,7 @@ export type ResponsiveMenuContentProps = {
    * `DrawerTitle` (its dialog requires one); on desktop it labels the menu.
    */
   title: string;
+  closeLabel?: string;
   /** Desktop only: which side of the trigger the menu opens on. @default 'bottom' */
   side?: DropdownMenuContentProps['side'];
   /** Desktop only: alignment relative to the trigger. @default 'end' */
@@ -169,6 +170,7 @@ export function ResponsiveMenuContent({
   children,
   className,
   title,
+  closeLabel,
   side = 'bottom',
   align = 'end',
 }: ResponsiveMenuContentProps) {
@@ -183,8 +185,8 @@ export function ResponsiveMenuContent({
   }
 
   return (
-    <DrawerContent className={className}>
-      <DrawerTitle>{title}</DrawerTitle>
+    <DrawerContent closeLabel={closeLabel} className={className}>
+      <DrawerTitle className="mb-3">{title}</DrawerTitle>
       {children}
     </DrawerContent>
   );
@@ -196,8 +198,8 @@ export function ResponsiveMenuContent({
 // DropdownMenu's own item styles; this only dresses the Drawer row, sized for a
 // thumb and bled to the DrawerContent padding edges.
 const DRAWER_ITEM = cn(
-  'flex w-full cursor-pointer select-none items-center gap-3',
-  '-mx-6 px-6 py-3 text-left text-base text-text outline-none',
+  'flex min-h-12 w-full shrink-0 cursor-pointer select-none items-center gap-3 rounded-interactive',
+  'px-3 py-3 text-left text-sm text-text outline-none [&>svg]:size-4 [&>svg]:shrink-0',
   'transition-colors duration-fast ease-out',
   'hover:bg-accent-subtle focus-visible:bg-accent-subtle'
 );
@@ -263,9 +265,6 @@ export function ResponsiveMenuSeparator({ className }: ResponsiveMenuSeparatorPr
   return mode === 'menu' ? (
     <DropdownMenuSeparator className={className} />
   ) : (
-    <div
-      data-slot="responsive-menu-separator"
-      className={cn('-mx-6 my-2 h-px bg-border', className)}
-    />
+    <div data-slot="responsive-menu-separator" className={cn('my-2 h-px bg-border', className)} />
   );
 }

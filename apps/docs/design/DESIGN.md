@@ -3,18 +3,35 @@
 _This file is @imported in CLAUDE.md as session context. Keep it short. Full details in the files
 linked below._
 
-> **Status:** `packages/tokens` complete — Session A values + violet/brand additions (ADR-0017).
-> `packages/web-ui` not yet scaffolded — Phase 4.5.
+Use the semantic values in `packages/tokens` and the public exports of `@decksmith/web-ui`. In
+Storybook, look under **Components/UI**, **Components/MTG**, **Patterns** and **Screens** before
+building. For card screens, read the [implementation handoff](./card-browser-implementation.md)
+before integrating the prototype. Read the [component reuse guide](./component-reuse.md) when
+planning or reviewing a screen. Follow [ADR-0015](../adr/0015-design-system-architecture.md) for
+screen review and [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for
+component decisions.
 
 ---
+
+## Reference scope
+
+For the reviewed card journey, **Screens / Card browser** and the
+[implementation handoff](./card-browser-implementation.md) define the current layout and interaction
+contract. This quick reference defines cross-screen visual rules. ADR-0015/0019 define review and
+component ownership; typed API contracts define available production data. Report disagreements
+between current references before changing the approved direction.
+
+Older ASCII screen sketches and early search proposals are planning context. They do not override
+the reviewed stories or turn deferred features into production requirements.
 
 ## Key Values
 
 | Token          | Dark mode | Light mode | Notes                                                         |
 | -------------- | --------- | ---------- | ------------------------------------------------------------- |
-| Background     | `#0f0e17` | `#faf9f4`  | Warm purple-black / parchment                                 |
-| Surface        | `#1a1827` | `#ffffff`  |                                                               |
-| Surface raised | `#232135` | `#f2f0e6`  |                                                               |
+| Background     | `#0f0e17` | `#f1eff6`  | Warm purple-black / lavender off-white                        |
+| Surface        | `#1a1827` | `#faf9fd`  |                                                               |
+| Surface raised | `#2b2740` | `#ffffff`  |                                                               |
+| Control border | `#867fab` | `#80799e`  | Form controls at rest, `border-interactive`                   |
 | Accent         | `#e8b84b` | `#5b4fcf`  | Amber (dark) / Violet (light) — buttons, active states        |
 | Accent hover   | `#c49a1a` | `#4a3db0`  |                                                               |
 | Accent text    | `#e8b84b` | `#3d319a`  | Colored text — passes WCAG AA in both modes                   |
@@ -38,7 +55,7 @@ linked below._
 ## Semantic Token Names (`packages/tokens`)
 
 ```
-bg · surface · surface-raised · surface-hover · border · border-subtle · border-focus
+bg · surface · surface-raised · surface-hover · border · border-subtle · border-interactive · border-focus
 text · text-muted · text-faint
 accent · accent-hover · accent-subtle · accent-border · accent-text · on-accent · brand
 mtg-white · mtg-blue · mtg-black · mtg-red · mtg-green · mtg-colorless · mtg-multi
@@ -101,9 +118,9 @@ Tailwind v4 reads `@theme` and generates utility classes automatically — no JS
 | MTG tokens separate from semantic tokens                                                     | `mtg-red` ≠ `error` — different semantic meaning                                                                                                                                         |
 | `on-accent` is mode-specific — dark on amber, white on violet                                | Contrast-driven: white on `#e8b84b` = 1.8:1 (fails); dark on `#5b4fcf` = 1.1:1 (fails)                                                                                                   |
 | `brand` (amber) is for ornaments only — never the logo mark                                  | Logo mark uses `accent` (amber dark / violet light) — theme-adaptive, coherent with halo color                                                                                           |
-| `brand` text fails AA in light mode (`#c49a1a` on `#faf9f4` ≈ 2.9:1)                         | Dark mode is fine (9.8:1) but light mode fails — treat like `text-faint`, never for readable content                                                                                     |
+| `brand` text fails AA in light mode                                                          | Dark mode is fine (9.8:1) but light mode fails — treat like `text-faint`, never for readable content                                                                                     |
 | `text-faint` for decoration only                                                             | 2.5:1 ratio — fails AA for readable content                                                                                                                                              |
-| Raw Tailwind type classes never in feature JSX                                               | Encapsulated in `<Heading>`, `<Body>`, `<Label>`                                                                                                                                         |
+| Raw Tailwind type classes never in feature JSX                                               | Encapsulated in `<Heading>`, `<Text>`, `<Eyebrow>` and form `<FieldLabel>`                                                                                                               |
 | Semantic radius tokens in components — never raw values                                      | `radius-interactive` / `radius-surface` / `radius-modal` / `radius-badge` / `radius-stamp` — one rule per context, no drift                                                              |
 | Design system section required in Storybook                                                  | Living style guide, always in sync with tokens                                                                                                                                           |
 | Dimensions = cva map (`CONTROL_HEIGHT` / `CONTROL_SQUARE` / `ICON_SIZE`), never CSS tokens   | Tailwind v4 has no `--size-*` namespace; `--spacing-*` would leak to `p-*`/`gap-*`; Tailwind's spacing scale already is the dimension token system                                       |
@@ -111,20 +128,27 @@ Tailwind v4 reads `@theme` and generates utility classes automatically — no JS
 
 ---
 
-## Search Patterns (3 distinct contexts)
+## Search contexts and delivery scope
 
-| Trigger               | Pattern           | Behaviour                                    |
-| --------------------- | ----------------- | -------------------------------------------- |
-| Header search bar     | Popover/spotlight | Grouped results: CARTES / DECKS / COLLECTION |
-| Sidebar search icon   | Page `/search`    | Full filters, advanced search                |
-| Deck builder card add | Slide-over        | Keeps deck context visible                   |
+| Context                 | Current status and pattern                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Card exploration        | Reviewed page `/cards`: composed desktop search/filter field; one mobile filter action opening a sheet.                          |
+| Filtering another list  | Keep its query local to that screen and reuse reviewed search/filter compositions.                                               |
+| Global header spotlight | Deferred beyond the current Build a deck milestone. The grouped card/deck/collection proposal is not part of the current header. |
+| Adding a card to a deck | Future workflow. Validate its design before treating the earlier slide-over sketch as accepted.                                  |
 
----
+## Navigation patterns
 
-## Navigation Patterns
+- **Desktop:** persistent rail from 768px, supporting expanded/folded state and desktop focus mode.
+  The server seeds the initial shape and fold from cookies. The current top bar is 48px.
+- **Mobile:** floating bottom navigation with icons **and visible labels**. Render live destinations
+  from NAV_ITEMS; do not target a fixed four/five-item layout. The current top bar is 56px, with
+  brand and account access. Focus mode is desktop-only.
+- Dashboard and Cards are current destinations. Theme/language actions live in the account menu.
+  Page search stays with the card browser.
 
-- **Desktop:** Collapsed icon sidebar (expandable) — persistent left rail
-- **Mobile:** Bottom navigation bar — 4–5 icons, no text labels
+See the [handoff](./card-browser-implementation.md) for responsive search and the executable
+AppShell for the frame. The earlier shell exploration records its historical review.
 
 ---
 

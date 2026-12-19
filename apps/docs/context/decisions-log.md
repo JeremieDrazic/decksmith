@@ -4,6 +4,31 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-19] — Consolidated design authority and bounded reusable controls
+
+**Context:** The reviewed card browser needed a reliable implementation handoff. Historical shell
+notes still contradicted the working stories, and control/overlay review uncovered missing
+interaction states.
+
+**Decision:** Treat current Screens/Card browser and the implementation handoff as the reviewed
+layout; keep DESIGN for identity, ADRs for policy and historical sketches for exploration only. The
+component reuse guide indexes the seven executable patterns. Add direct composition stories
+alongside screen journeys, a dedicated SearchableSelect API/state page, and regression coverage for
+modal stacking, history dismissal, loading legalities and decorative localized rarity glyphs.
+
+**Boundaries:** SearchableSelect is a local single-choice control, not an async universal combobox.
+The smoke shader remains experimental. Full Scryfall syntax, personal tag groups and add flows
+remain future design work. Production integration still requires contract decisions and visual
+comparison with matching fixtures; these checks do not certify every existing web-ui component.
+
+**Review learning:** Modal children need scoped portal stacking; section help cannot use a Field
+part without its context; Storybook's MDX tables and static asset copy need rendered/build checks.
+These incidents and their prevention live in
+[frontend pitfalls](https://github.com/JeremieDrazic/decksmith/blob/main/apps/docs/context/pitfalls/frontend.md).
+No new dependency, backend contract or guardrail threshold was introduced during consolidation.
+
+---
+
 ## [2026-12-17] — `pnpm verify` is the only CI step; `pnpm review` is the pre-PR diff check (#143 §2/§4)
 
 **Context:** CI ran five parallel jobs (format, lint, typecheck, test, Storybook). A green local run
@@ -124,6 +149,36 @@ Switch (toggle), ColorIdentity (MTG display), ThemeControl (app). Overlay / fiel
   apps/storybook — storybook is pinned directly, not via the catalog) so `apps/web` component
   stories can import `storybook/test` for their `play` functions. Dev-only; not bundled into the
   app.
+
+## [2026-12-15] — Reviewed card browser reference and reusable form controls
+
+**Context:** Jérémie reviewed search, result representations, card details, editions and responsive
+interactions in an isolated Storybook design worktree.
+
+**Decision:** Keep the executable stories as the visual reference, record approved screen decisions
+in [the design log](../design/decisions.md), and use
+[the implementation handoff](../design/card-browser-implementation.md) for production work. ADR-0015
+describes screen review, while ADR-0019 defines component ownership and migration. Shared form
+boundaries now use one internal styling contract and explicit 32/36/44px sizes. MTG-specific
+compositions remain in apps/web until real reuse establishes a generic contract.
+
+**Trade-off:** Fixtures make UX review independent of backend readiness. They cannot establish
+production filtering, ownership or pricing semantics. The handoff lists those contract gaps,
+deferred designs and unresolved integration choices, rather than treating mock behavior as API
+truth.
+
+**Guardrail alignment:** After #159/#161 landed during PR preparation, the reviewed markup was split
+into focused compositions and typed local controllers. All source-size ceilings remain unchanged.
+Four prototype effects are retained in named, tested hooks, raising the explicit effect budget from
+4 to 8. Transition teardown needs unmount cleanup; folio focus needs the committed DOM; the optional
+WebGL experiment owns GPU resources/subscriptions and reads computed mana colors. CSS,
+render-derived values and click handlers cannot provide those external lifecycle guarantees. The
+local controller/state hooks add no effects and remain preview infrastructure.
+
+**Impact:** Storybook prototypes and pattern documentation, shared web-ui controls, shell density,
+semantic surface tokens and the linked design guides. No new dependency or API change.
+
+---
 
 ## [2026-12-15] — Reference examples + the story standard (#143 §5, PR 5a)
 
