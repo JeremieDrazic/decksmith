@@ -736,3 +736,12 @@ passing MDX build alone did not catch three tables rendered as raw text in the h
 Storybook owns copying staticDirs into its build output. Leave Vite's build.copyPublicDir disabled
 in the Storybook config; having both copy the same public tree races directory creation. Preserve
 the public directory in dev and verify the built card/set assets, not only the JavaScript bundle.
+
+## Focused story expectations and cold lint (#163)
+
+Use intentional example labels and independent expected accessible names in direct component
+stories. Avoid deriving expected text from the same API projection as the rendering. The first Linux
+CI run caught four story expressions whose metadata types were lost without prebuilt package
+outputs, while the warm local lint passed. Storybook's own TypeScript project checks app stories
+that the web app's project excludes. Keep that typecheck and a lint run without prebuilt outputs
+when validating such changes; a warm local workspace alone is not equivalent to a fresh CI job.

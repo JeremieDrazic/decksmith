@@ -23,7 +23,7 @@ export const resultInteractions: NonNullable<StoryObj<CardResultsProps>['play']>
 }) => {
   const canvas = within(canvasElement);
   const open = canvas.getByRole('button', {
-    name: args.view === 'table' ? cardFixture.name : 'View ' + cardFixture.name,
+    name: args.view === 'table' ? 'Cultivate' : 'View Cultivate',
   });
   await userEvent.click(open);
   await expect(args.onSelect).toHaveBeenLastCalledWith(cardFixture);

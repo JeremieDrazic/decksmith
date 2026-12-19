@@ -8,7 +8,7 @@ const meta = {
   decorators: [withCardPreview],
   args: {
     src: cardFixture.imageUrl ?? '',
-    label: 'Zoom ' + cardFixture.name,
+    label: 'Zoom card',
     children: <img src={cardFixture.imageUrl ?? ''} alt="" className="w-32" />,
   },
 } satisfies Meta<typeof PrintPreview>;
@@ -19,9 +19,7 @@ export const Playground: Story = {
     const trigger = within(canvasElement).getByRole('button');
     await userEvent.click(trigger);
     const dialog = await within(document.body).findByRole('dialog');
-    await expect(
-      within(dialog).getByRole('img', { name: 'Zoom ' + cardFixture.name })
-    ).toBeVisible();
+    await expect(within(dialog).getByRole('img', { name: 'Zoom card' })).toBeVisible();
     await userEvent.keyboard('{Escape}');
     await waitFor(async () => {
       await expect(trigger).toHaveFocus();
