@@ -24,7 +24,11 @@ export function BrowserHistoryPanel({ model }: { model: BrowserBindings }) {
     <HistoryContent
       {...(wide
         ? { anchor: recentAnchor, initialFocus: false, finalFocus: false }
-        : { closeLabel: t('actions.close'), finalFocus: false })}
+        : {
+            closeLabel: t('actions.close'),
+            // A selected query removes the trigger; ordinary dismissal returns to it.
+            finalFocus: pendingRecentFocus.current ? false : undefined,
+          })}
       ref={recentPanel}
       id="prototype-recent-searches"
       {...(wide

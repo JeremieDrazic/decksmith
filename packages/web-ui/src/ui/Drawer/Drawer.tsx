@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 
 import { cn } from '../../lib/cn';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import {
   NavigationButton,
   type NavigationButtonVariant,
@@ -210,7 +211,7 @@ export function DrawerContent({
               className="absolute right-4 top-4"
             />
           ) : null}
-          {children}
+          <ModalLayerContext.Provider value={true}>{children}</ModalLayerContext.Provider>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPrimitive.Portal>

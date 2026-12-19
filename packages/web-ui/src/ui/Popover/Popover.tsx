@@ -1,6 +1,8 @@
+import { useContext } from 'react';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 import { cn } from '../../lib/cn';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
 
 // ─── Popover ─────────────────────────────────────────────────────────────────
@@ -68,9 +70,11 @@ export function PopoverContent({
   children,
   ...props
 }: PopoverContentProps) {
+  const inModal = useContext(ModalLayerContext);
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
+        className={inModal ? 'z-modal' : undefined}
         anchor={anchor}
         side={side}
         align={align}
@@ -79,7 +83,8 @@ export function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            'relative z-dropdown w-72',
+            'relative w-72',
+            inModal ? 'z-modal' : 'z-dropdown',
             'rounded-surface bg-surface-raised p-4 outline-none',
             'text-sm text-text shadow-popover',
             POPUP_ANIMATION,

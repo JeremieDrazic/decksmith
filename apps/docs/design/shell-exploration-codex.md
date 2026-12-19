@@ -7,6 +7,11 @@ http://localhost:3101/shell-preview (`variant = 'atelier-open'`, `data-variant="
 `data-sheet="none"`). Ce document décrit le résultat final et remplace les décisions intermédiaires
 de l’exploration.
 
+> Historical scope: this records the November shell review. Later card-browser decisions refine
+> density and keep search in the page. Use the current AppShell, DESIGN.md and
+> [card browser handoff](./card-browser-implementation.md) for implementation. Global header search
+> remains deferred; the current top bar has no search control.
+
 ## Ce qui est validé
 
 ### Structure et apparence

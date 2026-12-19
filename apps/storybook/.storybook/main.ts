@@ -17,6 +17,7 @@ const config: StorybookConfig = {
       files: '**/*.stories.@(ts|tsx)',
     },
     '../../../packages/web-ui/src/!(design-system)/**/*.stories.@(ts|tsx)',
+    '../../../packages/web-ui/src/ui/**/*.mdx',
     '../../web/src/**/*.mdx',
     '../../web/src/**/*.stories.@(ts|tsx)',
   ],
@@ -33,10 +34,18 @@ const config: StorybookConfig = {
     // Dual packages (@decksmith/domain, …) expose a "source" export condition pointing at their
     // TS source alongside the compiled "import" → dist. Storybook never builds those packages, so
     // resolve them from source; without this, Vite hits the dist entry (absent) and fails.
+    // Storybook owns staticDirs; a second Vite copy races the same build output.
+    viteConfig.build ??= {};
+    viteConfig.build.copyPublicDir = false;
     viteConfig.resolve ??= {};
     viteConfig.resolve.conditions = ['source', 'module', 'browser', 'development|production'];
     return mergeConfig(viteConfig, {
-      resolve: { alias: { 'storybook/test': require.resolve('storybook/test') } },
+      resolve: {
+        alias: {
+          'storybook/test': require.resolve('storybook/test'),
+          '@storybook/addon-docs/blocks': require.resolve('@storybook/addon-docs/blocks'),
+        },
+      },
     });
   },
 };

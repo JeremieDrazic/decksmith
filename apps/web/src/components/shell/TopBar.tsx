@@ -27,8 +27,8 @@ type TopBarProps = {
 /**
  * The sticky bar over the content column: 48px on desktop, 56px on mobile. On
  * desktop it carries the focus toggle and the account menu; on mobile, where
- * there is no rail, the brand returns on the left. The search slot joins when
- * `/cards` ships. No page title — the heading lives in the content.
+ * there is no rail, the brand returns on the left. Card search stays in the page;
+ * global spotlight remains deferred. The page heading lives in the content.
  */
 export function TopBar({ wide, focusActive, onToggleFocus, user }: TopBarProps) {
   const { t } = useTranslation('common');

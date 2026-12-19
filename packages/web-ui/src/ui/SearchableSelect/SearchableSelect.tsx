@@ -6,16 +6,22 @@ import { cn } from '../../lib/cn';
 
 export type SearchOption = { value: string; label: string; icon?: ReactNode };
 
-type Props = {
+export type SearchableSelectProps = {
+  /** Native input ID, paired with the caller's visible label. */
   id: string;
+  /** Accessible name; keep it consistent with the visible label. */
   label: string;
+  /** Selected option key. An empty string represents the unfiltered choice. */
   value: string;
+  /** Local options, filtered by label and key. Icons should be decorative. */
   options: SearchOption[];
   emptyMessage: string;
+  /** Called on committed selection, including the empty choice, never for a text draft. */
   onChange: (value: string) => void;
   controlSize?: keyof typeof FIELD_CONTROL.sizes;
   disabled?: boolean;
   invalid?: boolean;
+  /** IDs of help/error elements rendered by the caller. */
   describedBy?: string;
 };
 
@@ -31,7 +37,7 @@ export function SearchableSelect({
   disabled,
   invalid,
   describedBy,
-}: Props) {
+}: SearchableSelectProps) {
   const host = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value) ?? null;
   return (
@@ -50,7 +56,7 @@ export function SearchableSelect({
             .includes(query.trim().toLocaleLowerCase())
         }
         onValueChange={(option, details) => {
-          if (details.reason !== 'input-clear') onChange(option?.value ?? '');
+          if (details.reason !== 'input-clear' && option !== null) onChange(option.value);
         }}
       >
         <Combobox.InputGroup
@@ -85,7 +91,7 @@ export function SearchableSelect({
             sideOffset={0}
           >
             <Combobox.Popup className="mt-1 rounded-interactive bg-surface p-1">
-              <Combobox.Empty className="px-2 text-sm text-text-muted empty:hidden">
+              <Combobox.Empty className="px-2 text-sm text-text-muted">
                 {emptyMessage}
               </Combobox.Empty>
               <Combobox.List className="max-h-48 overflow-y-auto overscroll-contain">
@@ -96,7 +102,7 @@ export function SearchableSelect({
                     className="flex min-h-11 items-center gap-2 rounded-interactive px-2 text-sm data-[highlighted]:bg-surface-hover md:min-h-8"
                   >
                     {option.icon}
-                    <span className="flex-1">{option.label}</span>
+                    <span className="min-w-0 flex-1 break-words">{option.label}</span>
                     <Combobox.ItemIndicator>
                       <Check className="size-4 text-accent-text" aria-hidden="true" />
                     </Combobox.ItemIndicator>

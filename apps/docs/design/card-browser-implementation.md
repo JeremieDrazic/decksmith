@@ -4,18 +4,19 @@ Status — implementation brief for Claude and other agents. The visual directio
 reviewed with Jérémie in Storybook. API integration and production acceptance remain separate work.
 
 This contract audit was written against `b11f419` and rechecked after updating the design branch to
-`0d4e1c4`. The intervening guardrail changes do not alter the audited card DTOs. Recheck the target
-branch before changing a contract. The current milestone starts with production browsing in
-`/cards`. The design exploration includes future collection, deck and advanced-search capabilities.
+`5753071`. The intervening guardrail/reference changes do not alter the audited card DTOs. Recheck
+the target branch before changing a contract. The current milestone starts with production browsing
+in `/cards`. The design exploration includes future collection, deck and advanced-search
+capabilities.
 
 ## Start here
 
 1. Read the root AGENTS.md, [working mode](../agents/working-mode.md),
    [architecture](../agents/architecture.md), [testing](../agents/testing.md) and
    [design rules](../agents/design-rules.md).
-2. Read [DESIGN.md](./DESIGN.md), [component reuse](./component-reuse.md) and the
-   [decisions log](./decisions.md). Use ADR-0015 for screen review and ADR-0019 for component
-   ownership.
+2. Read [DESIGN.md](./DESIGN.md), the current [reference models](../agents/references.md),
+   [component reuse](./component-reuse.md) and the [decisions log](./decisions.md). Use ADR-0015 for
+   screen review and ADR-0019 for component ownership.
 3. Read the [search spec](../specs/card-search.md) and [detail spec](../specs/card-details.md) for
    product context. Their larger feature lists are backlog context. The current reviewed layout is
    described here and in the working stories.
@@ -23,6 +24,18 @@ branch before changing a contract. The current milestone starts with production 
    `apps/web/src/prototypes/card-browser/` and the [exploration log](./card-browser-exploration.md).
 5. Confirm the production slice against [the roadmap](../roadmap.md) and
    [Next Up](../context/project-state.md#next-up). Stop at its PR for review.
+
+## Authority and maturity
+
+Use this guide with the reviewed screen stories for the accepted card layout. DESIGN.md covers
+cross-screen visual rules; ADR-0015/0019 cover review and component ownership. Current typed
+contracts define what production can supply. Early ASCII screens and deferred header/deck-add
+proposals are planning context. Report conflicts between current references rather than inventing an
+API field or changing the approved direction.
+
+The [pattern inventory](./component-reuse.md#pattern-inventory) maps each composition and its caller
+responsibilities. SearchableSelect has a dedicated component page for its bounded local
+single-choice contract. A passing test suite does not certify every existing component as stable.
 
 ## Visual and interaction reference
 
@@ -44,9 +57,9 @@ current review server may use 6008. Story IDs below work independently of the lo
 For abbreviated entries beginning with `--`, use the same `screens-card-browser` prefix. Inspect the
 story file for the complete catalogue.
 
-Patterns include **Sort choice**, **Search and filters**, **Results toolbar**, **Collection
-indicators**, **Responsive sheets** and **Result states**. The MDX sources live in
-`apps/storybook/stories/patterns/`.
+Patterns include **Form control guide**, **Sort choice**, **Search and filters**, **Results
+toolbar**, **Collection indicators**, **Responsive sheets** and **Result states**. The MDX sources
+live in `apps/storybook/stories/patterns/`.
 
 ### Results and search
 
@@ -271,10 +284,27 @@ record the answer in the appropriate spec or ADR.
 - Inspect every changed screen in Storybook before calling it ready.
 - Follow the delivery guide and PR template. Jérémie reviews the production PR.
 
+## Handoff procedure
+
+After Jérémie reviews and merges the design PR, start a separate worktree from current origin/main.
+Read AGENTS.md and current reference models before writing new files. Re-audit the contracts: the
+versioned audit above is a baseline, not a reason to overwrite later work.
+
+Propose one production slice for the current milestone, with its API gaps and route decisions. Once
+agreed, keep the production composition renderable in Storybook with the same fixture content.
+Compare matched content and viewport against the reviewed reference in both themes at 320, 390, 768
+and desktop widths. Keep fixture controllers and mock mutations out of production adapters.
+
+Deliver the slice with route/query/contract tests and visual-state coverage in one PR. Jérémie
+reviews before the next slice starts.
+
 ## Suggested starting prompt for Claude
 
-> Read AGENTS.md and apps/docs/design/card-browser-implementation.md. Inspect the current target
-> branch's contracts and compare them with the guide's audit. Propose the first production slice for
-> the current Build a deck milestone, identify its data gaps and route decisions, then implement the
-> agreed slice using the reviewed Storybook compositions. Keep tests and visual states in the same
-> change, and stop at its PR for Jérémie's review.
+> Read AGENTS.md, the current reference models and apps/docs/design/card-browser-implementation.md.
+> Inspect Screens / Card browser and Patterns, and compare the current target branch's contracts
+> with the guide's audit. Propose the first production slice for the Build a deck milestone,
+> identify its missing data and route decisions, then implement the agreed slice using the reviewed
+> compositions and public controls. Keep the rendering available in Storybook with matching
+> fixtures, compare both themes and responsive states, and add tests in the same change. Preserve
+> the reviewed visual direction; report conflicting references and missing contracts. Stop at the
+> slice's PR for Jérémie's review.

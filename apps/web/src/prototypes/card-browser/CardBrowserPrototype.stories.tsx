@@ -871,6 +871,20 @@ function folioState(
             name: target === 'detailState' ? 'Retour aux résultats' : 'Retour à la carte',
           })
         ).toBeVisible();
+        if (target === 'detailState') {
+          const legalities = canvasElement.querySelector('[aria-labelledby="format-title"]');
+          const projection = legalities?.closest('[data-folio-loading]');
+          await expect(projection).toHaveAttribute('inert');
+          await expect(projection).toHaveAttribute('aria-hidden', 'true');
+          await expect(canvas.queryByRole('region', { name: 'Légalités' })).not.toBeInTheDocument();
+          const disclosure = legalities?.querySelector('button');
+          if (!disclosure) throw new globalThis.Error('Missing pending legality disclosure');
+          disclosure.focus();
+          await expect(disclosure).not.toHaveFocus();
+          const status = legalities?.querySelector('dd');
+          if (!status) throw new globalThis.Error('Missing pending legality placeholder');
+          await expect(getComputedStyle(status).color).toBe('rgba(0, 0, 0, 0)');
+        }
       } else {
         await expect(await canvas.findByRole(state === 'error' ? 'alert' : 'status')).toBeVisible();
       }

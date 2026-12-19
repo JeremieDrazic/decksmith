@@ -1,10 +1,11 @@
-import type { ComponentProps } from 'react';
+import { useContext, type ComponentProps } from 'react';
 
 import { Check, Trash, Trash2 } from 'lucide-react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 
 import { useArmedState } from '../../hooks/use-armed-state/use-armed-state';
 import { cn } from '../../lib/cn';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
 
 // ─── DropdownMenu (Root) ─────────────────────────────────────────────────────
@@ -56,10 +57,11 @@ export function DropdownMenuContent({
   children,
   ...props
 }: DropdownMenuContentProps) {
+  const inModal = useContext(ModalLayerContext);
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
-        className="z-sticky"
+        className={inModal ? 'z-modal' : 'z-sticky'}
         side={side}
         align={align}
         sideOffset={sideOffset}

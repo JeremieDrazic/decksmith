@@ -33,6 +33,17 @@ No Figma. Tokens are the single source of truth. Storybook replaces Figma for vi
 - [identity.md](./identity.md) — Visual identity: palette, typography, navigation, MTG touches
 - [decisions.md](./decisions.md) — Design decisions log (date, decision, rationale, alternatives)
 
+### Reviewed reference and maturity
+
+Start implementation with the handoff and Storybook **Screens / Card browser**. The **Patterns**
+index maps reusable compositions and their owners. Component mechanics live in public web-ui
+exports; prototype controllers and fixtures remain local review tools.
+
+SearchableSelect has a dedicated **Components / UI / SearchableSelect** page with anatomy, API,
+usage limits and state examples. The form-control guide compares its boundaries with Input, Select,
+NumberField and InputGroup. A working component is not automatically stable; use the maturity
+criteria in ADR-0019.
+
 ### Screens
 
 | Screen                            | File                                                 |
@@ -45,7 +56,9 @@ No Figma. Tokens are the single source of truth. Storybook replaces Figma for vi
 | Card detail                       | [screens/card-detail.md](./screens/card-detail.md)   |
 | Settings                          | [screens/settings.md](./screens/settings.md)         |
 
-Each screen file contains: desktop mock + mobile mock + interactions + components identified.
+These files contain early sketches and future product context. Card search/detail link to the
+current reviewed reference. Other sketches require their own visual review before production work;
+they do not establish accepted layouts or completed features.
 
 ---
 

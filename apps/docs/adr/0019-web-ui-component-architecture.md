@@ -173,10 +173,10 @@ Do not comment _what_ code does — well-named identifiers already do that.
 combines those foundations with Magic symbols and visual conventions. Both families expose
 presentation through props and can be exercised outside the application.
 
-**Why `typography/` is separate:** `<Heading>`, `<Body>`, and `<Label>` are not UI components in the
-traditional sense — they are contracts on the type scale. A `<Heading level={2}>` encodes "text-2xl,
-font-700, tracking-tight" in a single token. Separating them signals that raw Tailwind type classes
-are never used directly in feature JSX.
+**Why `typography/` is separate:** `<Heading>`, `<Text>`, and `<Eyebrow>` are not UI components in
+the traditional sense — they are contracts on the type scale. A `<Heading as="h2" size="2xl">`
+encodes "text-2xl, font-700, tracking-tight" in a single token. Separating them signals that raw
+Tailwind type classes are never used directly in feature JSX.
 
 **Why the prop-driven boundary matters:** It mirrors the architectural rule already in place for
 packages (ADR-0005): packages don't reach into each other's concerns. A UI component that imports a

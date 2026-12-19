@@ -75,15 +75,16 @@ our `@theme inline` approach already handles it via CSS vars.
 ```
 
 **Never use raw Tailwind type utilities (`text-xl`, `font-bold`) in feature JSX.** Typography is
-encapsulated in `<Heading>`, `<Body>`, `<Label>` components from `packages/web-ui`. Raw utilities
-are allowed only inside those components.
+encapsulated in `<Heading>`, `<Text>`, `<Eyebrow>` and form `<FieldLabel>` components from
+`packages/web-ui`. Raw utilities are allowed only inside those components.
 
 ---
 
 ## Internationalisation
 
 **Never hardcode user-visible strings.** Every string goes through `react-i18next` from day one —
-even during scaffolding. Add the key to `src/locales/en.json` and use `useTranslation`.
+even during scaffolding. Add keys to the owning namespace in `packages/i18n/locales/en/` and `fr/`,
+and use `useTranslation`.
 
 ```tsx
 // ✅ correct

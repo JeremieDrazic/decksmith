@@ -5,6 +5,22 @@ technical/architectural decisions, see `apps/docs/context/decisions-log.md`._
 
 ---
 
+## 2026-12-17 — Current reference and handoff scope
+
+The reviewed **Screens / Card browser** stories and implementation handoff define the current card
+journey. Shared tokens and controls supply its visual mechanics. Patterns document useful
+compositions and caller responsibilities; they are not a mandate to create a generic component.
+
+Current navigation uses live destinations from NAV_ITEMS, a foldable desktop rail and labeled mobile
+bottom navigation. Card search belongs to `/cards`. Global header spotlight and deck-add proposals
+remain outside the current milestone. Historical entries retain their rationale; older `/search`
+sketches and icon-only mobile navigation do not override the reviewed UI.
+
+A public component is not declared stable because CI passes. ADR-0019 defines maturity levels.
+SearchableSelect has a bounded local single-choice contract and its own state/keyboard/API
+reference. Future async search, multi-selection and unrelated workflows require a separate shared
+contract.
+
 ## 2026-06-10
 
 ### Violet as light mode interactive accent — amber demoted to `brand` (decorative)
@@ -137,6 +153,9 @@ visuellement l'app dans l'univers MTG de façon immédiate.
 
 ### Patterns de recherche selon le contexte
 
+> Historical product proposal. Global spotlight and deck addition remain deferred. Current card
+> exploration uses `/cards` and the reviewed desktop field/mobile sheet described in the handoff.
+
 **Decision:** Trois patterns distincts selon le contexte :
 
 | Contexte                               | Pattern                      | Comportement                                                        |
@@ -169,6 +188,9 @@ filtrer les éléments affichés — distinct de la recherche globale.
 ---
 
 ### Desktop sidebar + mobile bottom nav
+
+> The current shell supports saved expanded/folded state and visible mobile labels. Render the
+> shared live destinations; the earlier collapsed/icon-only sketches are not the current default.
 
 **Decision:** Navigation is a collapsed icon sidebar on desktop (expandable), and a bottom
 navigation bar on mobile.

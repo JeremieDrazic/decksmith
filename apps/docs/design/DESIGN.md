@@ -13,6 +13,17 @@ component decisions.
 
 ---
 
+## Reference scope
+
+For the reviewed card journey, **Screens / Card browser** and the
+[implementation handoff](./card-browser-implementation.md) define the current layout and interaction
+contract. This quick reference defines cross-screen visual rules. ADR-0015/0019 define review and
+component ownership; typed API contracts define available production data. Report disagreements
+between current references before changing the approved direction.
+
+Older ASCII screen sketches and early search proposals are planning context. They do not override
+the reviewed stories or turn deferred features into production requirements.
+
 ## Key Values
 
 | Token          | Dark mode | Light mode | Notes                                                         |
@@ -109,7 +120,7 @@ Tailwind v4 reads `@theme` and generates utility classes automatically — no JS
 | `brand` (amber) is for ornaments only — never the logo mark                                  | Logo mark uses `accent` (amber dark / violet light) — theme-adaptive, coherent with halo color                                                                                           |
 | `brand` text fails AA in light mode                                                          | Dark mode is fine (9.8:1) but light mode fails — treat like `text-faint`, never for readable content                                                                                     |
 | `text-faint` for decoration only                                                             | 2.5:1 ratio — fails AA for readable content                                                                                                                                              |
-| Raw Tailwind type classes never in feature JSX                                               | Encapsulated in `<Heading>`, `<Body>`, `<Label>`                                                                                                                                         |
+| Raw Tailwind type classes never in feature JSX                                               | Encapsulated in `<Heading>`, `<Text>`, `<Eyebrow>` and form `<FieldLabel>`                                                                                                               |
 | Semantic radius tokens in components — never raw values                                      | `radius-interactive` / `radius-surface` / `radius-modal` / `radius-badge` / `radius-stamp` — one rule per context, no drift                                                              |
 | Design system section required in Storybook                                                  | Living style guide, always in sync with tokens                                                                                                                                           |
 | Dimensions = cva map (`CONTROL_HEIGHT` / `CONTROL_SQUARE` / `ICON_SIZE`), never CSS tokens   | Tailwind v4 has no `--size-*` namespace; `--spacing-*` would leak to `p-*`/`gap-*`; Tailwind's spacing scale already is the dimension token system                                       |
@@ -117,20 +128,27 @@ Tailwind v4 reads `@theme` and generates utility classes automatically — no JS
 
 ---
 
-## Search Patterns (3 distinct contexts)
+## Search contexts and delivery scope
 
-| Trigger               | Pattern           | Behaviour                                    |
-| --------------------- | ----------------- | -------------------------------------------- |
-| Header search bar     | Popover/spotlight | Grouped results: CARTES / DECKS / COLLECTION |
-| Sidebar search icon   | Page `/search`    | Full filters, advanced search                |
-| Deck builder card add | Slide-over        | Keeps deck context visible                   |
+| Context                 | Current status and pattern                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Card exploration        | Reviewed page `/cards`: composed desktop search/filter field; one mobile filter action opening a sheet.                          |
+| Filtering another list  | Keep its query local to that screen and reuse reviewed search/filter compositions.                                               |
+| Global header spotlight | Deferred beyond the current Build a deck milestone. The grouped card/deck/collection proposal is not part of the current header. |
+| Adding a card to a deck | Future workflow. Validate its design before treating the earlier slide-over sketch as accepted.                                  |
 
----
+## Navigation patterns
 
-## Navigation Patterns
+- **Desktop:** persistent rail from 768px, supporting expanded/folded state and desktop focus mode.
+  The server seeds the initial shape and fold from cookies. The current top bar is 48px.
+- **Mobile:** floating bottom navigation with icons **and visible labels**. Render live destinations
+  from NAV_ITEMS; do not target a fixed four/five-item layout. The current top bar is 56px, with
+  brand and account access. Focus mode is desktop-only.
+- Dashboard and Cards are current destinations. Theme/language actions live in the account menu.
+  Page search stays with the card browser.
 
-- **Desktop:** Collapsed icon sidebar (expandable) — persistent left rail
-- **Mobile:** Bottom navigation bar — 4–5 icons, no text labels
+See the [handoff](./card-browser-implementation.md) for responsive search and the executable
+AppShell for the frame. The earlier shell exploration records its historical review.
 
 ---
 

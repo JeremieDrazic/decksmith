@@ -155,7 +155,9 @@ export const Playground: Story = {
     await expect(new Set(styles.map((style) => style.backgroundColor)).size).toBe(1);
     await expect(new Set(styles.map((style) => style.borderRadius)).size).toBe(1);
     await userEvent.click(select);
-    await userEvent.click(await within(document.body).findByRole('option', { name: 'Modern' }));
+    const option = await within(document.body).findByRole('option', { name: 'Modern' });
+    await expect(getComputedStyle(option).borderRadius).toBe(getComputedStyle(select).borderRadius);
+    await userEvent.click(option);
     await expect(select).toHaveTextContent('Modern');
     await userEvent.click(combo);
     await userEvent.clear(combo);

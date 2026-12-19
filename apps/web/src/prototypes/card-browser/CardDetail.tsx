@@ -31,7 +31,9 @@ export function CardDetail(props: Parameters<typeof useFolioModel>[0]) {
           <CardDetailIllustration model={model} />
           <CardDetailInformation model={model} />
         </div>
-        <CardLegalities legalities={card.legalities} />
+        <div {...model.placeholder}>
+          <CardLegalities legalities={card.legalities} />
+        </div>
         <CardDetailRulings model={model} />
       </div>
     </section>

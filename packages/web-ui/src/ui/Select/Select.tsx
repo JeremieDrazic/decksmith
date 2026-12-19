@@ -21,7 +21,7 @@ export type SelectProps<
  * `onValueChange` receives `Value[] | null`.
  *
  * @example
- * <Select name="format" defaultValue="commander">
+ * <Select name="format" defaultValue="commander" items={{ commander: "Commander" }}>
  *   <SelectTrigger id="format"><SelectValue /></SelectTrigger>
  *   <SelectContent>
  *     <SelectItem value="commander">Commander</SelectItem>
@@ -118,6 +118,7 @@ export type SelectValueProps = SelectPrimitive.Value.Props;
 
 /**
  * Displays the selected value or placeholder inside SelectTrigger.
+ * Supply labels through Select's items map, or render translated children explicitly.
  *
  * @example
  * <SelectValue placeholder="Pick a format" />
@@ -241,7 +242,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
       data-slot="select-item"
       className={cn(
         `relative flex ${CONTROL_HEIGHT.md} cursor-default select-none items-center gap-2`,
-        'rounded-sm px-2.5 pr-8 text-sm text-text outline-none',
+        'rounded-interactive px-2.5 pr-8 text-sm text-text outline-none',
         'data-[highlighted]:bg-surface-hover',
         'data-[selected]:text-accent-text',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled',
@@ -286,7 +287,7 @@ export function SelectGroupLabel({ className, ...props }: SelectGroupLabelProps)
       data-slot="select-group-label"
       className={cn(
         'px-2.5 py-1.5',
-        'font-mono text-[10px] uppercase tracking-wide font-semibold text-text-faint',
+        'font-mono text-[10px] uppercase tracking-wide font-semibold text-text-muted',
         className
       )}
       {...props}

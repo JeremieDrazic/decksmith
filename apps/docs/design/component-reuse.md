@@ -11,6 +11,28 @@ In Storybook open **Patterns → Start here**. The MDX files in `apps/storybook/
 readable without the dev server. Inspect the referenced stories and public exports in
 `packages/web-ui/src/index.ts` before proposing a new API.
 
+## Pattern inventory
+
+| Storybook guide       | What it covers                                                          | Caller owns                                     |
+| --------------------- | ----------------------------------------------------------------------- | ----------------------------------------------- |
+| Form control guide    | Field boundaries, sizes, invalid/disabled states and surfaces           | Labels, validation, responsive density          |
+| Search and filters    | Composed query, history, removable criteria and numeric comparisons     | Query meaning, remote data and filter semantics |
+| Results toolbar       | Representation, counts, pagination and sortable table headers           | Shared result/query context                     |
+| Sort choice           | Criterion list, direction, selected inner chip and responsive panel     | Domain keys and page reset                      |
+| Collection indicators | Original/proxy counts, deck access and legality disclosure              | Quantity scope, user data and status semantics  |
+| Responsive sheets     | Command menus, form bodies, grip dismissal and focus return             | Actions, titles and modal workflow              |
+| Result states         | Ready/loading geometry, empty recovery, errors and independent requests | Operation state and retry                       |
+
+Card identity, printing metadata, edition comparison, zoom, rulings and return navigation are
+described in the [card browser handoff](./card-browser-implementation.md) and its screen stories.
+They remain card-specific app compositions. Personal tag groups, full query syntax and the add
+journey are future designs, not additional approved patterns.
+
+Primitives, reviewed compositions and experiments have different scope. Use ADR-0019's maturity
+criteria. SearchableSelect's documented local option-list contract does not establish an async or
+universal combobox. Smoke comparison stories are experimental; static mana-tinted surfaces are the
+reviewed card-result default.
+
 ## Copy into the screen note
 
 - User task and corresponding spec
