@@ -197,7 +197,9 @@ export function CardPropertyFilters({
               </Field>
             );
           })}
-          <FieldDescription className="mt-3">{t('cardBrowser.statsHelp')}</FieldDescription>
+          <Text as="p" size="sm" tone="muted" className="mt-3 leading-snug">
+            {t('cardBrowser.statsHelp')}
+          </Text>
         </div>
       )}
     </div>

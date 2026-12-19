@@ -55,6 +55,10 @@ export function SearchableSelect({
             .toLocaleLowerCase()
             .includes(query.trim().toLocaleLowerCase())
         }
+        onInputValueChange={(_next, details) => {
+          // Escape may reach the input after the popup has closed; retain the committed choice.
+          if (details.reason === 'escape-key' && selected !== null) details.cancel();
+        }}
         onValueChange={(option, details) => {
           if (details.reason !== 'input-clear' && option !== null) onChange(option.value);
         }}

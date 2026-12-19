@@ -13,15 +13,40 @@ it is not a portalled menu or a remote autocomplete.
 
 ## Anatomy
 
-| Part           | Responsibility                                                              |
-| -------------- | --------------------------------------------------------------------------- |
-| Visible label  | Supplied by the caller and associated with the input ID.                    |
-| Field boundary | Shared FIELD_CONTROL surface, size, border and focus/error ring.            |
-| Input          | Named combobox containing the draft search or committed option label.       |
-| Disclosure     | Pointer target for opening choices; keyboard users enter through the input. |
-| Option list    | Local matches, selected check and caller-supplied empty message.            |
-| Help/error     | Supplied by the caller and linked with describedBy.                         |
-
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Visible label</td>
+      <td>Supplied by the caller and associated with the input ID.</td>
+    </tr>
+    <tr>
+      <td>Field boundary</td>
+      <td>Shared FIELD_CONTROL surface, size, border and focus/error ring.</td>
+    </tr>
+    <tr>
+      <td>Input</td>
+      <td>Named combobox containing the draft search or committed option label.</td>
+    </tr>
+    <tr>
+      <td>Disclosure</td>
+      <td>Pointer target for opening choices; keyboard users enter through the input.</td>
+    </tr>
+    <tr>
+      <td>Option list</td>
+      <td>Local matches, selected check and caller-supplied empty message.</td>
+    </tr>
+    <tr>
+      <td>Help/error</td>
+      <td>Supplied by the caller and linked with describedBy.</td>
+    </tr>
+  </tbody>
+</table>
 The canvas renders the actual component. The default does not insert a mobile popover. Inside a
 mobile sheet, its list expands in the sheet's scroll body.
 
@@ -69,14 +94,36 @@ option targets remain at least 44px on mobile.
 
 ## Usage guidance
 
-| Do                                                            | Avoid                                                      |
-| ------------------------------------------------------------- | ---------------------------------------------------------- |
-| Reuse the shared field size and surface contract.             | Adding another border or focus ring around this control.   |
-| Keep labels visible and link help or errors with describedBy. | Using a placeholder as the only field label.               |
-| Keep option icons decorative and option labels readable.      | Conveying the edition or selection only through a glyph.   |
-| Fetch options through the caller's typed data/query layer.    | Adding backend requests or domain filtering inside web-ui. |
-| Use an appropriate existing menu for commands.                | Treating this bounded selector as a universal combobox.    |
-
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Avoid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Reuse the shared field size and surface contract.</td>
+      <td>Adding another border or focus ring around this control.</td>
+    </tr>
+    <tr>
+      <td>Keep labels visible and link help or errors with describedBy.</td>
+      <td>Using a placeholder as the only field label.</td>
+    </tr>
+    <tr>
+      <td>Keep option icons decorative and option labels readable.</td>
+      <td>Conveying the edition or selection only through a glyph.</td>
+    </tr>
+    <tr>
+      <td>Fetch options through the caller&#x27;s typed data/query layer.</td>
+      <td>Adding backend requests or domain filtering inside web-ui.</td>
+    </tr>
+    <tr>
+      <td>Use an appropriate existing menu for commands.</td>
+      <td>Treating this bounded selector as a universal combobox.</td>
+    </tr>
+  </tbody>
+</table>
 ## Related
 
 [Form control guide](?path=/docs/patterns-form-control-guide--docs) ·

@@ -4,6 +4,31 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-19] — Consolidated design authority and bounded reusable controls
+
+**Context:** The reviewed card browser needed a reliable implementation handoff. Historical shell
+notes still contradicted the working stories, and control/overlay review uncovered missing
+interaction states.
+
+**Decision:** Treat current Screens/Card browser and the implementation handoff as the reviewed
+layout; keep DESIGN for identity, ADRs for policy and historical sketches for exploration only. The
+component reuse guide indexes the seven executable patterns. Add direct composition stories
+alongside screen journeys, a dedicated SearchableSelect API/state page, and regression coverage for
+modal stacking, history dismissal, loading legalities and decorative localized rarity glyphs.
+
+**Boundaries:** SearchableSelect is a local single-choice control, not an async universal combobox.
+The smoke shader remains experimental. Full Scryfall syntax, personal tag groups and add flows
+remain future design work. Production integration still requires contract decisions and visual
+comparison with matching fixtures; these checks do not certify every existing web-ui component.
+
+**Review learning:** Modal children need scoped portal stacking; section help cannot use a Field
+part without its context; Storybook's MDX tables and static asset copy need rendered/build checks.
+These incidents and their prevention live in
+[frontend pitfalls](https://github.com/JeremieDrazic/decksmith/blob/feat/screen-design/apps/docs/context/pitfalls/frontend.md).
+No new dependency, backend contract or guardrail threshold was introduced during consolidation.
+
+---
+
 ## [2026-12-17] — `Field` wires error association automatically (on Base UI's Field primitive)
 
 **Context:** Closing the finding from §5 PR 5c: `Field` was a hand-rolled `<div role="group">`, so

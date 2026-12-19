@@ -553,11 +553,11 @@ export const PointerRepulsion: Story = {
     if (!program) throw new globalThis.Error('Missing shader program');
     const location = gl.getUniformLocation(program, 'u_pointer');
     if (!location) throw new globalThis.Error('Missing pointer uniform');
-    await waitFor(() => {
+    await waitFor(async () => {
       const pointer = gl.getUniform(program, location) as Float32Array;
-      expect(pointer[2]).toBeGreaterThan(0.25);
-      expect(pointer[0]).toBeGreaterThan(0);
-      expect(pointer[0]).toBeLessThan(1);
+      await expect(pointer[2]).toBeGreaterThan(0.25);
+      await expect(pointer[0]).toBeGreaterThan(0);
+      await expect(pointer[0]).toBeLessThan(1);
     });
     await userEvent.unhover(trigger);
     await waitFor(() => expect(surface).toHaveAttribute('data-shader-active', 'false'));
@@ -688,11 +688,11 @@ export const ManaComparison: Story = {
     if (wide) {
       await userEvent.click(dialog.getByRole('combobox', { name: 'Comparaison de mana' }));
       const option = await within(document.body).findByRole('option', { name: 'Au moins' });
-      await waitFor(() => {
+      await waitFor(async () => {
         const { x, y, width, height }: DOMRect = option.getBoundingClientRect();
-        expect(option.contains(document.elementFromPoint(x + width / 2, y + height / 2))).toBe(
-          true
-        );
+        await expect(
+          option.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        ).toBe(true);
       });
       await userEvent.click(option);
     } else await userEvent.click(dialog.getByRole('button', { name: 'Au moins' }));

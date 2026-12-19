@@ -78,7 +78,11 @@ const meta = {
     invalid: false,
   },
   argTypes: {
-    controlSize: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    controlSize: {
+      control: 'inline-radio',
+      options: ['sm', 'md', 'lg'],
+      table: { type: { summary: 'sm | md | lg' }, defaultValue: { summary: 'md' } },
+    },
     value: { control: 'select', options: ['', 'fdn', 'cmm'] },
     disabled: { control: 'boolean' },
     invalid: { control: 'boolean' },
@@ -147,6 +151,12 @@ export const Selected: Story = {
     const canvas = within(canvasElement),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     await expect(input).toHaveValue('Foundations');
+    input.focus();
+    await userEvent.keyboard('{Escape}');
+    await expect(input).toHaveValue('Foundations');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).toHaveFocus();
+    await expect(args.onChange).not.toHaveBeenCalled();
     await userEvent.click(input);
     await userEvent.clear(input);
     await userEvent.click(canvas.getByRole('option', { name: 'All editions' }));

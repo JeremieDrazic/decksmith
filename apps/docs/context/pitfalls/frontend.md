@@ -713,3 +713,26 @@ explains, in **Learned**, which rungs above did not work).
 > `import * as React` (the namespace could expose it), which web-ui uses pervasively for
 > `forwardRef`. Matching the call site in `scripts/ratchet-effects.mjs` is precise and also catches
 > `React.useEffect(...)`.
+
+## Field context and floating layers (card browser consolidation, #163)
+
+FieldLabel, FieldDescription and an in-field FieldError participate in Base UI's Field context. Use
+them inside Field for one logical field; use Text for group-level help outside a Field. After #166
+changed the shared implementation, three orphaned help texts crashed the filter sheet. The
+filter/property stories exercise those compositions; do not restore standalone FieldDescription.
+
+A portal leaves the enclosing DOM stacking context, but retains React context. A generic menu or
+popover opened inside Dialog/Drawer must share its modal layer so the backdrop cannot intercept
+choices. The private ModalLayerContext expresses that scope; do not raise all menus globally.
+InsideDialog/InsideDrawer stories use actual pointer hit testing as well as keyboard dismissal and
+focus return. An element being in the accessibility tree does not prove it can be clicked.
+
+## Storybook MDX tables and static assets (#163)
+
+The current Storybook MDX pipeline does not parse GitHub-style pipe tables. Use an HTML table for
+structured documentation and inspect the rendered page, including its API table and long content. A
+passing MDX build alone did not catch three tables rendered as raw text in the handoff guides.
+
+Storybook owns copying staticDirs into its build output. Leave Vite's build.copyPublicDir disabled
+in the Storybook config; having both copy the same public tree races directory creation. Preserve
+the public directory in dev and verify the built card/set assets, not only the JavaScript bundle.

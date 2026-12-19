@@ -13,7 +13,6 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   RarityBadge,
-  FieldDescription,
 } from '@decksmith/web-ui';
 import { ColorSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import type { BrowserFilters } from './card-browser.types';
@@ -85,9 +84,9 @@ export function BrowserFilterControls({
             ))}
           </ToggleGroup>
           {advanced ? (
-            <FieldDescription className="mt-1 text-xs">
+            <Text as="p" size="xs" tone="muted" className="mt-1 leading-snug">
               {t('cardBrowser.colorsHelp')}
-            </FieldDescription>
+            </Text>
           ) : null}
         </div>
       )}

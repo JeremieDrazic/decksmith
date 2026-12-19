@@ -4,10 +4,10 @@ Status — implementation brief for Claude and other agents. The visual directio
 reviewed with Jérémie in Storybook. API integration and production acceptance remain separate work.
 
 This contract audit was written against `b11f419` and rechecked after updating the design branch to
-`5753071`. The intervening guardrail/reference changes do not alter the audited card DTOs. Recheck
-the target branch before changing a contract. The current milestone starts with production browsing
-in `/cards`. The design exploration includes future collection, deck and advanced-search
-capabilities.
+`be567f7` (#166). The intervening changes do not alter the audited card DTOs. The shared Field now
+provides automatic label/help/error associations for its Base UI controls. Recheck the target branch
+before changing a contract. The current milestone starts with production browsing in `/cards`. The
+design exploration includes future collection, deck and advanced-search capabilities.
 
 ## Start here
 
@@ -139,6 +139,10 @@ contract.
 Use controlSize for Input, InputGroup, SelectTrigger and SearchableSelect. NumberFieldGroup keeps
 size. Small is 32px, medium is 36px and large is 44px. Callers choose responsive sizes. Compare
 states in Storybook Patterns → Form control guide before adding an override.
+
+Use Field for one logical field. Its label, description and error connect through Base UI. Keep
+explicit ID/description wiring for custom controls that do not participate in that context. Use Text
+for a section-level explanation outside a Field; FieldDescription is not standalone typography.
 
 ## Visual implementation
 
@@ -283,6 +287,22 @@ record the answer in the appropriate spec or ADR.
   and keep the interactive Storybook coverage.
 - Inspect every changed screen in Storybook before calling it ready.
 - Follow the delivery guide and PR template. Jérémie reviews the production PR.
+
+## Review before integration
+
+The design PR must receive the cross-agent review required by the current delivery rules before
+merging. Ask Claude to review the branch diff against the drift families and the approved stories,
+not to implement the production page during that review. The specialist reviews and browser tests
+are evidence for the covered cases, not certification of every component in web-ui.
+
+For the review, use:
+
+> Review PR #163 without editing or merging. Read AGENTS.md, the delivery guide and drift families,
+> then this handoff and Storybook Patterns. Check package ownership, current control contracts,
+> meaningful interaction/state coverage, documentation contradictions and fixture assumptions.
+> Compare the affected screens in both themes and on mobile. Report reproducible defects with file
+> references and severity. Keep future designs and missing API data separate from regressions. Do
+> not begin production integration.
 
 ## Handoff procedure
 
