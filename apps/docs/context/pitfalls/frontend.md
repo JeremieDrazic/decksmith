@@ -745,3 +745,16 @@ CI run caught four story expressions whose metadata types were lost without preb
 outputs, while the warm local lint passed. Storybook's own TypeScript project checks app stories
 that the web app's project excludes. Keep that typecheck and a lint run without prebuilt outputs
 when validating such changes; a warm local workspace alone is not equivalent to a fresh CI job.
+
+## Storybook typecheck crosses Turbo package inputs (#163)
+
+Storybook's TypeScript project includes `apps/web/src/**/*.stories.tsx`, outside its own package.
+Turbo's default package-scoped cache key therefore did not change when a web story changed. Local
+`pnpm verify` replayed a prior successful typecheck while cold CI correctly rejected Playwright-only
+`exact` options passed to Testing Library's `getByRole`. String names already match exactly there;
+use only the options of the API actually imported.
+
+The root `@decksmith/storybook#typecheck` task now runs without cache. Keep that exception until its
+cache inputs cover the full cross-package TypeScript graph; a warm cached result does not prove a
+new story typechecks. The browser test runner executes valid JavaScript even when a story has a
+TypeScript error, so passing interaction tests cannot replace this check.

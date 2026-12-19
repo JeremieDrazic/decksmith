@@ -41,7 +41,7 @@ export const InvalidRangeDismissal: Story = {
     const wide = globalThis.matchMedia('(min-width: 768px)').matches;
     await userEvent.click(trigger);
     let dialog = await screen.findByRole('dialog', { name: 'Filtres' });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Vert', exact: true }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Vert' }));
     for (const dismissal of ['keyboard', 'pointer']) {
       let panel = within(dialog);
       await userEvent.click(panel.getByRole('button', { name: 'Plus de critères' }));
@@ -71,7 +71,7 @@ export const InvalidRangeDismissal: Story = {
       await (dismissal === 'keyboard'
         ? userEvent.keyboard('{Escape}')
         : userEvent.click(
-            panel.getByRole('button', { name: wide ? 'Fermer les filtres' : 'Fermer', exact: true })
+            panel.getByRole('button', { name: wide ? 'Fermer les filtres' : 'Fermer' })
           ));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       await waitFor(() => expect(trigger).toHaveFocus());

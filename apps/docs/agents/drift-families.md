@@ -121,3 +121,15 @@ client-only SPA. Those prompts could have recommended changes against the accept
 and describe the actual runtime and component foundations. They must read the screen handoff before
 treating a prototype or historical sketch as a production requirement. Fix the contradictory prompt
 at its source instead of duplicating a second set of design policy in each role.
+
+### Forgotten states — warm typecheck hid invalid story options (2026-12, #163)
+
+**What happened:** a regression story used Playwright's `exact` option with Testing Library. Its
+browser interactions passed, but cold CI rejected the types. Local verification had replayed a
+successful Storybook typecheck because the changed web story lived outside Turbo's default package
+inputs.
+
+**The rule it became:** the Storybook typecheck task is uncached until its input graph covers all
+cross-package sources. Use the actual imported test API's options and require the TypeScript check
+as well as interaction tests. The concrete incident and cache boundary are recorded in frontend
+pitfalls; no TypeScript rule was relaxed.
