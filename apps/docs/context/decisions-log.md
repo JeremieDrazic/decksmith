@@ -4,6 +4,38 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-17] — `pnpm verify` is the only CI step; `pnpm review` is the pre-PR diff check (#143 §2/§4)
+
+**Context:** CI ran five parallel jobs (format, lint, typecheck, test, Storybook). A green local run
+did not guarantee a green CI — the dead-code (Knip), duplication (jscpd), walls and effects checks
+ran only in some places, and nothing read the diff the way a reviewer would.
+
+**Decisions:**
+
+- **`pnpm verify`** chains the whole gate in one command: `format:check` → `lint` (walls +
+  type-aware) → `walls:prove` → `effects:ratchet` → `knip` → `dupes` → `typecheck` → `test` →
+  Storybook tests. **CI runs `pnpm verify` and nothing else** (one `Verify` job), so green locally
+  means green in CI. Trade-off accepted: the single job is sequential and a little slower than five
+  parallel ones — the guarantee ("the command you ran is the command CI runs") is worth more than
+  the wall-clock. Fast checks run first so it fails fast.
+- **`pnpm review`** (`scripts/review.mjs`, plain Node, no Claude → agent-agnostic, covers Codex)
+  reads the branch diff (uncommitted work included) before a PR. It **refuses the certain** (diff
+  over 400 lines, a new source file with no colocated test, a new component with no story; exit 1)
+  and **lists the judgement calls** (a dependency added, a new effect, the spread across packages;
+  never fails). It cannot see the PR's announced scope or labels, so "files out of scope" stays a
+  human read — it shows the spread instead. `--allow-large` is the escape hatch for a deliberately
+  large PR (which still needs the `large-pr` label + a sentence saying why it could not be split).
+- **Cross-review**: a PR by one agent is read by the other before Jérémie, against the drift
+  families. **`apps/docs/agents/drift-families.md`** holds the reviewers' reading grid (§3) and is
+  where every new incident is filed — the first entry is the effects/CSS incident. Both commands and
+  the cross-review are now required in `delivering.md` / `AGENTS.md` / `WORKFLOW.md`.
+
+**Notes:** no new dependency — Knip, jscpd and `oxlint-tsgolint` were already adopted in #143 §2 (PR
+#159). Merging this PR also needs `main`'s branch protection to move its required checks from the
+old five job names to the single `Verify` check (GitHub API, with Jérémie's go-ahead, §0).
+
+---
+
 ## [2026-12-17] — `Field` wires error association automatically (on Base UI's Field primitive)
 
 **Context:** Closing the finding from §5 PR 5c: `Field` was a hand-rolled `<div role="group">`, so

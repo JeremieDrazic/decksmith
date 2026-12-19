@@ -46,7 +46,10 @@ about to do.
 ## Before you open a pull request
 
 Read [delivering.md](apps/docs/agents/delivering.md) and fill
-[PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md).
+[PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md). Run **`pnpm verify`** (the one command
+equal to CI) and **`pnpm review`** (the pre-PR diff check) first. A PR by one agent is
+cross-reviewed by the other against [drift-families.md](apps/docs/agents/drift-families.md) before
+it reaches Jérémie.
 
 ## Where things are
 
