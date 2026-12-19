@@ -137,7 +137,7 @@ rendering to existing contracts and explicitly lists missing data and decisions.
 local fixtures and does not complete the production browse milestone. Shared controls, shell density
 and surface tokens also apply to existing app consumers.
 
-The consolidated design worktree has passed 533 Storybook interaction/accessibility tests, 68 web
+The consolidated design worktree has passed 535 Storybook interaction/accessibility tests, 68 web
 tests and 86 web-ui tests, plus the complete verification chain, static builds and visual checks.
 Current main through #167 is integrated, including automatic Field associations and the unified
 verify/review commands. The seven pattern guides, direct composition stories and SearchableSelect

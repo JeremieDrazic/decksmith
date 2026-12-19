@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import {
   Button,
@@ -29,8 +30,25 @@ export function BrowserFilterPanel({ model }: { model: BrowserBindings }) {
     recoverFilters,
     removeLabel,
   } = model;
+  const priceRangeOnOpen = useRef(filters.criteria);
   return (
-    <Drawer side={wide ? 'right' : 'bottom'}>
+    <Drawer
+      side={wide ? 'right' : 'bottom'}
+      onOpenChange={(open) => {
+        if (open) priceRangeOnOpen.current = filters.criteria;
+        else if (priceRangeInvalid) {
+          // Invalid price input must not survive dismissal with its explanation hidden.
+          setFilters({
+            ...filters,
+            criteria: {
+              ...filters.criteria,
+              minimumPrice: priceRangeOnOpen.current?.minimumPrice ?? '',
+              maximumPrice: priceRangeOnOpen.current?.maximumPrice ?? '',
+            },
+          });
+        }
+      }}
+    >
       <DrawerTrigger
         render={
           <Button

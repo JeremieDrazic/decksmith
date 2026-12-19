@@ -88,6 +88,7 @@ live in `apps/storybook/stories/patterns/`.
   numeric comparisons.
 - Characteristics sit last in the advanced filters under a plain label.
 - A reversed EUR range shows a linked inline error and disables applying the range until corrected.
+  Dismissing that sheet restores the price range from opening; other valid live criteria remain.
 
 ### Sort and contextual layers
 

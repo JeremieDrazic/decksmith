@@ -68,12 +68,15 @@ confined to named `use-*` hooks, and `pnpm effects:ratchet` freezing the count. 
 **What happened:** loading card details still exposed real legalities and an active expander; mobile
 history cancellation lost its return target; a localized rarity tag announced both its French label
 and an English decorative glyph. SearchableSelect also let Escape clear the displayed text after its
-popup closed while retaining a different committed value.
+popup closed while retaining a different committed value. Dismissing an invalid live price range
+also left zero results after hiding its error explanation.
 
 **The rule it became:** cover loading inertness, dismissal versus selection, decorative domain
-glyphs and closed-popup keys in interaction stories. Keep live regions mounted. The detail/history,
-RarityBadge and SearchableSelect regression stories prove these cases; direct composition stories
-supplement the screen journeys. No effect or fallback was added to mask them.
+glyphs and closed-popup keys in interaction stories. Keep live regions mounted; invalid price-range
+dismissal restores the opening range while preserving other valid live filters. The detail/history,
+RarityBadge, SearchableSelect and invalid-range dismissal regression stories prove these cases;
+direct composition stories supplement the screen journeys. No effect or fallback was added to mask
+them.
 
 ### Inconsistency — floating choices behind a modal backdrop (2026-12, #163)
 
@@ -107,3 +110,14 @@ without prebuilt package outputs, although warm local lint and Storybook's own t
 Verify Storybook's TypeScript project and cold lint, not only a workspace with compiled outputs.
 These story expectations now pass both; the concrete cold/warm distinction is recorded in
 `context/pitfalls/frontend.md`.
+
+### Inconsistency — reviewer prompts prescribing a retired stack (2026-12, #163)
+
+**What happened:** the handoff's canonical design rules used Base UI, semantic theme tokens and
+TanStack Start, while older Claude reviewer prompts still prescribed Radix, JSX dark variants and a
+client-only SPA. Those prompts could have recommended changes against the accepted design.
+
+**The rule it became:** reviewer prompts now point to the authoritative agent/design/reference files
+and describe the actual runtime and component foundations. They must read the screen handoff before
+treating a prototype or historical sketch as a production requirement. Fix the contradictory prompt
+at its source instead of duplicating a second set of design policy in each role.
