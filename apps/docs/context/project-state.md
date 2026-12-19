@@ -139,12 +139,12 @@ and surface tokens also apply to existing app consumers.
 
 The consolidated design worktree has passed 533 Storybook interaction/accessibility tests, 68 web
 tests and 86 web-ui tests, plus the complete verification chain, static builds and visual checks.
-Current main through #166 is integrated, including automatic Field associations. The seven pattern
-guides, direct composition stories and SearchableSelect API/state documentation form the handoff.
-Specialist frontend/UI/accessibility findings are fixed. PR #163 still requires the cross-agent
-Claude review before merging; the local Claude CLI was not authenticated during consolidation.
-Production acceptance still requires route/query integration, full-dataset filtering and user-scoped
-inventory/deck data.
+Current main through #167 is integrated, including automatic Field associations and the unified
+verify/review commands. The seven pattern guides, direct composition stories and SearchableSelect
+API/state documentation form the handoff. Specialist frontend/UI/accessibility findings are fixed.
+PR #163 still requires the cross-agent Claude review before merging; the local Claude CLI was not
+authenticated during consolidation. Production acceptance still requires route/query integration,
+full-dataset filtering and user-scoped inventory/deck data.
 
 ## Next Up
 

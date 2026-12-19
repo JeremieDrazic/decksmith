@@ -4,7 +4,7 @@ Status — implementation brief for Claude and other agents. The visual directio
 reviewed with Jérémie in Storybook. API integration and production acceptance remain separate work.
 
 This contract audit was written against `b11f419` and rechecked after updating the design branch to
-`be567f7` (#166). The intervening changes do not alter the audited card DTOs. The shared Field now
+`4269a50` (#167). The intervening changes do not alter the audited card DTOs. The shared Field now
 provides automatic label/help/error associations for its Base UI controls. Recheck the target branch
 before changing a contract. The current milestone starts with production browsing in `/cards`. The
 design exploration includes future collection, deck and advanced-search capabilities.

@@ -63,5 +63,47 @@ render → an event handler → an effect last, only to sync with something outs
 confined to named `use-*` hooks, and `pnpm effects:ratchet` freezing the count. Filed in
 `context/pitfalls/frontend.md` as well.
 
-_This is the first entry. Each drift caught in review is added below, under its family, with the
-incident that caused it and the rule it became._
+### Forgotten states — accessible behavior outside the happy path (2026-12, #163)
+
+**What happened:** loading card details still exposed real legalities and an active expander; mobile
+history cancellation lost its return target; a localized rarity tag announced both its French label
+and an English decorative glyph. SearchableSelect also let Escape clear the displayed text after its
+popup closed while retaining a different committed value.
+
+**The rule it became:** cover loading inertness, dismissal versus selection, decorative domain
+glyphs and closed-popup keys in interaction stories. Keep live regions mounted. The detail/history,
+RarityBadge and SearchableSelect regression stories prove these cases; direct composition stories
+supplement the screen journeys. No effect or fallback was added to mask them.
+
+### Inconsistency — floating choices behind a modal backdrop (2026-12, #163)
+
+**What happened:** a menu or popover opened inside Dialog/Drawer was in the DOM and accessibility
+tree, but its portal layer let the backdrop intercept pointer input.
+
+**The rule it became:** inherit the enclosing modal layer through the private ModalLayerContext,
+rather than raising all floating controls globally. InsideDialog/InsideDrawer stories prove actual
+pointer hit testing, actions, Escape and focus return. The scope and rationale are recorded in
+`context/pitfalls/frontend.md`.
+
+### Inconsistency — field parts used as standalone typography (2026-12, #163)
+
+**What happened:** after #166 moved Field to Base UI, orphan FieldDescription elements crashed the
+filter sheet. Separately, historical shell/search sketches contradicted the reviewed layout and
+Storybook MDX rendered three pipe tables as raw text.
+
+**The rule it became:** Field parts belong to a logical Field; section help uses Text. The current
+screen stories and implementation handoff govern the accepted layout; historical proposals keep
+their planning status. Inspect rendered MDX as well as running the build. The filter/property
+stories and `context/pitfalls/frontend.md` keep these findings reproducible; design authority and
+component ownership are linked from DESIGN and the reuse guide.
+
+### Inconsistency — different TypeScript ownership for app stories (2026-12, #163)
+
+**What happened:** app stories are excluded from the web app's TypeScript project and checked by
+Storybook's project. Four expressions using screen-fixture metadata failed isolated Linux lint
+without prebuilt package outputs, although warm local lint and Storybook's own typecheck passed.
+
+**The rule it became:** use deliberate component examples and independent expected accessible names.
+Verify Storybook's TypeScript project and cold lint, not only a workspace with compiled outputs.
+These story expectations now pass both; the concrete cold/warm distinction is recorded in
+`context/pitfalls/frontend.md`.
