@@ -24,7 +24,7 @@ comparison with matching fixtures; these checks do not certify every existing we
 **Review learning:** Modal children need scoped portal stacking; section help cannot use a Field
 part without its context; Storybook's MDX tables and static asset copy need rendered/build checks.
 These incidents and their prevention live in
-[frontend pitfalls](https://github.com/JeremieDrazic/decksmith/blob/feat/screen-design/apps/docs/context/pitfalls/frontend.md).
+[frontend pitfalls](https://github.com/JeremieDrazic/decksmith/blob/main/apps/docs/context/pitfalls/frontend.md).
 No new dependency, backend contract or guardrail threshold was introduced during consolidation.
 
 ---
