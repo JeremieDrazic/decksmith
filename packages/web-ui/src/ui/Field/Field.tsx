@@ -1,9 +1,18 @@
-import { useMemo } from 'react';
+import { Field as BaseField } from '@base-ui/react/field';
+import { useContext, useMemo } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
 import { cn } from '../../lib/cn';
 import { Separator } from '../Separator/Separator';
+
+/**
+ * Private: true when a `FieldError` is rendered inside a `Field`, so it wires
+ * itself to the control (via Base UI's field context) instead of rendering as a
+ * standalone alert. A `FieldError` used on its own — a form-level request error —
+ * has no control to describe, so it stays a plain live region.
+ */
+const InField = React.createContext(false);
 
 // ─── FieldGroup ───────────────────────────────────────────────────────────────
 
@@ -55,15 +64,19 @@ export type FieldProps = React.ComponentProps<'div'> &
   };
 
 /**
- * A labeled form field container. Propagates `invalid` and `disabled` state to
- * child components (FieldLabel, FieldDescription, FieldError) via data attributes
- * and CSS group selectors.
+ * A labeled form field container, built on Base UI's `Field` primitive: it
+ * associates the `FieldLabel` with the control and wires the control's
+ * `aria-describedby` to the `FieldDescription` and `FieldError` automatically — no
+ * `htmlFor` / `aria-describedby` wiring at the call site. Validation stays with the
+ * form library: pass `invalid` (e.g. from TanStack Form) to cascade error styling,
+ * and set `aria-invalid` on the control yourself. `invalid` / `disabled` cascade to
+ * the label, description and error via data attributes and CSS group selectors.
  *
  * @example
- * <Field invalid={!!errors.email} disabled={isSubmitting}>
- *   <FieldLabel htmlFor="email">Email</FieldLabel>
- *   <Input id="email" type="email" aria-invalid={!!errors.email} />
- *   <FieldError errors={errors.email} />
+ * <Field invalid={hasError}>
+ *   <FieldLabel>Email</FieldLabel>
+ *   <Input id="email" type="email" aria-invalid={hasError} />
+ *   <FieldError errors={errors} />
  * </Field>
  */
 export function Field({
@@ -74,15 +87,17 @@ export function Field({
   ...props
 }: FieldProps) {
   return (
-    <div
-      role="group"
-      data-slot="field"
-      data-orientation={orientation}
-      data-invalid={invalid ? 'true' : undefined}
-      data-disabled={disabled ? 'true' : undefined}
-      className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
+    <InField.Provider value={true}>
+      <BaseField.Root
+        role="group"
+        data-slot="field"
+        data-orientation={orientation}
+        data-invalid={invalid ? 'true' : undefined}
+        data-disabled={disabled ? 'true' : undefined}
+        className={cn(fieldVariants({ orientation }), className)}
+        {...props}
+      />
+    </InField.Provider>
   );
 }
 
@@ -98,17 +113,16 @@ export type FieldLabelProps = React.ComponentProps<'label'> & {
 };
 
 /**
- * Accessible label for the field control.
- * Pass `htmlFor` matching the control's `id`, or let TanStack Form wire it.
+ * Accessible label for the field control. Inside a `Field` it associates itself
+ * with the control automatically — no `htmlFor` needed.
  *
  * @example
- * <FieldLabel htmlFor="deck-name">Deck name</FieldLabel>
- * <FieldLabel variant="body" htmlFor="terms">Accept terms</FieldLabel>
+ * <FieldLabel>Deck name</FieldLabel>
+ * <FieldLabel variant="body">Accept terms</FieldLabel>
  */
 export function FieldLabel({ className, variant = 'label', ...props }: FieldLabelProps) {
   return (
-    // eslint-disable-next-line jsx-a11y/label-has-associated-control -- htmlFor is passed by callers via ...props
-    <label
+    <BaseField.Label
       data-slot="field-label"
       data-variant={variant}
       className={cn(
@@ -130,15 +144,16 @@ export function FieldLabel({ className, variant = 'label', ...props }: FieldLabe
 export type FieldDescriptionProps = React.ComponentProps<'p'>;
 
 /**
- * Secondary help text displayed below the control.
- * Stays muted even in invalid state — the FieldError conveys the problem.
+ * Secondary help text displayed below the control. Inside a `Field` the control's
+ * `aria-describedby` is wired to it automatically. Stays muted even in invalid
+ * state — the FieldError conveys the problem.
  *
  * @example
  * <FieldDescription>Use a strong password with at least 8 characters.</FieldDescription>
  */
 export function FieldDescription({ className, ...props }: FieldDescriptionProps) {
   return (
-    <p
+    <BaseField.Description
       data-slot="field-description"
       className={cn(
         'text-sm text-text-muted leading-snug',
@@ -165,6 +180,11 @@ export type FieldErrorProps = React.ComponentProps<'div'> & {
  * Error message for the field. Renders nothing when there is no content.
  * Accepts either static `children` or `errors` from TanStack Form.
  *
+ * Inside a `Field` it renders Base UI's `Field.Error`, so the control's
+ * `aria-describedby` points at it whenever it is shown (the form library owns
+ * visibility via `match`). On its own — a form-level request error — it is a plain
+ * live region with no control to describe.
+ *
  * @example
  * <FieldError>{field.state.meta.errors[0]}</FieldError>
  *
@@ -172,6 +192,7 @@ export type FieldErrorProps = React.ComponentProps<'div'> & {
  * <FieldError errors={field.state.meta.errors} />
  */
 export function FieldError({ className, children, errors, ...props }: FieldErrorProps) {
+  const inField = useContext(InField);
   const content = useMemo(() => {
     if (children) return children;
     if (!errors?.length) return null;
@@ -190,16 +211,19 @@ export function FieldError({ className, children, errors, ...props }: FieldError
     );
   }, [children, errors]);
 
-  return content ? (
-    <div
-      role="alert"
-      data-slot="field-error"
-      className={cn('text-sm font-normal text-error-text', className)}
-      {...props}
-    >
+  if (!content) return null;
+
+  const classes = cn('text-sm font-normal text-error-text', className);
+
+  return inField ? (
+    <BaseField.Error match role="alert" data-slot="field-error" className={classes} {...props}>
+      {content}
+    </BaseField.Error>
+  ) : (
+    <div role="alert" data-slot="field-error" className={classes} {...props}>
       {content}
     </div>
-  ) : null;
+  );
 }
 
 // ─── FieldSet ─────────────────────────────────────────────────────────────────

@@ -25,7 +25,10 @@ The reference components in [references.md](./references.md) meet this standard;
      `aria-describedby`…), the role, and the accessible name — not just a visual class.
 - **Anything that opens** (overlay, menu, sheet): focus moves in, `Escape` closes, focus returns to
   the trigger, and the background is inert.
-- **Anything responsive**: a story at phone width as well as desktop.
+- **Anything responsive**: a story at phone width as well as desktop. Set the width with
+  `parameters: { viewport: { defaultViewport: 'mobile1' } }` — Vitest resizes the test browser, so a
+  `useMediaQuery`-driven component renders its real mobile shape. Never import from Vitest in a
+  story; the viewport parameter is the only hook you need.
 
 Writing the `play` functions is not paperwork — if one reveals a bug or a missing state, fix it in
 the same PR. That is the point of the standard, not a side effect.

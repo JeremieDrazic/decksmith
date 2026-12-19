@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { getColorIdentityName } from '@decksmith/domain';
 import type { ColorIdentity as ColorIdentityType } from '@decksmith/domain';
+import { expect, within } from 'storybook/test';
 import { ColorIdentity } from './ColorIdentity';
 import type { ColorIdentityProps } from './ColorIdentity';
 
@@ -49,6 +50,23 @@ function IdentityTable({ rows, size }: { rows: Row[]; size?: ColorIdentityProps[
 }
 
 export const Playground: Story = {};
+
+export const AccessibleName: Story = {
+  render: () => (
+    <div className="flex items-center gap-6">
+      <ColorIdentity identity={['U', 'W']} />
+      <ColorIdentity identity={['W', 'U', 'B', 'R', 'G']} size="lg" />
+    </div>
+  ),
+  // The component is a single `role="img"` named by its guild/wedge name, not its
+  // colours — the name is order-independent (['U','W'] sorts to Azorius). The pips
+  // inside are a presentational subtree of that image, never announced one by one.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('img', { name: 'Azorius' })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'Five-Color' })).toBeVisible();
+  },
+};
 
 export const Mono: Story = {
   render: () => (

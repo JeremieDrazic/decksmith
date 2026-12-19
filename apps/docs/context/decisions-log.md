@@ -4,6 +4,95 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-17] — `Field` wires error association automatically (on Base UI's Field primitive)
+
+**Context:** Closing the finding from §5 PR 5c: `Field` was a hand-rolled `<div role="group">`, so
+the caller had to wire `htmlFor` on the label and `aria-invalid` + `aria-describedby` on the control
+by hand — and the auth forms did not, so the `FieldError` was never associated with its input (a
+screen reader did not announce it on focus).
+
+**Decision:** Rebuild `Field` / `FieldLabel` / `FieldDescription` / `FieldError` on Base UI's
+`Field` primitive (`@base-ui/react/field`). Now the label auto-associates and the control's
+`aria-describedby` auto-wires to the description and error — our Base UI controls (Input, Textarea,
+NumberField, …) join the field context for free. Chosen over re-implementing our own field context
+("Base UI, not reinvention"). Validation stays external (TanStack Form): Base UI's `Field.Root` has
+**no external `invalid` prop** — it owns validity via native constraints / `validate`, which we do
+not use — so the caller keeps setting `aria-invalid` on the control (one line, and it survives since
+Base UI runs no validation), and `FieldError` is shown via `Field.Error match`. No conflict with
+TanStack Form: we give Base UI no `name`/`validate`.
+
+**Notes:** `FieldError` used **outside** a `Field` (a form-level request error) stays a plain
+`role="alert"` — a private `InField` context switches it to Base UI's `Field.Error` only inside a
+`Field`. A **native** `<input>` does not join the context, so it still wires `aria-describedby` by
+hand (see `Field`'s `HorizontalWithContent` story). Spike confirmed label association + external
+`aria-invalid` preserved + describedby auto-wired before the rewrite. `htmlFor` dropped from the
+auth routes + ThemeControl.
+
+---
+
+## [2026-12-17] — Story `play` functions: overlay / field / responsive references (#143 §5, PR 5c)
+
+**Context:** The last three of the eight component references reach the story standard — the harder,
+stateful ones: NumberField (field), Dialog (overlay), ResponsiveMenu (responsive). With this, all
+eight references are finished models and §5 "references and stories" is complete.
+
+**Decisions / what the `play` functions proved:**
+
+- **NumberField** — label reachable by text; the value steps by pointer (steppers) and keyboard
+  (arrows); bounds clamp at min/max; and the error is **programmatically associated**
+  (`aria-invalid` + `aria-describedby` → a `FieldError` with the matching `id`,
+  `toHaveAccessibleDescription`).
+- **Dialog** — opens by pointer and keyboard; named by its title; focus moves inside; the background
+  is inert (Base UI marks it `aria-hidden` + `data-base-ui-inert`, **not** `aria-modal`); `Escape`
+  and the close button both dismiss and return focus to the trigger. Testing gotcha for Base UI
+  overlays: wait for the enter animation to settle (`data-starting-style` gone) before dismissing,
+  and dispatch `Escape` with `fireEvent.keyDown(document, …)` — floating-ui listens on `document`,
+  and `userEvent`'s active-element keydown was not reliably caught as the first dismissal (flaked in
+  CI).
+- **ResponsiveMenu** — both shapes: the desktop menu (`Enter` opens onto the first item, arrows move
+  between items, `Escape` closes and returns focus to the trigger) and the phone-width bottom sheet
+  (a titled dialog, not a menu), driven by a viewport parameter.
+
+**Two findings worth keeping:**
+
+- **`Field` does not wire `aria-describedby`.** `FieldError` is a `role="alert"` live region only;
+  to associate it with the control the caller sets `aria-invalid` + `aria-describedby` and gives the
+  `FieldError` an `id`. The NumberField reference models this. We decided to **automate it in
+  `Field` next** (its own PR): cheap now with a single form built, expensive to retrofit once there
+  are many.
+- **A responsive component _can_ be tested at phone width** with
+  `parameters: { viewport: { defaultViewport: 'mobile1' } }`. Storybook's Vitest addon resizes the
+  test browser through a dynamic `import('@vitest/browser/context')` guarded by `.catch` — a no-op
+  in the Storybook UI. So a story must **never import from Vitest directly** (that breaks the
+  Storybook build, which has no Vitest); the viewport parameter is the only hook needed.
+  `ResponsiveMenu`'s `Mobile` story uses it to assert the real bottom-sheet shape.
+
+## [2026-12-17] — Story `play` functions: simple-interaction references (#143 §5, PR 5b)
+
+**Context:** With the standard ratified (PR 5a), the eight component references are brought up to
+it, split by kind. This part is the five simple-interaction kinds: Tag (display), Button (action),
+Switch (toggle), ColorIdentity (MTG display), ThemeControl (app). Overlay / field / responsive
+(NumberField, Dialog, ResponsiveMenu) follow in PR 5c.
+
+**Decisions / what the `play` functions proved:**
+
+- **Each interaction is driven by pointer _and_ keyboard**, asserting the accessible result: Tag's
+  dismiss button (click + `Enter`/`Space` → `onDismiss`, labelled by `dismissLabel`); Switch
+  (click + `Space` → `aria-checked` flips, `onCheckedChange` reports the value); Button (click +
+  `Enter`/`Space` → handler, disabled and loading do not); ThemeControl (click + `Space` → the
+  `.dark` class on `<html>`, `aria-checked` and the localised label all flip together);
+  ColorIdentity (single `role="img"` named by the guild/wedge name, order-independent).
+- **Two real framework details surfaced by writing the assertions**, now encoded so the next agent
+  does not relearn them: a Base UI disabled `Switch` is a
+  `<span role="switch" aria-disabled="true" tabindex="-1">`, **not** a native `disabled` control
+  (assert the ARIA state, not `toBeDisabled()`); a native disabled `<button>` has
+  `pointer-events: none`, so proving "the handler never fires" needs
+  `userEvent.click(el, { pointerEventsCheck: 0 })`.
+- **`storybook` added as a devDependency of `apps/web`** (`^10.6.3`, matching web-ui /
+  apps/storybook — storybook is pinned directly, not via the catalog) so `apps/web` component
+  stories can import `storybook/test` for their `play` functions. Dev-only; not bundled into the
+  app.
+
 ## [2026-12-15] — Reviewed card browser reference and reusable form controls
 
 **Context:** Jérémie reviewed search, result representations, card details, editions and responsive
