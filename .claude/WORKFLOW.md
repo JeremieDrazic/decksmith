@@ -28,7 +28,9 @@ Updates ROADMAP, project-state, decisions-log, suggests commit message. Includes
 
 ## Reviewers before every PR
 
-Run the reviewers matching what the diff touched before handing the PR to Jérémie:
+First run **`pnpm verify`** (the one command equal to CI — see
+[delivering.md](../apps/docs/agents/delivering.md)) and **`pnpm review`** (the pre-PR diff check).
+Then run the reviewers matching what the diff touched before handing the PR to Jérémie:
 
 | Diff touches                    | Reviewers                                                          |
 | ------------------------------- | ------------------------------------------------------------------ |
@@ -40,6 +42,12 @@ Run the reviewers matching what the diff touched before handing the PR to Jéré
 
 Findings are fixed or listed in the PR; opinions go to Jérémie. `cto-advisor` stays on demand,
 before a structural decision.
+
+**Cross-review (#143 §2).** A PR opened by one agent is read by the other before it reaches Jérémie:
+Codex's PRs go through Claude Code's reviewers above, and the reverse when useful. The review reads
+the diff against [drift-families.md](../apps/docs/agents/drift-families.md) — the reviewers' reading
+grid. Every drift caught becomes a rule in the same PR (linter or `pnpm review` if a machine can see
+it, otherwise a pitfall file) and is filed under its family there.
 
 ---
 

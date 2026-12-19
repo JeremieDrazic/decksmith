@@ -59,3 +59,8 @@ lerna-debug.log*
 
 # Debug
 .pnpm-debug.log
+
+# Agent / tooling working artifacts (never committed)
+.agents/
+.codex/
+.pnpm-store/
