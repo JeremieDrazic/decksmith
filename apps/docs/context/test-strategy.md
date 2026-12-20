@@ -33,7 +33,24 @@ as the code, before the feature is considered done.
 | Testing Library              | Behaviour tests for complex components      | `packages/web-ui` (non-trivial interactions)         | ⬜ Planned |
 | MSW (Mock Service Worker)    | Network interception                        | `packages/api-client`, `packages/web-ui`, `apps/web` | ✅ Active  |
 | Playwright                   | E2E on critical flows                       | `apps/web`                                           | ⬜ Planned |
-| Docker PostgreSQL            | Isolated test database (replaces mocked DB) | `apps/api`                                           | ⬜ Planned |
+| Docker PostgreSQL            | Real database for integration tests         | `packages/services` ✅ ; `apps/api` ⬜               | 🔄 Partial |
+
+### Service integration tests (real Postgres) — #143 §5
+
+`packages/services` has two kinds of test, kept apart:
+
+- **Unit** (`*.test.ts`, mocked Prisma) — the branching logic: sort resolution, error paths, the
+  Prisma calls' arguments. Run by `pnpm test` / `pnpm verify`, no infrastructure.
+- **Integration** (`*.integration.test.ts`, **real Postgres**) — the `$queryRaw` / `Prisma.sql`
+  queries whose behaviour lives in the database and that a mock can only pretend to run: full-text
+  ranking, trigram autocomplete, array/JSON filters, the newest-print image join, stable pagination.
+  Run by `pnpm test:integration`, in their own CI job (a `postgres` service container), **never**
+  `pnpm verify` or the pre-commit hook — they need a database.
+
+Determinism without a dedicated database: each fixture row carries a made-up token (see
+`card-fixture.ts`) and each test queries its own token, so assertions see only fixture rows even
+against a database that also holds the full Scryfall sync. Cleanup deletes just those rows — never a
+TRUNCATE. The target is guarded to a throwaway local host (`integration-env.ts`), never production.
 
 ---
 

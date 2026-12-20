@@ -12,6 +12,9 @@
   no story) and lists the judgement calls (a dependency added, a new effect, the spread across
   packages). It is agent-agnostic, so it covers Codex too. Fix what it refuses; answer what it lists
   in the PR.
+- **If you changed a `packages/services` raw-SQL query** (`$queryRaw` / `Prisma.sql`), run
+  `pnpm test:integration` against a throwaway local Postgres (your local Supabase stack) — these
+  tests need a database, so they are not in `pnpm verify`; CI runs them in their own job (#143 §5).
 - Any UI you changed has been looked at in a browser or in Storybook.
 - The reviewers matching the diff have run (Claude Code: see
   [WORKFLOW.md](../../.claude/WORKFLOW.md)). Their findings are fixed or listed in the PR. An

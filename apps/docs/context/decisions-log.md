@@ -4,6 +4,41 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-20] — Service `$queryRaw` queries tested against a real Postgres (#143 §5)
+
+**Context:** `card-service`'s search and autocomplete are `$queryRaw` / `Prisma.sql` — full-text
+ranking, trigram autocomplete, array/JSON filters, a LATERAL newest-print image join, pagination
+tie-breaks. The existing tests mock Prisma, so they prove only that we called `$queryRaw` with some
+string: the "tests that test nothing" drift family. None of that SQL's behaviour was covered.
+
+**Decisions:**
+
+- **A second test kind in `packages/services`: integration tests (`*.integration.test.ts`) against a
+  real Postgres.** Mocked-Prisma unit tests stay for the branching logic (sort resolution, error
+  paths). The split is a Vitest config each: `vitest.config.ts` (default, excludes integration) and
+  `vitest.integration.config.ts` (`pnpm test:integration`).
+- **In CI, a bare `postgres:17` service container**, not the full Supabase local stack — these
+  queries touch no auth, so a lightweight throwaway Postgres is enough and fast. Locally the tests
+  point at the Supabase local stack you already run (§0). Both are `localhost`, so one guard
+  (`integration-env.ts`) covers them and refuses any non-local host — these tests write and delete
+  rows, so never production. (Decided by Jérémie over reusing the Supabase stack in CI.)
+- **Its own CI job, not `pnpm verify`.** `pnpm verify` stays infra-free so "green locally = green in
+  CI" holds for anyone without a database running; checks that need infrastructure (this, and the
+  journey tests to come in §6) are their own required jobs. The schema is built with
+  `prisma migrate deploy` + the `card-search-indexes.sql` (the full-text / trigram indexes the
+  queries depend on).
+- **Determinism without a dedicated database:** every fixture row carries a made-up token and each
+  test queries its own token, so assertions see only fixture rows even against a database holding
+  the full Scryfall sync; cleanup deletes just those rows (no TRUNCATE, safe on your working stack).
+
+**Notes:** no new dependency (Vitest + Postgres already present). `pnpm review` learned to exempt
+test-support files (`test-support/`, `__fixtures__/`, `__mocks__/`, `*.fixture.ts`) so the fixture
+and setup don't trip its "new source file without a test" rule. Merging adds a second required check
+(`Integration (services, real Postgres)`) to `main`'s branch protection — GitHub API, with Jérémie's
+go-ahead (§0).
+
+---
+
 ## [2026-12-17] — `pnpm verify` is the only CI step; `pnpm review` is the pre-PR diff check (#143 §2/§4)
 
 **Context:** CI ran five parallel jobs (format, lint, typecheck, test, Storybook). A green local run

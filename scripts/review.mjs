@@ -99,12 +99,17 @@ const SOURCE_EXT = new Set(['.ts', '.tsx']);
 const TESTABLE_LAYER =
   /^(packages\/(domain|utils|services|web-ui|api-client|query|scryfall|tokens)|apps\/api)\/src\//;
 
+/** Directory segments whose files are test support, not shipped source. */
+const SUPPORT_DIR = /(?:^|\/)(test-support|__fixtures__|__mocks__)\//;
+
 /** Files inside a testable layer that are not themselves unit-testable source. */
 function isTestExempt(path) {
   const b = basename(path);
   if (/\.(test|stories)\.tsx?$/.test(b)) return true;
   if (b.endsWith('.types.ts')) return true;
+  if (b.endsWith('.fixture.ts')) return true;
   if (b === 'index.ts') return true; // barrel re-export
+  if (SUPPORT_DIR.test(path)) return true; // fixtures, mocks, setup helpers
   if (isNoise(path)) return true;
   return false;
 }

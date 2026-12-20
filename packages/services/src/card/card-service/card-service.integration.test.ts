@@ -1,0 +1,105 @@
+// Integration tests for the card-service raw-SQL queries, against a REAL Postgres (#143 §5).
+//
+// What mocked Prisma cannot prove and these tests do: that the SQL is valid, that full-text ranking
+// weights name above oracle text, that trigram autocomplete orders by match position, that the
+// array / JSON filters and the newest-print image join behave, and that pagination is stable on a
+// tie. Each test queries a made-up token unique to its fixture rows (see card-fixture.ts), so it is
+// deterministic even against a database that also holds the real Scryfall sync.
+//
+// Requires DATABASE_URL at a throwaway local Postgres — guarded by test-support/integration-env.ts.
+// Run with `pnpm test:integration`; not part of `pnpm verify`.
+
+import { prisma } from '@decksmith/db';
+import type { CardSearchQuery } from '@decksmith/schema/card/search';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { autocompleteCards, searchCards } from './card-service.js';
+import {
+  cleanCardFixture,
+  EXPECTED_NEWEST_IMAGE,
+  seedCardFixture,
+  TOKEN,
+} from '../../test-support/card-fixture.js';
+
+/** A search query with page/limit defaulted, so each test states only what it exercises. */
+function search(overrides: Partial<CardSearchQuery> & { query: string }): CardSearchQuery {
+  return { page: 1, limit: 20, ...overrides };
+}
+
+beforeAll(async () => {
+  await seedCardFixture(prisma);
+});
+
+afterAll(async () => {
+  await cleanCardFixture(prisma);
+  await prisma.$disconnect();
+});
+
+describe('autocompleteCards (trigram)', () => {
+  it('matches a name substring and orders by match position, then name', async () => {
+    const rows = await autocompleteCards(TOKEN.autocomplete);
+
+    // position 1: "Snurfle" before "Snurfle Alpha" (name tie-break); position 6: "Mega Snurfle".
+    expect(rows.map((r) => r.name)).toEqual(['Snurfle', 'Snurfle Alpha', 'Mega Snurfle']);
+  });
+
+  it('returns nothing for a term no card contains', async () => {
+    expect(await autocompleteCards('zzxqnevermatch')).toEqual([]);
+  });
+});
+
+describe('searchCards — full-text ranking', () => {
+  it('ranks a name match (weight A) above an oracle-text match (weight C)', async () => {
+    const { rows, total } = await searchCards(search({ query: TOKEN.fts }));
+
+    expect(total).toBe(2);
+    expect(rows.map((r) => r.oracle_id)).toEqual(['itest-fts-name', 'itest-fts-text']);
+  });
+});
+
+describe('searchCards — filters', () => {
+  it('filters by colour (array overlap)', async () => {
+    const { rows, total } = await searchCards(search({ query: TOKEN.filter, colors: ['R'] }));
+
+    expect(total).toBe(2);
+    expect(rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
+  });
+
+  it('filters by max converted mana cost', async () => {
+    const { rows, total } = await searchCards(search({ query: TOKEN.filter, cmcMax: 2 }));
+
+    expect(total).toBe(1);
+    expect(rows[0]?.oracle_id).toBe('itest-fil-r');
+  });
+
+  it('filters by format legality (JSON lookup)', async () => {
+    const { rows, total } = await searchCards(search({ query: TOKEN.filter, format: 'standard' }));
+
+    expect(total).toBe(2);
+    expect(rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
+  });
+});
+
+describe('searchCards — pagination', () => {
+  it('pages stably across a tie, using the oracle_id tie-break', async () => {
+    const page1 = await searchCards(
+      search({ query: TOKEN.paginate, sort: 'released', limit: 2, page: 1 })
+    );
+    const page2 = await searchCards(
+      search({ query: TOKEN.paginate, sort: 'released', limit: 2, page: 2 })
+    );
+
+    expect(page1.total).toBe(3);
+    expect(page1.rows.map((r) => r.oracle_id)).toEqual(['itest-pag-a', 'itest-pag-b']);
+    expect(page2.rows.map((r) => r.oracle_id)).toEqual(['itest-pag-c']);
+  });
+});
+
+describe('searchCards — newest-print image join', () => {
+  it('returns the most recently released print image (LATERAL join)', async () => {
+    const { rows } = await searchCards(search({ query: TOKEN.image }));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.image_url).toBe(EXPECTED_NEWEST_IMAGE);
+  });
+});
