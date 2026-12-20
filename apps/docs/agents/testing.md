@@ -5,6 +5,11 @@
 - Minimum: the ordinary case and two that are not (absent input, invalid value, a likely misuse).
 - Every component gets a story. `Playground` is the first export of every `*.stories.tsx`. Stories
   run interaction and accessibility checks in CI (Vitest browser mode, Playwright/Chromium).
+- **A raw-SQL query (`$queryRaw` / `Prisma.sql`) gets an integration test against a real Postgres**,
+  not just a mocked-Prisma unit test — a mock proves you called Prisma, never that the SQL is valid
+  or that the database behaves. Name it `*.integration.test.ts`; it runs via `pnpm test:integration`
+  and its own CI job, never `pnpm verify` (it needs a database). See the service integration tests
+  in `test-strategy.md` and the model in `packages/services/.../card-service.integration.test.ts`.
 
 > Why: in session 17, `parseThemeFromCookieString` had no test. Its misuse in `$getServerTheme` went
 > undetected until end-to-end testing in the browser.

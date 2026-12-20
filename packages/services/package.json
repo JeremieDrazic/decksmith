@@ -17,6 +17,7 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "oxlint .",
     "test": "vitest run --passWithNoTests",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

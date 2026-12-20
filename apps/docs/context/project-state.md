@@ -261,7 +261,25 @@ source-map E2E validation.
   `htmlFor` / `aria-describedby` at the call site). Validation stays with TanStack Form (`invalid` +
   `aria-invalid` from the caller; Base UI gets no `name`/`validate`). `FieldError` outside a `Field`
   stays a plain `role="alert"`; native `<input>`s still wire by hand. Auth routes + ThemeControl
-  dropped `htmlFor`.
+  dropped `htmlFor`. (Merged as **#166**.)
+
+  **PR 6 / §2+§4 "`pnpm verify` + `pnpm review`" (merged as #167):** one command equal to CI
+  (`pnpm verify` chains format / lint / walls / effects ratchet / Knip / jscpd / typecheck / tests /
+  Storybook); CI runs a single `Verify` job (branch protection's required checks moved from the five
+  old job names to `Verify`). `pnpm review` (`scripts/review.mjs`, agent-agnostic) is the pre-PR
+  diff check — refuses the certain (size, a new source file without a test, a new component without
+  a story), lists the judgement calls. `drift-families.md` (the reviewers' grid) + cross-review
+  wired into delivering / AGENTS / WORKFLOW. `.agents/` `.codex/` `.pnpm-store/` gitignored.
+
+  **PR 7 / §5 "services on a real Postgres" (branch `chore/services-integration-postgres`, in review
+  as #168):** `card-service`'s `$queryRaw` queries (full-text, trigram, array/JSON filters, the
+  newest-print image join, pagination) now have integration tests (`*.integration.test.ts`) against
+  a real Postgres — a dedicated CI job with a bare `postgres:17` container
+  (`prisma migrate deploy` + the search-index SQL), `pnpm test:integration`, outside `pnpm verify`.
+  Deterministic without a dedicated DB: each fixture row carries a made-up token queried only by its
+  own test, cleanup deletes just those rows (no TRUNCATE); `integration-env.ts` guards the target to
+  a local host. Mocked-Prisma unit tests stay for the branching logic. **Next: PR 8 — journey tests
+  infrastructure (§6).**
 
 ---
 

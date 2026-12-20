@@ -30,6 +30,7 @@
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "test": "turbo run test",
+    "test:integration": "pnpm --filter @decksmith/services test:integration",
     "lint": "oxlint . --type-aware",
     "lint:fix": "oxlint . --type-aware --fix",
     "walls:prove": "node scripts/prove-walls.mjs",
