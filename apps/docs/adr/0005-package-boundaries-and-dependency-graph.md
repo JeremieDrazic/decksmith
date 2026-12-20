@@ -107,6 +107,15 @@ We enforce **unidirectional dependency flow** with explicit package boundaries:
   - Can use: `schema`, `domain`, `pdf`, `scryfall`, `db`, `services`, `utils`
   - **Cannot use**: `query`, `api-client`, `*-ui`, `tokens`, `i18n`
 
+- **`apps/e2e`**: Journey (end-to-end) tests — drives a real browser against the assembled stack
+  (#143 §6)
+  - Can use: `db` **only**, and `schema` for its types — to seed the test fixture, exactly as the §5
+    service integration tests reach the database directly. Nothing else.
+  - **Cannot use**: `web-ui`, `native-ui`, `query`, `api-client`, `services`, `domain`, `scryfall`,
+    `pdf`, `tokens`, `i18n` — it reaches the application only through the browser and the API over
+    HTTP. Importing the app's logic or UI would let a journey shortcut the very assembly it exists
+    to test.
+
 ### Dependency Graph Visualization
 
 ```
@@ -249,6 +258,13 @@ This aligns with **"Minimal coupling"** and **"Clarity over cleverness"**.
     boundaries
 
 ## Evolution History
+
+### 2026-12-20: `apps/e2e` zone added (#143 §6)
+
+- Added the journey-test package `apps/e2e` with its own wall: it drives a browser against the
+  assembled stack and imports nothing from the application's logic or UI — only `db` (and `schema`
+  types) to seed the test fixture, the same precedent as the §5 service integration tests. The wall
+  is enforced in `.oxlintrc.json` and proven by `scripts/prove-walls.mjs`.
 
 ### 2026-12-15: Graph updated + walls enforced (#143 §1)
 

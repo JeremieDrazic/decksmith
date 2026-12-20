@@ -278,8 +278,21 @@ source-map E2E validation.
   (`prisma migrate deploy` + the search-index SQL), `pnpm test:integration`, outside `pnpm verify`.
   Deterministic without a dedicated DB: each fixture row carries a made-up token queried only by its
   own test, cleanup deletes just those rows (no TRUNCATE); `integration-env.ts` guards the target to
-  a local host. Mocked-Prisma unit tests stay for the branching logic. **Next: PR 8 — journey tests
-  infrastructure (§6).**
+  a local host. Mocked-Prisma unit tests stay for the branching logic. Merged as **#168**, with
+  `Integration (services, real Postgres)` added to `main`'s required checks.
+
+  **PR 8 / §6 "journey tests infrastructure" (branch `test/journey-tests-infra`, in review) — the
+  last PR of #143.** A dedicated `apps/e2e` package (Playwright) drives a real browser against the
+  **assembled stack**: the built web app + built API + a real Postgres **and** auth from the
+  Supabase local stack (so a test signs in for real — the riskiest part, decided with Jérémie: the
+  full local stack, for dev/CI parity). First smoke journey: sign in → dashboard → sign out. Its own
+  **required** CI job (`supabase start`, build api+web, `pnpm e2e`), outside `pnpm verify` and the
+  pre-commit hook; `pnpm e2e` runs it locally against `pnpm dev:app`. A Playwright global setup
+  seeds (and first deletes) one test account, guarded to local hosts only (`e2e-env.ts`) — journeys
+  never reach production. `apps/e2e` gets its own architecture-walls row: it imports nothing from
+  the app, only `@decksmith/db` to seed. Trace/screenshots/report kept as artefacts on failure. The
+  card fixture is deferred to the first browse journey (where it is used). Playwright cataloged with
+  Storybook's so browsers never drift. **This completes #143.**
 
 ---
 

@@ -1,0 +1,8 @@
+{
+  "extends": "@decksmith/config/tsconfig/node.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "tests", "playwright.config.ts"],
+  "exclude": ["node_modules", "test-results", "playwright-report"]
+}
