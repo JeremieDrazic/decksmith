@@ -25,7 +25,6 @@ export function BrowserResultState({ model }: { model: BrowserBindings }) {
     openCard,
     setRecovered,
     auraStyle,
-    smokeStyle,
   } = model;
   return (
     <>
@@ -91,7 +90,6 @@ export function BrowserResultState({ model }: { model: BrowserBindings }) {
             onSort={changeSort}
             view={view}
             auraStyle={auraStyle}
-            smokeStyle={smokeStyle}
             onSelect={openCard}
           />
         </div>

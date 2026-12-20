@@ -10,7 +10,7 @@ describe('decorative card aura', () => {
   it('provides a stronger ribbon while preserving both mana colours', () => {
     expect(cardAura(['G', 'U'], 'ribbon')).toBe('from-mtg-green/50 via-mtg-blue/20 to-transparent');
   });
-  it('uses opaque mana stops for the separator without strengthening the smoke', () => {
+  it('uses opaque mana stops for the separator line', () => {
     expect(cardAura(['G', 'U'], 'line')).toBe('from-mtg-green via-mtg-blue to-transparent');
   });
   it('uses a neutral tint for colourless or unrecognised values', () => {

@@ -141,11 +141,6 @@ const meta = {
   args: { initialView: 'gallery', state: 'ready', missingImages: false, auraStyle: 'panel' },
   argTypes: {
     initialView: { control: 'inline-radio', options: ['gallery', 'compact', 'list', 'table'] },
-    smokeStyle: {
-      if: { arg: 'auraStyle', eq: 'ribbon' },
-      control: 'inline-radio',
-      options: ['incense', 'mist', 'arcane'],
-    },
     auraStyle: { control: 'inline-radio', options: ['panel', 'ribbon', 'soft'] },
     state: { control: 'inline-radio', options: ['ready', 'loading', 'empty', 'error'] },
     detailState: { control: 'select', options: ['ready', 'loading', 'empty', 'error'] },
@@ -426,32 +421,6 @@ export const MobileCardOptions: Story = {
   },
 };
 
-export const ShaderHover: Story = {
-  args: { auraStyle: 'ribbon' },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = await canvas.findByRole('button', { name: 'Consulter Birds of Paradise' });
-    await userEvent.hover(trigger);
-    const shader = canvasElement.querySelector<HTMLCanvasElement>('canvas[data-shader-state]');
-    await expect(shader).toBeInTheDocument();
-    if (shader?.dataset['shaderState'] === 'ready') {
-      await waitFor(() => expect(shader).toHaveAttribute('data-shader-active', 'true'));
-      const owner = trigger.closest('li');
-      const ribbon = owner?.querySelector('.card-mana-ribbon');
-      if (!owner || !ribbon) throw new globalThis.Error('Missing ribbon owner');
-      await expect(owner).toHaveAttribute('data-mist-visible', 'true');
-      await expect(Number.parseFloat(shader.style.width)).toBeGreaterThan(
-        owner.getBoundingClientRect().width
-      );
-      await waitFor(() => expect(getComputedStyle(ribbon).opacity).toBe('0'));
-      await userEvent.unhover(trigger);
-      await waitFor(() => expect(owner).not.toHaveAttribute('data-mist-visible'));
-      await waitFor(() => expect(getComputedStyle(ribbon).opacity).toBe('0.9'));
-      await waitFor(() => expect(shader).toHaveAttribute('data-shader-active', 'false'));
-    }
-  },
-};
-
 export const PaginationAndRecentSearches: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -479,7 +448,6 @@ export const TableSorting: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const table = await canvas.findByRole('table');
-    await expect(canvasElement.querySelector('canvas[data-shader-state]')).not.toBeInTheDocument();
     const price = within(table).getByRole('button', { name: 'Prix EUR' });
     await userEvent.click(price);
     await expect(price.closest('th')).toHaveAttribute('aria-sort', 'ascending');
@@ -523,44 +491,6 @@ export const CardRulings: Story = {
       'href',
       'https://scryfall.com/card/m21/177/cultivate#rulings'
     );
-  },
-};
-
-export const FineIncense: Story = { args: { auraStyle: 'ribbon', smokeStyle: 'incense' } };
-export const DiffuseMist: Story = { args: { auraStyle: 'ribbon', smokeStyle: 'mist' } };
-export const ArcaneSmoke: Story = { args: { auraStyle: 'ribbon', smokeStyle: 'arcane' } };
-
-export const PointerRepulsion: Story = {
-  args: { auraStyle: 'ribbon' },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = await canvas.findByRole('button', { name: 'Consulter Birds of Paradise' });
-    await userEvent.hover(trigger);
-    const surface = canvasElement.querySelector<HTMLCanvasElement>('canvas[data-shader-state]');
-    if (surface?.dataset['shaderState'] !== 'ready') return;
-    await waitFor(() => expect(surface).toHaveAttribute('data-shader-active', 'true'));
-    const bounds: DOMRect = surface.getBoundingClientRect();
-    await userEvent.pointer({
-      target: trigger,
-      coords: {
-        clientX: bounds.left + bounds.width * 0.3,
-        clientY: bounds.top + bounds.height * 0.6,
-      },
-    });
-    const gl = surface.getContext('webgl');
-    if (!gl) throw new globalThis.Error('Lost shader context');
-    const program = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null;
-    if (!program) throw new globalThis.Error('Missing shader program');
-    const location = gl.getUniformLocation(program, 'u_pointer');
-    if (!location) throw new globalThis.Error('Missing pointer uniform');
-    await waitFor(async () => {
-      const pointer = gl.getUniform(program, location) as Float32Array;
-      await expect(pointer[2]).toBeGreaterThan(0.25);
-      await expect(pointer[0]).toBeGreaterThan(0);
-      await expect(pointer[0]).toBeLessThan(1);
-    });
-    await userEvent.unhover(trigger);
-    await waitFor(() => expect(surface).toHaveAttribute('data-shader-active', 'false'));
   },
 };
 

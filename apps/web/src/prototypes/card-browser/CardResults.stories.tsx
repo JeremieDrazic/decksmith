@@ -43,7 +43,6 @@ const meta = {
     onSelect: fn(),
     view: 'gallery',
     auraStyle: 'panel',
-    smokeStyle: 'incense',
     sort: 'name',
     descending: false,
     onSort: fn(),

@@ -2,16 +2,14 @@ import { Star } from 'lucide-react';
 import { RarityBadge, Tag, Text } from '@decksmith/web-ui';
 import { CardCopyBadges } from './CardCopyBadges';
 import { cardAura } from './card-aura';
-import { ManaMistCanvas } from './ManaMistCanvas';
 import type { ResultBindings } from './use-card-results-model/use-card-results-model';
 import { OPEN_STYLE } from './open-style';
 import { CardOptions } from './CardOptions';
 import { CardImage } from './CardImage';
 import { EditionCode } from './EditionCode';
 import { DeckUsage } from './DeckUsage';
-const MIST_BLEED = { gallery: 12, compact: 4, list: 0, table: 0 } as const;
 
-/** Shares gallery geometry across standard, compact and optional atmosphere variants. */
+/** Shares gallery geometry across the standard and compact variants. */
 export function GalleryCardResults({ model }: { model: ResultBindings }) {
   const {
     cards,
@@ -19,18 +17,11 @@ export function GalleryCardResults({ model }: { model: ResultBindings }) {
     toggleSaved,
     view,
     auraStyle,
-    smokeStyle,
     onSelect,
     loading,
     t,
     compact,
     panel,
-    smoke,
-    mist,
-    enterMist,
-    focusMist,
-    leaveMist,
-    blurMist,
     price,
   } = model;
 
@@ -41,13 +32,6 @@ export function GalleryCardResults({ model }: { model: ResultBindings }) {
       aria-hidden={loading || undefined}
       className="relative isolate"
     >
-      {smoke ? (
-        <ManaMistCanvas
-          target={mist?.target ?? null}
-          colors={mist?.card.colors ?? []}
-          smokeStyle={smokeStyle}
-        />
-      ) : null}
       <ul
         data-result-view={view}
         className={
@@ -59,11 +43,6 @@ export function GalleryCardResults({ model }: { model: ResultBindings }) {
         {cards.map((card) => (
           <li
             key={card.oracleId}
-            data-mist-bleed={MIST_BLEED[view]}
-            onPointerEnter={smoke ? (event) => enterMist(event, card) : undefined}
-            onPointerLeave={smoke ? leaveMist : undefined}
-            onFocus={smoke ? (event) => focusMist(event, card) : undefined}
-            onBlur={smoke ? blurMist : undefined}
             className={`group/result relative isolate flex min-w-0 flex-col ${panel ? `rounded-surface bg-surface ${compact ? 'px-2 pt-2' : 'px-4 pt-4 pb-3'}` : ''}`}
           >
             {panel ? (

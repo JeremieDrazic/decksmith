@@ -28,7 +28,7 @@ not imply a public export.
 | Deck usage and recent searches       | Keep local                                                      | Both switch between popover and sheet. Their focus and selection behavior differ. Compare a third context before sharing this switch.                                              |
 | Card identity, inventory and actions | Keep local                                                      | Compare Cartes with actual Collection and Deck Builder implementations before extracting. Separate original and proxy counts from quantities already in decks.                     |
 | Results, sorting and pagination      | Keep local                                                      | The current modes belong to one browser. Compare the next list screen before defining a shared toolbar or pagination API.                                                          |
-| Loading and mana effects             | Reuse `Skeleton`, keep layout and shader local                  | Reuse the ready layout for loading. Static mana panels are the default in all five layouts. Keep the optional incense renderer in comparison stories.                              |
+| Loading and mana effects             | Reuse `Skeleton`, keep layout local                             | Reuse the ready layout for loading. Static mana panels are the default in all five layouts.                                                                                        |
 | Format availability                  | Reuse `Collapsible` with a local status list                    | The detail response supplies `legalities`. The screen selects the initial formats and translates the four statuses. Compare **Legalities** and **Mobile Legalities** in Storybook. |
 | Retirement                           | No component selected                                           | The unused popover arrow option was removed after checking callers and updating stories. Tooltip arrows remain optional.                                                           |
 
@@ -67,8 +67,7 @@ printing examples are local projections. Image credits live in
   reversible local marking; they do not simulate server mutations.
 - **Current comparison.** `panel` is the default for desktop and mobile results. The entire result
   carries the card's mana tint, with 65% of that tint across list and table rows. Retain the 1px
-  image lift. The default mounts no WebGL canvas. Use **Fine Incense** to compare the earlier ribbon
-  and hover treatment before final sign-off.
+  image lift.
 - Keep the active-filter count opaque when it crosses a border. The existing `Badge` accepts
   `bg-accent`, `text-on-accent` and a surface-coloured ring. The filter trigger announces the count.
 - Put format legality directly after Oracle text. Start with Commander, Modern and Standard. Add
@@ -78,30 +77,6 @@ printing examples are local projections. Image credits live in
   values do not update live. Use Sol Ring to exercise all four states.
 - Existing Outfit/JetBrains Mono typography, warm dark/parchment backgrounds and semantic controls
   remain. MTG colours are decorative, never substitutes for status colours.
-
-## Incense and pointer interaction (comparison only)
-
-Three examples remain available: fine incense, diffuse mist and denser arcane smoke. They share one
-source card/colour in the comparison. The preferred smoke variant is **incense**.
-
-The native WebGL shader integrates 12 density samples through a shallow 3D volume. This is a
-volumetric rendering effect, not a persistent fluid simulation or a claim of photorealism. Normal
-screens reuse one canvas, capped at a 384px render edge and 24fps. It pauses when idle, hidden or
-offscreen. Reduced motion creates no WebGL context; unsupported WebGL retains the static colour. The
-explicit comparison intentionally runs three independent previews.
-
-Appearance combines a short 180ms envelope with local formation over roughly 500ms. Departure fades
-over 260ms. The contour is softly attenuated in the gutter, with 12px extra gallery surface or 4px
-in the compact grid, preserving MTG image size and space around names/tags.
-
-The cursor bends nearby wisps and partially thins their density without a hard circular hole.
-Coordinates follow over 70ms; pressure builds over 150ms and releases over 320ms. Mouse movement
-updates renderer state without React renders per move. Depth falloff makes deeper layers respond
-less. Radius is deliberately local, approximately 60px on a normal card.
-
-Jérémie tried a stronger version, then explicitly requested the **previous, quieter setting**:
-radial displacement 0.30, tangential displacement 0.08 and density attenuation 0.45. Preserve this
-choice unless he requests another change.
 
 ## Consultation continuity
 
@@ -132,13 +107,11 @@ may still write the shell's ordinary localhost preference cookies. No new depend
 ## Review and verification
 
 Loading, empty, retry/error, missing-image, mobile and light/dark stories accompany the views.
-Interaction/a11y stories cover filters, view changes, consultation/back, options, ribbon
-replacement, edition tooltips, dismissible filter chips, pagination, sorting and pointer pressure.
-The shader also has isolated comparison stories.
+Interaction/a11y stories cover filters, view changes, consultation/back, options, edition tooltips,
+dismissible filter chips, pagination and sorting.
 
 Open `http://localhost:6008/?path=/story/screens-card-browser--playground` after running
-`pnpm --filter @decksmith/storybook dev --port 6008 --no-open`. Compare atmospheres at
-`components-app-mana-mist-canvas--compare-styles`, or `--smoke-only`.
+`pnpm --filter @decksmith/storybook dev --port 6008 --no-open`.
 
 Printing selection, deck navigation/editing, pricing history and production router integration
 remain outside this prototype. Keep components local until repeated needs justify promoting a
@@ -149,8 +122,7 @@ pattern into the design system. Record further accepted choices in the existing 
 - Compose search, mana and rarity selectors, advanced filters and removable filter chips in one
   surface. On small screens the controls wrap within that surface; advanced filters use the existing
   bottom drawer. Recent searches are session-local and recorded on Enter.
-- View switches use icons with accessible names and tooltips. Image and compact grids retain the
-  incense renderer; list and table never mount a smoke canvas.
+- View switches use icons with accessible names and tooltips.
 - Remove the image-stage separator and diamond. Preserve image breathing room and mana atmosphere.
 - Deck badges open a popover with every deck and quantity; no deck name is shown inline.
 - List rows are individually spaced, with thumbnail, identity, counts and trailing options. Mobile
@@ -216,10 +188,10 @@ The shared top bar is now 48px on desktop and 56px on mobile; the desktop rail b
 Loading now renders through CardResults itself, sharing every breakpoint, image frame, text metric,
 badge, trailing option, table column and pagination footprint with the ready view. Each page
 reserves 12 results. Local fixture text is used only to reserve wrapping/intrinsic widths; the
-loading projection is inert and hidden from assistive technology, with no image requests or WebGL
-canvas. Actual text is painted transparently and replaced by neutral placeholder shapes. The result
-count reserves its ready footprint and announces loading separately to avoid toolbar wrapping
-shifts. Reduced motion disables the pulse.
+loading projection is inert and hidden from assistive technology, with no image requests. Actual
+text is painted transparently and replaced by neutral placeholder shapes. The result count reserves
+its ready footprint and announces loading separately to avoid toolbar wrapping shifts. Reduced
+motion disables the pulse.
 
 This is a Storybook fixture technique, not an instruction to fetch live card data for a skeleton:
 production should retain known rows during revalidation or provide anonymous loading descriptors
@@ -232,7 +204,7 @@ causing inconsistent wrapping despite identical CSS. The prototype uses no addit
 Manual geometry comparison measured 0px displacement across images, text/badge slots, result rows,
 table headers and pagination in all four views at 320, 390, 480, 768 and 1440px widths. Loading
 stories cover desktop/mobile and light mode; interaction checks verify hidden text, inert controls
-and no image/canvas rendering.
+and no image rendering.
 
 Errors now have a dedicated surface, semantic red edge/icon, stronger heading and prominent retry
 action. The panel is an alert; retry preserves the current search/filter context. Error previews
@@ -250,7 +222,7 @@ first deck name is exposed inline. Cards with no deck usage omit that action.
 Mobile keeps exactly one top-level Filter action. It opens a bottom sheet containing all filters;
 quick selectors and selected-filter chips stay out of the main result screen. Sheets have a
 centered, 44px-target grip that closes them, and mobile uses no popovers. The mobile card atmosphere
-is a static mana-tinted surface across the UI card; it does not use smoke or shader rendering.
+is a static mana-tinted surface across the UI card.
 
 The shared surface palette now separates layers by tone without ornamental borders: light page
 background #f1eff6, surface #faf9fd, raised surface #ffffff; dark raised surface #2b2740 and hover

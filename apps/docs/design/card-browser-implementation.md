@@ -148,9 +148,9 @@ for a section-level explanation outside a Field; FieldDescription is not standal
 ## Visual implementation
 
 Use semantic tokens and existing typography/components. Keep the approved mana-tinted static
-surfaces. Smoke remains an optional comparison experiment. Gallery images breathe within their tile.
-List and mobile thumbnails preserve printed corners. The table concentrates its mana gradient near
-the card name, with distinct opacity for light and dark surfaces.
+surfaces. Gallery images breathe within their tile. List and mobile thumbnails preserve printed
+corners. The table concentrates its mana gradient near the card name, with distinct opacity for
+light and dark surfaces.
 
 Desktop toolbars use small controls. Mobile actions keep touch targets and readable labels. Hover,
 focus and selected state have visible cues. The layout must work at 320px, intermediate widths with
@@ -220,7 +220,7 @@ tests remain the acceptance reference.
 | Shared card context                      | CardOptions, CardImage, EditionCode, DeckUsage, CardCopyBadges                                                                          |
 | Detail rendering                         | CardDetailIllustration, CardDetailIdentity, CardDetailInformation, CardDetailDecks, CardLegalities, CardDetailRulings, CardEditionsView |
 | Local prototype state                    | use-browser-controller, use-card-results-model, use-folio-model                                                                         |
-| External browser lifecycles              | use-card-navigation, use-mist-renderer, use-mist-target                                                                                 |
+| External browser lifecycles              | use-card-navigation                                                                                                                     |
 
 All files are under `apps/web/src/prototypes/card-browser/`. The local controllers coordinate
 fixtures and preview-only state. Production adapters must use route/query contracts instead of
@@ -280,7 +280,7 @@ record the answer in the appropriate spec or ADR.
 - Exercise keyboard focus, touch actions, sheet dismissal and return focus.
 - Preserve URL/query/view context, pagination, printing and scroll on return.
 - Distinguish initial pending, background refetch, empty, failure and retry. Share ready/skeleton
-  geometry. Initial pending has no live images or shader.
+  geometry. Initial pending has no live images.
 - Keep decimal prices and unknown values correct. Announce invalid ranges.
 - Test long names, long chips, null images/prices, zero quantities, absent and variable stats, and
   missing metadata.

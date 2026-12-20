@@ -51,7 +51,6 @@ export type BrowserFilters = {
 };
 
 export type AuraStyle = 'panel' | 'ribbon' | 'soft';
-export type SmokeStyle = 'incense' | 'mist' | 'arcane';
 
 export type CardResultsProps = {
   cards: PrototypeCard[];
@@ -60,7 +59,6 @@ export type CardResultsProps = {
   loading?: boolean;
   view: BrowserView;
   auraStyle: AuraStyle;
-  smokeStyle: SmokeStyle;
   onSelect: (card: PrototypeCard) => void;
   sort: BrowserFilters['sort'];
   descending: boolean;

@@ -1,4 +1,3 @@
-import { act } from 'react';
 import { renderPrototypeHook as renderHook } from '../render-prototype-hook.test-utils';
 import { describe, it, expect, vi } from 'vitest';
 import { useCardResultsModel } from './use-card-results-model';
@@ -19,39 +18,21 @@ const props: CardResultsProps = {
   toggleSaved: vi.fn(),
   view: 'gallery',
   auraStyle: 'panel',
-  smokeStyle: 'incense',
   onSelect: vi.fn(),
   sort: 'name',
   descending: false,
   onSort: vi.fn(),
 };
 describe('useCardResultsModel', () => {
-  it('disables the shader during loading even when requested', () => {
-    const { result } = renderHook(() =>
-      useCardResultsModel({ ...props, auraStyle: 'ribbon', loading: true })
+  it('derives compact and panel flags from the view and aura style', () => {
+    const gallery = renderHook(() => useCardResultsModel(props));
+    expect(gallery.result.current.compact).toBe(false);
+    expect(gallery.result.current.panel).toBe(true);
+    const compact = renderHook(() =>
+      useCardResultsModel({ ...props, view: 'compact', auraStyle: 'ribbon' })
     );
-    expect(result.current.smoke).toBe(false);
-  });
-  it('keeps focus within the same tile before releasing atmosphere', () => {
-    const { result } = renderHook(() => useCardResultsModel(props));
-    const tile = document.createElement('li'),
-      child = document.createElement('button');
-    tile.append(child);
-    act(() => result.current.enterMist({ currentTarget: tile }, card));
-    act(() =>
-      result.current.blurMist({
-        currentTarget: tile,
-        relatedTarget: child,
-      })
-    );
-    expect(result.current.mist?.target).toBe(tile);
-    act(() =>
-      result.current.blurMist({
-        currentTarget: tile,
-        relatedTarget: null,
-      })
-    );
-    expect(result.current.mist).toBeNull();
+    expect(compact.result.current.compact).toBe(true);
+    expect(compact.result.current.panel).toBe(false);
   });
   it('distinguishes an unknown price from a real zero in EUR', () => {
     const { result } = renderHook(() => useCardResultsModel(props));

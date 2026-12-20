@@ -15,7 +15,6 @@ const meta = {
     onSelect: fn(),
     view: 'table',
     auraStyle: 'panel',
-    smokeStyle: 'incense',
     sort: 'name',
     descending: false,
     onSort: fn(),

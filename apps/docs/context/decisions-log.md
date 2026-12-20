@@ -17,9 +17,10 @@ alongside screen journeys, a dedicated SearchableSelect API/state page, and regr
 modal stacking, history dismissal, loading legalities and decorative localized rarity glyphs.
 
 **Boundaries:** SearchableSelect is a local single-choice control, not an async universal combobox.
-The smoke shader remains experimental. Full Scryfall syntax, personal tag groups and add flows
-remain future design work. Production integration still requires contract decisions and visual
-comparison with matching fixtures; these checks do not certify every existing web-ui component.
+Card result surfaces use static mana-tinted gradients only. Full Scryfall syntax, personal tag
+groups and add flows remain future design work. Production integration still requires contract
+decisions and visual comparison with matching fixtures; these checks do not certify every existing
+web-ui component.
 
 **Review learning:** Modal children need scoped portal stacking; section help cannot use a Field
 part without its context; Storybook's MDX tables and static asset copy need rendered/build checks.
@@ -169,9 +170,8 @@ truth.
 
 **Guardrail alignment:** After #159/#161 landed during PR preparation, the reviewed markup was split
 into focused compositions and typed local controllers. All source-size ceilings remain unchanged.
-Four prototype effects are retained in named, tested hooks, raising the explicit effect budget from
-4 to 8. Transition teardown needs unmount cleanup; folio focus needs the committed DOM; the optional
-WebGL experiment owns GPU resources/subscriptions and reads computed mana colors. CSS,
+Two prototype effects are retained in named, tested hooks, raising the explicit effect budget from 4
+to 6. Transition teardown needs unmount cleanup; folio focus needs the committed DOM. CSS,
 render-derived values and click handlers cannot provide those external lifecycle guarantees. The
 local controller/state hooks add no effects and remain preview infrastructure.
 

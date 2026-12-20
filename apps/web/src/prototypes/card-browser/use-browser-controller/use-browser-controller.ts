@@ -10,7 +10,6 @@ import type {
   BrowserState,
   BrowserView,
   PrototypeCard,
-  SmokeStyle,
 } from '../card-browser.types';
 import { DEFAULT_FILTERS } from '../default-filters';
 import { useCardNavigation } from '../use-card-navigation/use-card-navigation';
@@ -22,7 +21,6 @@ export function useBrowserController({
   editionsState = 'ready',
   missingImages = false,
   auraStyle = 'panel',
-  smokeStyle = 'incense',
 }: {
   initialView?: BrowserView;
   state?: BrowserState;
@@ -30,7 +28,6 @@ export function useBrowserController({
   editionsState?: BrowserState;
   missingImages?: boolean;
   auraStyle?: AuraStyle;
-  smokeStyle?: SmokeStyle;
 }) {
   const { t } = useTranslation('common');
   const [filters, updateFilters] = useState(DEFAULT_FILTERS);
@@ -156,7 +153,6 @@ export function useBrowserController({
     detailState,
     editionsState,
     auraStyle,
-    smokeStyle,
   };
 }
 
