@@ -75,20 +75,29 @@ function assertLocal(label: string, url: string): void {
 }
 
 /**
- * Resolves and guards the stack variables, and mirrors them onto `process.env` so a later
- * `@decksmith/db` import finds them. Throws if the database or auth host is not local.
+ * Resolves the stack variables and mirrors them onto `process.env` so a later `@decksmith/db`
+ * import finds them.
  *
- * @returns The resolved, local-only stack variables.
+ * Importing this module (e.g. from `playwright.config.ts`) must never throw — tools such as Knip
+ * load the config statically in environments with no database (the infra-free `Verify` CI job). So
+ * the local-host guard is **opt-in**: pass `guard: true` only when the tests actually run (the
+ * global setup), where a non-local host must abort before any server starts or any row is touched.
+ *
+ * @param guard - When true, throw unless the database and auth hosts are throwaway local ones
+ *   (127.0.0.1 / localhost / ::1). Journey tests must never reach production.
+ * @returns The resolved stack variables.
  */
-export function loadAndGuardLocalEnv(): E2eEnv {
+export function loadStackEnv(guard = false): E2eEnv {
   const databaseUrl = read('DATABASE_URL');
   const supabaseUrl = read('SUPABASE_URL');
   const serviceRoleKey = read('SUPABASE_SERVICE_ROLE_KEY');
   const cookieSecret = read('COOKIE_SECRET');
   const apiUrl = read('VITE_API_URL', 'http://localhost:3100');
 
-  assertLocal('DATABASE_URL', databaseUrl);
-  assertLocal('SUPABASE_URL', supabaseUrl);
+  if (guard) {
+    assertLocal('DATABASE_URL', databaseUrl);
+    assertLocal('SUPABASE_URL', supabaseUrl);
+  }
 
   process.env['DATABASE_URL'] = databaseUrl;
   process.env['SUPABASE_URL'] = supabaseUrl;

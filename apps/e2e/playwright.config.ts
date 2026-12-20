@@ -1,10 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { loadAndGuardLocalEnv } from './src/e2e-env.js';
+import { loadStackEnv } from './src/e2e-env.js';
 
-// Resolve + guard the stack variables now (refuses any non-local host), so the webServer env below
-// is built from them and a misconfigured run fails fast with a clear message.
-const env = loadAndGuardLocalEnv();
+// Resolve the stack variables for the webServer env below. Import-safe (no guard): tools like Knip
+// load this config in environments with no database. The local-host guard runs in the global setup,
+// before any server starts — see src/global-setup.ts.
+const env = loadStackEnv();
 
 const API_PORT = 3100;
 const WEB_PORT = 3101;

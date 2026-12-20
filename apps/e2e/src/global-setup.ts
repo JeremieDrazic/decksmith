@@ -9,13 +9,15 @@
 // Idempotent: it deletes any previous instance first, so a re-run against a persistent local stack
 // starts clean. In CI the stack is fresh each run, so there is nothing to delete.
 
-import { loadAndGuardLocalEnv } from './e2e-env.js';
+import { loadStackEnv } from './e2e-env.js';
 import { TEST_USER } from './test-user.js';
 
 export default async function globalSetup(): Promise<void> {
   // Resolve + guard the stack variables (refuses any non-local host) BEFORE importing
-  // @decksmith/db, which constructs the Prisma and Supabase clients from them at module load.
-  loadAndGuardLocalEnv();
+  // @decksmith/db, which constructs the Prisma and Supabase clients from them at module load. This
+  // runs before Playwright starts the webServers, so a non-local host aborts the run before any
+  // server connects to a database or any row is touched.
+  loadStackEnv(true);
   const { prisma, supabase } = await import('@decksmith/db');
 
   try {
