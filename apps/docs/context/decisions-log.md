@@ -4,6 +4,46 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-20] — Journey (end-to-end) test infrastructure (#143 §6)
+
+**Context:** unit tests and stories check pieces. Nothing checked that a whole journey still works
+once the pieces are assembled, so a later feature could break an earlier one with every check green.
+This builds the net and the first smoke test; each "Build a deck" step (#142) then ships its own
+journey test on it.
+
+**Decisions:**
+
+- **Playwright Test as the runner.** Playwright is already in the repo (Storybook's browser tests
+  run on it), so this adds a test runner, not a new browser stack. `@playwright/test` + `playwright`
+  are cataloged at the same version so the installed browsers are shared and never drift.
+- **A dedicated `apps/e2e` package** (over `apps/web/e2e`): its own architecture-walls row, imports
+  nothing from the application — only `@decksmith/db` to seed the fixture (the §5 precedent). It
+  reaches the app through the browser and the API over HTTP.
+- **Auth in CI = the full Supabase local stack** (`supabase start`), not a hand-wired
+  Postgres+GoTrue pair. The test signs in for real through the same front → API → Supabase path as
+  dev, so the stack matches dev exactly. (Decided by Jérémie — the issue flagged auth as the
+  riskiest part of this section.)
+- **A real, built stack in CI**: API and web built and started by Playwright's `webServer`, a real
+  Postgres + auth from the local stack. The web bundle bakes `VITE_API_URL` at the API's origin
+  (same host, different port) so the API's auth cookies stay host-scoped and same-site — the same
+  arrangement as `pnpm dev:app`.
+- **Its own required CI job**, not in `pnpm verify` or the pre-commit hook (slow and stateful).
+  `pnpm e2e` exists for local runs; a global setup seeds (and first deletes) one test account into
+  the stack, guarded to local hosts only — journey tests never reach production. On failure CI keeps
+  the Playwright trace, screenshots and HTML report as artefacts.
+- **The card fixture is deferred** to the first milestone step that browses cards (its journey test
+  will add it where it is used). The smoke journey is auth-only and needs no cards; seeding a card
+  fixture now would be infrastructure with no consumer in this PR — the kind of unused scaffolding
+  the guardrails warn against. The seeding mechanism (global setup + the local-host guard) is here;
+  cards slot into it one step away.
+
+**Notes:** two new GitHub Actions (`supabase/setup-cli`, `actions/upload-artifact`) are pinned by
+tag for now — pin to a commit SHA in a follow-up, like the repo's other actions. Merging adds a
+third required check (`Journey tests (e2e, real stack)`) to `main`'s branch protection — GitHub API,
+with Jérémie's go-ahead (§0).
+
+---
+
 ## [2026-12-20] — Service `$queryRaw` queries tested against a real Postgres (#143 §5)
 
 **Context:** `card-service`'s search and autocomplete are `$queryRaw` / `Prisma.sql` — full-text

@@ -31,6 +31,7 @@
     "docker:down": "docker compose down",
     "test": "turbo run test",
     "test:integration": "pnpm --filter @decksmith/services test:integration",
+    "e2e": "pnpm --filter @decksmith/e2e e2e",
     "lint": "oxlint . --type-aware",
     "lint:fix": "oxlint . --type-aware --fix",
     "walls:prove": "node scripts/prove-walls.mjs",

@@ -23,4 +23,6 @@ any package has none.
   ([ADR-0016](../adr/0016-tanstack-start.md)).
 - Auth goes through the API: front → `apps/api` → Supabase, never front → Supabase.
 - PDF generation only in the worker.
+- `apps/e2e` (journey tests) imports nothing from the application — only `db`/`schema` to seed its
+  fixture. It reaches the app through the browser and the API over HTTP (#143 §6).
 - TypeScript strict everywhere. No circular dependencies.
