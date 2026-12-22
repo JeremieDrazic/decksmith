@@ -666,6 +666,34 @@
     },
 
     {
+      "files": ["apps/e2e/**/*.ts", "apps/e2e/**/*.tsx", "apps/e2e/**/*.mts", "apps/e2e/**/*.cts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@decksmith/web-ui",
+                  "@decksmith/native-ui",
+                  "@decksmith/query",
+                  "@decksmith/api-client",
+                  "@decksmith/services",
+                  "@decksmith/domain",
+                  "@decksmith/scryfall",
+                  "@decksmith/pdf",
+                  "@decksmith/tokens",
+                  "@decksmith/i18n"
+                ],
+                "message": "Architecture wall (ADR-0005): apps/e2e drives a browser against the assembled stack. It imports nothing from the application's logic or UI — only @decksmith/db (and @decksmith/schema), to seed the test fixture, like the §5 service integration tests. Reach the app through the browser and the API over HTTP."
+              }
+            ]
+          }
+        ]
+      }
+    },
+
+    {
       "files": [
         "packages/domain/**/*.ts",
         "packages/domain/**/*.tsx",

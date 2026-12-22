@@ -12,6 +12,14 @@
   no story) and lists the judgement calls (a dependency added, a new effect, the spread across
   packages). It is agent-agnostic, so it covers Codex too. Fix what it refuses; answer what it lists
   in the PR.
+- **If you changed a `packages/services` raw-SQL query** (`$queryRaw` / `Prisma.sql`), run
+  `pnpm test:integration` against a throwaway local Postgres (your local Supabase stack) — these
+  tests need a database, so they are not in `pnpm verify`; CI runs them in their own job (#143 §5).
+- **If your change touches a journey** a journey test covers (sign-in, a milestone step), run
+  `pnpm e2e` before opening the PR — so CI is not the first place a break shows. Journey tests run
+  the assembled stack and need it up (`supabase start` + `pnpm dev:app`), so they are **not** in
+  `pnpm verify` or the pre-commit hook; CI runs them in their own required job (#143 §6). See
+  [`apps/e2e/README.md`](../../e2e/README.md).
 - Any UI you changed has been looked at in a browser or in Storybook.
 - The reviewers matching the diff have run (Claude Code: see
   [WORKFLOW.md](../../.claude/WORKFLOW.md)). Their findings are fixed or listed in the PR. An

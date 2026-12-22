@@ -1,0 +1,185 @@
+// A small, fixed card fixture for the services integration tests (#143 §5).
+//
+// The trick that makes these tests deterministic WITHOUT truncating the database: every fixture
+// card carries a made-up token (none of them a real MTG word) in a searchable field, and each test
+// queries its own token. So the assertions see only fixture rows even when the target database also
+// holds the full Scryfall sync (your local stack) — and cleanup deletes just these rows, never a
+// TRUNCATE that would wipe your working data.
+
+import { type PrismaClient } from '@decksmith/db';
+
+/** Made-up tokens, one per concern, so each test isolates exactly its own fixture rows. */
+export const TOKEN = {
+  /** In a name (weight A) vs in oracle text (weight C), to prove full-text ranking. */
+  fts: 'zarquux',
+  /** In oracle text of several cards with varied colours / cmc / legality, to prove filters. */
+  filter: 'quvorn',
+  /** In the name of three cards with an identical sort key, to prove the pagination tie-break. */
+  paginate: 'plixnar',
+  /** In the name of the card with two prints, to prove the newest-print image join. */
+  image: 'brindlebeast',
+  /** In the names used for trigram autocomplete. */
+  autocomplete: 'snurfle',
+} as const;
+
+const NEW_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-new.png';
+const OLD_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-old.png';
+
+type CardSeed = {
+  oracleId: string;
+  name: string;
+  typeLine?: string;
+  oracleText?: string;
+  cmc: number;
+  colors?: string[];
+  rarities?: string[];
+  sets?: string[];
+  legalities?: Record<string, string>;
+  firstReleasedAt?: Date;
+};
+
+const CARDS: CardSeed[] = [
+  // Full-text: same token in a name (A) and in oracle text (C) → the name card must rank first.
+  {
+    oracleId: 'itest-fts-name',
+    name: 'Zarquux Strike',
+    typeLine: 'Instant',
+    oracleText: 'Deal 3 damage to any target.',
+    cmc: 1,
+    colors: ['R'],
+    rarities: ['common'],
+  },
+  {
+    oracleId: 'itest-fts-text',
+    name: 'Quiet Contemplation',
+    typeLine: 'Sorcery',
+    oracleText: 'You sense a zarquux drawing near.',
+    cmc: 2,
+    colors: ['U'],
+    rarities: ['uncommon'],
+  },
+
+  // Filters: all share the token; they differ by colour, cmc and Standard legality.
+  {
+    oracleId: 'itest-fil-r',
+    name: 'Ember quvorn',
+    oracleText: 'quvorn ember',
+    cmc: 1,
+    colors: ['R'],
+    legalities: { standard: 'legal' },
+  },
+  {
+    oracleId: 'itest-fil-u',
+    name: 'Tide quvorn',
+    oracleText: 'quvorn tide',
+    cmc: 5,
+    colors: ['U'],
+    legalities: { standard: 'not_legal' },
+  },
+  {
+    oracleId: 'itest-fil-rg',
+    name: 'Bramble quvorn',
+    oracleText: 'quvorn bramble',
+    cmc: 3,
+    colors: ['R', 'G'],
+    legalities: { standard: 'legal' },
+  },
+
+  // Pagination: three cards, same token in the name, no release date → `released` sort ties on
+  // NULLS LAST, so the oracle_id tie-break decides the order (a, b, c).
+  { oracleId: 'itest-pag-a', name: 'Plixnar Alpha', cmc: 4 },
+  { oracleId: 'itest-pag-b', name: 'Plixnar Beta', cmc: 4 },
+  { oracleId: 'itest-pag-c', name: 'Plixnar Gamma', cmc: 4 },
+
+  // Image join: one card, two prints (below) with different release dates.
+  { oracleId: 'itest-img', name: 'Brindlebeast Prime', cmc: 6, colors: ['G'] },
+
+  // Autocomplete: trigram substring on the name; positions differ for the ORDER BY.
+  { oracleId: 'itest-ac-1', name: 'Snurfle Alpha', cmc: 2 },
+  { oracleId: 'itest-ac-2', name: 'Mega Snurfle', cmc: 3 },
+  { oracleId: 'itest-ac-3', name: 'Snurfle', cmc: 1 },
+];
+
+/** Every oracle ID this fixture owns — the exact set cleanup removes. */
+export const FIXTURE_ORACLE_IDS = CARDS.map((c) => c.oracleId);
+
+type PrintSeed = {
+  scryfallId: string;
+  oracleId: string;
+  collectorNumber: string;
+  releasedAt?: Date;
+  imageUris?: { front: { normal: string } };
+};
+
+// One print per card (a card without a print is unrealistic), plus a second, newer print for the
+// image card so the newest-print image join has something to pick.
+const PRINTS: PrintSeed[] = [
+  ...CARDS.map((c, i) => ({
+    scryfallId: `itest-print-${String(i)}`,
+    oracleId: c.oracleId,
+    collectorNumber: String(i + 1),
+  })),
+  {
+    scryfallId: 'itest-img-old',
+    oracleId: 'itest-img',
+    collectorNumber: '100',
+    releasedAt: new Date('2020-01-01'),
+    imageUris: { front: { normal: OLD_PRINT_IMAGE } },
+  },
+  {
+    scryfallId: 'itest-img-new',
+    oracleId: 'itest-img',
+    collectorNumber: '101',
+    releasedAt: new Date('2023-06-01'),
+    imageUris: { front: { normal: NEW_PRINT_IMAGE } },
+  },
+];
+
+/** The image URL the search row should carry for the image card (its newest print's front normal). */
+export const EXPECTED_NEWEST_IMAGE = NEW_PRINT_IMAGE;
+
+/** Deletes only this fixture's rows (prints first — `onDelete: Restrict` on the card relation). */
+export async function cleanCardFixture(prisma: PrismaClient): Promise<void> {
+  await prisma.cardPrint.deleteMany({ where: { oracleId: { in: FIXTURE_ORACLE_IDS } } });
+  await prisma.card.deleteMany({ where: { oracleId: { in: FIXTURE_ORACLE_IDS } } });
+}
+
+/** Removes any fixture rows left over from a previous run, then inserts the fixture. */
+export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
+  await cleanCardFixture(prisma);
+
+  await prisma.card.createMany({
+    data: CARDS.map((c) => ({
+      oracleId: c.oracleId,
+      name: c.name,
+      typeLine: c.typeLine ?? null,
+      oracleText: c.oracleText ?? null,
+      cmc: c.cmc,
+      colors: c.colors ?? [],
+      colorIdentity: c.colors ?? [],
+      keywords: [],
+      producedMana: [],
+      layout: 'normal',
+      legalities: c.legalities ?? {},
+      rarities: c.rarities ?? ['common'],
+      finishes: ['nonfoil'],
+      sets: c.sets ?? ['tst'],
+      scryfallUri: `https://scryfall.test/${c.oracleId}`,
+      firstReleasedAt: c.firstReleasedAt ?? null,
+    })),
+  });
+
+  await prisma.cardPrint.createMany({
+    data: PRINTS.map((p) => ({
+      scryfallId: p.scryfallId,
+      oracleId: p.oracleId,
+      setCode: 'tst',
+      collectorNumber: p.collectorNumber,
+      rarity: 'common',
+      finishes: ['nonfoil'],
+      prices: {},
+      releasedAt: p.releasedAt ?? null,
+      imageUris: p.imageUris ?? undefined,
+    })),
+  });
+}

@@ -280,7 +280,38 @@ source-map E2E validation.
   `htmlFor` / `aria-describedby` at the call site). Validation stays with TanStack Form (`invalid` +
   `aria-invalid` from the caller; Base UI gets no `name`/`validate`). `FieldError` outside a `Field`
   stays a plain `role="alert"`; native `<input>`s still wire by hand. Auth routes + ThemeControl
-  dropped `htmlFor`.
+  dropped `htmlFor`. (Merged as **#166**.)
+
+  **PR 6 / §2+§4 "`pnpm verify` + `pnpm review`" (merged as #167):** one command equal to CI
+  (`pnpm verify` chains format / lint / walls / effects ratchet / Knip / jscpd / typecheck / tests /
+  Storybook); CI runs a single `Verify` job (branch protection's required checks moved from the five
+  old job names to `Verify`). `pnpm review` (`scripts/review.mjs`, agent-agnostic) is the pre-PR
+  diff check — refuses the certain (size, a new source file without a test, a new component without
+  a story), lists the judgement calls. `drift-families.md` (the reviewers' grid) + cross-review
+  wired into delivering / AGENTS / WORKFLOW. `.agents/` `.codex/` `.pnpm-store/` gitignored.
+
+  **PR 7 / §5 "services on a real Postgres" (branch `chore/services-integration-postgres`, in review
+  as #168):** `card-service`'s `$queryRaw` queries (full-text, trigram, array/JSON filters, the
+  newest-print image join, pagination) now have integration tests (`*.integration.test.ts`) against
+  a real Postgres — a dedicated CI job with a bare `postgres:17` container
+  (`prisma migrate deploy` + the search-index SQL), `pnpm test:integration`, outside `pnpm verify`.
+  Deterministic without a dedicated DB: each fixture row carries a made-up token queried only by its
+  own test, cleanup deletes just those rows (no TRUNCATE); `integration-env.ts` guards the target to
+  a local host. Mocked-Prisma unit tests stay for the branching logic. Merged as **#168**, with
+  `Integration (services, real Postgres)` added to `main`'s required checks.
+
+  **PR 8 / §6 "journey tests infrastructure" (branch `test/journey-tests-infra`, in review) — the
+  last PR of #143.** A dedicated `apps/e2e` package (Playwright) drives a real browser against the
+  **assembled stack**: the built web app + built API + a real Postgres **and** auth from the
+  Supabase local stack (so a test signs in for real — the riskiest part, decided with Jérémie: the
+  full local stack, for dev/CI parity). First smoke journey: sign in → dashboard → sign out. Its own
+  **required** CI job (`supabase start`, build api+web, `pnpm e2e`), outside `pnpm verify` and the
+  pre-commit hook; `pnpm e2e` runs it locally against `pnpm dev:app`. A Playwright global setup
+  seeds (and first deletes) one test account, guarded to local hosts only (`e2e-env.ts`) — journeys
+  never reach production. `apps/e2e` gets its own architecture-walls row: it imports nothing from
+  the app, only `@decksmith/db` to seed. Trace/screenshots/report kept as artefacts on failure. The
+  card fixture is deferred to the first browse journey (where it is used). Playwright cataloged with
+  Storybook's so browsers never drift. **This completes #143.**
 
 ---
 

@@ -28,6 +28,7 @@ const WALLS = [
   { zone: 'apps/worker', forbidden: '@decksmith/query' },
   { zone: 'apps/docs', forbidden: '@decksmith/db' },
   { zone: 'apps/storybook', forbidden: '@decksmith/db' },
+  { zone: 'apps/e2e', forbidden: '@decksmith/web-ui' },
   { zone: 'packages/domain', forbidden: '@decksmith/utils' },
   { zone: 'packages/db', forbidden: '@decksmith/domain' },
   { zone: 'packages/scryfall', forbidden: '@decksmith/db' },

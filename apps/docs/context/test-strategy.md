@@ -32,8 +32,42 @@ as the code, before the feature is considered done.
 | axe-playwright               | Accessibility audit on every story          | `apps/storybook` (CI via `test-storybook`)           | ✅ Active  |
 | Testing Library              | Behaviour tests for complex components      | `packages/web-ui` (non-trivial interactions)         | ⬜ Planned |
 | MSW (Mock Service Worker)    | Network interception                        | `packages/api-client`, `packages/web-ui`, `apps/web` | ✅ Active  |
-| Playwright                   | E2E on critical flows                       | `apps/web`                                           | ⬜ Planned |
-| Docker PostgreSQL            | Isolated test database (replaces mocked DB) | `apps/api`                                           | ⬜ Planned |
+| Playwright                   | Journey (E2E) tests on the assembled stack  | `apps/e2e`                                           | ✅ Active  |
+| Docker PostgreSQL            | Real database for integration tests         | `packages/services` ✅ ; `apps/api` ⬜               | 🔄 Partial |
+
+### Service integration tests (real Postgres) — #143 §5
+
+`packages/services` has two kinds of test, kept apart:
+
+- **Unit** (`*.test.ts`, mocked Prisma) — the branching logic: sort resolution, error paths, the
+  Prisma calls' arguments. Run by `pnpm test` / `pnpm verify`, no infrastructure.
+- **Integration** (`*.integration.test.ts`, **real Postgres**) — the `$queryRaw` / `Prisma.sql`
+  queries whose behaviour lives in the database and that a mock can only pretend to run: full-text
+  ranking, trigram autocomplete, array/JSON filters, the newest-print image join, stable pagination.
+  Run by `pnpm test:integration`, in their own CI job (a `postgres` service container), **never**
+  `pnpm verify` or the pre-commit hook — they need a database.
+
+Determinism without a dedicated database: each fixture row carries a made-up token (see
+`card-fixture.ts`) and each test queries its own token, so assertions see only fixture rows even
+against a database that also holds the full Scryfall sync. Cleanup deletes just those rows — never a
+TRUNCATE. The target is guarded to a throwaway local host (`integration-env.ts`), never production.
+
+### Journey (end-to-end) tests — #143 §6
+
+`apps/e2e` drives a real browser (Playwright) against the **assembled stack**: the built web app,
+the built API, and a real Postgres + auth from the Supabase local stack. It is the net that unit
+tests and stories cannot be — it proves a whole journey still works once the pieces are put
+together. The package imports nothing from the application (architecture wall), only `@decksmith/db`
+to seed the test account.
+
+- **Where they run:** their own CI job, **required for merging**, on a fresh Supabase local stack
+  (`supabase start`) so sign-in is real, same path as dev. Locally `pnpm e2e` runs them against the
+  stack + `pnpm dev:app`. **Not** in `pnpm verify` or the pre-commit hook — slow and stateful.
+- **Determinism + safety:** a global setup seeds (and first deletes) one fixed test account; the run
+  **refuses any non-local database or auth host** (`e2e-env.ts`), so a journey never reaches
+  production. On failure CI keeps the Playwright trace, screenshots and HTML report.
+- **First journey:** sign in → dashboard → sign out. Each "Build a deck" step (#142) then ships its
+  own journey on this same infrastructure (the browse step adds the card fixture it needs).
 
 ---
 
@@ -185,22 +219,29 @@ network response is controlled.
 
 ---
 
-### `apps/web` (E2E)
+### `apps/e2e` (journey / E2E)
 
-**Pattern: Playwright, critical flows only, written when the feature is stable.**
+**Pattern: Playwright against the assembled stack. One journey per milestone step, shipped with the
+step.**
 
-E2E tests are the slowest and most fragile. They are not written during active feature development —
-only when the flow is stable.
+The infrastructure and the first smoke journey (sign in → dashboard → sign out) landed in #143 §6
+(see the "Journey (end-to-end) tests" section above). Each "Build a deck" step (#142) then adds the
+one journey that proves it, on the same stack.
 
-**Critical flows to cover:**
+**Journeys to cover (one per milestone step):**
 
-| Flow                                  | Phase     |
-| ------------------------------------- | --------- |
-| Register → email confirmation → login | Phase 4.4 |
-| Create a deck, add cards, save        | Phase 7   |
-| Generate a PDF, download              | Phase 9   |
+| Flow                                   | Milestone step       |
+| -------------------------------------- | -------------------- |
+| Sign in → dashboard → sign out (smoke) | #143 §6 (done)       |
+| Browse and filter cards                | `/cards` browse      |
+| Import a decklist and find the deck    | Decklist import      |
+| Add and remove a card in the builder   | Minimal deck builder |
+| Mark a card owned, see coverage change | Coverage             |
+| Read the deck's cost                   | Deck cost (EUR)      |
 
-**E2E runs on `main` only** — not on every PR (too slow, too brittle).
+**Journeys run as a required CI job on every PR** (fast enough on a seeded fixture, not the full
+Scryfall sync), **not** in `pnpm verify` or the pre-commit hook. They are the last safety net, run
+on the whole assembled stack.
 
 ---
 
@@ -272,19 +313,22 @@ For integration tests that need data in the DB, factories create the TS object �
 
 ### Current state (`.github/workflows/ci.yml`)
 
+Three required jobs on every PR (#143 §4–§6):
+
 ```
 Every PR
-├── format          → oxfmt (pnpm format:check)
-├── lint            → oxlint (pnpm lint)
-├── typecheck       → pnpm typecheck (includes db:generate with dummy DATABASE_URL)
-├── test            → pnpm test (Vitest, all packages in parallel via Turborepo)
-│   ├── db:generate → Prisma client generation (DATABASE_URL=postgresql://localhost:5432/dummy)
-│   └── pnpm test   → packages/domain (30) + packages/utils (3) + packages/schema (42)
-│                      + apps/api (31) + packages/api-client (15) + packages/query (8)
-└── storybook       → build + test-storybook (axe-playwright on every story)
+├── Verify                               → pnpm verify (the one command equal to CI): format, lint
+│                                           (walls + type-aware), walls probe, effects ratchet, knip,
+│                                           dupes, typecheck, all Vitest tests, Storybook tests.
+│                                           Infra-free, so "green locally = green in CI".
+├── Integration (services, real Postgres)→ pnpm test:integration on a postgres:17 service container
+│                                           (#143 §5) — the $queryRaw queries a mock cannot exercise.
+└── Journey tests (e2e, real stack)      → pnpm e2e on the full Supabase local stack with the API +
+                                            web built and started (#143 §6) — the assembled-stack net.
 ```
 
-No Docker PostgreSQL service. No separate jobs per layer. No E2E job yet.
+The two infra jobs (Integration, Journey) are kept out of `pnpm verify` precisely so it stays
+infra-free; each is its own required check on `main`.
 
 ### Aspirational structure (target — not yet implemented)
 
