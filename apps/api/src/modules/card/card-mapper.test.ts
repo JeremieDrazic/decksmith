@@ -19,6 +19,12 @@ const searchRow: CardSearchRow = {
   colors: ['R'],
   cmc: 1,
   image_url: 'https://cards.example/bolt.png',
+  print_id: '1111bbbb-0000-0000-0000-000000000000',
+  set_code: 'lea',
+  set_name: 'Limited Edition Alpha',
+  collector_number: '162',
+  rarity: 'common',
+  eur: '0.50',
 };
 
 const autocompleteRow: AutocompleteRow = {
@@ -96,7 +102,7 @@ const cardRecord: CardWithPrintsRecord = {
 };
 
 describe('toCardSearchResult', () => {
-  it('maps a full row from snake_case to the DTO', () => {
+  it('maps a full row (incl. the displayed print) from snake_case to the DTO', () => {
     expect(toCardSearchResult(searchRow)).toEqual({
       oracleId: ORACLE_ID,
       name: 'Lightning Bolt',
@@ -105,19 +111,42 @@ describe('toCardSearchResult', () => {
       colors: ['R'],
       cmc: 1,
       imageUrl: 'https://cards.example/bolt.png',
+      print: {
+        id: '1111bbbb-0000-0000-0000-000000000000',
+        setCode: 'lea',
+        setName: 'Limited Edition Alpha',
+        collectorNumber: '162',
+        rarity: 'common',
+        eur: '0.50',
+      },
     });
   });
 
-  it('passes through null mana cost, type line and image', () => {
+  it('passes through null mana cost, type line, image and unknown price', () => {
     const result = toCardSearchResult({
       ...searchRow,
       mana_cost: null,
       type_line: null,
       image_url: null,
+      eur: null,
     });
     expect(result.manaCost).toBeNull();
     expect(result.typeLine).toBeNull();
     expect(result.imageUrl).toBeNull();
+    expect(result.print?.eur).toBeNull();
+  });
+
+  it('yields a null print when the join is incomplete (no print columns)', () => {
+    const result = toCardSearchResult({
+      ...searchRow,
+      print_id: null,
+      set_code: null,
+      set_name: null,
+      collector_number: null,
+      rarity: null,
+      eur: null,
+    });
+    expect(result.print).toBeNull();
   });
 });
 
@@ -131,6 +160,7 @@ describe('toAutocompleteResult', () => {
       colors: ['R'],
       cmc: 1,
       imageUrl: null,
+      print: null,
     });
   });
 });

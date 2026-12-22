@@ -1,6 +1,6 @@
 # Project State
 
-_Updated: 2026-12-17 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
+_Updated: 2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
 as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components'
 `play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged
 as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
@@ -8,11 +8,14 @@ as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (
 file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
 also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
 cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues #146–#152).
-ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR **#144 is
-unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share the repo
-(Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file describes
-the **current** state only; per-session history lives in `decisions-log.md`, the merged PRs, and git
-— see also `retrospectives/`._
+**#143 "Guardrails" is complete** (8 PRs, #156–#169). ADR-0035 (SSR data-fetching — `QueryClient` in
+router context) is now **Active and merged**: the card-browser design reference + `prototypes/`
+import wall (**#163**), the ADR (**#144**) and the SSR wiring (**#171** — one `QueryClient` per
+request, the shared `cardSearchQueryOptions` factory, loader + hook pattern). Codex has handed off
+the reviewed card-browser reference; **Claude Code now owns the production implementation**. Current
+work: the **"Build a deck"** milestone — step 1, the production `/cards` browse page, is in progress
+(this PR). This file describes the **current** state only; per-session history lives in
+`decisions-log.md`, the merged PRs, and git — see also `retrospectives/`._
 
 ---
 
@@ -152,8 +155,11 @@ full-dataset filtering and user-scoped inventory/deck data.
 **product learning mode** (agents implement everywhere, Jérémie decides & reviews; #141). Steps in
 order, one small PR each; each ships its journey test on the infrastructure from #143:
 
-1. **`/cards` browse page** — the trial run. Route scaffold exists (#138); the browse UI is in
-   progress (Codex). Reviewed closely + a short retrospective before step 2.
+1. **`/cards` browse page** — the trial run. Route scaffold (#138) + SSR foundation (#171) exist;
+   the production browse UI (search + colour/rarity filters + sort in the URL, gallery grid,
+   pagination over the whole result set, ready/skeleton/empty/error states, responsive, + the browse
+   journey) is in progress (Claude Code, this PR). Ported from the reviewed Storybook reference
+   (#163). Reviewed closely + a short retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
    Importing a Decklist.
@@ -175,11 +181,12 @@ source-map E2E validation.
 
 ## Open PRs
 
-- **#144** — ADR-0035 (SSR data-fetching: `QueryClient` in router context). Open, **unmerged**; the
-  SSR foundation waits until the `/cards` browse UI needs it. Worktree `../decksmith-cards` holds
-  the branch (the ADR itself is already on `main`).
-- Merged this session: **#145** (#141 product learning mode) and **#153** (#142 Build a deck
-  milestone). Release **v1.14.0** cut (accumulated feats since 1.13.0).
+- **`feat/cards-browse-page`** — the production `/cards` browse page (milestone step 1): the
+  displayed-print projection on `CardSearchResult` (schema + `searchCards` + mapper + integration
+  test), the browse UI and its colocated stories under `apps/web/src/components/cards/`, the route
+  wired to the SSR loader + `useCardSearch`, and the browse journey in `apps/e2e`. Awaiting review.
+- Recently merged: **#144** (ADR-0035) + **#171** (SSR wiring — `QueryClient` in router context) +
+  **#163** (card-browser reference). `#143` "Guardrails" complete (#156–#169).
 
 ---
 
@@ -271,8 +278,9 @@ source-map E2E validation.
   phone-width bottom sheet via a `viewport` parameter). Completes §5 — all eight component
   references are finished models. Two findings recorded: `Field` did not auto-wire
   `aria-describedby`, and a responsive component is tested at phone width by setting
-  `parameters.viewport` (Vitest resizes the test browser; never import from Vitest in a story). In
-  parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+  `parameters.viewport` (Vitest resizes the test browser; never import from Vitest in a story).
+  (Codex built the reviewed `/cards` design reference, #163, then handed off; Claude Code now owns
+  the production `/cards` page, #146.)
 
   **Follow-up (branch `feat/field-base-ui-wiring`, in review):** closed the first finding — `Field`
   / `FieldLabel` / `FieldDescription` / `FieldError` rebuilt on Base UI's `Field` primitive, so the

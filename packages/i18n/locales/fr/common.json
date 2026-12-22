@@ -69,6 +69,8 @@
     "resultCount_other": "{{count}} cartes",
     "sort": "Trier les cartes",
     "sorts": {
+      "relevance": "Pertinence",
+      "released": "Date de sortie",
       "name": "Nom",
       "cmc": "Valeur de mana",
       "type": "Type",

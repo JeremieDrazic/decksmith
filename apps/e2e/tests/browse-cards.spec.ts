@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+
+import { signIn } from '../src/sign-in.js';
+
+// The "Build a deck" milestone's first journey (#142 step 1): browse and filter cards through the
+// assembled stack — the browser, the built web app, the built API and the real local Supabase stack
+// seeded with the card fixture (see src/card-fixture.ts). It exercises the production /cards page:
+// SSR loader + search + colour filter, all driven from the URL.
+test('browse, search and filter cards', async ({ page }) => {
+  await page.goto('/login');
+  await signIn(page);
+
+  await page.goto('/cards');
+  await expect(page.getByRole('heading', { name: 'Cards', level: 1 })).toBeVisible();
+
+  const search = page.getByRole('textbox', { name: 'Search cards' });
+
+  // Commit the search, retrying until React has hydrated and the results render — the same
+  // SSR-hydration caveat as the login form, with no public "hydrated" signal to await.
+  await expect(async () => {
+    await search.fill('');
+    await search.pressSequentially('Zqtest');
+    await search.press('Enter');
+    await expect(page.getByText('Zqtest Emberwing')).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 30_000 });
+
+  // All three fixture cards share the token.
+  await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
+  await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
+
+  // Filtering by red narrows to the single red card (colour matches any selected colour).
+  await page.getByRole('button', { name: 'Red' }).click();
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+
+  // The filter is reflected in the URL (shareable browse state).
+  await expect(page).toHaveURL(/colors/);
+});

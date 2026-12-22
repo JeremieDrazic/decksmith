@@ -87,6 +87,12 @@ const searchRow = {
   colors: ['R'],
   cmc: 1,
   image_url: 'https://cards.example/bolt-normal.jpg',
+  print_id: PRINT_ID,
+  set_code: 'm11',
+  set_name: 'Magic 2011',
+  collector_number: '146',
+  rarity: 'common',
+  eur: '1.20',
 };
 
 const getApp = createTestServer();
@@ -123,12 +129,20 @@ describe('GET /api/v1/cards/search', () => {
       .mockResolvedValueOnce([{ count: 1n }] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/search?query=bolt');
-    const body = res.json<{ data: { oracleId: string; imageUrl: string }[] }>();
+    const body = res.json<{ data: { oracleId: string; imageUrl: string; print: unknown }[] }>();
 
     expect(body.data[0]).toMatchObject({
       oracleId: CARD_ID,
       name: 'Lightning Bolt',
       imageUrl: 'https://cards.example/bolt-normal.jpg',
+      print: {
+        id: PRINT_ID,
+        setCode: 'm11',
+        setName: 'Magic 2011',
+        collectorNumber: '146',
+        rarity: 'common',
+        eur: '1.20',
+      },
     });
   });
 
