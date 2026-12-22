@@ -874,3 +874,10 @@ COLLECTION (12 total copies, $850 total value)
 - [Collection](./collection.md) — Add to collection flow
 - [User Preferences](./user-preferences.md) — Default print selection
 - [Pricing](./pricing.md) — Price history data
+
+## Implemented card inspection slice (2026-12-22)
+
+The approved first slice is `/cards/$oracleId`: selected printing, printing-specific finish choices,
+inline inspection, manual controls and front/back images. Automatic activation and hover/drag are
+account preferences in `/settings`. Unknown or unsupported materials use static imagery. This does
+not implement all pricing/history/collection actions in this specification. See ADR-0036.

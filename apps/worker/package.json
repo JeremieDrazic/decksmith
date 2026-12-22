@@ -14,7 +14,8 @@
     "aggregate:once": "NODE_OPTIONS='--conditions=source' tsx src/aggregate-once.ts",
     "lint": "oxlint .",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@decksmith/db": "workspace:*",

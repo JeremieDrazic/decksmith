@@ -79,3 +79,29 @@ An error boundary caught a failed renderer while the parent continued announcing
 its static image. The boundary now reports failure to the state owner, and a thrown-renderer test
 proves one error status and the static fallback. The frontend pitfall records this rule; material
 stories also await successful rendering and reject the failure callback.
+
+### Forgotten states — resources before successful mounting (2026-12, card viewer)
+
+Review caught shared texture disposal and then pending-cache retention before a material mounted. An
+owned lifecycle hook replaces the cache, tested for loading/error/early-close and two consumers. The
+frontend pitfall records the rule; the effect budget deliberately grows by one.
+
+### Inconsistency — assumed update and wire contracts (2026-12, card viewer)
+
+Creation defaults leaked into a partial viewer-preference PATCH; the actual HTTP-schema regression
+now proves omitted fields stay omitted. Real card details also exposed provider-key price JSON that
+was merely cast to a different DTO. Explicit boundary mapping and a stored-shape HTTP regression
+replace that assumption. TypeScript/Fastify pitfalls record both. Browser journeys additionally
+caught a missing PATCH CORS method, now covered by a preflight test.
+
+### Defensive noise — inherited keys classified as known metadata (2026-12, card viewer)
+
+A Record treatment lookup accepted Object.prototype names. Own-property checks and inherited-name
+regressions now enforce the intended whitelist; the TypeScript pitfall records the incident.
+
+### Forgotten states — hydrated success hiding failed SSR (2026-12, card viewer)
+
+The production browser displayed working UI after React recovered failed server boundaries. Nitro
+bundled React while a vendored store shim required a separate runtime copy. Explicit React externals
+now preserve one server instance; the assembled card journey asserts no page errors. The frontend
+pitfall and ADR-0027 evolution record the packaging constraint.

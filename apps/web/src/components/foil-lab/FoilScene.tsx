@@ -1,25 +1,49 @@
 /* eslint-disable react/no-unknown-property -- These JSX elements are Three.js objects, not DOM elements. */
-import { Suspense } from 'react';
-import { Canvas, useLoader } from '@react-three/fiber';
-import { TextureLoader, Vector3, Vector4 } from 'three';
+import { Suspense, useCallback } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Vector3, Vector4 } from 'three';
+import { useCardTexture } from './use-card-texture/use-card-texture';
 import { FOIL_LAB } from './foil-lab-config';
 import { imageRectToUv } from './image-rect-to-uv';
 import { FOIL_SHADERS } from './foil-shaders';
-import type { FoilState } from './foil-lab.types';
+import type { FoilState, FoilReference } from './foil-lab.types';
 
 const DEGREE = Math.PI / 180;
 
-function CardMesh({ state, onReady }: { state: FoilState; onReady: () => void }) {
-  const sample = FOIL_LAB.samples[state.sample];
-  const texture = useLoader(TextureLoader, sample.image);
+function CardMesh({
+  state,
+  onReady,
+  onFailure,
+  reference,
+}: {
+  onFailure: () => void;
+  state: FoilState;
+  onReady: () => void;
+  reference?: FoilReference;
+}) {
+  const sample = reference ?? FOIL_LAB.samples[state.sample];
+  const { texture, error } = useCardTexture(sample.image, onFailure);
+  if (error || !texture) return null;
   const direction = state.light * DEGREE;
   const height = state.elevation * DEGREE;
   const uniforms = {
     uCard: { value: texture },
     uFinish: { value: state.comparing ? 0 : FOIL_LAB.finishes[state.finish].id },
     uStrength: { value: state.strength / 100 },
-    uArtBounds: { value: new Vector4(...imageRectToUv(sample.windows.art, sample.imageSize)) },
-    uTextBounds: { value: new Vector4(...imageRectToUv(sample.windows.text, sample.imageSize)) },
+    uArtBounds: {
+      value: new Vector4(
+        ...(sample.windows && sample.imageSize
+          ? imageRectToUv(sample.windows.art, sample.imageSize)
+          : [0, 0, 1, 1])
+      ),
+    },
+    uTextBounds: {
+      value: new Vector4(
+        ...(sample.windows && sample.imageSize
+          ? imageRectToUv(sample.windows.text, sample.imageSize)
+          : [0, 0, 0, 0])
+      ),
+    },
     uMask: { value: FOIL_LAB.masks[state.mask].id },
     uShowMask: { value: state.showMask },
     uLight: {
@@ -53,13 +77,24 @@ export function FoilScene({
   state,
   onFailure,
   onReady,
+  reference,
 }: {
   state: FoilState;
+  reference?: FoilReference;
   onFailure: () => void;
   onReady: () => void;
 }) {
+  const canvasRef = useCallback(
+    (canvas: HTMLCanvasElement | null) => {
+      if (!canvas) return;
+      canvas.addEventListener('webglcontextlost', onFailure);
+      return () => canvas.removeEventListener('webglcontextlost', onFailure);
+    },
+    [onFailure]
+  );
   return (
     <Canvas
+      ref={canvasRef}
       frameloop="demand"
       dpr={[1, 1.75]}
       camera={{ position: [0, 0, 7.2], fov: 36 }}
@@ -68,12 +103,11 @@ export function FoilScene({
       fallback={<span>WebGL is unavailable. Use the static card below.</span>}
       onCreated={({ gl }) => {
         gl.domElement.setAttribute('aria-hidden', 'true');
-        gl.domElement.addEventListener('webglcontextlost', onFailure, { once: true });
         gl.debug.onShaderError = onFailure;
       }}
     >
       <Suspense fallback={null}>
-        <CardMesh state={state} onReady={onReady} />
+        <CardMesh state={state} onReady={onReady} onFailure={onFailure} reference={reference} />
       </Suspense>
     </Canvas>
   );

@@ -29,7 +29,11 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
-    nitro(),
+    nitro({
+      // Base UI's vendored store shim retains require("react"). Keep every SSR consumer on
+      // that same runtime instance instead of bundling a second React (ADR-0027).
+      rollupConfig: { external: [/^react(?:-dom)?(?:\/|$)/] },
+    }),
     // Must be last. No-op unless SENTRY_AUTH_TOKEN is present (i.e. CI prod builds),
     // so local dev builds skip the upload entirely. org/project are non-sensitive;
     // url (the monitoring domain) and the token come from CI secrets. Release name

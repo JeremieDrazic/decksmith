@@ -397,3 +397,6 @@ export type { ThemeToggleProps } from './ui/ThemeToggle';
 
 export { writeCookie, ONE_YEAR_SECONDS } from './lib/write-cookie/write-cookie';
 export type { WriteCookieOptions } from './lib/write-cookie/write-cookie';
+
+export { getCardFinishes } from '@decksmith/domain';
+export type { CardMaterial, CardFinishOption } from '@decksmith/domain';

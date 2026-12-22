@@ -18,6 +18,7 @@ export function buildUserPreferences(overrides?: Partial<UserPreferences>): User
     units: 'mm',
     defaultCurrency: 'usd',
     defaultPrintSelection: 'latest',
+    cardViewer: { automatic: false, interaction: 'drag' },
     theme: 'dark',
     collectionViewConfig: {
       viewMode: 'grid',

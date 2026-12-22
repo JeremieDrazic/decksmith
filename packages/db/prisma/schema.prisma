@@ -67,6 +67,7 @@ model UserPreferences {
   units                   String @default("mm")
   defaultCurrency         String @default("eur") @map("default_currency")
   defaultPrintSelection   String @default("latest") @map("default_print_selection")
+  cardViewer              Json   @default("{\"automatic\":false,\"interaction\":\"drag\"}") @map("card_viewer")
   theme                   String @default("system")
   collectionViewConfig    Json   @default("{}") @map("collection_view_config")
   notificationPreferences Json   @default("{}") @map("notification_preferences")
@@ -138,6 +139,7 @@ model CardPrint {
   imageUris       Json?     @map("image_uris")
   rarity          String
   finishes        String[] // ["nonfoil","foil","etched"] — replaces legacy foil/nonfoil booleans
+  promoTypes      Json?     @map("promo_types") // null until synced; [] means known ordinary metadata
   prices          Json // { "usd": "1.50", "usdFoil": "3.00", ... }
   pricesUpdatedAt DateTime? @map("prices_updated_at")
   language        String    @default("en")

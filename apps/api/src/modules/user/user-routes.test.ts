@@ -185,3 +185,48 @@ describe('PATCH /api/v1/users/:id/preferences', () => {
     });
   });
 });
+
+describe('PATCH viewer preferences', () => {
+  it('passes only the supplied viewer field through HTTP validation and preserves automatic', async () => {
+    const existing = buildPrismaPreferences({
+      cardViewer: { automatic: true, interaction: 'drag' },
+    });
+    vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(existing);
+    vi.mocked(prisma.userPreferences.update).mockResolvedValue({
+      ...existing,
+      cardViewer: { automatic: true, interaction: 'hover' },
+    });
+    const response = await asUser(getApp(), 'PATCH', `/api/v1/users/${USER_ID}/preferences`, {
+      cardViewer: { interaction: 'hover' },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(prisma.userPreferences.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ cardViewer: { automatic: true, interaction: 'hover' } }),
+      })
+    );
+  });
+  it('rejects invalid movement modes', async () => {
+    const response = await asUser(getApp(), 'PATCH', `/api/v1/users/${USER_ID}/preferences`, {
+      cardViewer: { interaction: 'spin' },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(prisma.userPreferences.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('browser preference updates', () => {
+  it('allows the PATCH method during the browser CORS preflight', async () => {
+    const response = await getApp().inject({
+      method: 'OPTIONS',
+      url: `/api/v1/users/${USER_ID}/preferences`,
+      headers: {
+        origin: 'http://localhost:3101',
+        'access-control-request-method': 'PATCH',
+        'access-control-request-headers': 'content-type',
+      },
+    });
+    expect(response.statusCode).toBe(204);
+    expect(response.headers['access-control-allow-methods']).toContain('PATCH');
+  });
+});

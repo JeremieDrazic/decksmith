@@ -17,6 +17,7 @@ export function buildPrismaPreferences(
     units: 'mm',
     defaultCurrency: 'eur',
     defaultPrintSelection: 'latest',
+    cardViewer: { automatic: false, interaction: 'drag' },
     theme: 'system',
     collectionViewConfig: {},
     notificationPreferences: {},

@@ -9,6 +9,7 @@
  */
 
 import { z } from 'zod';
+import { DEFAULT_CARD_VIEWER } from './card-viewer-default.js';
 
 import { DateTimeSchema, UuidSchema } from '../primitives/common.js';
 import {
@@ -18,6 +19,15 @@ import {
   ThemeSchema,
   UnitsSchema,
 } from '../primitives/enums.js';
+
+const CardViewerInteractionSchema = z.enum(['drag', 'hover']);
+
+/** Account-wide inspection behavior, separate from collection-specific display settings. */
+export const CardViewerPreferencesSchema = z.object({
+  automatic: z.boolean().default(DEFAULT_CARD_VIEWER.automatic),
+  interaction: CardViewerInteractionSchema.default(DEFAULT_CARD_VIEWER.interaction),
+});
+export type CardViewerPreferences = z.infer<typeof CardViewerPreferencesSchema>;
 
 // =============================================================================
 // COLLECTION VIEW CONFIG
@@ -98,6 +108,7 @@ export const UserPreferencesResponseSchema = z.object({
 
   /** UI theme */
   theme: ThemeSchema,
+  cardViewer: CardViewerPreferencesSchema,
 
   /** Collection view configuration */
   collectionViewConfig: CollectionViewConfigSchema,
@@ -124,6 +135,12 @@ export const UpdatePreferencesInputSchema = z.object({
   defaultCurrency: CurrencySchema.optional(),
   defaultPrintSelection: PrintSelectionSchema.optional(),
   theme: ThemeSchema.optional(),
+  cardViewer: z
+    .object({
+      automatic: z.boolean().optional(),
+      interaction: CardViewerInteractionSchema.optional(),
+    })
+    .optional(),
   collectionViewConfig: CollectionViewConfigSchema.partial().optional(),
   notificationPreferences: NotificationPreferencesSchema.partial().optional(),
 });
@@ -140,6 +157,7 @@ export const DEFAULT_PREFERENCES = {
   defaultCurrency: 'eur',
   defaultPrintSelection: 'latest',
   theme: 'system',
+  cardViewer: DEFAULT_CARD_VIEWER,
   collectionViewConfig: {
     viewMode: 'grid',
     visibleColumns: [],

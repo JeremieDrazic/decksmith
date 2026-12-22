@@ -247,3 +247,10 @@ Update preferences.
 - [Data Model](./data-model.md) — UserPreferences schema
 - [Collection](./collection.md) — Collection view config
 - [PDF Generation](./pdf-generation.md) — Units in PDF config
+
+## Card inspection preferences (2026-12-22)
+
+Dedicated `cardViewer` JSON stores `automatic` (default false) and `interaction` (`drag` by default,
+or `hover`). `/settings` saves these through the existing ownership-guarded preferences API. PATCH
+fields are optional without defaults and shallow-merge; changing movement preserves activation.
+Hover requires a fine pointer and respects reduced motion. Grids remain static. See ADR-0036.

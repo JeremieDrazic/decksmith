@@ -33,6 +33,7 @@ export async function buildServer() {
   // Plugins
   await app.register(cors, {
     origin: config.corsOrigin,
+    methods: ['GET', 'HEAD', 'POST', 'PATCH'],
     credentials: true, // required for cookies to be sent cross-origin
   });
   await app.register(cookie, {

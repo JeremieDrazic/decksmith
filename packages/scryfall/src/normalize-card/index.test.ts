@@ -196,3 +196,14 @@ describe('normalizeCard', () => {
     });
   });
 });
+
+describe('foil treatment metadata', () => {
+  it('preserves special printing metadata', () => {
+    expect(
+      normalizeCard({ ...lightningBolt, promo_types: ['surgefoil'] }).print.promoTypes
+    ).toEqual(['surgefoil']);
+  });
+  it('records known empty metadata when the provider omits categories', () => {
+    expect(normalizeCard(lightningBolt).print.promoTypes).toEqual([]);
+  });
+});

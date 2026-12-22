@@ -33,5 +33,58 @@
   },
   "footer": {
     "madeBy": "Made with <heart/> by <author>Jérémie Drazic</author>"
+  },
+  "viewer": {
+    "activate": "Activate interactive view",
+    "static": "Use static image",
+    "finish": "Finish",
+    "unsupported": "This finish is available, but its specific material cannot be simulated yet.",
+    "noImage": "No image is available for this printing.",
+    "noFinish": "No finish data is available for this printing.",
+    "left": "Turn left",
+    "right": "Turn right",
+    "up": "Tilt up",
+    "down": "Tilt down",
+    "reset": "Reset view",
+    "flip": "Show other face",
+    "inspect": "Inspect in 3D",
+    "close": "Close inspection",
+    "simulation": "Simulated material; reflective areas may differ from the physical card.",
+    "failure": "3D is unavailable. The static reference is shown; reload to try again.",
+    "loading": "Loading the 3D card…",
+    "hoverInstructions": "Move the pointer to tilt the card. Manual view controls remain available.",
+    "instructions": "Drag to turn the card. Use the view controls on touch or keyboard.",
+    "inspectName": "Inspect {{name}}",
+    "nonfoilComparison": "Nonfoil comparison",
+    "material": {
+      "nonfoil": "Nonfoil",
+      "traditional": "Traditional foil",
+      "etched": "Etched foil",
+      "surge": "Surge foil",
+      "galaxy": "Galaxy foil"
+    }
+  },
+  "viewerSettings": {
+    "title": "Card appearance",
+    "automatic": "Activate interactive cards automatically",
+    "automaticHelp": "Load the 3D viewer when opening a card detail. Lists and grids stay static.",
+    "movement": "Card movement",
+    "drag": "Drag",
+    "hover": "Hover tilt",
+    "help": "Hover tilt requires a mouse and respects reduced-motion preferences. Manual controls remain available.",
+    "saving": "Saving…",
+    "saved": "Preferences saved",
+    "error": "Could not save your preference. Try again.",
+    "loading": "Loading preferences…",
+    "loadError": "Could not load preferences.",
+    "retry": "Try again"
+  },
+  "cardDetail": {
+    "loading": "Loading card…",
+    "error": "Could not load this card.",
+    "printing": "Printing",
+    "empty": "No printings are available.",
+    "back": "Back to cards",
+    "settings": "Card appearance settings"
   }
 }

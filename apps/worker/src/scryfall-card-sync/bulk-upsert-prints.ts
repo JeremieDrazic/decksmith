@@ -8,6 +8,7 @@ function printRow(print: NormalizedPrint): Prisma.Sql {
     ${print.illustrationId ?? null},
     ${print.imageUris ? JSON.stringify(print.imageUris) : null}::jsonb,
     ${print.rarity}, ${print.finishes},
+    ${print.promoTypes ? JSON.stringify(print.promoTypes) : null}::jsonb,
     ${JSON.stringify(print.prices ?? {})}::jsonb,
     ${print.language}, ${print.localizedName ?? null}, ${print.localizedType ?? null},
     ${print.localizedText ?? null}, ${print.setName ?? null}, ${print.releasedAt ?? null}, now()
@@ -38,7 +39,7 @@ export async function bulkUpsertPrints(
   await db.$executeRaw`
     INSERT INTO card_prints (
       id, scryfall_id, oracle_id, set_code, collector_number, illustration_id,
-      image_uris, rarity, finishes, prices, language,
+      image_uris, rarity, finishes, promo_types, prices, language,
       localized_name, localized_type, localized_text, set_name, released_at, updated_at
     )
     VALUES ${Prisma.join(prints.map((print) => printRow(print)))}
@@ -46,7 +47,7 @@ export async function bulkUpsertPrints(
       oracle_id = EXCLUDED.oracle_id, set_code = EXCLUDED.set_code,
       collector_number = EXCLUDED.collector_number, illustration_id = EXCLUDED.illustration_id,
       image_uris = EXCLUDED.image_uris, rarity = EXCLUDED.rarity, finishes = EXCLUDED.finishes,
-      prices = EXCLUDED.prices, language = EXCLUDED.language,
+      promo_types = EXCLUDED.promo_types, prices = EXCLUDED.prices, language = EXCLUDED.language,
       localized_name = EXCLUDED.localized_name, localized_type = EXCLUDED.localized_type,
       localized_text = EXCLUDED.localized_text, set_name = EXCLUDED.set_name,
       released_at = EXCLUDED.released_at, updated_at = now()

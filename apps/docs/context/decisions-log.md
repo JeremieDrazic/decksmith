@@ -2109,3 +2109,13 @@ a deck milestone or establish a production viewer contract. Generic masks are la
 approximations; no complete public per-print mask source was found. Type peers are declared for
 strict pnpm resolution and React types share the existing catalog identity. The package manager
 recorded an exact release-age exception for development-only `@types/three@0.188.0`.
+
+## 2026-12-22 — Approved inline card inspection
+
+Jérémie approved inline card details with preference-driven automatic activation, drag by default
+and optional bounded hover tilt, genuine per-print finish choices and reusable overlay inspection
+from future collection/deck contexts. Grids stay static. Dedicated JSON viewer preferences and
+nullable promoTypes metadata travel through existing APIs and normal ingestion. Unknown treatment
+metadata remains static until synced/classified. ADR-0036 records the accepted direction and one
+justified texture-lifecycle effect (budget four → five). The implementation remains in draft PR
+#170; there is no merge/deploy authorization or change to the Build a deck sequence.

@@ -10,6 +10,7 @@
 // starts clean. In CI the stack is fresh each run, so there is nothing to delete.
 
 import { loadStackEnv } from './e2e-env.js';
+import { seedViewerCard } from './viewer-card-fixture.js';
 import { TEST_USER } from './test-user.js';
 
 export default async function globalSetup(): Promise<void> {
@@ -53,6 +54,7 @@ export default async function globalSetup(): Promise<void> {
         },
       },
     });
+    await seedViewerCard(prisma, `http://localhost:${process.env['E2E_WEB_PORT'] ?? '3101'}`);
   } finally {
     await prisma.$disconnect();
   }

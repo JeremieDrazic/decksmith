@@ -30,7 +30,7 @@
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "test": "turbo run test",
-    "test:integration": "pnpm --filter @decksmith/services test:integration",
+    "test:integration": "pnpm --filter @decksmith/services test:integration && pnpm --filter @decksmith/worker test:integration",
     "e2e": "pnpm --filter @decksmith/e2e e2e",
     "lint": "oxlint . --type-aware",
     "lint:fix": "oxlint . --type-aware --fix",

@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Globe, LogOut, Moon, Sun } from 'lucide-react';
+import { Globe, LogOut, Moon, Sun, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { useLogout } from '@decksmith/query';
@@ -92,6 +92,10 @@ export function AccountMenu({ user }: AccountMenuProps) {
         <ResponsiveMenuItem onClick={switchLanguage}>
           <Globe className="size-4" aria-hidden={true} />
           {lang === 'fr' ? 'Français' : 'English'}
+        </ResponsiveMenuItem>
+        <ResponsiveMenuItem onClick={() => void navigate({ to: '/settings' })}>
+          <Settings className="size-4" aria-hidden={true} />
+          {t('viewerSettings.title')}
         </ResponsiveMenuItem>
         <ResponsiveMenuSeparator />
         <ResponsiveMenuItem onClick={handleLogout}>

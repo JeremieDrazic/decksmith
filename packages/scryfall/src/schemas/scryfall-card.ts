@@ -42,6 +42,7 @@ export const ScryfallCardSchema = z.object({
   collector_number: z.string(),
   rarity: z.string(),
   finishes: z.array(z.string()),
+  promo_types: z.array(z.string()).optional(),
   image_uris: ScryfallImageUrisSchema.optional(),
   illustration_id: z.string().optional(),
   prices: z.record(z.string(), z.string().nullable()).optional(),

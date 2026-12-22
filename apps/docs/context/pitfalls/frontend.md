@@ -735,3 +735,19 @@ Read the artist metadata or visible credit for the exact printing before adding 
 card name or remembered illustration does not identify the artist of a particular printing. The
 material lab cross-review caught a guessed credit; its two credits are now verified against the
 exact Scryfall IDs (2026-12-22).
+
+## Resource cleanup must cover loading and failed mounts
+
+A texture cached by useLoader cannot be unconditionally disposed by one of several consumers. Moving
+to a per-viewer cache is still incomplete if cleanup only attaches after loading succeeds: closing
+before the shader material mounts leaves pending/error cache entries behind. The viewer's owned
+texture hook covers success, failure and late callbacks after unmount; context-loss listeners also
+detach before normal renderer disposal. Test two consumers and close-before-ready paths.
+
+## Production SSR needs one React instance
+
+A successful build and visible hydrated UI do not prove SSR succeeded. Nitro can bundle React while
+Base UI's vendored store shim retains a runtime require. Two copies then cause null hook dispatchers
+and React error 419, silently recovering through client rendering. Keep the final Nitro React/React
+DOM externals aligned with the runtime dependency tree (ADR-0027), launch the compiled server with
+NODE_ENV=production, and assert browser page errors in assembled journeys.

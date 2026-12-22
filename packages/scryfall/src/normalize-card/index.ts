@@ -67,6 +67,7 @@ export function normalizeCard(raw: ScryfallCard): NormalizedCardBundle {
     collectorNumber: raw.collector_number,
     rarity: raw.rarity,
     finishes: raw.finishes,
+    promoTypes: raw.promo_types ?? [],
     prices: raw.prices,
     language: raw.lang ?? 'en',
     localizedName: raw.printed_name,

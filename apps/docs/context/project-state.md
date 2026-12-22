@@ -127,17 +127,17 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
 
 ---
 
-## Parallel exploration: card materials
+## Parallel scope: card materials and inspection
 
-Worktree `../decksmith-foil`, branch `explore/card-3d-foil`: an isolated `/lab/foil` experiment,
-requested and scoped with Jérémie on 2026-12-22. Five simulated materials (nonfoil, traditional,
-etched, surge, galaxy), local reference images, generic masks, adjustable view/light and nonfoil
-comparison. No API/database changes or collection integration. The Build a deck milestone remains
-unchanged. See [research and access](../design/card-foil-lab.md) and
-[ADR-0036](../adr/0036-card-foil-lab.md); production adoption remains a proposal. The requested
-next-integration requirements and open choices are recorded in ADR-0036;
-[Claude handoff](./handoffs/card-foil-viewer-claude.md) captures the implementation and review
-state.
+Worktree `../decksmith-foil`, branch `explore/card-3d-foil`, draft PR #170. Jérémie approved the
+five-material lab, then inline `/cards/$oracleId` inspection with preference-driven automatic
+activation, drag/hover `/settings`, printing-specific finishes and a reusable inspection overlay.
+Grids remain static. Dedicated viewer preferences and nullable treatment metadata have an additive
+migration, applied only locally. Existing print categories fill during normal sync; unknown or
+unsupported materials stay static. A real-stack journey covers the integration. No collection/deck
+management or production deployment is included; Build a deck remains unchanged. See
+[ADR-0036](../adr/0036-card-foil-lab.md), [research](../design/card-foil-lab.md), and
+[Claude handoff](./handoffs/card-foil-viewer-claude.md). Awaiting Jérémie's PR review.
 
 ---
 

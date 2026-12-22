@@ -1,4 +1,4 @@
-import { createFileRoute, getRouteApi } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -90,7 +90,9 @@ function CardsPage() {
         <ul className="mt-4 space-y-1">
           {result.data.map((card) => (
             <Text key={card.oracleId} as="li">
-              {card.name}
+              <Link to="/cards/$oracleId" params={{ oracleId: card.oracleId }}>
+                {card.name}
+              </Link>
             </Text>
           ))}
         </ul>

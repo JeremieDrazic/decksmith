@@ -15,8 +15,10 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as LabFoilRouteImport } from './routes/lab/foil'
 import { Route as AuthenticatedCardsIndexRouteImport } from './routes/_authenticated/cards/index'
+import { Route as AuthenticatedCardsOracleIdRouteImport } from './routes/_authenticated/cards/$oracleId'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +49,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const LabFoilRoute = LabFoilRouteImport.update({
   id: '/lab/foil',
   path: '/lab/foil',
@@ -57,6 +64,12 @@ const AuthenticatedCardsIndexRoute = AuthenticatedCardsIndexRouteImport.update({
   path: '/cards/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedCardsOracleIdRoute =
+  AuthenticatedCardsOracleIdRouteImport.update({
+    id: '/cards/$oracleId',
+    path: '/cards/$oracleId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/dashboard/',
@@ -69,7 +82,9 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/lab/foil': typeof LabFoilRoute
+  '/cards/$oracleId': typeof AuthenticatedCardsOracleIdRoute
   '/cards/': typeof AuthenticatedCardsIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
 }
@@ -78,7 +93,9 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/lab/foil': typeof LabFoilRoute
+  '/cards/$oracleId': typeof AuthenticatedCardsOracleIdRoute
   '/cards': typeof AuthenticatedCardsIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
 }
@@ -90,7 +107,9 @@ export interface FileRoutesById {
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/lab/foil': typeof LabFoilRoute
+  '/_authenticated/cards/$oracleId': typeof AuthenticatedCardsOracleIdRoute
   '/_authenticated/cards/': typeof AuthenticatedCardsIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
 }
@@ -101,7 +120,9 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/settings'
     | '/lab/foil'
+    | '/cards/$oracleId'
     | '/cards/'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -110,7 +131,9 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/settings'
     | '/lab/foil'
+    | '/cards/$oracleId'
     | '/cards'
     | '/dashboard'
   id:
@@ -121,7 +144,9 @@ export interface FileRouteTypes {
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/register'
+    | '/_authenticated/settings'
     | '/lab/foil'
+    | '/_authenticated/cards/$oracleId'
     | '/_authenticated/cards/'
     | '/_authenticated/dashboard/'
   fileRoutesById: FileRoutesById
@@ -177,6 +202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/lab/foil': {
       id: '/lab/foil'
       path: '/lab/foil'
@@ -189,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/cards'
       fullPath: '/cards/'
       preLoaderRoute: typeof AuthenticatedCardsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/cards/$oracleId': {
+      id: '/_authenticated/cards/$oracleId'
+      path: '/cards/$oracleId'
+      fullPath: '/cards/$oracleId'
+      preLoaderRoute: typeof AuthenticatedCardsOracleIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard/': {
@@ -216,11 +255,15 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedCardsOracleIdRoute: typeof AuthenticatedCardsOracleIdRoute
   AuthenticatedCardsIndexRoute: typeof AuthenticatedCardsIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedCardsOracleIdRoute: AuthenticatedCardsOracleIdRoute,
   AuthenticatedCardsIndexRoute: AuthenticatedCardsIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
 }

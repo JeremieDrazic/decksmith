@@ -55,6 +55,7 @@ export type NormalizedPrint = {
   imageUris?: { front: NormalizedImageUris; back?: NormalizedImageUris };
   rarity: string;
   finishes: string[];
+  promoTypes?: string[];
   prices?: Record<string, string | null>;
   language: string;
   localizedName?: string;

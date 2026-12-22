@@ -84,12 +84,13 @@ export async function updateUserPreferences(
     throw new ServiceError(PREFERENCES_NOT_FOUND, 'User preferences not found');
   }
 
-  const { collectionViewConfig, notificationPreferences, ...scalarFields } = data;
+  const { cardViewer, collectionViewConfig, notificationPreferences, ...scalarFields } = data;
 
   return prisma.userPreferences.update({
     where: { userId },
     data: {
       ...scalarFields,
+      cardViewer: mergeJsonField(existing.cardViewer, cardViewer) as Prisma.InputJsonValue,
       collectionViewConfig: mergeJsonField(
         existing.collectionViewConfig,
         collectionViewConfig

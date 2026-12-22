@@ -1,9 +1,25 @@
+import { z } from 'zod';
 import type { PrismaCardFace, PrismaCardPrint } from '@decksmith/db';
 import type { CardFace, CardSearchResult, Legalities } from '@decksmith/schema/card/card';
 import type { CardImages, CardPrint, CardWithPrints } from '@decksmith/schema/card/card-print';
 import type { Prices } from '@decksmith/schema/card/prices';
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import type { AutocompleteRow, CardSearchRow, CardWithPrintsRecord } from '@decksmith/services';
+
+/** Older synced rows use Scryfall price keys; the public DTO always uses camelCase and nulls. */
+function mapPrices(value: PrismaCardPrint['prices']): Prices {
+  const stored = z.record(z.string(), z.string().nullable()).parse(value);
+  return {
+    usd: stored['usd'] ?? null,
+    eur: stored['eur'] ?? null,
+    usdFoil: Object.hasOwn(stored, 'usdFoil')
+      ? (stored['usdFoil'] ?? null)
+      : (stored['usd_foil'] ?? null),
+    eurFoil: Object.hasOwn(stored, 'eurFoil')
+      ? (stored['eurFoil'] ?? null)
+      : (stored['eur_foil'] ?? null),
+  };
+}
 
 /**
  * Why these casts: Prisma types array/JSON columns loosely — `String[]` and the
@@ -86,7 +102,8 @@ export function toCardPrint(print: PrismaCardPrint): CardPrint {
     imageUris: print.imageUris as CardImages | null,
     rarity: print.rarity as Rarity,
     finishes: print.finishes,
-    prices: print.prices as Prices,
+    promoTypes: print.promoTypes as string[] | null,
+    prices: mapPrices(print.prices),
     pricesUpdatedAt: print.pricesUpdatedAt?.toISOString() ?? null,
     releasedAt: print.releasedAt?.toISOString() ?? null,
     language: print.language,

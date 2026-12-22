@@ -15,3 +15,14 @@ export type FoilAction =
   | { type: 'mask'; value: FoilMask }
   | { type: 'sample'; value: FoilSample }
   | { type: 'reset' | 'compare' | 'showMask' };
+
+export type FoilReference = {
+  name: string;
+  image: string;
+  fallbackImage?: string;
+  imageSize?: readonly [number, number];
+  windows?: {
+    art: readonly [number, number, number, number];
+    text: readonly [number, number, number, number];
+  };
+};

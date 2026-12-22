@@ -1,153 +1,150 @@
-# ADR-0036: WebGL card and foil exploration
+# ADR-0036: On-demand card inspection and foil materials
 
 **Last Updated:** 2026-12-22
 
-**Status:** Proposed — implementation spike approved by Jérémie; production adoption pending review
+**Status:** Active — direction approved by Jérémie; implementation awaits PR review and merge
 
 **Context:** Decksmith
 
 ## Context
 
-Jérémie requested an isolated exploration of a manipulable 3D Magic card and its foil treatments.
-The viewer remains outside the current Build a deck milestone. The collection specification's viewer
-is a starting point, not the scope of this spike.
+Jérémie requested a new worktree to explore 3D Magic cards and foil materials. After reviewing the
+lab and the improved traditional finish/artwork masks, he approved product integration: inline
+inspection in card details, optional automatic activation, hover versus drag preferences and only
+the finishes available for the selected printing. This approved parallel scope does not reorder the
+Build a deck milestone. PR #170 remains subject to his code review; no merge or deploy is implied.
 
-## Current Decision
+## Decision
 
-Use Three.js and React Three Fiber in a standalone `/lab/foil` route in `apps/web`. Jérémie approved
-the WebGL lab proposal in conversation. Add `three`, `@react-three/fiber`, and development-only
-`@types/three`; do not add Drei. Load the renderer lazily and render on demand. Keep all
-experimental rendering code in the web app until the approach has been reviewed.
+### Surfaces and loading
 
-The first comparison has nonfoil, traditional, etched, surge, and galaxy presets. Apply them to the
-same reference image with identical angle, light, and strength controls. Presets simulate a
-material; they do not assert that a reference printing exists in every selected finish.
+Use Three.js and React Three Fiber, without Drei. Keep the rendering implementation in `apps/web`.
+The large image in `/cards/$oracleId` becomes interactive in place. Default activation is manual;
+`/settings` lets the user enable automatic activation on card details. The account menu and card
+detail link expose those settings. Normal card lists/grids remain static and link to details.
 
-Use procedural full-surface or frame masks initially. These are explicitly approximate, never
-presented as publisher-supplied masks. No database or Scryfall ingestion changes are required.
+`CardViewer` offers only the selected printing's finishes. `CardInspection` reuses it in an explicit
+overlay, ready for collection/deck contexts when those screens exist. This work does not build
+collection/deck management itself. Closing the overlay unmounts its renderer.
 
-## Rationale
+The WebGL scene is imported dynamically only when interactive rendering is needed. Changing card
+pages can reuse the loaded code; it does not retain prior canvas instances or textures. No renderer
+prefetch on hover and no canvas per thumbnail. The canvas draws on demand with capped pixel ratio
+and no continuous idle animation. Static imagery is retained while loading and after renderer,
+texture or context failure; a failed high-resolution texture falls back to the normal image.
 
-React Three Fiber owns the WebGL canvas and GPU resource lifecycle, while React owns the controls.
-Custom shaders distinguish optical patterns and respond to light and orientation rather than time.
-Demand rendering avoids continuous GPU work and unrequested motion. Static card imagery remains
-available if WebGL or the texture fails. The lab works without authentication or a running API.
+### Printing-specific materials
+
+`CardPrint.finishes` defines available finishes. A new nullable `CardPrint.promoTypes` JSON field
+preserves Scryfall's printing-level treatment categories through the raw schema, normalizer, worker
+upsert and API DTO. SQL NULL means not yet synced; `[]` means known metadata with no category.
+Existing rows are not guessed or rewritten as ordinary foils: the next normal sync fills them.
+
+A pure `getCardFinishes` resolver lives in domain and reaches the client through web-ui, in line
+with ADR-0005. Nonfoil/etched are recognized directly; a known ordinary foil becomes traditional.
+Supported special foils are surge and galaxy. Textured and other recognized but unimplemented
+materials remain labelled with a static fallback. Unsynced, unknown or ambiguous metadata also stays
+static. Unknown category tags conservatively disable the foil renderer. Known-marker lookups use own
+properties, so inherited property names cannot become treatments.
+
+Never borrow availability across oracle-related prints. Changing printing resets its viewer state;
+changing finish can only choose among that printing's options. A data-supported finish and an
+implemented shader are separate facts. The free comparison lab still offers all five presets and is
+intentionally separate from these product restrictions.
+
+### Masks and optical limits
+
+The traditional material uses card-anchored, angle-dependent spectral modulation of printed ink, a
+directional reflection band and a tight clear-coat highlight. It preserves blacks rather than adding
+a broad white/UV-rainbow wash. This is an artistic approximation, not measured optics.
+
+The two lab references have artwork/text rectangles in source-image pixels. A tested conversion
+flips Y into shader UV space; antialiasing straddles the specified edge instead of shrinking the
+window. Those rectangles are never reused on arbitrary product printings. General cards currently
+use a labelled whole-surface simulation. No public per-print reflective/normal-mask catalog was
+found; a static scan cannot reliably recover physical selective foil coverage.
+
+### Account preferences and interaction
+
+Persist dedicated `UserPreferences.cardViewer` JSON through the existing ownership-guarded API:
+
+```json
+{ "automatic": false, "interaction": "drag" }
+```
+
+Defaults apply to creation/full preferences. PATCH has non-defaulted optional fields: changing
+movement must not switch off automatic activation, and vice versa. The service shallow-merges the
+viewer object; the query cache updates after the server confirms the save. Errors leave the last
+confirmed preference visible with an error message. The CORS configuration explicitly includes
+PATCH, which the browser needs for these existing preference endpoints.
+
+Drag is the default. Optional hover tilt is bounded and enabled only for fine pointers that support
+hover. Reduced-motion preferences suppress automatic hover tilt; touch retains page scrolling and
+manual view controls. Both modes retain keyboard-operable view buttons. Account-wide behavior is not
+hidden in collection-specific JSON or stored only in localStorage.
+
+### Resource lifetime and dependencies
+
+`useCardTexture` owns image/GPU resources per mounted viewer, including early closure, errors and
+late load callbacks. It replaces the lab's global Suspense texture cache. Its deliberate effect
+raises the effect budget from four to five: asynchronous external resources require lifecycle
+acquisition/cleanup, which CSS, derived values and pointer handlers cannot provide. Tests cover
+successful loading, closure before completion and failure. Context-loss listeners have callback-ref
+cleanup so ordinary disposal does not announce a failure after closing.
+
+Strict pnpm resolution needs R3F's undeclared React/Three type peers supplied by a package extension
+and a shared catalog React type identity. The package manager recorded an exact release-age
+exception for development-only `@types/three@0.188.0`, not a broad exemption. No additional external
+dependency is added for integration.
 
 ## Trade-offs
 
-**Benefits:** isolated experiment, immediate visual comparison, no new server contracts.
+- A single isolated, optional engine download adds rendering dependencies without charging normal
+  lists/settings for the scene. The lab build measured approximately 244 kB gzip for the separate
+  engine chunk; remeasure rather than treating that as a permanent budget.
+- Conservative metadata handling can leave a real foil static until synchronization or explicit
+  renderer support. This is preferable to showing a treatment the printing does not have.
+- Whole-surface simulations generalize safely as approximations; selective, frame-specific foil
+  reproduction needs additional sourced masks and calibration.
+- Settings/card details are a small first product slice, not the full collection/deck/spec feature.
 
-**Costs:** rendering dependencies and custom shader maintenance; visual judgement remains necessary
-in addition to browser interaction and shader compilation tests.
+CSS overlays were considered for cheap hover decoration but do not provide the material/light
+comparison sought here. Raw WebGL and direct imperative Three.js add lifecycle/plumbing work; R3F
+fits the existing React app. WebGPU is unnecessary for one card.
 
-**Risks:** public Scryfall card fields include finish metadata and images but no per-pixel foil mask
-or surface normals. Generic masks cannot reproduce selective foiling within an illustration. A scan
-cannot determine physical reflectance reliably. WebGL support and image loading can fail.
+## Validation
 
-CSS transforms and blend overlays were considered: useful for inexpensive hover effects, but they do
-not provide the light/material model this experiment evaluates. Raw WebGL was rejected for the
-manual resource and shader plumbing; direct Three.js adds imperative lifecycle work without a
-benefit for this React-controlled scene. WebGPU is unnecessary for a single card.
-
-Strict pnpm resolution needs an explicit package extension for R3F's undeclared React/Three type
-peers. All React type references are pinned to the existing catalog identity so the JSX augmentation
-and application agree. pnpm recorded an exact release-age exception for the new development-only
-`@types/three@0.188.0`; there is no broad policy exemption.
-
-## Product integration requirements and proposal
-
-The following requirements were raised by Jérémie after approving the visual direction on
-2026-12-22. They describe the next integration, not features already delivered by this spike.
-Production adoption still awaits his review.
-
-### Required constraints
-
-- Keep the rendering engine out of initial route/application bundles. Load it only when the user
-  explicitly opens the viewer; no renderer prefetch on card/link hover. Mount at most one active
-  viewer, render on demand, and release the canvas when it closes. Static card images remain the
-  normal representation for grids and lists.
-- Product card displays must offer only the finishes supported by the selected printing, not all
-  finishes of the oracle card and not all five lab presets. If the selected print changes, the
-  selected finish must remain valid or be reset visibly to a supported finish.
-- Keep the free-comparison lab concept separate from the constrained product viewer. Do not copy its
-  arbitrary-material selector into production card displays.
-- Document which screens invoke the viewer and the interaction preference before integration.
-
-### Proposed entry points — awaiting Jérémie's decision
-
-Start with an explicit **Inspect in 3D** action beside the selected print's large image in card
-details. Reuse the same overlay later from collection and deck-card details. Keep search grids, deck
-rows, autocomplete and thumbnails as images with an optional action opening that one viewer. Do not
-replace every card image with a canvas or make incidental hover trigger a download.
-
-The first integration should target one decided entry point, not build the remaining collection,
-deck and settings screens as prerequisites. The current Build a deck milestone is not reordered by
-this proposal.
-
-### Finish metadata and rendering
-
-Existing Prisma/DTO `CardPrint.finishes` supports ordinary finish availability. Special foil
-metadata such as Scryfall `promo_types` is not currently ingested. A later change must define and
-test its normalization through provider → persistence → DTO → viewer; UI components must not guess
-treatments from names, set names or an oracle ID. Some special treatments live on separate printing
-records; never merge their availability across prints.
-
-Separate **a finish that exists** from **a finish with a supported renderer**. Missing metadata or
-an unimplemented material must not become an invented traditional/special-foil option. Show the
-known finish accurately and retain a labelled static fallback when its specific material cannot be
-rendered faithfully. Prototype window rectangles only apply to the two bundled references; a
-production viewer needs a deliberate mask strategy for other layouts and faces.
-
-### Interaction preference — proposed, not implemented
-
-Offer drag versus hover tilt as a user preference. Recommend drag as the default in the explicit
-viewer: it is intentional, stable while reading, and compatible with zoom. Hover mode should be a
-bounded tilt on fine pointers with hover support, never full orbit rotation and never a download
-trigger. Touch uses an explicit supported gesture or controls rather than hover. Both modes retain
-keyboard controls. Reduced-motion preferences suppress automatic hover tilt; manual controls remain.
-
-The current `UserPreferences` Prisma model and DTO have no viewer interaction field. Decide
-persistence and settings placement before adding one; do not hide it in collection-specific JSON or
-implement browser-only persistence that disagrees with SSR/account preferences.
-
-### Evidence and acceptance criteria
-
-The existing production build separates the approximately 244 kB gzip renderer chunk from the
-initial entry's static dependency graph (zero Three.js/R3F source modules in that graph). This
-measurement is from the spike build and is not a permanent size guarantee. The production
-integration must also prove the network boundary: no renderer download, viewer-only texture
-request/upload, or WebGL context before opening (existing static card image requests remain
-expected); one viewer after opening; no background drawing or retained canvas after closing.
-
-Tests must cover print changes, nonfoil-only/foil/etched/special-finish availability, unsupported
-material fallback, pointer and keyboard opening/closing, focus return, reduced motion and touch.
-Bundle/network checks accompany visual regression checks; a dynamic import alone does not prove that
-all callers defer mounting.
+- `pnpm verify`: unit, typing, architecture/effect budgets, lint, formatting, dead code, duplication
+  and browser stories. Stories exercise activation, print changes, unsupported/missing states,
+  texture failure, independent resources, accessible settings and overlay focus/closing.
+- `pnpm test:integration`: services and worker tests on explicitly local Postgres; the worker's real
+  upsert proves metadata survives insertion and update. The committed migration is additive.
+- A journey on the real local stack proves no renderer request before activation, manual/automatic
+  use, saved hover settings across reload, selected-print finishes and unsupported-material
+  fallback.
+- Real synced card details exposed old snake_case price data incompatible with the camelCase DTO.
+  The API mapper now adapts both stored representations and supplies null for absent prices;
+  unit/HTTP regressions cover this necessary compatibility fix.
 
 ## Evolution History
 
-### 2026-12-22: Initial proposal
+### 2026-12-22: Lab and visual review
 
-- Isolated five-preset lab approved; broader collection integration and production adoption
-  deferred.
+- Five-preset isolated exploration approved; traditional finish and artwork-window boundaries
+  revised following Jérémie's visual feedback.
 
-### 2026-12-22: Visual review adjustment
+### 2026-12-22: Approved product integration
 
-- Traditional foil uses directional tangent-space spectral response and ink-preserving modulation.
-- Generic mask shapes now follow each reference image's pixel bounds; this does not assert real foil
-  coverage. Centered edge antialiasing replaces the inward feather that cropped artwork.
-
-### 2026-12-22: Product-integration discussion
-
-- Jérémie requested an ADR, Claude handoff, lazy loading, printing-specific finish availability,
-  entry-point decisions and a possible hover/drag setting.
-- Requirements and proposed integration are recorded above. Screen choices, preference defaults and
-  production implementation remain proposals, not approved scope.
+- Inline card details, preference-driven automatic activation, drag/hover settings, printing-aware
+  finish availability and a reusable inspection overlay approved and implemented in PR #170.
+- Nullable treatment metadata and dedicated account preferences added with a committed migration.
+- Resource, PATCH-default and browser CORS issues caught by review and real journeys were fixed.
 
 ## References
 
-- [Collection viewer specification](../specs/collection.md#3d-card-viewer)
-- [Research and lab limits](../design/card-foil-lab.md)
-- [React Three Fiber Canvas](https://r3f.docs.pmnd.rs/api/canvas)
+- [Research and lab](../design/card-foil-lab.md)
+- [Claude handoff](../context/handoffs/card-foil-viewer-claude.md)
+- [Collection viewer spec](../specs/collection.md#3d-card-viewer)
+- [R3F Canvas](https://r3f.docs.pmnd.rs/api/canvas)
 - [Three.js WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)
-- [Scryfall public card fields](https://github.com/scryfall/api-types/blob/main/src/objects/Card/CardFields.ts)
+- [Scryfall fields](https://github.com/scryfall/api-types/blob/main/src/objects/Card/CardFields.ts)

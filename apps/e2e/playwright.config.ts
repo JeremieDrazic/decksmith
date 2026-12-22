@@ -7,8 +7,8 @@ import { loadStackEnv } from './src/e2e-env.js';
 // before any server starts — see src/global-setup.ts.
 const env = loadStackEnv();
 
-const API_PORT = 3100;
-const WEB_PORT = 3101;
+const API_PORT = Number(new URL(env.apiUrl).port || '3100');
+const WEB_PORT = Number(process.env['E2E_WEB_PORT'] ?? '3101');
 const WEB_ORIGIN = `http://localhost:${WEB_PORT}`;
 const API_ORIGIN = `http://localhost:${API_PORT}`;
 
@@ -57,6 +57,7 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         PORT: String(WEB_PORT),
+        NODE_ENV: 'production',
         // The web SSR reaches the API over this (it cannot use a relative path server-side).
         API_URL: API_ORIGIN,
       },

@@ -108,6 +108,9 @@ export const CardPrintResponseSchema = z.object({
   /** Available finishes for this print (e.g., ["nonfoil", "foil", "etched"]) */
   finishes: z.array(z.string()),
 
+  /** null until synced; [] means known metadata without a special treatment. */
+  promoTypes: z.array(z.string()).nullable(),
+
   /** Current market prices */
   prices: PricesSchema,
 

@@ -690,3 +690,10 @@ sheet)
 - [Pricing](./pricing.md) — Price sync, currency conversion
 - [Card Search](./card-search.md) — Autocomplete for adding cards
 - [User Preferences](./user-preferences.md) — Collection view config
+
+## Current inspection integration (2026-12-22)
+
+The shared viewer and tested `CardInspection` overlay are ready for future collection details. The
+first delivered entry point is inline card details; collection CRUD/UI is not added here. Any future
+entry must preserve printing-specific finishes, lazy engine loading, focus return and canvas
+teardown. See ADR-0036.

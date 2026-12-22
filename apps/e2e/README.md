@@ -29,3 +29,11 @@ production.
 In CI the journeys run as their own required job on a fresh Supabase stack, building and starting
 the servers themselves. On failure the Playwright trace, screenshots and HTML report are kept as
 artefacts.
+
+The card-viewer journey seeds only its reserved fixture IDs and covers per-print finishes, manual
+activation without an initial renderer request, persisted automatic/hover preferences and static
+fallback for unsupported materials. `E2E_WEB_PORT` (default 3101) and build-time `VITE_API_URL`
+allow an isolated worktree's local servers; database/auth targets remain guarded to local hosts.
+
+The compiled web server runs with `NODE_ENV=production`, including when started manually. Mixing
+production bundles with development React can cause server-rendering failures.

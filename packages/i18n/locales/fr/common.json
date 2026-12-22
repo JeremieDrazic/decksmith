@@ -33,5 +33,58 @@
   },
   "footer": {
     "madeBy": "Fait avec <heart/> par <author>Jérémie Drazic</author>"
+  },
+  "viewer": {
+    "activate": "Activer la vue interactive",
+    "static": "Afficher une image fixe",
+    "finish": "Finition",
+    "unsupported": "Cette finition existe, mais son matériau spécifique ne peut pas encore être simulé.",
+    "noImage": "Aucune image disponible pour cette impression.",
+    "noFinish": "Aucune finition renseignée pour cette impression.",
+    "left": "Tourner à gauche",
+    "right": "Tourner à droite",
+    "up": "Incliner vers le haut",
+    "down": "Incliner vers le bas",
+    "reset": "Réinitialiser la vue",
+    "flip": "Afficher l’autre face",
+    "inspect": "Inspecter en 3D",
+    "close": "Fermer l’inspection",
+    "simulation": "Matériau simulé ; les zones réfléchissantes peuvent différer de la carte physique.",
+    "failure": "La vue 3D est indisponible. L’image fixe est affichée ; rechargez la page pour réessayer.",
+    "loading": "Chargement de la carte 3D…",
+    "hoverInstructions": "Déplacez le pointeur pour incliner la carte. Les commandes manuelles restent disponibles.",
+    "instructions": "Glissez pour tourner la carte, ou utilisez les commandes tactiles et clavier.",
+    "inspectName": "Inspecter {{name}}",
+    "nonfoilComparison": "Comparaison sans foil",
+    "material": {
+      "nonfoil": "Sans foil",
+      "traditional": "Foil traditionnel",
+      "etched": "Foil gravé",
+      "surge": "Surge foil",
+      "galaxy": "Galaxy foil"
+    }
+  },
+  "viewerSettings": {
+    "title": "Apparence des cartes",
+    "automatic": "Activer automatiquement les cartes interactives",
+    "automaticHelp": "Charger la vue 3D à l’ouverture d’une fiche carte. Les listes et grilles restent statiques.",
+    "movement": "Mouvement de la carte",
+    "drag": "Glisser",
+    "hover": "Inclinaison au survol",
+    "help": "Le survol nécessite une souris et respecte la préférence de réduction des animations. Les commandes manuelles restent disponibles.",
+    "saving": "Enregistrement…",
+    "saved": "Préférences enregistrées",
+    "error": "Impossible d’enregistrer ce réglage. Réessayez.",
+    "loading": "Chargement des préférences…",
+    "loadError": "Impossible de charger les préférences.",
+    "retry": "Réessayer"
+  },
+  "cardDetail": {
+    "loading": "Chargement de la carte…",
+    "error": "Impossible de charger cette carte.",
+    "printing": "Impression",
+    "empty": "Aucune impression disponible.",
+    "back": "Retour aux cartes",
+    "settings": "Réglages d’apparence des cartes"
   }
 }

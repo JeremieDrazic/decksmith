@@ -1,3 +1,4 @@
+import { CardViewerPreferencesSchema } from '@decksmith/schema/user/preferences';
 import type { PrismaUser, PrismaUserPreferences } from '@decksmith/db';
 import type {
   CollectionViewConfig,
@@ -42,6 +43,7 @@ export function toUserPreferencesResponse(prismaPrefs: PrismaUserPreferences): U
     defaultCurrency: prismaPrefs.defaultCurrency as UserPreferences['defaultCurrency'],
     defaultPrintSelection:
       prismaPrefs.defaultPrintSelection as UserPreferences['defaultPrintSelection'],
+    cardViewer: CardViewerPreferencesSchema.parse(prismaPrefs.cardViewer),
     theme: prismaPrefs.theme as UserPreferences['theme'],
     collectionViewConfig: prismaPrefs.collectionViewConfig as CollectionViewConfig,
     notificationPreferences: prismaPrefs.notificationPreferences as NotificationPreferences,

@@ -112,6 +112,19 @@ is the same `pnpm deploy` technique already used by the API image (`apps/api/Doc
   upgrade and re-test `node .output/server/index.mjs` **outside the workspace** (the monorepo
   `node_modules` masks the bug).
 
+### 2026-12-22: Use one React runtime for all server consumers
+
+Production browser validation of the card viewer exposed a second failure of the original
+workaround: Base UI's vendored store shim resolved runtime React while Nitro bundled another copy
+for React DOM. Components rendered through that shim failed during SSR with a null hook dispatcher,
+then recovered through client rendering (React error 419).
+
+Keep the existing production dependency tree, and explicitly externalize `react`, `react-dom` and
+their subpaths in Nitro's final bundling configuration. Both the renderer and retained CommonJS
+requires now use the same runtime instance. No dependency or hosting topology changes. The E2E web
+server runs with `NODE_ENV=production`; the card journey asserts no browser errors across
+authenticated page loads, reloads and interactive rendering.
+
 ## References
 
 - ADR-0016: TanStack Start adoption (SSR/CSR hybrid, `apps/api` sole backend)

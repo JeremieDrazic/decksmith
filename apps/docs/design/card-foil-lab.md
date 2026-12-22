@@ -27,9 +27,9 @@ Reflective-area masks can be inspected in grayscale. Artwork and text window rec
 visible layout of each reference image; they are not physical foil-coverage measurements. The image
 remains a static fallback during loading and after renderer failure.
 
-No collection integration, real-print availability detection, ingest/schema changes, uploaded
-images, publisher masks, full card-back inspection or calibrated per-print reproduction ships in
-this spike. Presets can be applied to either reference image regardless of print availability.
+The standalone lab does not itself enforce print availability or call the API. Product integration
+is described below. Uploaded images, publisher masks and calibrated per-print reproduction remain
+out of scope. Presets can be applied to either reference image regardless of print availability.
 
 ## Visual direction
 
@@ -127,10 +127,13 @@ image Y axis into UV space, and edge antialiasing straddles the specified bounda
 covers its full artwork panel; Breeding Pool covers the wider visible borderless artwork between its
 title/type bars. This matches the lab references' layouts, not arbitrary future cards.
 
-## Next integration discussion
+## Approved product integration
 
-Jérémie approved the revised visual direction and requested planning for a lazy-loaded,
-printing-aware product viewer and optional hover/drag preference. See the production-integration
-proposal in [ADR-0036](../adr/0036-card-foil-lab.md) and the
-[Claude handoff](../context/handoffs/card-foil-viewer-claude.md). Entry points, preference behavior
-and the next implementation slice remain proposals. No production integration is added here.
+Jérémie approved the revised visual direction and the first product integration. `/cards/$oracleId`
+now supports inline inspection; `/settings` persists automatic activation and drag/hover behavior.
+The product viewer only offers finishes available for the selected printing, with a static fallback
+for unknown/unsupported material metadata. The lab retains free comparison. Grids stay static;
+collection/deck contexts can later reuse the tested inspection overlay without rebuilding the scene.
+See [ADR-0036](../adr/0036-card-foil-lab.md) and the
+[Claude handoff](../context/handoffs/card-foil-viewer-claude.md) for implemented contracts and
+limits.

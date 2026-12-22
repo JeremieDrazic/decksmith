@@ -40,6 +40,7 @@ const prismaPrint = {
   imageUris: fullImages,
   rarity: 'common',
   finishes: ['nonfoil', 'foil'],
+  promoTypes: [],
   prices: fullPrices,
   pricesUpdatedAt: new Date('2026-01-02T03:04:05.000Z'),
   language: 'en',
@@ -227,5 +228,20 @@ describe('GET /api/v1/cards/:oracleId/prints', () => {
 
     expect(res.statusCode).toBe(404);
     expect(res.json<{ code: string }>().code).toBe('CARD_NOT_FOUND');
+  });
+});
+
+it('serializes a real synced print with raw provider price keys', async () => {
+  vi.mocked(prisma.card.findUnique).mockResolvedValue({
+    ...prismaCard,
+    prints: [{ ...prismaPrint, prices: { usd: '1.00', usd_foil: '2.00' } }],
+  } as never);
+  const response = await getApp().inject({ method: 'GET', url: `/api/v1/cards/${CARD_ID}` });
+  expect(response.statusCode).toBe(200);
+  expect(response.json<{ prints: { prices: unknown }[] }>().prints[0]?.prices).toEqual({
+    usd: '1.00',
+    usdFoil: '2.00',
+    eur: null,
+    eurFoil: null,
   });
 });

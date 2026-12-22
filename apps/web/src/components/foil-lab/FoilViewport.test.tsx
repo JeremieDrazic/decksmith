@@ -1,6 +1,7 @@
+import '../../i18n';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FOIL_LAB } from './foil-lab-config';
 import { FoilViewport } from './FoilViewport';
 
@@ -10,6 +11,12 @@ vi.mock('./FoilScene', () => ({
   },
 }));
 
+beforeEach(() => {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  );
+});
 const roots: ReturnType<typeof createRoot>[] = [];
 afterEach(async () => {
   await act(async () => {
@@ -18,6 +25,7 @@ afterEach(async () => {
   roots.length = 0;
   document.body.replaceChildren();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('FoilViewport error recovery', () => {

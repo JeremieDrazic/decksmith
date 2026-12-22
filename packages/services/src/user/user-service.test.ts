@@ -36,6 +36,7 @@ function buildPrismaPreferences(overrides?: Record<string, unknown>) {
     defaultCurrency: 'eur',
     defaultPrintSelection: 'latest',
     theme: 'system',
+    cardViewer: { automatic: false, interaction: 'drag' },
     collectionViewConfig: { layout: 'grid' },
     notificationPreferences: { email: true },
     createdAt: new Date('2026-01-01'),
@@ -170,5 +171,21 @@ describe('updateUserPreferences', () => {
       code: 'PREFERENCES_NOT_FOUND',
     });
     expect(prisma.userPreferences.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('viewer preference updates', () => {
+  it('preserves automatic activation when only changing the interaction mode', async () => {
+    const existing = buildPrismaPreferences({
+      cardViewer: { automatic: true, interaction: 'drag' },
+    });
+    vi.mocked(prisma.userPreferences.findUnique).mockResolvedValue(existing);
+    vi.mocked(prisma.userPreferences.update).mockResolvedValue(existing);
+    await updateUserPreferences(existing.userId, { cardViewer: { interaction: 'hover' } });
+    expect(prisma.userPreferences.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ cardViewer: { automatic: true, interaction: 'hover' } }),
+      })
+    );
   });
 });

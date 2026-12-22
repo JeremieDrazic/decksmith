@@ -41,6 +41,7 @@ const print: PrismaCardPrint = {
   imageUris: { front: { normal: 'https://cards.example/bolt.png' } },
   rarity: 'common',
   finishes: ['nonfoil'],
+  promoTypes: null,
   prices: { usd: '1200.00' },
   pricesUpdatedAt: new Date('2026-01-02T03:04:05.000Z'),
   language: 'en',
@@ -152,7 +153,7 @@ describe('toCardPrint', () => {
   it('passes the JSON image and price fields through unchanged', () => {
     const dto = toCardPrint(print);
     expect(dto.imageUris).toEqual({ front: { normal: 'https://cards.example/bolt.png' } });
-    expect(dto.prices).toEqual({ usd: '1200.00' });
+    expect(dto.prices).toEqual({ usd: '1200.00', usdFoil: null, eur: null, eurFoil: null });
   });
 });
 
@@ -195,5 +196,21 @@ describe('toCardWithPrints', () => {
 
   it('returns an empty faces array for single-face cards', () => {
     expect(toCardWithPrints(cardRecord).faces).toEqual([]);
+  });
+});
+
+describe('stored card prices', () => {
+  it('adapts real Scryfall keys so a synced card remains serializable', () => {
+    expect(
+      toCardPrint({
+        ...print,
+        prices: { usd: '1.00', usd_foil: '2.00', eur: '0.50', eur_foil: null },
+      }).prices
+    ).toEqual({ usd: '1.00', usdFoil: '2.00', eur: '0.50', eurFoil: null });
+  });
+  it('retains explicit camelCase nulls rather than reviving a stale raw alias', () => {
+    expect(
+      toCardPrint({ ...print, prices: { usdFoil: null, usd_foil: '2.00' } }).prices.usdFoil
+    ).toBeNull();
   });
 });

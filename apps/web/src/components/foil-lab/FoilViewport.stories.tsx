@@ -1,3 +1,4 @@
+import '../../i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { FOIL_LAB } from './foil-lab-config';

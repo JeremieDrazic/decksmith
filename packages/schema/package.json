@@ -117,6 +117,11 @@
       "source": "./src/recommendation/feedback.ts",
       "import": "./dist/recommendation/feedback.js",
       "types": "./dist/recommendation/feedback.d.ts"
+    },
+    "./user/card-viewer-default": {
+      "source": "./src/user/card-viewer-default.ts",
+      "import": "./dist/user/card-viewer-default.js",
+      "types": "./dist/user/card-viewer-default.d.ts"
     }
   },
   "dependencies": {
