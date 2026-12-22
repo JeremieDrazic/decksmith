@@ -13,8 +13,8 @@ import {
 import { Heading, Text } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
-import { CardGrid } from '../../../components/cards/CardGrid';
-import { CardGridSkeleton } from '../../../components/cards/CardGridSkeleton';
+import { CardResults } from '../../../components/cards/CardResults';
+import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
 import { CardSearchBar } from '../../../components/cards/CardSearchBar';
 import { CardsEmptyState } from '../../../components/cards/CardsEmptyState';
 import { CardsErrorState } from '../../../components/cards/CardsErrorState';
@@ -155,7 +155,7 @@ function CardsPage() {
       <section aria-live="polite">
         {isPending ? (
           <div role="status" aria-busy="true" aria-label={t('cardBrowser.loading')}>
-            <CardGridSkeleton count={PAGE_SIZE} />
+            <CardResultsSkeleton count={PAGE_SIZE} />
           </div>
         ) : isError ? (
           <CardsErrorState onRetry={() => void refetch()} />
@@ -166,7 +166,7 @@ function CardsPage() {
             aria-busy={isFetching || undefined}
             className={isFetching ? 'opacity-60 transition-opacity duration-fast' : undefined}
           >
-            <CardGrid results={data.data} />
+            <CardResults results={data.data} />
             <CardsPagination
               page={search.page}
               pageCount={pageCount}
