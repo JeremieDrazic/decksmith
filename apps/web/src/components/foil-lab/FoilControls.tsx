@@ -88,7 +88,8 @@ export function FoilControls({ state, dispatch }: ControlProps) {
           <FieldLabel variant="body">Show reflective area</FieldLabel>
         </Field>
         <Text as="p" size="xs" tone="muted">
-          Generic masks, not measured from this printing. White reflects; dark areas do not.
+          Windows follow the reference image. Foil coverage is simulated: white reflects; dark areas
+          do not.
         </Text>
       </FieldSet>
       <FieldSet>

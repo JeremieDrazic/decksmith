@@ -23,8 +23,9 @@ Open <http://localhost:3102/lab/foil>. No API, database or sign-in is required. 
 Compare nonfoil, traditional, etched, surge and galaxy on one reference image while retaining angle,
 light, strength and zoom. Reset preserves the reference card. Desktop supports dragging; Turn and
 Tilt sliders provide equivalent keyboard and touch controls. There is no automatic animation.
-Generic reflective-area masks can be inspected in grayscale. The image remains a static fallback
-during loading and after renderer failure.
+Reflective-area masks can be inspected in grayscale. Artwork and text window rectangles follow the
+visible layout of each reference image; they are not physical foil-coverage measurements. The image
+remains a static fallback during loading and after renderer failure.
 
 No collection integration, real-print availability detection, ingest/schema changes, uploaded
 images, publisher masks, full card-back inspection or calibrated per-print reproduction ships in
@@ -111,3 +112,17 @@ keyboard actions are checked with Playwright key events: Storybook's synthetic `
 does not perform native range default actions.
 
 See [ADR-0036](../adr/0036-card-foil-lab.md) for dependency and rendering trade-offs.
+
+## Review adjustment: traditional foil and artwork bounds
+
+The initial traditional shader added a broad white highlight and an arbitrary UV rainbow, making the
+card look washed out. Its revised response uses a grating direction anchored to the card,
+incident/view directions in tangent space, and an elongated reflection band. Spectral modulation is
+mostly multiplied through the printed color to retain black ink; the clear-coat highlight is smaller
+and tighter. This is still an artistic approximation, not measured optical reproduction.
+
+The initial artwork window also used one shared inset rectangle with an inward feather. Each
+reference now supplies artwork/text rectangles in source-image pixels. A tested conversion flips the
+image Y axis into UV space, and edge antialiasing straddles the specified boundary. Inferno Titan
+covers its full artwork panel; Breeding Pool covers the wider visible borderless artwork between its
+title/type bars. This matches the lab references' layouts, not arbitrary future cards.

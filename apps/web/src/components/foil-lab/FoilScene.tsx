@@ -1,21 +1,25 @@
 /* eslint-disable react/no-unknown-property -- These JSX elements are Three.js objects, not DOM elements. */
 import { Suspense } from 'react';
 import { Canvas, useLoader } from '@react-three/fiber';
-import { TextureLoader, Vector3 } from 'three';
+import { TextureLoader, Vector3, Vector4 } from 'three';
 import { FOIL_LAB } from './foil-lab-config';
+import { imageRectToUv } from './image-rect-to-uv';
 import { FOIL_SHADERS } from './foil-shaders';
 import type { FoilState } from './foil-lab.types';
 
 const DEGREE = Math.PI / 180;
 
 function CardMesh({ state, onReady }: { state: FoilState; onReady: () => void }) {
-  const texture = useLoader(TextureLoader, FOIL_LAB.samples[state.sample].image);
+  const sample = FOIL_LAB.samples[state.sample];
+  const texture = useLoader(TextureLoader, sample.image);
   const direction = state.light * DEGREE;
   const height = state.elevation * DEGREE;
   const uniforms = {
     uCard: { value: texture },
     uFinish: { value: state.comparing ? 0 : FOIL_LAB.finishes[state.finish].id },
     uStrength: { value: state.strength / 100 },
+    uArtBounds: { value: new Vector4(...imageRectToUv(sample.windows.art, sample.imageSize)) },
+    uTextBounds: { value: new Vector4(...imageRectToUv(sample.windows.text, sample.imageSize)) },
     uMask: { value: FOIL_LAB.masks[state.mask].id },
     uShowMask: { value: state.showMask },
     uLight: {

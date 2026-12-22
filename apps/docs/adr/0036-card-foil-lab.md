@@ -61,6 +61,12 @@ and application agree. pnpm recorded an exact release-age exception for the new 
 - Isolated five-preset lab approved; broader collection integration and production adoption
   deferred.
 
+### 2026-12-22: Visual review adjustment
+
+- Traditional foil uses directional tangent-space spectral response and ink-preserving modulation.
+- Generic mask shapes now follow each reference image's pixel bounds; this does not assert real foil
+  coverage. Centered edge antialiasing replaces the inward feather that cropped artwork.
+
 ## References
 
 - [Collection viewer specification](../specs/collection.md#3d-card-viewer)

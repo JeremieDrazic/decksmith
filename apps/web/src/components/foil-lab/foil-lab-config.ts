@@ -51,6 +51,9 @@ export const FOIL_LAB = {
   samples: {
     pool: {
       image: poolImage,
+      imageSize: [672, 936],
+      // Visible artwork between the borderless title and type bars, in source pixels.
+      windows: { art: [0, 103, 672, 651], text: [40, 716, 623, 867] },
       name: 'Breeding Pool',
       edition: 'Unfinity · 286',
       artist: 'Bruce Brenneise',
@@ -58,6 +61,8 @@ export const FOIL_LAB = {
     },
     titan: {
       image: titanImage,
+      imageSize: [672, 936],
+      windows: { art: [54, 110, 618, 524], text: [50, 585, 620, 845] },
       name: 'Inferno Titan',
       edition: 'Magic 2011 · 146',
       artist: 'Kev Walker',

@@ -25,3 +25,17 @@ export const Playground: Story = {};
 export const Etched: Story = { args: { state: { ...FOIL_LAB.defaults, finish: 'etched' } } };
 export const Surge: Story = { args: { state: { ...FOIL_LAB.defaults, finish: 'surge' } } };
 export const Galaxy: Story = { args: { state: { ...FOIL_LAB.defaults, finish: 'galaxy' } } };
+
+export const TraditionalOffAxis: Story = {
+  args: { state: { ...FOIL_LAB.defaults, sample: 'titan', yaw: 40, pitch: 10 } },
+};
+export const TitanArtworkMask: Story = {
+  args: {
+    state: { ...FOIL_LAB.defaults, sample: 'titan', mask: 'art', showMask: true, yaw: 0, pitch: 0 },
+  },
+};
+export const BorderlessArtworkMask: Story = {
+  args: {
+    state: { ...FOIL_LAB.defaults, sample: 'pool', mask: 'art', showMask: true, yaw: 0, pitch: 0 },
+  },
+};
