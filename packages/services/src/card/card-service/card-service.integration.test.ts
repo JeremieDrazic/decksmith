@@ -17,6 +17,7 @@ import { autocompleteCards, searchCards } from './card-service.js';
 import {
   cleanCardFixture,
   EXPECTED_NEWEST_IMAGE,
+  EXPECTED_NEWEST_PRINT,
   seedCardFixture,
   TOKEN,
 } from '../../test-support/card-fixture.js';
@@ -95,11 +96,20 @@ describe('searchCards — pagination', () => {
   });
 });
 
-describe('searchCards — newest-print image join', () => {
-  it('returns the most recently released print image (LATERAL join)', async () => {
+describe('searchCards — newest-print projection (LATERAL join)', () => {
+  it('projects the most recently released print: image, set, rarity and EUR price', async () => {
     const { rows } = await searchCards(search({ query: TOKEN.image }));
 
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.image_url).toBe(EXPECTED_NEWEST_IMAGE);
+    const row = rows[0];
+    expect(row?.image_url).toBe(EXPECTED_NEWEST_IMAGE);
+    expect(row?.print_id).toEqual(expect.any(String));
+    expect({
+      set_code: row?.set_code,
+      set_name: row?.set_name,
+      collector_number: row?.collector_number,
+      rarity: row?.rarity,
+      eur: row?.eur,
+    }).toEqual(EXPECTED_NEWEST_PRINT);
   });
 });

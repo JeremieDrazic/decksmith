@@ -10,6 +10,7 @@ const validResult = {
   colors: ['R'],
   cmc: 1,
   imageUrl: null,
+  print: null,
 };
 
 describe('CardAutocompleteQuerySchema', () => {
