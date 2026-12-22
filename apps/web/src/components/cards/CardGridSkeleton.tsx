@@ -17,10 +17,10 @@ export function CardGridSkeleton({ count = DEFAULT_TILE_COUNT }: { count?: numbe
   return (
     <ul aria-hidden="true" className={CARD_GRID_CLASS}>
       {Array.from({ length: count }, (_, index) => (
-        <li key={index} className="flex min-w-0 flex-col">
+        <li key={index} className="flex min-w-0 flex-col rounded-surface bg-surface px-4 pt-4 pb-3">
           <Skeleton className="aspect-[488/680] w-full rounded-surface" />
-          <Skeleton shape="text" className="mt-2 h-4 w-3/4" />
-          <div className="mt-1 flex items-center justify-between gap-2">
+          <Skeleton shape="text" className="mt-4 h-4 w-3/4" />
+          <div className="mt-2 flex items-center justify-between gap-2">
             <Skeleton shape="text" className="h-3 w-12" />
             <Skeleton shape="text" className="h-3 w-8" />
           </div>

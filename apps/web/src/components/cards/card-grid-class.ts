@@ -5,6 +5,6 @@
  * geometry"). Two columns at 320px, scaling up with the viewport.
  */
 export const CARD_GRID_CLASS =
-  'grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-8 ' +
-  'sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-x-6 ' +
-  'lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] lg:gap-x-8 lg:gap-y-12';
+  'grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-x-4 gap-y-8 ' +
+  'md:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] md:gap-x-8 md:gap-y-12 ' +
+  'lg:gap-x-12 lg:gap-y-16';
