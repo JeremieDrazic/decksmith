@@ -711,3 +711,27 @@ explains, in **Learned**, which rungs above did not work).
 > `import * as React` (the namespace could expose it), which web-ui uses pervasively for
 > `forwardRef`. Matching the call site in `scripts/ratchet-effects.mjs` is precise and also catches
 > `React.useEffect(...)`.
+
+## Checkbox labels belong in FieldLabel, not children
+
+`web-ui`'s `Checkbox` renders its own indicator and does not render caller-supplied children.
+Putting text inside `<Checkbox>Label</Checkbox>` silently loses both visible text and the accessible
+name. Use `Field orientation="horizontal"` with sibling `Checkbox` and `FieldLabel`. A story must
+find the control by its intended accessible name and toggle it with pointer and Space. Caught in the
+card material lab cross-review (2026-12-22).
+
+## Error boundaries must update the owner of loading and fallback state
+
+An error boundary's local failed state does not update the parent's loading status. When a parent
+owns a static fallback or interactions, propagate `componentDidCatch` to that owner. Test a real
+thrown renderer/loader error: one error status, no loading status, static image visible and no stale
+interaction. A forced fallback story alone does not test recovery. Caught in the card material lab
+cross-review (2026-12-22). When a GPU renderer has a success callback, material stories must await
+it and reject the failure callback so blank or uncompilable shaders cannot silently pass.
+
+## Reference-image credits must be checked against the source
+
+Read the artist metadata or visible credit for the exact printing before adding an attribution. A
+card name or remembered illustration does not identify the artist of a particular printing. The
+material lab cross-review caught a guessed credit; its two credits are now verified against the
+exact Scryfall IDs (2026-12-22).

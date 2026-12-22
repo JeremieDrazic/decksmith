@@ -65,3 +65,17 @@ confined to named `use-*` hooks, and `pnpm effects:ratchet` freezing the count. 
 
 _This is the first entry. Each drift caught in review is added below, under its family, with the
 incident that caused it and the rule it became._
+
+### Inconsistency — assuming a shared primitive renders children (2026-12, foil lab)
+
+`Checkbox` supplies its own indicator, so caller-supplied label children disappeared. The fix uses
+its existing Field/FieldLabel composition. The accessible-name and pointer/Space story catches
+regression. The explicit pitfall is in `context/pitfalls/frontend.md`. The same review caught a
+remembered artist credit; reference-image attribution must be verified for the exact printing.
+
+### Forgotten states — boundary-local failure with parent loading (2026-12, foil lab)
+
+An error boundary caught a failed renderer while the parent continued announcing loading and hiding
+its static image. The boundary now reports failure to the state owner, and a thrown-renderer test
+proves one error status and the static fallback. The frontend pitfall records this rule; material
+stories also await successful rendering and reject the failure callback.

@@ -2099,3 +2099,13 @@ making the scale a source of confusion.
 **Impact:** `packages/tokens/src/web/layout.css`, `Radius.stories.tsx` updated.
 
 **Impact:** `package.json`, `apps/api/package.json`, `packages/config/package.json`.
+
+## 2026-12-22 — Isolated card material lab
+
+Jérémie approved exploring five simulated finishes on a manipulable WebGL card in a new worktree.
+Use Three.js + React Three Fiber, lazily loaded with on-demand rendering; no Drei. CSS overlays, raw
+WebGL and direct imperative Three.js were considered (see ADR-0036). This does not reorder the Build
+a deck milestone or establish a production viewer contract. Generic masks are labelled as
+approximations; no complete public per-print mask source was found. Type peers are declared for
+strict pnpm resolution and React types share the existing catalog identity. The package manager
+recorded an exact release-age exception for development-only `@types/three@0.188.0`.

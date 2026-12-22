@@ -39,6 +39,15 @@ recommendations, mobile app; OAuth providers + email confirmation.
 
 ---
 
+## Parallel exploration: card materials (2026-12-22)
+
+Jérémie approved an isolated WebGL foil lab, outside the Build a deck milestone. `/lab/foil`
+compares five simulated materials on two references. It does not advance collection integration or
+reorder milestone work. [Scope and research](./design/card-foil-lab.md),
+[ADR-0036 proposal](./adr/0036-card-foil-lab.md). Production adoption awaits review.
+
+---
+
 ## Phase 0: Infrastructure
 
 - ✅ Monorepo scaffold (pnpm + Turborepo)

@@ -127,6 +127,17 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
 
 ---
 
+## Parallel exploration: card materials
+
+Worktree `../decksmith-foil`, branch `explore/card-3d-foil`: an isolated `/lab/foil` experiment,
+requested and scoped with Jérémie on 2026-12-22. Five simulated materials (nonfoil, traditional,
+etched, surge, galaxy), local reference images, generic masks, adjustable view/light and nonfoil
+comparison. No API/database changes or collection integration. The Build a deck milestone remains
+unchanged. See [research and access](../design/card-foil-lab.md) and
+[ADR-0036](../adr/0036-card-foil-lab.md); production adoption remains a proposal.
+
+---
+
 ## Next Up
 
 **Milestone "Build a deck"** (roadmap top, #142) is the current focus — and the first work done in

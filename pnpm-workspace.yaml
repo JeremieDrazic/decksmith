@@ -30,6 +30,8 @@ catalog:
 # Security pins (CVE fixes) — force patched versions of transitive deps whose
 # parents still resolve a vulnerable range. Revisit when the parents catch up.
 overrides:
+  # R3F JSX augmentation must target the same React type identity as the app.
+  '@types/react': 'catalog:'
   # Runtime (shipped in Docker images)
   ip-address: '>=10.7.4' # via @fastify/rate-limit — subnet/parse bugs
   mysql2: '>=3.23.1' # unused optional prisma driver (we use pg) — pinned defensively
@@ -54,3 +56,14 @@ allowBuilds:
   msw: true
   prisma: true
   unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@types/three@0.188.0'
+
+# R3F's declarations import these types but its package omits the type peers.
+# Declare them so strict pnpm resolution uses the app's React/Three types.
+packageExtensions:
+  '@react-three/fiber@9':
+    peerDependencies:
+      '@types/react': '*'
+      '@types/three': '*'

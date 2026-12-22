@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
+import { Route as LabFoilRouteImport } from './routes/lab/foil'
 import { Route as AuthenticatedCardsIndexRouteImport } from './routes/_authenticated/cards/index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 
@@ -46,6 +47,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => AuthRoute,
 } as any)
+const LabFoilRoute = LabFoilRouteImport.update({
+  id: '/lab/foil',
+  path: '/lab/foil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCardsIndexRoute = AuthenticatedCardsIndexRouteImport.update({
   id: '/cards/',
   path: '/cards/',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/lab/foil': typeof LabFoilRoute
   '/cards/': typeof AuthenticatedCardsIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
 }
@@ -71,6 +78,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/lab/foil': typeof LabFoilRoute
   '/cards': typeof AuthenticatedCardsIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
 }
@@ -82,6 +90,7 @@ export interface FileRoutesById {
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
+  '/lab/foil': typeof LabFoilRoute
   '/_authenticated/cards/': typeof AuthenticatedCardsIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
 }
@@ -92,11 +101,18 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/lab/foil'
     | '/cards/'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/forgot-password' | '/login' | '/register' | '/cards' | '/dashboard'
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/register'
+    | '/lab/foil'
+    | '/cards'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
@@ -105,6 +121,7 @@ export interface FileRouteTypes {
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/register'
+    | '/lab/foil'
     | '/_authenticated/cards/'
     | '/_authenticated/dashboard/'
   fileRoutesById: FileRoutesById
@@ -113,6 +130,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  LabFoilRoute: typeof LabFoilRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -158,6 +176,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/lab/foil': {
+      id: '/lab/foil'
+      path: '/lab/foil'
+      fullPath: '/lab/foil'
+      preLoaderRoute: typeof LabFoilRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/cards/': {
       id: '/_authenticated/cards/'
@@ -208,6 +233,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  LabFoilRoute: LabFoilRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
