@@ -5,17 +5,7 @@ import type { CardSearchQuery, CardSearchResponse } from '@decksmith/schema/card
 
 import { useApiClient } from '../../context/context.js';
 import { getErrorCode } from '../../lib/get-error-code/get-error-code.js';
-
-/**
- * Query key factory for card-search queries.
- *
- * The full params object is part of the key, so every distinct combination of
- * query/filters/sort/page is cached independently:
- * `queryClient.invalidateQueries({ queryKey: cardKeys.search(params) })`
- */
-export const cardKeys = {
-  search: (params: CardSearchQuery) => ['cards', 'search', params] as const,
-};
+import { cardSearchQueryOptions } from './card-search-query-options.js';
 
 type UseCardSearchResult = UseQueryResult<CardSearchResponse> & {
   /** Typed error code from the API, or undefined if the error is not an ApiError. */
@@ -25,18 +15,19 @@ type UseCardSearchResult = UseQueryResult<CardSearchResponse> & {
 /**
  * Searches cards and keeps the paginated result in the TanStack Query cache.
  *
- * Runs on every params change (including with no `query` — that browses all
- * cards). While a new page loads, the previous page stays visible
- * (`keepPreviousData`) so paging through results doesn't flash empty.
+ * Client-only variant: runs on every params change (including with no `query` —
+ * that browses all cards). While a new page loads, the previous page stays visible
+ * (`keepPreviousData`) so paging through results doesn't flash empty. SSR-prefetched
+ * routes use the loader + `useSuspenseQuery` pattern instead (ADR-0035); both share
+ * the same {@link cardSearchQueryOptions} definition, so their cache entries coincide.
  *
  * @param params - Search query, filters, sort and pagination.
  */
 export function useCardSearch(params: CardSearchQuery): UseCardSearchResult {
   const client = useApiClient();
 
-  const query = useQuery<CardSearchResponse>({
-    queryKey: cardKeys.search(params),
-    queryFn: () => client.cards.search(params),
+  const query = useQuery({
+    ...cardSearchQueryOptions(client, params),
     placeholderData: keepPreviousData,
   });
 

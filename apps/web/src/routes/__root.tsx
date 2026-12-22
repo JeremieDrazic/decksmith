@@ -1,11 +1,9 @@
-import { useState } from 'react';
-
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   HeadContent,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
   useLoaderData,
 } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
@@ -62,33 +60,27 @@ function Root() {
     void i18n.changeLanguage(lang);
   }
 
-  // One QueryClient per component instance = one per SSR request, one per browser session.
-  // Module-scope instantiation shares a single cache across all requests, leaking one
-  // user's data into another's response (see TanStack Query SSR guide).
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } })
-  );
-
+  // The QueryClient lives in the router context (one per request) and the SSR-query
+  // integration wraps the tree in QueryClientProvider, so no provider is needed here
+  // (ADR-0035). ApiClientProvider + ThemeProvider still wrap the app below it.
   return (
     <html lang={lang} className={theme === 'dark' ? 'dark' : undefined}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <QueryClientProvider client={queryClient}>
-          <ApiClientProvider client={apiClient}>
-            <ThemeProvider initialTheme={theme}>
-              <Outlet />
-            </ThemeProvider>
-          </ApiClientProvider>
-        </QueryClientProvider>
+        <ApiClientProvider client={apiClient}>
+          <ThemeProvider initialTheme={theme}>
+            <Outlet />
+          </ThemeProvider>
+        </ApiClientProvider>
         <Scripts />
       </body>
     </html>
   );
 }
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async () => {
     const lang = globalThis.window === undefined ? await $getServerLanguage() : getClientLanguage();
     const theme = globalThis.window === undefined ? await $getServerTheme() : getClientTheme();

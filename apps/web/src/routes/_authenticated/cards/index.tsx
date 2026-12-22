@@ -1,12 +1,14 @@
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { CardSortSchema, type CardSearchQuery } from '@decksmith/schema/card/search';
 import { ColorSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
-import { useCardSearch } from '@decksmith/query';
+import { cardSearchQueryOptions } from '@decksmith/query';
 import { Heading, Text } from '@decksmith/web-ui';
 
+import { apiClient } from '../../../lib/api-client';
 import { makePageHead } from '../../../lib/head/make-page-head';
 
 /** Results requested per page — fixed for v1 (no page-size picker yet). */
@@ -44,23 +46,29 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   return result.success ? result.data : DEFAULT_SEARCH;
 }
 
+/** Maps the validated URL search-state onto the API's query contract. */
+function toSearchParams(search: CardsSearch): CardSearchQuery {
+  return {
+    query: search.q,
+    colors: search.colors,
+    rarities: search.rarities,
+    sort: search.sort,
+    page: search.page,
+    limit: PAGE_SIZE,
+  };
+}
+
 const routeApi = getRouteApi('/_authenticated/cards/');
 
 function CardsPage() {
   const { t } = useTranslation('common');
-  const { q, colors, rarities, sort, page } = routeApi.useSearch();
+  const search = routeApi.useSearch();
 
-  // Map the URL search-state onto the hook's query contract.
-  const params: CardSearchQuery = {
-    query: q,
-    colors,
-    rarities,
-    sort,
-    page,
-    limit: PAGE_SIZE,
-  };
-
-  const { data: result, isPending, isError } = useCardSearch(params);
+  // The loader has already prefetched this exact query into the request's QueryClient
+  // (ADR-0035), so on first paint the data is in cache and this does not suspend.
+  const { data: result } = useSuspenseQuery(
+    cardSearchQueryOptions(apiClient, toSearchParams(search))
+  );
 
   return (
     <main className="mx-auto w-full max-w-6xl">
@@ -68,25 +76,11 @@ function CardsPage() {
         {t('cards.title')}
       </Heading>
 
-      {isError ? (
-        <Text as="p" tone="error" className="mt-4">
-          {t('cards.error')}
-        </Text>
-      ) : null}
-
-      {isPending ? (
-        <Text as="p" tone="muted" className="mt-4">
-          {t('cards.loading')}
-        </Text>
-      ) : null}
-
-      {result && result.data.length === 0 ? (
+      {result.data.length === 0 ? (
         <Text as="p" tone="muted" className="mt-4">
           {t('cards.empty')}
         </Text>
-      ) : null}
-
-      {result && result.data.length > 0 ? (
+      ) : (
         <ul className="mt-4 space-y-1">
           {result.data.map((card) => (
             <Text key={card.oracleId} as="li">
@@ -94,13 +88,40 @@ function CardsPage() {
             </Text>
           ))}
         </ul>
-      ) : null}
+      )}
     </main>
+  );
+}
+
+function CardsPending() {
+  const { t } = useTranslation('common');
+  return (
+    <Text as="p" tone="muted" className="mx-auto mt-4 w-full max-w-6xl">
+      {t('cards.loading')}
+    </Text>
+  );
+}
+
+function CardsError() {
+  const { t } = useTranslation('common');
+  return (
+    <Text as="p" tone="error" className="mx-auto mt-4 w-full max-w-6xl">
+      {t('cards.error')}
+    </Text>
   );
 }
 
 export const Route = createFileRoute('/_authenticated/cards/')({
   validateSearch: validateCardsSearch,
+  // Search params are not loader inputs by default; declaring them as deps re-runs the
+  // loader (and re-prefetches) whenever the browse state changes.
+  loaderDeps: ({ search }) => toSearchParams(search),
+  // `staleTime: 'static'` reuses a fresh cache entry without a blocking refetch — the
+  // prefetch semantics of the former `ensureQueryData` (ADR-0035 §5).
+  loader: ({ context, deps }) =>
+    context.queryClient.query({ ...cardSearchQueryOptions(apiClient, deps), staleTime: 'static' }),
   head: () => makePageHead('Cards'),
+  pendingComponent: CardsPending,
+  errorComponent: CardsError,
   component: CardsPage,
 });
