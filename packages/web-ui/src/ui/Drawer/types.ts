@@ -28,11 +28,15 @@ export type DrawerContentProps = DrawerPrimitive.Popup.Props & {
    * @default true
    */
   showCloseButton?: boolean;
+  /** Bottom sheets show a clickable/swipeable grip instead of the corner icon. */
+  showHandle?: boolean;
+  /** Localised accessible label for the dismissal control. */
+  closeLabel?: string;
   /**
    * Icon style for the built-in close button.
    * - `'close'`: always shows an X (same as Dialog).
    * - `'directional'`: chevron pointing toward the exit edge (left=←, right=→).
-   *   `aria-label` stays "Close" regardless of the icon.
+   *   The accessible name comes from closeLabel.
    * @default 'close'
    */
   closeIcon?: DrawerCloseIcon;
@@ -43,5 +47,7 @@ export type DrawerTitleProps = DrawerPrimitive.Title.Props;
 export type DrawerDescriptionProps = DrawerPrimitive.Description.Props;
 
 export type DrawerCloseProps = DrawerPrimitive.Close.Props;
+
+export type DrawerBodyProps = ComponentProps<'div'>;
 
 export type DrawerFooterProps = ComponentProps<'div'>;

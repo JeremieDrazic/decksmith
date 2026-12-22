@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 
 import { Input } from '../Input/Input';
 import { Textarea } from '../Textarea/Textarea';
@@ -53,17 +54,22 @@ export const WithDescription: Story = {
 export const WithError: Story = {
   render: () => (
     <Field invalid className="w-80">
-      <FieldLabel htmlFor="email-error">Email</FieldLabel>
-      <Input
-        id="email-error"
-        type="email"
-        defaultValue="not-an-email"
-        aria-invalid
-        aria-describedby="email-err"
-      />
-      <FieldError id="email-err">Please enter a valid email address.</FieldError>
+      <FieldLabel>Email</FieldLabel>
+      <Input type="email" defaultValue="not-an-email" aria-invalid />
+      <FieldError>Please enter a valid email address.</FieldError>
     </Field>
   ),
+  // The wiring the Field now owns: the label associates with the control (no
+  // `htmlFor`), and the control's `aria-describedby` points at the FieldError (no
+  // `id` / `aria-describedby` at the call site). The caller only sets `aria-invalid`
+  // — validation stays with the form library — and it survives, since Base UI runs
+  // no validation of its own here.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText('Email');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription('Please enter a valid email address.');
+  },
 };
 
 // ─── WithErrorArray ───────────────────────────────────────────────────────────
@@ -115,17 +121,12 @@ export const WithTextarea: Story = {
 export const WithInputGroup: Story = {
   render: () => (
     <Field invalid className="w-80">
-      <FieldLabel htmlFor="site-url">Website</FieldLabel>
+      <FieldLabel>Website</FieldLabel>
       <InputGroup>
         <InputGroupAddon>https://</InputGroupAddon>
-        <InputGroupInput
-          id="site-url"
-          aria-invalid
-          aria-describedby="site-url-err"
-          defaultValue="not a url"
-        />
+        <InputGroupInput aria-invalid defaultValue="not a url" />
       </InputGroup>
-      <FieldError id="site-url-err">Please enter a valid URL.</FieldError>
+      <FieldError>Please enter a valid URL.</FieldError>
     </Field>
   ),
 };

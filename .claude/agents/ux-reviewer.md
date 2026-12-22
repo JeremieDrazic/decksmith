@@ -18,15 +18,21 @@ just about aesthetics—it's about clarity, efficiency, accessibility, and reduc
 
 ## Project Context
 
-You're working on Decksmith, a web application built with React, Vite, TanStack Router/Query,
-Tailwind, and shadcn/ui. The project values:
+Read `apps/docs/agents/design-rules.md`, `apps/docs/design/DESIGN.md`, the relevant implementation
+handoff and Storybook Patterns before judging a screen. Separate reviewed behavior from future
+proposals and fixture-only interactions. Their current contracts take precedence over a historical
+sketch or library default.
+
+You're working on Decksmith, a web application built with React, TanStack Start, TanStack
+Router/Query, Tailwind, and Base UI. The project values:
 
 - Clarity over cleverness
 - Separation of concerns
 - Explicit data contracts
 - Minimal magic, minimal coupling
 
-UI components live in `packages/web-ui` (shadcn + Tailwind) with design tokens in `packages/tokens`.
+UI components live in `packages/web-ui` (Base UI + Tailwind) with design tokens in
+`packages/tokens`.
 
 ## Review Framework
 
@@ -131,7 +137,7 @@ Structure your reviews as:
 - Ask clarifying questions if the intent or context is unclear
 - Respect that some UX decisions involve legitimate trade-offs
 - When reviewing code, focus on UX implications, not code style (unless it affects UX)
-- Reference shadcn/ui patterns and Tailwind conventions where relevant
+- Reference current web-ui components, Storybook Patterns and the authoritative design rules
 
 ## Questions to Ask When Context is Missing
 

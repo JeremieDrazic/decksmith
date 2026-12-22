@@ -3,14 +3,16 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn';
-import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
+import { FIELD_CONTROL } from '../../lib/field-control';
 import { Button } from '../Button/Button';
 import { Input } from '../Input/Input';
 import { Textarea } from '../Textarea/Textarea';
 
 // ─── InputGroup ───────────────────────────────────────────────────────────────
 
-export type InputGroupProps = React.ComponentProps<'div'>;
+export type InputGroupProps = React.ComponentProps<'div'> & {
+  controlSize?: keyof typeof FIELD_CONTROL.sizes;
+};
 
 /**
  * Horizontal (or vertical) composition of an input with text/button addons.
@@ -22,27 +24,18 @@ export type InputGroupProps = React.ComponentProps<'div'>;
  *   <InputGroupInput placeholder="your-site.com" />
  * </InputGroup>
  */
-export function InputGroup({ className, ...props }: InputGroupProps) {
+export function InputGroup({ className, controlSize = 'md', ...props }: InputGroupProps) {
   return (
     <div
       data-slot="input-group"
       role="group"
       className={cn(
-        `group/input-group relative flex ${CONTROL_HEIGHT.md} w-full min-w-0 items-center`,
-        'rounded-interactive border border-border-interactive bg-surface',
-        'transition-[border-color,box-shadow] duration-fast outline-none',
-        // Focus ring — [&:has(...)] form required (has-[...] built-in variant generates no CSS in v4+Vite)
+        FIELD_CONTROL.base,
+        FIELD_CONTROL.sizes[controlSize],
+        'group/input-group relative flex w-full items-center',
         '[&:has([data-slot=input-group-control]:focus-visible)]:border-border-focus',
-        '[&:has([data-slot=input-group-control]:focus-visible)]:ring-2',
-        '[&:has([data-slot=input-group-control]:focus-visible)]:ring-border-focus',
-        '[&:has([data-slot=input-group-control]:focus-visible)]:ring-offset-2',
-        '[&:has([data-slot=input-group-control]:focus-visible)]:ring-offset-bg',
-        // Error state
-        '[&:has([aria-invalid=true])]:border-error',
-        '[&:has([aria-invalid=true])]:ring-2',
-        '[&:has([aria-invalid=true])]:ring-error/20',
-        // Disabled state
-        '[&:has(:disabled)]:opacity-disabled [&:has(:disabled)]:cursor-not-allowed',
+        '[&:has([data-slot=input-group-control]:focus-visible)]:ring-2 [&:has([data-slot=input-group-control]:focus-visible)]:ring-border-focus',
+        '[&:has(textarea:disabled)]:cursor-not-allowed [&:has(textarea:disabled)]:opacity-disabled',
         // Textarea → height auto
         '[&:has(>textarea)]:h-auto',
         // Block-aligned addons → height auto, column layout
@@ -60,7 +53,7 @@ export function InputGroup({ className, ...props }: InputGroupProps) {
 const inputGroupAddonVariants = cva(
   [
     'flex h-auto cursor-text items-center justify-center gap-2 py-1.5',
-    'text-sm font-medium text-text-muted select-none',
+    'text-[length:inherit] font-medium text-text-muted select-none',
     'group-data-[disabled=true]/input-group:opacity-disabled',
     '[&_svg:not([class*="size-"])]:size-4',
   ],
@@ -181,7 +174,7 @@ export function InputGroupText({ className, ...props }: InputGroupTextProps) {
   return (
     <span
       className={cn(
-        'flex items-center gap-2 text-sm text-text-muted',
+        'flex items-center gap-2 text-[length:inherit] text-text-muted',
         '[&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4',
         className
       )}
@@ -203,8 +196,8 @@ export function InputGroupInput({ className, ...props }: InputGroupInputProps) {
     <Input
       data-slot="input-group-control"
       className={cn(
-        'flex-1 !rounded-none border-0 bg-transparent shadow-none',
-        'ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0',
+        'h-full flex-1 text-[length:inherit] !rounded-none border-0 bg-transparent shadow-none',
+        'ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0',
         className
       )}
       {...props}
@@ -226,7 +219,7 @@ export function InputGroupTextarea({ className, ...props }: InputGroupTextareaPr
       data-slot="input-group-control"
       className={cn(
         'flex-1 resize-none !rounded-none border-0 bg-transparent py-2 shadow-none',
-        'ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0',
+        'ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0',
         className
       )}
       {...props}

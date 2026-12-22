@@ -1,7 +1,7 @@
 # ADR-0035: SSR Data-Fetching — TanStack Query in Router Context
 
-**Last Updated:** 2026-12-09  
-**Status:** Draft  
+**Last Updated:** 2026-12-22  
+**Status:** Active  
 **Context:** Decksmith
 
 ---
@@ -133,6 +133,12 @@ not overwrite.
 - Build the SSR foundation now, with `/cards` (still a placeholder render) as the first adopter,
   rather than waiting for the browse grid — accepted to avoid retrofitting the integration across
   many routes later.
+
+### 2026-12-22: Accepted
+
+- Status moved Draft → Active on merge of #144. The implementation — the app-wide router-context
+  wiring (§1–§4), the shared `queryOptions` factories, and `/cards` as the first adopter with a
+  placeholder render — lands in a separate follow-up PR, per the opportunistic rollout above.
 
 ## References
 

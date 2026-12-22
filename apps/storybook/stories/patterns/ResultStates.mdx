@@ -1,0 +1,38 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Skeleton from '../../../../packages/web-ui/src/ui/Skeleton/Skeleton.stories';
+import * as Button from '../../../../packages/web-ui/src/ui/Button/Button.stories';
+
+<Meta title="Patterns/Result states" />
+
+# Result states
+
+## Loading
+
+Use a skeleton when the result layout is known. Reserve the actual image ratio, metadata, actions
+and pagination footprint. Announce loading once and keep placeholder controls inert.
+
+<Canvas of={Skeleton.CardExample} meta={Skeleton} />
+
+Keep useful results visible during a refresh. For an operation on a single control, show progress on
+that control. See ADR-0034 for the feedback choices.
+
+<Canvas of={Button.Loading} meta={Button} />
+
+## Empty and error
+
+A successful search can find nothing. Suggest a specific refinement that keeps the query. A failed
+request needs a visible alert and a retry that keeps the current criteria. The screen owns the
+operation and its recovery. The card browser demonstrates these states with local data.
+
+Compare [ready](?path=/story/screens-card-browser--mobile),
+[loading](?path=/story/screens-card-browser--mobile-loading),
+[empty](?path=/story/screens-card-browser--mobile-empty) and
+[error](?path=/story/screens-card-browser--mobile-error) at the same width.
+
+## Independent requests
+
+A failure while comparing printings should keep the selected card. Retry the failed step. Check
+[detail loading](?path=/story/screens-card-browser--mobile-detail-loading),
+[missing card](?path=/story/screens-card-browser--detail-empty) and
+[printing error](?path=/story/screens-card-browser--editions-error). Keep an accessible back action
+while the data region is inert.

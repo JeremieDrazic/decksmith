@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '../Field/Field';
 import { Switch } from './Switch';
@@ -26,6 +27,38 @@ export const Playground: Story = {
       <Switch id="switch-playground" {...args} />
     </Field>
   ),
+};
+
+// ─── Behavior ───────────────────────────────────────────────────────────────────
+
+export const Behavior: Story = {
+  args: { onCheckedChange: fn() },
+  render: (args) => (
+    <Field orientation="horizontal" className="w-fit">
+      <FieldLabel variant="body" htmlFor="switch-behavior">
+        Enable feature
+      </FieldLabel>
+      <Switch id="switch-behavior" {...args} />
+    </Field>
+  ),
+  // Pointer and keyboard (Space) both toggle; aria-checked — the state AT reads —
+  // follows, and onCheckedChange reports the new value. The label associates via
+  // htmlFor, so the control carries an accessible name.
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole('switch', { name: 'Enable feature' });
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(args.onCheckedChange).toHaveBeenLastCalledWith(true, expect.anything());
+
+    toggle.focus();
+    await expect(toggle).toHaveFocus();
+    await userEvent.keyboard(' ');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await expect(args.onCheckedChange).toHaveBeenLastCalledWith(false, expect.anything());
+  },
 };
 
 // ─── States ───────────────────────────────────────────────────────────────────
@@ -69,6 +102,17 @@ export const Disabled: Story = {
       </Field>
     </div>
   ),
+  // A disabled switch ignores pointer input — its state does not change. Base UI
+  // renders it as a <span role="switch"> marked aria-disabled + tabindex=-1 (out of
+  // the tab order), not a native `disabled` control, so assert the ARIA state.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const off = canvas.getByRole('switch', { name: 'Disabled off' });
+    await expect(off).toHaveAttribute('aria-disabled', 'true');
+    await expect(off).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(off);
+    await expect(off).toHaveAttribute('aria-checked', 'false');
+  },
 };
 
 // ─── WithThumbIcon ────────────────────────────────────────────────────────────

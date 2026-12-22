@@ -54,14 +54,14 @@ function RegisterPage() {
       </Heading>
       <Separator className="my-4" />
 
-      <form onSubmit={makeSubmitHandler(form.handleSubmit)}>
+      <form onSubmit={makeSubmitHandler(() => form.handleSubmit())}>
         <FieldGroup>
           <form.Field name="email" validators={{ onChange: RegisterInputSchema.shape.email }}>
             {(field) => {
               const { hasError, errors } = getFieldError(field.state.meta, tError);
               return (
                 <Field invalid={hasError}>
-                  <FieldLabel htmlFor={field.name}>{t('register.email')}</FieldLabel>
+                  <FieldLabel>{t('register.email')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="email"
@@ -82,7 +82,7 @@ function RegisterPage() {
               const { hasError, errors } = getFieldError(field.state.meta, tError);
               return (
                 <Field invalid={hasError}>
-                  <FieldLabel htmlFor={field.name}>{t('register.password')}</FieldLabel>
+                  <FieldLabel>{t('register.password')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="password"

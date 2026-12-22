@@ -17,7 +17,7 @@ type RailProps = {
  * (`bg`) as the content — no panel, no border, just the continuous background.
  * Sticky while the document scrolls, so expanding it never shifts the page.
  *
- * The brand sits in a fixed 68px box that lines up with the top bar, so folding
+ * The brand sits in a fixed 48px box that lines up with the top bar, so folding
  * (wordmark → mark) never moves the entries below. Folded, the rail narrows to
  * its icons and labels move into tooltips — one `TooltipProvider` so the second
  * chip is instant.
@@ -32,8 +32,8 @@ export function Rail({ folded, onToggleFold }: RailProps) {
           folded ? 'w-17' : 'w-51'
         }`}
       >
-        {/* Brand centred in both shapes; fixed 68px box aligned with the top bar. */}
-        <div className="flex h-17 shrink-0 items-center justify-center">
+        {/* Brand centred in both shapes; fixed 48px box aligned with the top bar. */}
+        <div className="flex h-12 shrink-0 items-center justify-center">
           <Link
             to="/dashboard"
             aria-label="Decksmith"

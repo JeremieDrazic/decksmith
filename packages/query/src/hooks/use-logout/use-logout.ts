@@ -33,7 +33,7 @@ export function useLogout(): UseLogoutResult {
 
   // TVariables is left to inference (void) — `mutationFn` takes no argument, so
   // `mutate()` is called with none. Writing `void` explicitly trips no-invalid-void-type.
-  const mutation = useMutation<LogoutResponse, Error>({
+  const mutation = useMutation<LogoutResponse>({
     mutationFn: () => auth.logout(),
     onSuccess: () => {
       queryClient.clear();

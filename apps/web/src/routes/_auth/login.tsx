@@ -48,14 +48,14 @@ function LoginPage() {
       </Heading>
       <Separator className="my-4" />
 
-      <form onSubmit={makeSubmitHandler(form.handleSubmit)}>
+      <form onSubmit={makeSubmitHandler(() => form.handleSubmit())}>
         <FieldGroup>
           <form.Field name="email" validators={{ onChange: LoginInputSchema.shape.email }}>
             {(field) => {
               const { hasError, errors } = getFieldError(field.state.meta, tError);
               return (
                 <Field invalid={hasError}>
-                  <FieldLabel htmlFor={field.name}>{t('login.email')}</FieldLabel>
+                  <FieldLabel>{t('login.email')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="email"
@@ -74,7 +74,7 @@ function LoginPage() {
           <form.Field name="password">
             {(field) => (
               <Field>
-                <FieldLabel htmlFor={field.name}>{t('login.password')}</FieldLabel>
+                <FieldLabel>{t('login.password')}</FieldLabel>
                 <Input
                   id={field.name}
                   type="password"

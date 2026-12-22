@@ -1,6 +1,8 @@
+import { useContext } from 'react';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 import { cn } from '../../lib/cn';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
 
 // ─── Popover ─────────────────────────────────────────────────────────────────
@@ -43,10 +45,10 @@ export type PopoverContentProps = PopoverPrimitive.Popup.Props & {
   side?: PopoverPrimitive.Positioner.Props['side'];
   /** Alignment relative to the trigger. @default 'center' */
   align?: PopoverPrimitive.Positioner.Props['align'];
+  /** Optional positioning anchor, e.g. a composed search field rather than its history button. */
+  anchor?: PopoverPrimitive.Positioner.Props['anchor'];
   /** Gap in pixels between trigger and popover. @default 8 */
   sideOffset?: number;
-  /** Whether to render the directional arrow. @default true */
-  showArrow?: boolean;
 };
 
 /**
@@ -64,18 +66,26 @@ export function PopoverContent({
   side = 'bottom',
   align = 'center',
   sideOffset = 8,
-  showArrow = true,
+  anchor,
   children,
   ...props
 }: PopoverContentProps) {
+  const inModal = useContext(ModalLayerContext);
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner side={side} align={align} sideOffset={sideOffset}>
+      <PopoverPrimitive.Positioner
+        className={inModal ? 'z-modal' : undefined}
+        anchor={anchor}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+      >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            'relative z-dropdown w-72',
-            'rounded-surface border border-border bg-surface p-4',
+            'relative w-72',
+            inModal ? 'z-modal' : 'z-dropdown',
+            'rounded-surface bg-surface-raised p-4 outline-none',
             'text-sm text-text shadow-popover',
             POPUP_ANIMATION,
             className
@@ -83,24 +93,6 @@ export function PopoverContent({
           {...props}
         >
           {children}
-          {showArrow && (
-            <PopoverPrimitive.Arrow
-              className={cn(
-                // Base UI injects only cross-axis centering (left/top inline style).
-                // We add: position:absolute + main-axis offset to seat the arrow at the popup edge.
-                'absolute size-2.5 rotate-45 bg-surface border border-border',
-                'data-[side=top]:bottom-[-6px]',
-                'data-[side=bottom]:top-[-6px]',
-                'data-[side=left]:right-[-6px]',
-                'data-[side=right]:left-[-6px]',
-                // Border hiding — 45° CW: T→NE, R→SE, B→SW, L→NW edges of diamond
-                'data-[side=top]:border-t-0 data-[side=top]:border-l-0',
-                'data-[side=bottom]:border-b-0 data-[side=bottom]:border-r-0',
-                'data-[side=left]:border-l-0 data-[side=left]:border-b-0',
-                'data-[side=right]:border-t-0 data-[side=right]:border-r-0'
-              )}
-            />
-          )}
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>

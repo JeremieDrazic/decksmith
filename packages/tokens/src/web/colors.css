@@ -4,16 +4,16 @@
   color-scheme: light;
 
   /* Backgrounds */
-  --bg: #faf9f4;
-  --surface: #ffffff;
-  --surface-raised: #f2f0e6;
-  --surface-hover: #ede9d8;
+  --bg: #f1eff6;
+  --surface: #faf9fd;
+  --surface-raised: #ffffff;
+  --surface-hover: #e9e5f4;
 
   /* Borders */
-  --border: #d5d0be;
-  --border-subtle: #e8e5d8;
+  --border: #bfb8d0;
+  --border-subtle: #dcd7e7;
   --border-focus: #5b4fcf;
-  --border-interactive: #b3add0; /* interactive controls at rest — soft luminous lavender */
+  --border-interactive: #80799e; /* visible on the canvas and raised controls */
 
   /* Text */
   --text: #0f0e17;
@@ -39,9 +39,9 @@
   --shadow-md: 0 4px 18px rgba(91, 79, 207, 0.3);
   --shadow-lg: 0 8px 32px rgba(91, 79, 207, 0.38), 0 0 0 1px rgba(91, 79, 207, 0.1);
   /* Shadows — semantic roles (use these in components) */
-  --shadow-popover: var(--shadow-sm);
+  --shadow-popover: 0 4px 18px rgba(91, 79, 207, 0.18);
   --shadow-card: var(--shadow-md);
-  --shadow-overlay: var(--shadow-lg);
+  --shadow-overlay: 0 12px 40px rgba(91, 79, 207, 0.24);
 
   /* Shadows — card tactile depth (private building blocks + composite roles)
    * shadow-card-rest / shadow-card-lift are the only public roles; register in @theme inline */
@@ -90,14 +90,14 @@
   /* Backgrounds */
   --bg: #0f0e17;
   --surface: #1a1827;
-  --surface-raised: #232135;
-  --surface-hover: #2a2840;
+  --surface-raised: #2b2740;
+  --surface-hover: #38324f;
 
   /* Borders */
   --border: #2e2b47;
-  --border-subtle: #232135;
+  --border-subtle: #302b44;
   --border-focus: #e8b84b;
-  --border-interactive: #484373; /* interactive controls at rest — luminous purple, ~2.0:1 on dark surface */
+  --border-interactive: #867fab; /* visible on the raised sheet as well as the page */
 
   /* Text */
   --text: #f0eef8;
@@ -127,6 +127,10 @@
   --shadow-lg:
     0 8px 36px rgba(168, 162, 204, 0.22), 0 0 0 1px rgba(168, 162, 204, 0.6),
     inset 0 1px 0 rgba(168, 162, 204, 0.14);
+
+  /* Floating surfaces use depth only, without the scale's ornamental rim-light. */
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.5);
 
   /* Shadows — card tactile depth (private building blocks + composite roles)
    * --shadow-card overrides --shadow-md to drop the 0 0 0 1px rim-light.
@@ -190,6 +194,7 @@
   --color-accent-icon: var(--accent-icon);
   --color-brand: var(--brand);
   --shadow-accent: var(--shadow-accent);
+  --drop-shadow-accent: 0 0 0.3rem var(--accent-border);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);

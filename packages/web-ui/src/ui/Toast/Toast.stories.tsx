@@ -228,7 +228,7 @@ export const Loading: Story = {
                 const ok = Math.random() > 0.4;
                 setTimeout(ok ? resolve : reject, 2000);
               });
-              promise(work, {
+              void promise(work, {
                 loading: { title: 'Importing deck…', type: 'loading' },
                 success: {
                   title: 'Import complete',

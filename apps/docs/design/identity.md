@@ -39,12 +39,12 @@ no blue primary CTA.
 
 | Token            | Dark (`.dark`) | Light (`:root`) | Usage                               |
 | ---------------- | -------------- | --------------- | ----------------------------------- |
-| `bg`             | `#0f0e17`      | `#faf9f4`       | Page background                     |
-| `surface`        | `#1a1827`      | `#ffffff`       | Cards, panels                       |
-| `surface-raised` | `#232135`      | `#f2f0e6`       | Elevated surfaces                   |
-| `surface-hover`  | `#2a2840`      | `#ede9d8`       | Hover state on interactive surfaces |
-| `border`         | `#2e2b47`      | `#d5d0be`       | Borders                             |
-| `border-subtle`  | `#232135`      | `#e8e5d8`       | Dividers                            |
+| `bg`             | `#0f0e17`      | `#f1eff6`       | Page background                     |
+| `surface`        | `#1a1827`      | `#faf9fd`       | Cards, panels                       |
+| `surface-raised` | `#2b2740`      | `#ffffff`       | Elevated surfaces                   |
+| `surface-hover`  | `#38324f`      | `#e9e5f4`       | Hover state on interactive surfaces |
+| `border`         | `#2e2b47`      | `#bfb8d0`       | Borders                             |
+| `border-subtle`  | `#302b44`      | `#dcd7e7`       | Dividers                            |
 | `border-focus`   | `#e8b84b`      | `#5b4fcf`       | Focus ring                          |
 | `text`           | `#f0eef8`      | `#0f0e17`       | Primary text                        |
 | `text-muted`     | `#a8a2cc`      | `#524d80`       | Secondary text                      |
@@ -65,12 +65,12 @@ Mode-specific. Dark mode: amber (warm, crafted feel). Light mode: violet (contra
 
 ### Brand Amber (decorative only)
 
-| Token   | Dark      | Light     | Usage                                          |
-| ------- | --------- | --------- | ---------------------------------------------- |
-| `brand` | `#e8b84b` | `#c49a1a` | Logo mark, ornaments, `─────◈─────` separators |
+| Token   | Dark      | Light     | Usage                               |
+| ------- | --------- | --------- | ----------------------------------- |
+| `brand` | `#e8b84b` | `#c49a1a` | Ornaments, `─────◈─────` separators |
 
-**Warning:** `brand` in light mode (`#c49a1a` on `#faf9f4`) = 3.75:1 — fails AA. Never use for
-readable text. Decorative and ornamental use only (same rule as `text-faint`).
+**Warning:** `brand` in light mode (`#c49a1a` on `#f1eff6`) fails AA. Never use for readable text.
+Decorative and ornamental use only (same rule as `text-faint`).
 
 ### Status Colours
 
@@ -140,16 +140,16 @@ Both fonts are self-hosted from `apps/web/public/fonts/`, `font-display: optiona
 
 ### Semantic roles — use these in components
 
-| Token                | Value  | Use cases                                               |
-| -------------------- | ------ | ------------------------------------------------------- |
-| `radius-interactive` | 8px    | Buttons, inputs, selects, toggles, checkboxes, tooltips |
-| `radius-surface`     | 12px   | Cards, panels, popovers, dropdowns                      |
-| `radius-modal`       | 16px   | Modals, dialogs, drawers, bottom sheets                 |
-| `radius-badge`       | 9999px | Pills, tags, avatars, mana symbol backgrounds, dots     |
+| Role             | Usage                                  |
+| ---------------- | -------------------------------------- |
+| `shadow-popover` | Popovers, menus and floating selectors |
+| `shadow-overlay` | Dialogs and drawers                    |
+| `shadow-card`    | Cards and panels                       |
+| `shadow-accent`  | Accent glow for interactive surfaces   |
 
-**Rule:** components always use a semantic role, never a scale token directly. **Exception:**
-`radius-sm` (4px) for stamp/seal elements — MTG format badges, rarity chips — with an inline
-comment. These intentionally look crisp/printed, not rounded.
+Use semantic roles. Floating panels use `surface-raised` and a shadow without an ornamental rim.
+Preserve visible keyboard focus. See
+[the decision](./decisions.md#floating-surfaces-and-desktop-density-2026-12-13).
 
 ### Scale — reference only
 
@@ -216,64 +216,51 @@ clés): 300–500ms, ease-spring or ease-in-out.
 
 Applied only where contextually relevant — never decorative noise.
 
-| Element             | MTG touch                                                       |
-| ------------------- | --------------------------------------------------------------- |
-| Colour indicator    | Keyrune SVG icons `{W}{U}{B}{R}{G}` (official MTG symbols)      |
-| Colour tints        | WUBRG tokens (`mtg-blue`, etc.) used for bg, text, tags, charts |
-| Deck card           | Commander artwork blurred as background + dark gradient         |
-| Mana cost           | Keyrune SVG symbols (coloured), not plain text                  |
-| Format badge        | Styled stamp/seal                                               |
-| Coverage indicator  | ✓ green / ⚠ amber / ✗ red — card-stamp style                    |
-| Section separator   | `─────◈─────`                                                   |
-| Foil card thumbnail | CSS shimmer gradient animation                                  |
-| Card rarity         | Set symbol colour (common/uncommon/rare/mythic)                 |
+| Element             | MTG touch                                                             |
+| ------------------- | --------------------------------------------------------------------- |
+| Colour indicator    | ManaSymbol inline SVG glyphs `{W}{U}{B}{R}{G}` (official MTG symbols) |
+| Colour tints        | WUBRG tokens (`mtg-blue`, etc.) used for bg, text, tags, charts       |
+| Deck card           | Commander artwork blurred as background + dark gradient               |
+| Mana cost           | ManaCost inline SVG glyphs (coloured), not plain text                 |
+| Format badge        | Styled stamp/seal                                                     |
+| Coverage indicator  | ✓ green / ⚠ amber / ✗ red — card-stamp style                          |
+| Section separator   | `─────◈─────`                                                         |
+| Foil card thumbnail | CSS shimmer gradient animation                                        |
+| Card rarity         | Set symbol colour (common/uncommon/rare/mythic)                       |
 
 ---
 
 ## Navigation
 
+The executable AppShell and [card browser handoff](./card-browser-implementation.md) are the current
+reference. Early full-product sketches are not a destination checklist.
+
 ### Desktop
 
-Sidebar (collapsed by default, expandable on large screens):
-
-```
-┌──────┬──────────────────────────────────────────────────┐
-│  ◈   │  top bar: logo + search + avatar                 │
-├──────┤                                                  │
-│  ⊞   │                                                  │
-│  🃏  │           main content                           │
-│  📦  │                                                  │
-│  🔍  │                                                  │
-│  ─   │                                                  │
-│  ⚙   │                                                  │
-└──────┴──────────────────────────────────────────────────┘
-
-⊞  Dashboard
-🃏  Decks
-📦  Collection
-🔍  Card Search
-⚙   Settings
-```
+Use the persistent rail from 768px. Expanded/folded state is seeded from existing SSR cookies;
+desktop focus mode can hide the rail while preserving that preference. The brand belongs to the rail
+and the page heading belongs to content. The compact top bar carries account access and the desktop
+focus action.
 
 ### Mobile
 
-Bottom navigation bar (fixed):
+Use one floating bottom navigation with icons and visible labels. NAV_ITEMS is shared with the
+desktop rail and currently contains Dashboard and Cards. Show live destinations as they become
+available; do not add disabled planning entries or a fixed set of four/five icons. The top bar
+carries the brand and account menu. Card search and its filter-sheet trigger live in the page.
+Global header search and the deck-add workflow remain deferred.
 
-```
-┌─────────────────────────────────┐
-│           content               │
-├─────────────────────────────────┤
-│  ⊞     🃏     📦     🔍     ⚙  │
-└─────────────────────────────────┘
-```
-
-Touch targets: minimum 44px (WCAG AAA — ADR-0008).
+Keep mobile action targets at least 44px and preserve the safe area below fixed navigation.
 
 ---
 
 ## Icons
 
-| Usage            | Library      | Notes                                            |
-| ---------------- | ------------ | ------------------------------------------------ |
-| UI icons         | Lucide React | Consistent with shadcn/ui, tree-shakeable        |
-| MTG mana symbols | Keyrune      | CSS font / SVG sprites from mana.andrewgioia.com |
+| Usage            | Library      | Notes                                                      |
+| ---------------- | ------------ | ---------------------------------------------------------- |
+| UI icons         | Lucide React | Consistent with shadcn/ui, tree-shakeable                  |
+| MTG mana symbols | mana-font    | Inline SVG paths through ManaIcon, ManaSymbol and ManaCost |
+
+Use ManaIcon → ManaSymbol → ManaCost for canonical mana glyphs. Do not introduce a CSS icon font or
+replace them with colored circles. Edition symbols are separate printing metadata. The card browser
+bundles fixture SVGs; its production catalogue strategy remains an integration choice.

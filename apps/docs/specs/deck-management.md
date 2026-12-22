@@ -100,6 +100,41 @@ using.**
 
 ---
 
+### Importing a Decklist
+
+**As a user, I want to paste an exported decklist and get a deck, so I don't re-enter cards one by
+one.**
+
+**v1 scope — text formats, one tolerant line parser:**
+
+- **Plain text** shared by Moxfield, Archidekt and MTGO: `1 Sol Ring`, set + collector optional.
+- **MTGA export**: `1 Sol Ring (M21) 123`, with `Deck` / `Sideboard` section headers.
+
+Deferred to a later "richer import" issue (not this milestone): Cockatrice `.cod` (XML), generic
+CSV, and Excel with embedded images + column mapping — the last is closer to a _collection_ import
+than a decklist, to be confirmed when that issue is picked up.
+
+**Line grammar (tolerant):**
+
+- `<qty>[x] <name>` — the `x` after the quantity is tolerated (`1 Sol Ring`, `1x Sol Ring`).
+- An optional `(<SET>) <collector>` after the name pins a specific print.
+- Section headers (`Deck`, `Sideboard`, `Commander`, `Maybeboard`, case-insensitive) switch the
+  target section. Blank lines and `#` / `//` comments are ignored.
+
+**Resolution:**
+
+- **Card** — exact name match (case-insensitive) against `Card.name`. No fuzzy matching in v1.
+- **Print** — if the line names a set (and collector), resolve that `CardPrint`; otherwise the
+  default Scryfall print, changeable later (decision 2026-12, #142).
+- **Section** — `Deck` → main, `Sideboard` → sideboard, `Commander` → commander (per the format
+  templates below); an unknown header falls back to the main section.
+
+**The import never fails wholesale.** Unresolved names and ambiguous prints are collected and
+returned in an import summary; the resolvable lines still produce a deck, and the user fixes the
+rest.
+
+---
+
 ### Format Validation
 
 **Format-Specific Rules:**
@@ -936,6 +971,35 @@ deck_cost = SUM(
 ```
 
 **Response:** `201 Created` + Deck object with auto-created sections
+
+---
+
+### `POST /api/decks/import`
+
+**Description:** Create a deck from a pasted decklist (text formats — see "Importing a Decklist").
+
+**Request Body:**
+
+```json
+{
+  "name": "Atraxa Superfriends",
+  "format": "commander",
+  "text": "Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n1x Arcane Signet (M21) 123"
+}
+```
+
+**Response:** `201 Created` — the created Deck plus an import summary of lines that could not be
+resolved (never a wholesale failure):
+
+```json
+{
+  "deck": { "id": "uuid", "name": "Atraxa Superfriends", "sections": [] },
+  "unresolved": [
+    { "line": "1 Definitly Not A Card", "reason": "CARD_NOT_FOUND" },
+    { "line": "1 Lightning Bolt (zzz) 999", "reason": "PRINT_NOT_FOUND" }
+  ]
+}
+```
 
 ---
 

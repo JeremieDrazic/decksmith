@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 
 import { cn } from '../../lib/cn';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { NavigationButton } from '../NavigationButton/NavigationButton';
 import { BACKDROP_ANIMATION, DIALOG_ANIMATION } from '../../lib/floating/animations';
 
@@ -91,7 +92,7 @@ export function DialogContent({
         className={cn(
           'fixed left-1/2 top-1/2 z-modal -translate-x-1/2 -translate-y-1/2',
           'w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto',
-          'rounded-modal border border-border bg-surface p-6 shadow-overlay',
+          'rounded-modal bg-surface-raised p-6 shadow-overlay',
           DIALOG_ANIMATION,
           className
         )}
@@ -104,7 +105,7 @@ export function DialogContent({
             className="absolute right-4 top-4"
           />
         ) : null}
-        {children}
+        <ModalLayerContext.Provider value={true}>{children}</ModalLayerContext.Provider>
       </DialogPrimitive.Popup>
     </DialogPrimitive.Portal>
   );

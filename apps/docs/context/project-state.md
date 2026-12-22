@@ -1,45 +1,51 @@
 # Project State
 
-_Updated: 2026-11-15 (**authenticated app shell session**). Four PRs merged: **#133** deps
-(devtooling + **Vitest 4→5**), **#134** `ResponsiveMenu` primitive (anchored menu ↔ bottom sheet),
-**#135** cookie/SSR foundations (`readCookie`/`writeCookie`, theme/lang migration, `useIsHydrated`,
-`shell-cookie` seed), **#136** the **authenticated app shell** (full-height rail / top bar /
-floating bottom-nav, focus mode + fold via an SSR-cookie-seeded reducer, no hydration flash). Design
-follows Codex's validated **"atelier"** exploration (continuous `bg`, document scroll) and its
-**tooltip = solid-accent label** restyle; `AccountMenu` (avatar + theme/language/logout),
-`useLogout`, `shadow-inset` token, `Logo sm`=18px, dev ports moved to **API 3100 / web 3101** +
-`pnpm dev:app`. Exploration comparators removed;
-`apps/docs/design/{shell,tooltip}-exploration-codex.md` kept as the validated-decision record. This
-file describes the **current** state only; per-session history lives in `decisions-log.md`, the
-merged PRs, and git — see also `retrospectives/`._
+_Updated: 2026-12-17 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
+as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components'
+`play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged
+as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
+**v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery (no
+file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
+also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
+cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 + issues #146–#152).
+ADR-0035 (SSR data-fetching — `QueryClient` in router context) written, but its PR **#144 is
+unmerged** — the SSR foundation is on hold until `/cards` needs it. Two agents now share the repo
+(Claude Code + Codex, separate worktrees). Next: **issue #143 "Guardrails"**. This file describes
+the **current** state only; per-session history lives in `decisions-log.md`, the merged PRs, and git
+— see also `retrospectives/`._
 
 ---
 
 ## Environment
 
-| Variable                    | Status                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`              | ✅ Configured (Session Pooler port 5432 — `wcvexyibmjkuzufbvuyh`, eu-west-1)                 |
-| Supabase project            | ✅ Active (`wcvexyibmjkuzufbvuyh.supabase.co`) — recreated session 21                        |
-| `SUPABASE_URL`              | ✅ Configured                                                                                |
-| `SUPABASE_ANON_KEY`         | ✅ Configured (`sb_publishable_*` format)                                                    |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ Configured (`sb_secret_*` format)                                                         |
-| `COOKIE_SECRET`             | ✅ Configured (real 64-char secret)                                                          |
-| `NODE_ENV`                  | ✅ `development` — required for `secure: false` cookies on localhost                         |
-| Redis                       | ✅ Dev: `docker-compose.yml` (localhost:6379, passwordless). Prod: internal container        |
-| `REDIS_PASSWORD`            | ✅ Prod only — server `~/apps/decksmith/.env` (never committed; `openssl rand -hex 32`)      |
-| `.env.example`              | ✅ Up to date — dev ports now **API 3100 / web 3101** (`VITE_API_URL=http://localhost:3100`) |
+| Variable                    | Status                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`              | ✅ **Dev** = Supabase local stack (`127.0.0.1:54322`); **prod** = cloud pooler, server `.env` only (#143 §0) |
+| Supabase project            | ✅ Cloud project is **production-only**; dev + journey tests run on the local stack (`supabase start`)       |
+| `SUPABASE_URL`              | ✅ Dev `http://127.0.0.1:54421` (API port moved off 54321 — CleanMyMac clash); prod on the server only       |
+| `SUPABASE_ANON_KEY`         | ✅ Dev = fixed public local demo JWT (`.env.example`); prod `sb_publishable_*` on the server                 |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ Dev = fixed public local demo JWT; prod `sb_secret_*` on the server only                                  |
+| `COOKIE_SECRET`             | ✅ Configured (real 64-char secret)                                                                          |
+| `NODE_ENV`                  | ✅ `development` — required for `secure: false` cookies on localhost                                         |
+| Redis                       | ✅ Dev: `docker-compose.yml` (localhost:6379, passwordless). Prod: internal container                        |
+| `REDIS_PASSWORD`            | ✅ Prod only — server `~/apps/decksmith/.env` (never committed; `openssl rand -hex 32`)                      |
+| `.env.example`              | ✅ Up to date — dev ports now **API 3100 / web 3101** (`VITE_API_URL=http://localhost:3100`)                 |
 
 ---
 
 ## What's Working (today)
 
-**Quality gates** — `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), `pnpm typecheck` (TypeScript
-7): 0 errors. `pnpm test`: 362 passing (30 domain · 76 schema · 56 api · 24 api-client · 21 query ·
-23 utils · 41 web-ui · 50 services · 14 web · 22 scryfall · 5 worker). Storybook tests run as
-**Vitest browser tests** (Playwright/Chromium) — interaction + a11y (`a11y.test: 'error'`) on every
-story, via `@storybook/addon-vitest` (migrated off the deprecated jest `test-runner`, #129; jest is
-gone from the repo).
+**Quality gates** — `pnpm lint` (oxlint, **now `--type-aware`**: tsgolint type-checked rules on),
+`pnpm format:check` (oxfmt), `pnpm typecheck` (TypeScript 7), `pnpm walls:prove` (architecture
+walls, #143 §1), `pnpm knip` (dead files/exports/duplicates, #143 §2), `pnpm dupes` (jscpd
+duplication ratchet ≤ 1.3 %, #143 §2), `pnpm effects:ratchet` (every React effect in a named `use-*`
+hook, total frozen at a budget, #143 §3): 0 errors. Size ratchets (lines/function 222, lines/file
+397, depth 4, params 4) are oxlint rules frozen at today's worst source value, may only go down;
+`react/exhaustive-deps` is on. `pnpm test`: 362 passing (30 domain · 76 schema · 56 api · 24
+api-client · 21 query · 23 utils · 41 web-ui · 50 services · 14 web · 22 scryfall · 5 worker).
+Storybook tests run as **Vitest browser tests** (Playwright/Chromium) — interaction + a11y
+(`a11y.test: 'error'`) on every story, via `@storybook/addon-vitest` (migrated off the deprecated
+jest `test-runner`, #129; jest is gone from the repo).
 
 **Backend** — Fastify API (`pnpm dev:api` → `localhost:3000`): user CRUD + all 7 auth routes
 (register, login, logout, refresh, forgot/reset-password, `GET /me`), **card search — four public
@@ -108,8 +114,8 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
   seeding
 - `apps/api` tests use mocked Prisma/Supabase — real-DB CI (Docker PostgreSQL) pending, see
   `test-strategy.md`
-- Dev docker-compose now exists but Redis-only (Postgres stays on Supabase cloud); needs OrbStack/
-  Docker running for the worker
+- Dev Postgres is now the **Supabase local stack** (`supabase start`, needs OrbStack); Redis still
+  via `docker-compose.yml`. Local DB seeded with real card data from a prod backup (#143 §0)
 - Deploy workflow actions target deprecated Node 20 — bump in a future session
 - Storybook preview: brief light-theme flash on story change (cosmetic)
 - Postgres log noise: `42P01`/`3F000` on `supabase_migrations.schema_migrations` (we use Prisma
@@ -121,38 +127,59 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
 
 ---
 
+## Card browser design reference
+
+The reviewed design is executable in Storybook under **Screens / Card browser** and **Patterns**. It
+covers desktop/mobile results, detail and editions, shared controls, local interactions, both
+themes, and pending/empty/error states. Start with the
+[implementation handoff](../design/card-browser-implementation.md), which maps the reviewed
+rendering to existing contracts and explicitly lists missing data and decisions. The prototype uses
+local fixtures and does not complete the production browse milestone. Shared controls, shell density
+and surface tokens also apply to existing app consumers.
+
+The consolidated design worktree has passed 535 Storybook interaction/accessibility tests, 68 web
+tests and 86 web-ui tests, plus the complete verification chain, static builds and visual checks.
+Current main through #167 is integrated, including automatic Field associations and the unified
+verify/review commands. The seven pattern guides, direct composition stories and SearchableSelect
+API/state documentation form the handoff. Specialist frontend/UI/accessibility findings are fixed.
+PR #163 still requires the cross-agent Claude review before merging; the local Claude CLI was not
+authenticated during consolidation. Production acceptance still requires route/query integration,
+full-dataset filtering and user-scoped inventory/deck data.
+
 ## Next Up
 
-- **`/cards` browse UI — the next build.** The app shell is **done** (#136); the search stack exists
-  end-to-end (DB → service → routes → `useCardSearch`). Remaining of the re-sequenced frontend plan
-  (decisions-log 2026-11-11):
-  1. ✅ **Authenticated app shell** — done (#136): full-height rail / top bar / floating bottom-nav,
-     focus + fold, SSR-cookie-seeded, mobile-first.
-  2. **`/cards`** — the browse _destination_ (a noun, not a "/search" utility page): `useCardSearch`
-     - filters in the **URL** (TanStack Router search params) + grid + pagination. Fully unblocked;
-       the top-bar **search slot is reserved** in `TopBar` and lands with this route (deferred so
-       far to avoid a dead affordance).
-  3. **Header spotlight** — grafts onto the shell, points to `/cards?q=…`; needs a new
-     `useAutocomplete` hook. **Follow-up to remember: its DECKS/COLLECTION result groups wait on
-     those features** (open a GH issue when building it). Deck-builder slide-over = Phase 7.
-- **#113** — unify the duplicated MTG enums (`Rarity`/`Color`: schema Zod vs domain type) into a
-  single source of truth (small ADR). Surfaced while adding `special`/`bonus` rarities.
-- **Scryfall feature backlog** — survey in `scryfall-capabilities.md`, issues #100–#108 (Tier 1:
-  oracle tags / all_parts / edhrec_rank are the high-leverage next data wins).
-- `foil`→`finish` enum (#85); GIN index on `Card.keywords`.
-- Phase 2.2 remainder: enable OAuth providers (Google, GitHub); email confirmation + password reset
-  flow (blocked on OAuth/deep-link spec)
-- Consolidation backlog P1: 30-min service-layer walkthrough (retro E2)
-- Follow-up: source-map E2E validation — trigger a real prod web error, confirm GlitchTip shows
-  `file:line` instead of minified output
+**Milestone "Build a deck"** (roadmap top, #142) is the current focus — and the first work done in
+**product learning mode** (agents implement everywhere, Jérémie decides & reviews; #141). Steps in
+order, one small PR each; each ships its journey test on the infrastructure from #143:
+
+1. **`/cards` browse page** — the trial run. Route scaffold exists (#138); the browse UI is in
+   progress (Codex). Reviewed closely + a short retrospective before step 2.
+2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
+   `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
+   Importing a Decklist.
+3. **Minimal deck builder** — add/remove cards from `/cards` or search; no stats or validation yet.
+4. **Coverage (owned / to proxy)** — the smallest collection slice (owned cards + quantities).
+5. **Deck cost in EUR (unowned)** — from `CardPrint.prices` (already synced); unknown when no EUR,
+   never USD-converted.
+
+**Sequencing:** #141 (product learning mode) ✅ merged → #142 (this re-sequencing) → **#143**
+(guardrails: import walls, `pnpm verify`, journey-test infra, prod/db protection) lands before the
+milestone is enforced. `/cards` is already underway in parallel.
+
+**Moved behind the milestone** (backlog, not dropped): header spotlight (+ its DECKS/COLLECTION
+groups); #113 MTG enum unification; Scryfall backlog #100–#108; `foil`→`finish` (#85); GIN on
+`Card.keywords`; OAuth + email confirmation; consolidation P1 (service-layer walkthrough);
+source-map E2E validation.
 
 ---
 
 ## Open PRs
 
-- None. This session: #133 (deps + Vitest 5), #134 (`ResponsiveMenu`), #135 (cookie/SSR
-  foundations), #136 (authenticated app shell) all **merged to `main`**. Not yet deployed/released
-  (no `chore(release)` tag since — the app-shell work lives on `main` ahead of the last prod tag).
+- **#144** — ADR-0035 (SSR data-fetching: `QueryClient` in router context). Open, **unmerged**; the
+  SSR foundation waits until the `/cards` browse UI needs it. Worktree `../decksmith-cards` holds
+  the branch (the ADR itself is already on `main`).
+- Merged this session: **#145** (#141 product learning mode) and **#153** (#142 Build a deck
+  milestone). Release **v1.14.0** cut (accumulated feats since 1.13.0).
 
 ---
 
@@ -190,9 +217,101 @@ Stack); infra dashboard (Homepage) at `dashboard.<domain>`.
 
 ## Current Branch
 
-- `main` — #133/#134/#135/#136 merged (deps + Vitest 5, `ResponsiveMenu`, cookie/SSR foundations,
-  authenticated app shell). Last prod tag **v1.11.3**; this session's work is on `main` ahead of it.
-  Next: **`/cards` browse UI**, then the header spotlight.
+- **#143 "Guardrails"** (last of the #141→#142→#143 trilogy) in progress, delivered in 8 ordered
+  PRs. **PR 1 / §0 "protect production" = PR #156** (`chore/protect-production`): dev/prod DB split
+  on a **local Supabase stack in Docker**, baseline migration + deploy applies migrations (one-shot
+  `decksmith-migrate` image), `db:push`/seed/`migrate reset` guarded local-only, branch protection
+  on `main`. **Prod cutover done + merged + deployed 2026-12-15**: baseline `resolve --applied` in
+  prod (backup taken + restore-tested), PR #156 merged, and the first deploy on the new flow
+  succeeded — the `migrate` container ran `migrate deploy`, found the baseline already applied, and
+  `api`/`worker` restarted. The `decksmith-migrate` GHCR package published public automatically
+  (public repo), so no visibility flip was needed.
+
+  **PR 2 / §1 "architecture walls" = PR #158 (merged 2026-12-15)**: ADR-0005 rewritten to match the
+  real repo (adds `services`/`utils`/`i18n`/`test-utils`, the `web-ui`/`scryfall` → `domain`
+  exceptions), the dependency graph encoded as `no-restricted-imports` overrides per zone in
+  `.oxlintrc.json` (a forbidden import fails `pnpm lint`), and `scripts/prove-walls.mjs`
+  (`pnpm walls:prove`) proving all 21 walls refuse + every package has one.
+
+  **PR 3 / §2 "generic guardrail tools"** (`chore/generic-tools`, in review): `pnpm lint` now runs
+  `--type-aware` (tsgolint type-checked rules, 46 genuine source findings fixed, two over-strict
+  rules tuned, test/story/route/script relaxations recorded); **Knip** (`pnpm knip`) for dead
+  files/exports/duplicates (dependency check deferred — Knip can't resolve the apps' `.js`/NodeNext
+  imports yet); **jscpd** (`pnpm dupes`) as a duplication ratchet frozen at 1.3 %; **size ratchets**
+  (lines/function 222, lines/file 397, depth 4, params 4) as oxlint rules frozen at today's worst
+  source value. Merged as PR #159.
+
+  **PR 4 / §3 "effects"** (`chore/effects-rules`, in review): the first drift family of #143 — "the
+  wrong tool". A **decision ladder** (`coding-rules.md` § Effects + `pitfalls/frontend.md`):
+  HTML/CSS → derived value → event handler → an effect last, only to sync outside React. Effects
+  must live in a named `use-*` hook, enforced by **`pnpm effects:ratchet`** (a script, not a lint
+  rule: `no-restricted-imports` on `useEffect` also flags the pervasive `import * as React`; the
+  script matches the call site and freezes the total at a budget of 4). The two `AppShell` cookie
+  effects and the design-system CSS-var reader moved into `usePersistWhenHydrated` + `useTokenValue`
+  (generic web-ui hooks, tested) — `apps/web` now has zero inline effects. `react/exhaustive-deps`
+  turned on (code already passed). `type`≠`interface` left `coding-rules.md` (now
+  `consistent-type-definitions`); `x && <El/>` and `var(--…)` stay prose (no oxlint rule). Like the
+  other guardrail scripts, `effects:ratchet` reaches CI via `pnpm verify` in **PR 6**. Merged as PR
+  #161.
+
+  **PR 5 / §5 "references and stories"** — split by component kind (the issue allows it past the
+  size limit), delivered in parts. **PR 5a** (merged as **#162**): docs foundation —
+  `apps/docs/agents/references.md` (the decided code + component references, each with why it is the
+  model — including the Zod schema/DTO reference; `AGENTS.md` routes new files to it) and **the
+  story standard** in `testing.md` (`Playground` first, one story per state, a `play` per
+  interaction asserting pointer+keyboard and the accessible result, focus/`Escape`/inert for
+  overlays, phone width for responsive). **PR 5b** (merged as **#164**): the `play` functions of the
+  five simple-interaction references — Tag, Button, Switch, ColorIdentity, ThemeControl — each
+  driven by pointer **and** keyboard, asserting the accessible result (`aria-checked`, the `.dark`
+  class, `role="img"` name, labelled dismiss). Added `storybook` as an `apps/web` devDependency so
+  its stories can import `storybook/test`. **PR 5c** (`docs/story-play-overlay`, in review): the
+  last three references — NumberField (label/keyboard-step/bounds/error via `aria-describedby`),
+  Dialog (focus-in, inert background via `data-base-ui-inert`, `Escape` + close-button dismiss with
+  focus return), ResponsiveMenu (desktop keyboard nav + `Escape` + focus return, **plus** the
+  phone-width bottom sheet via a `viewport` parameter). Completes §5 — all eight component
+  references are finished models. Two findings recorded: `Field` did not auto-wire
+  `aria-describedby`, and a responsive component is tested at phone width by setting
+  `parameters.viewport` (Vitest resizes the test browser; never import from Vitest in a story). In
+  parallel, Codex builds the `/cards` browse UI (#146) in its own worktree.
+
+  **Follow-up (branch `feat/field-base-ui-wiring`, in review):** closed the first finding — `Field`
+  / `FieldLabel` / `FieldDescription` / `FieldError` rebuilt on Base UI's `Field` primitive, so the
+  label auto-associates and the control's `aria-describedby` auto-wires to the description/error (no
+  `htmlFor` / `aria-describedby` at the call site). Validation stays with TanStack Form (`invalid` +
+  `aria-invalid` from the caller; Base UI gets no `name`/`validate`). `FieldError` outside a `Field`
+  stays a plain `role="alert"`; native `<input>`s still wire by hand. Auth routes + ThemeControl
+  dropped `htmlFor`. (Merged as **#166**.)
+
+  **PR 6 / §2+§4 "`pnpm verify` + `pnpm review`" (merged as #167):** one command equal to CI
+  (`pnpm verify` chains format / lint / walls / effects ratchet / Knip / jscpd / typecheck / tests /
+  Storybook); CI runs a single `Verify` job (branch protection's required checks moved from the five
+  old job names to `Verify`). `pnpm review` (`scripts/review.mjs`, agent-agnostic) is the pre-PR
+  diff check — refuses the certain (size, a new source file without a test, a new component without
+  a story), lists the judgement calls. `drift-families.md` (the reviewers' grid) + cross-review
+  wired into delivering / AGENTS / WORKFLOW. `.agents/` `.codex/` `.pnpm-store/` gitignored.
+
+  **PR 7 / §5 "services on a real Postgres" (branch `chore/services-integration-postgres`, in review
+  as #168):** `card-service`'s `$queryRaw` queries (full-text, trigram, array/JSON filters, the
+  newest-print image join, pagination) now have integration tests (`*.integration.test.ts`) against
+  a real Postgres — a dedicated CI job with a bare `postgres:17` container
+  (`prisma migrate deploy` + the search-index SQL), `pnpm test:integration`, outside `pnpm verify`.
+  Deterministic without a dedicated DB: each fixture row carries a made-up token queried only by its
+  own test, cleanup deletes just those rows (no TRUNCATE); `integration-env.ts` guards the target to
+  a local host. Mocked-Prisma unit tests stay for the branching logic. Merged as **#168**, with
+  `Integration (services, real Postgres)` added to `main`'s required checks.
+
+  **PR 8 / §6 "journey tests infrastructure" (branch `test/journey-tests-infra`, in review) — the
+  last PR of #143.** A dedicated `apps/e2e` package (Playwright) drives a real browser against the
+  **assembled stack**: the built web app + built API + a real Postgres **and** auth from the
+  Supabase local stack (so a test signs in for real — the riskiest part, decided with Jérémie: the
+  full local stack, for dev/CI parity). First smoke journey: sign in → dashboard → sign out. Its own
+  **required** CI job (`supabase start`, build api+web, `pnpm e2e`), outside `pnpm verify` and the
+  pre-commit hook; `pnpm e2e` runs it locally against `pnpm dev:app`. A Playwright global setup
+  seeds (and first deletes) one test account, guarded to local hosts only (`e2e-env.ts`) — journeys
+  never reach production. `apps/e2e` gets its own architecture-walls row: it imports nothing from
+  the app, only `@decksmith/db` to seed. Trace/screenshots/report kept as artefacts on failure. The
+  card fixture is deferred to the first browse journey (where it is used). Playwright cataloged with
+  Storybook's so browsers never drift. **This completes #143.**
 
 ---
 

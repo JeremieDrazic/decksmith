@@ -4,6 +4,404 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-20] — Journey (end-to-end) test infrastructure (#143 §6)
+
+**Context:** unit tests and stories check pieces. Nothing checked that a whole journey still works
+once the pieces are assembled, so a later feature could break an earlier one with every check green.
+This builds the net and the first smoke test; each "Build a deck" step (#142) then ships its own
+journey test on it.
+
+**Decisions:**
+
+- **Playwright Test as the runner.** Playwright is already in the repo (Storybook's browser tests
+  run on it), so this adds a test runner, not a new browser stack. `@playwright/test` + `playwright`
+  are cataloged at the same version so the installed browsers are shared and never drift.
+- **A dedicated `apps/e2e` package** (over `apps/web/e2e`): its own architecture-walls row, imports
+  nothing from the application — only `@decksmith/db` to seed the fixture (the §5 precedent). It
+  reaches the app through the browser and the API over HTTP.
+- **Auth in CI = the full Supabase local stack** (`supabase start`), not a hand-wired
+  Postgres+GoTrue pair. The test signs in for real through the same front → API → Supabase path as
+  dev, so the stack matches dev exactly. (Decided by Jérémie — the issue flagged auth as the
+  riskiest part of this section.)
+- **A real, built stack in CI**: API and web built and started by Playwright's `webServer`, a real
+  Postgres + auth from the local stack. The web bundle bakes `VITE_API_URL` at the API's origin
+  (same host, different port) so the API's auth cookies stay host-scoped and same-site — the same
+  arrangement as `pnpm dev:app`.
+- **Its own required CI job**, not in `pnpm verify` or the pre-commit hook (slow and stateful).
+  `pnpm e2e` exists for local runs; a global setup seeds (and first deletes) one test account into
+  the stack, guarded to local hosts only — journey tests never reach production. On failure CI keeps
+  the Playwright trace, screenshots and HTML report as artefacts.
+- **The card fixture is deferred** to the first milestone step that browses cards (its journey test
+  will add it where it is used). The smoke journey is auth-only and needs no cards; seeding a card
+  fixture now would be infrastructure with no consumer in this PR — the kind of unused scaffolding
+  the guardrails warn against. The seeding mechanism (global setup + the local-host guard) is here;
+  cards slot into it one step away.
+
+**Notes:** two new GitHub Actions (`supabase/setup-cli`, `actions/upload-artifact`) are pinned by
+tag for now — pin to a commit SHA in a follow-up, like the repo's other actions. Merging adds a
+third required check (`Journey tests (e2e, real stack)`) to `main`'s branch protection — GitHub API,
+with Jérémie's go-ahead (§0).
+
+---
+
+## [2026-12-20] — Service `$queryRaw` queries tested against a real Postgres (#143 §5)
+
+**Context:** `card-service`'s search and autocomplete are `$queryRaw` / `Prisma.sql` — full-text
+ranking, trigram autocomplete, array/JSON filters, a LATERAL newest-print image join, pagination
+tie-breaks. The existing tests mock Prisma, so they prove only that we called `$queryRaw` with some
+string: the "tests that test nothing" drift family. None of that SQL's behaviour was covered.
+
+**Decisions:**
+
+- **A second test kind in `packages/services`: integration tests (`*.integration.test.ts`) against a
+  real Postgres.** Mocked-Prisma unit tests stay for the branching logic (sort resolution, error
+  paths). The split is a Vitest config each: `vitest.config.ts` (default, excludes integration) and
+  `vitest.integration.config.ts` (`pnpm test:integration`).
+- **In CI, a bare `postgres:17` service container**, not the full Supabase local stack — these
+  queries touch no auth, so a lightweight throwaway Postgres is enough and fast. Locally the tests
+  point at the Supabase local stack you already run (§0). Both are `localhost`, so one guard
+  (`integration-env.ts`) covers them and refuses any non-local host — these tests write and delete
+  rows, so never production. (Decided by Jérémie over reusing the Supabase stack in CI.)
+- **Its own CI job, not `pnpm verify`.** `pnpm verify` stays infra-free so "green locally = green in
+  CI" holds for anyone without a database running; checks that need infrastructure (this, and the
+  journey tests to come in §6) are their own required jobs. The schema is built with
+  `prisma migrate deploy` + the `card-search-indexes.sql` (the full-text / trigram indexes the
+  queries depend on).
+- **Determinism without a dedicated database:** every fixture row carries a made-up token and each
+  test queries its own token, so assertions see only fixture rows even against a database holding
+  the full Scryfall sync; cleanup deletes just those rows (no TRUNCATE, safe on your working stack).
+
+**Notes:** no new dependency (Vitest + Postgres already present). `pnpm review` learned to exempt
+test-support files (`test-support/`, `__fixtures__/`, `__mocks__/`, `*.fixture.ts`) so the fixture
+and setup don't trip its "new source file without a test" rule. Merging adds a second required check
+(`Integration (services, real Postgres)`) to `main`'s branch protection — GitHub API, with Jérémie's
+go-ahead (§0).
+
+---
+
+## [2026-12-19] — Consolidated design authority and bounded reusable controls
+
+**Context:** The reviewed card browser needed a reliable implementation handoff. Historical shell
+notes still contradicted the working stories, and control/overlay review uncovered missing
+interaction states.
+
+**Decision:** Treat current Screens/Card browser and the implementation handoff as the reviewed
+layout; keep DESIGN for identity, ADRs for policy and historical sketches for exploration only. The
+component reuse guide indexes the seven executable patterns. Add direct composition stories
+alongside screen journeys, a dedicated SearchableSelect API/state page, and regression coverage for
+modal stacking, history dismissal, loading legalities and decorative localized rarity glyphs.
+
+**Boundaries:** SearchableSelect is a local single-choice control, not an async universal combobox.
+Card result surfaces use static mana-tinted gradients only. Full Scryfall syntax, personal tag
+groups and add flows remain future design work. Production integration still requires contract
+decisions and visual comparison with matching fixtures; these checks do not certify every existing
+web-ui component.
+
+**Review learning:** Modal children need scoped portal stacking; section help cannot use a Field
+part without its context; Storybook's MDX tables and static asset copy need rendered/build checks.
+These incidents and their prevention live in
+[frontend pitfalls](https://github.com/JeremieDrazic/decksmith/blob/main/apps/docs/context/pitfalls/frontend.md).
+No new dependency, backend contract or guardrail threshold was introduced during consolidation.
+
+---
+
+## [2026-12-17] — `pnpm verify` is the only CI step; `pnpm review` is the pre-PR diff check (#143 §2/§4)
+
+**Context:** CI ran five parallel jobs (format, lint, typecheck, test, Storybook). A green local run
+did not guarantee a green CI — the dead-code (Knip), duplication (jscpd), walls and effects checks
+ran only in some places, and nothing read the diff the way a reviewer would.
+
+**Decisions:**
+
+- **`pnpm verify`** chains the whole gate in one command: `format:check` → `lint` (walls +
+  type-aware) → `walls:prove` → `effects:ratchet` → `knip` → `dupes` → `typecheck` → `test` →
+  Storybook tests. **CI runs `pnpm verify` and nothing else** (one `Verify` job), so green locally
+  means green in CI. Trade-off accepted: the single job is sequential and a little slower than five
+  parallel ones — the guarantee ("the command you ran is the command CI runs") is worth more than
+  the wall-clock. Fast checks run first so it fails fast.
+- **`pnpm review`** (`scripts/review.mjs`, plain Node, no Claude → agent-agnostic, covers Codex)
+  reads the branch diff (uncommitted work included) before a PR. It **refuses the certain** (diff
+  over 400 lines, a new source file with no colocated test, a new component with no story; exit 1)
+  and **lists the judgement calls** (a dependency added, a new effect, the spread across packages;
+  never fails). It cannot see the PR's announced scope or labels, so "files out of scope" stays a
+  human read — it shows the spread instead. `--allow-large` is the escape hatch for a deliberately
+  large PR (which still needs the `large-pr` label + a sentence saying why it could not be split).
+- **Cross-review**: a PR by one agent is read by the other before Jérémie, against the drift
+  families. **`apps/docs/agents/drift-families.md`** holds the reviewers' reading grid (§3) and is
+  where every new incident is filed — the first entry is the effects/CSS incident. Both commands and
+  the cross-review are now required in `delivering.md` / `AGENTS.md` / `WORKFLOW.md`.
+
+**Notes:** no new dependency — Knip, jscpd and `oxlint-tsgolint` were already adopted in #143 §2 (PR
+#159). Merging this PR also needs `main`'s branch protection to move its required checks from the
+old five job names to the single `Verify` check (GitHub API, with Jérémie's go-ahead, §0).
+
+---
+
+## [2026-12-17] — `Field` wires error association automatically (on Base UI's Field primitive)
+
+**Context:** Closing the finding from §5 PR 5c: `Field` was a hand-rolled `<div role="group">`, so
+the caller had to wire `htmlFor` on the label and `aria-invalid` + `aria-describedby` on the control
+by hand — and the auth forms did not, so the `FieldError` was never associated with its input (a
+screen reader did not announce it on focus).
+
+**Decision:** Rebuild `Field` / `FieldLabel` / `FieldDescription` / `FieldError` on Base UI's
+`Field` primitive (`@base-ui/react/field`). Now the label auto-associates and the control's
+`aria-describedby` auto-wires to the description and error — our Base UI controls (Input, Textarea,
+NumberField, …) join the field context for free. Chosen over re-implementing our own field context
+("Base UI, not reinvention"). Validation stays external (TanStack Form): Base UI's `Field.Root` has
+**no external `invalid` prop** — it owns validity via native constraints / `validate`, which we do
+not use — so the caller keeps setting `aria-invalid` on the control (one line, and it survives since
+Base UI runs no validation), and `FieldError` is shown via `Field.Error match`. No conflict with
+TanStack Form: we give Base UI no `name`/`validate`.
+
+**Notes:** `FieldError` used **outside** a `Field` (a form-level request error) stays a plain
+`role="alert"` — a private `InField` context switches it to Base UI's `Field.Error` only inside a
+`Field`. A **native** `<input>` does not join the context, so it still wires `aria-describedby` by
+hand (see `Field`'s `HorizontalWithContent` story). Spike confirmed label association + external
+`aria-invalid` preserved + describedby auto-wired before the rewrite. `htmlFor` dropped from the
+auth routes + ThemeControl.
+
+---
+
+## [2026-12-17] — Story `play` functions: overlay / field / responsive references (#143 §5, PR 5c)
+
+**Context:** The last three of the eight component references reach the story standard — the harder,
+stateful ones: NumberField (field), Dialog (overlay), ResponsiveMenu (responsive). With this, all
+eight references are finished models and §5 "references and stories" is complete.
+
+**Decisions / what the `play` functions proved:**
+
+- **NumberField** — label reachable by text; the value steps by pointer (steppers) and keyboard
+  (arrows); bounds clamp at min/max; and the error is **programmatically associated**
+  (`aria-invalid` + `aria-describedby` → a `FieldError` with the matching `id`,
+  `toHaveAccessibleDescription`).
+- **Dialog** — opens by pointer and keyboard; named by its title; focus moves inside; the background
+  is inert (Base UI marks it `aria-hidden` + `data-base-ui-inert`, **not** `aria-modal`); `Escape`
+  and the close button both dismiss and return focus to the trigger. Testing gotcha for Base UI
+  overlays: wait for the enter animation to settle (`data-starting-style` gone) before dismissing,
+  and dispatch `Escape` with `fireEvent.keyDown(document, …)` — floating-ui listens on `document`,
+  and `userEvent`'s active-element keydown was not reliably caught as the first dismissal (flaked in
+  CI).
+- **ResponsiveMenu** — both shapes: the desktop menu (`Enter` opens onto the first item, arrows move
+  between items, `Escape` closes and returns focus to the trigger) and the phone-width bottom sheet
+  (a titled dialog, not a menu), driven by a viewport parameter.
+
+**Two findings worth keeping:**
+
+- **`Field` does not wire `aria-describedby`.** `FieldError` is a `role="alert"` live region only;
+  to associate it with the control the caller sets `aria-invalid` + `aria-describedby` and gives the
+  `FieldError` an `id`. The NumberField reference models this. We decided to **automate it in
+  `Field` next** (its own PR): cheap now with a single form built, expensive to retrofit once there
+  are many.
+- **A responsive component _can_ be tested at phone width** with
+  `parameters: { viewport: { defaultViewport: 'mobile1' } }`. Storybook's Vitest addon resizes the
+  test browser through a dynamic `import('@vitest/browser/context')` guarded by `.catch` — a no-op
+  in the Storybook UI. So a story must **never import from Vitest directly** (that breaks the
+  Storybook build, which has no Vitest); the viewport parameter is the only hook needed.
+  `ResponsiveMenu`'s `Mobile` story uses it to assert the real bottom-sheet shape.
+
+## [2026-12-17] — Story `play` functions: simple-interaction references (#143 §5, PR 5b)
+
+**Context:** With the standard ratified (PR 5a), the eight component references are brought up to
+it, split by kind. This part is the five simple-interaction kinds: Tag (display), Button (action),
+Switch (toggle), ColorIdentity (MTG display), ThemeControl (app). Overlay / field / responsive
+(NumberField, Dialog, ResponsiveMenu) follow in PR 5c.
+
+**Decisions / what the `play` functions proved:**
+
+- **Each interaction is driven by pointer _and_ keyboard**, asserting the accessible result: Tag's
+  dismiss button (click + `Enter`/`Space` → `onDismiss`, labelled by `dismissLabel`); Switch
+  (click + `Space` → `aria-checked` flips, `onCheckedChange` reports the value); Button (click +
+  `Enter`/`Space` → handler, disabled and loading do not); ThemeControl (click + `Space` → the
+  `.dark` class on `<html>`, `aria-checked` and the localised label all flip together);
+  ColorIdentity (single `role="img"` named by the guild/wedge name, order-independent).
+- **Two real framework details surfaced by writing the assertions**, now encoded so the next agent
+  does not relearn them: a Base UI disabled `Switch` is a
+  `<span role="switch" aria-disabled="true" tabindex="-1">`, **not** a native `disabled` control
+  (assert the ARIA state, not `toBeDisabled()`); a native disabled `<button>` has
+  `pointer-events: none`, so proving "the handler never fires" needs
+  `userEvent.click(el, { pointerEventsCheck: 0 })`.
+- **`storybook` added as a devDependency of `apps/web`** (`^10.6.3`, matching web-ui /
+  apps/storybook — storybook is pinned directly, not via the catalog) so `apps/web` component
+  stories can import `storybook/test` for their `play` functions. Dev-only; not bundled into the
+  app.
+
+## [2026-12-15] — Reviewed card browser reference and reusable form controls
+
+**Context:** Jérémie reviewed search, result representations, card details, editions and responsive
+interactions in an isolated Storybook design worktree.
+
+**Decision:** Keep the executable stories as the visual reference, record approved screen decisions
+in [the design log](../design/decisions.md), and use
+[the implementation handoff](../design/card-browser-implementation.md) for production work. ADR-0015
+describes screen review, while ADR-0019 defines component ownership and migration. Shared form
+boundaries now use one internal styling contract and explicit 32/36/44px sizes. MTG-specific
+compositions remain in apps/web until real reuse establishes a generic contract.
+
+**Trade-off:** Fixtures make UX review independent of backend readiness. They cannot establish
+production filtering, ownership or pricing semantics. The handoff lists those contract gaps,
+deferred designs and unresolved integration choices, rather than treating mock behavior as API
+truth.
+
+**Guardrail alignment:** After #159/#161 landed during PR preparation, the reviewed markup was split
+into focused compositions and typed local controllers. All source-size ceilings remain unchanged.
+Two prototype effects are retained in named, tested hooks, raising the explicit effect budget from 4
+to 6. Transition teardown needs unmount cleanup; folio focus needs the committed DOM. CSS,
+render-derived values and click handlers cannot provide those external lifecycle guarantees. The
+local controller/state hooks add no effects and remain preview infrastructure.
+
+**Impact:** Storybook prototypes and pattern documentation, shared web-ui controls, shell density,
+semantic surface tokens and the linked design guides. No new dependency or API change.
+
+---
+
+## [2026-12-15] — Reference examples + the story standard (#143 §5, PR 5a)
+
+**Context:** Agents imitate neighbouring code; pointing them at one model per kind prevents more
+drift than rules. Fifth PR of #143, delivered in parts. This first part is the **foundation**: the
+references and the standard the component stories must then meet.
+
+**Decisions:**
+
+- **`apps/docs/agents/references.md` created** — the code references decided in #143 (domain
+  function, service, API route, api-client module, query hook, the `useSyncExternalStore` hook as
+  the counter-example to the effects incident) and the eight component references, each with one or
+  two lines on what makes it the model. `AGENTS.md` now routes "a new file of a kind that has a
+  model" to it.
+- **The story standard written into `testing.md`** — `Playground` first, one story per state, a
+  `play` function per interaction (pointer **and** keyboard, the callback firing or not, the
+  accessible result), focus/`Escape`/inert for overlays, phone width for responsive.
+- **PR 5 split by kind** (the issue allows it past the size limit). This part is docs only, so the
+  standard is ratified before eight components' `play` functions are written against it. The `play`
+  functions follow in 5b/5c, grouped by component kind, each verified against the browser
+  test-runner. Today only `Button` (3) and `ResponsiveMenu` (2) have `play` functions; the other six
+  references have none.
+
+## [2026-12-15] — Effects: decision ladder, named hooks, effect ratchet, exhaustive-deps (#143 §3)
+
+**Context:** The first known drift family of #143 — "the wrong tool": a `useEffect` reached for to
+do what a few lines of CSS already did (Codex, the day before). Plausible code, green checks, wrong
+altitude. Fourth PR of #143. Tooling choices, so recorded here, not as an ADR.
+
+**Decisions:**
+
+- **A decision ladder** in `coding-rules.md` § Effects (and `pitfalls/frontend.md`): HTML/CSS →
+  value derived at render → event handler → an effect last, only to synchronise with something
+  outside React. A PR adding an effect says in **Learned** which rungs above did not work.
+- **Effects live in named `use-*` hooks, never inline.** Enforced by a **script**
+  (`pnpm effects:ratchet`), not a lint rule: `no-restricted-imports` on `useEffect` also flags
+  `import * as React` (the namespace could expose it), which web-ui uses pervasively for
+  `forwardRef` — unusable false positives. Matching the call site in `scripts/ratchet-effects.mjs`
+  is precise and also catches `React.useEffect(...)`. Rejected the import-restriction approach for
+  that reason; `no-restricted-syntax` is not implemented in oxlint either.
+- **The script is a ratchet**: the effect total is frozen (`EFFECT_BUDGET = 4`) and may only move by
+  a deliberate PR that edits the number — never grow silently. It also fails any effect outside a
+  `use-*` file. Like `walls:prove`/`knip`/`dupes`, it is a script for now; `pnpm verify` (PR 6)
+  bundles them into CI.
+- **`react/exhaustive-deps` turned on** (`error`) — it was unset and the code already passed, so no
+  churn; it now stays passing.
+- **Refactor to satisfy the invariant**: the two cookie-persist effects in `AppShell` and the
+  CSS-var reader in the design-system docs moved into `usePersistWhenHydrated` and `useTokenValue`
+  (generic web-ui hooks, colocated tests). `apps/web` now has zero inline effects; the four
+  remaining effects all sit in `use-*` hooks. The issue's "11 effects / three in AppShell" predated
+  recent cookie/SSR refactors — the real count was already far lower.
+- **Coding rules → linter**: `type` not `interface` left `coding-rules.md` — it is
+  `@typescript-eslint/consistent-type-definitions`, already `error`. `x && <El/>` and `var(--…)`
+  **stay as prose**: oxlint has no `jsx-no-leaked-render`, and no rule can read a className string.
+
+## [2026-12-15] — Generic guardrail tools: type-aware lint, Knip, jscpd, size ratchets (#143 §2)
+
+**Context:** Walls catch crossed boundaries, but not how code is written. These four tools each
+catch a whole family of drift nobody listed in advance. Third PR of #143. Each is a dev tool, so it
+is recorded here rather than as an ADR.
+
+**Decisions:**
+
+- **Type-aware lint turned on** — `oxlint-tsgolint` was installed but `pnpm lint` never passed
+  `--type-aware`, so ~15 type-checked rules already set to `error` were silent. `pnpm lint` is now
+  `oxlint . --type-aware`. Turning it on surfaced 299 pre-existing findings; the 46 genuine ones in
+  source were fixed, the rest were auto-fixed or came from two over-strict defaults tuned to their
+  standard options: `no-confusing-void-expression` → `ignoreArrowShorthand`, and
+  `restrict-template-expressions` → `allowNumber`/`allowBoolean`. The `unsafe`/`unbound-method`
+  family is relaxed on `*.test.*` and `*.stories.tsx` (noise against test doubles, not product
+  code), `only-throw-error` is off under `apps/web/src/routes/**` (TanStack Router guards throw
+  `redirect()` objects by design), and Node scripts skip the `unsafe`/template rules (they parse
+  untyped JSON).
+- **Dead code: Knip** (decided, minor dev tool). Rejected: `ts-prune` (exports only, unmaintained)
+  and `depcheck` (dependencies only). Scoped to **dead files, exports and duplicates** for now
+  (`pnpm knip`); the **unused-dependency check is deferred** — Knip does not follow the `extends`
+  chain into `@decksmith/config` to learn the apps are `NodeNext`, so it fails to map the `.js`
+  import specifiers back to `.ts` and reports ~60 workspace/npm dependencies as unused. The
+  dependency family is already covered by the architecture walls and (later) the diff check (#143
+  §2). Follow-up: give Knip a resolvable TS config so the dependency check can be turned on.
+- **Duplication: jscpd as a ratchet** (decided, minor dev tool). `.jscpd.json`, tests/stories/
+  generated excluded. Threshold frozen at **1.3 %** (today's rate is 1.25 %); it may only go down.
+  Starting at today's rate instead of 0 avoids an evening of triaging pre-existing clones.
+- **Size ratchets = oxlint native rules** frozen at today's worst **source** value (option A, chosen
+  by Jérémie): `max-lines-per-function` 222, `max-lines` 397, `max-depth` 4, `max-params` 4. Tests
+  and stories are exempt (they are legitimately long), and barrel `index.ts` files are exempt from
+  `max-lines` (they aggregate exports and grow with the public API). The ceiling may only be
+  lowered, never raised — a one-way ratchet, not a fixed budget.
+
+## [2026-12-15] — Architecture walls enforced in the linter (#143 §1)
+
+**Context:** ADR-0005's dependency graph lived only in prose; nothing stopped `apps/web` importing
+Prisma or a package crossing a boundary, and Codex never reads `CLAUDE.md`. The linter, which every
+agent runs whatever wrote the code, is where the rules have to live. Second PR of #143.
+
+**Decisions:**
+
+- **Enforce with `no-restricted-imports` per zone in `.oxlintrc.json`** — one override per workspace
+  zone, denying the `@decksmith/*` packages it may not import, with a message pointing at ADR-0005.
+  Rejected: `@manypkg/cli` (a new dependency for direction checks oxlint already covers) and a
+  bespoke dependency-graph script (reinvents what the linter does).
+- **Match the package-root specifier** (`@decksmith/db`), the way the repo imports. Deep subpaths do
+  not resolve (one `.` export per package) and relative cross-package escapes break the build, so
+  both are caught by typecheck/build rather than needing extra patterns.
+- **Prove each wall + require every package to have one** — `scripts/prove-walls.mjs`
+  (`pnpm walls:prove`) plants a forbidden import per wall and fails if the lint accepts it, and
+  fails if any workspace package has no wall override (so a new package without a decided zone
+  fails). CI wiring lands with `pnpm verify` (#143 §4); the walls themselves already fail the Lint
+  job today.
+- **Two exceptions recorded in ADR-0005**, not silently allowed: `web-ui`/`native-ui` → `domain`
+  (ADR-0016; pure utilities reach the client only through the UI layer) and `scryfall` → `domain`
+  (the original "only schema" was already false — `normalizeCard` has used it since Phase 3.1).
+  `utils` is importable everywhere **except `domain`**, which stays strictly `schema`-only.
+
+## [2026-12-11] — Protect production: dev/prod DB split, real migrations, migrate image (#143 §0)
+
+**Context:** One Supabase project served dev and prod; schema drift was applied with `db push` (no
+history) and the deploy applied no migration. With agents about to add tables, one stray push could
+destroy production. First PR of #143.
+
+**Decisions:**
+
+- **Dev/prod separation = Supabase local stack in Docker** (recorded on #143). The cloud project is
+  production-only; dev + journey tests run on the local stack, which §6 needs for sign-in anyway.
+  Rejected: a second free-tier cloud project (free projects were already purged once after a pause,
+  and it would not give the tests a local auth).
+- **Baseline migration + real migrations thereafter.** A single baseline (`20261211000000_baseline`)
+  describes the current production schema (`migrate diff --from-empty`
+  - the raw expression/trigram/sort indexes); prod is marked `migrate resolve --applied` on it, then
+    every change is a committed migration.
+- **Migrations applied at deploy by a dedicated one-shot image** (`decksmith-migrate`, the `migrate`
+  stage of `apps/api/Dockerfile`), not by the API image — which deliberately drops the Prisma CLI
+  (~240MB). Rejected: keeping the CLI in the API image (permanent bloat) or pulling a generic image
+  in the SSH script (fragile). The one-shot container exits after migrating, so runtime RAM cost is
+  ~zero; `api`/`worker` wait on its successful exit.
+- **`db push` / `seed` / `migrate dev` guarded to the local stack** (`scripts/assert-local-db.mjs`,
+  refuses a non-127.0.0.1 `DATABASE_URL`); raw `prisma db push` / `migrate reset` denied in
+  `.claude/settings.json`. Codex is bound by the same structural walls + the AGENTS.md rule; its own
+  sandbox config is a deferred follow-up (not touched here, to avoid disrupting its in-flight #146
+  work).
+
+**Impact:** `supabase/`, `packages/db/prisma/migrations/`, `packages/db/package.json`,
+`scripts/assert-local-db.mjs`, `apps/api/Dockerfile`, `deploy/compose.yml`,
+`.github/workflows/deploy.yml`, `.claude/settings.json`, `AGENTS.md`, `.env.example`,
+`apps/docs/deployment/database.md`. Full rationale in that doc.
+
+---
+
 ## [2026-11-15] — App shell: "atelier" direction, 3-state nav, SSR cookie seeding
 
 **Context:** building the authenticated shell (#136). Two external design explorations (by Codex,

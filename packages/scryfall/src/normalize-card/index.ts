@@ -39,7 +39,7 @@ export function normalizeCard(raw: ScryfallCard): NormalizedCardBundle {
     manaCost: raw.mana_cost && raw.mana_cost.length > 0 ? raw.mana_cost : undefined,
     legalities: raw.legalities,
     scryfallUri: raw.scryfall_uri,
-    colors: raw.colors || [],
+    colors: raw.colors ?? [],
     colorIdentity: sortColorIdentity(raw.color_identity as ColorIdentity),
     power: raw.power,
     toughness: raw.toughness,
@@ -75,14 +75,14 @@ export function normalizeCard(raw: ScryfallCard): NormalizedCardBundle {
     releasedAt: raw.released_at ? new Date(raw.released_at) : undefined,
   };
 
-  const faces: NormalizedFace[] = (raw.card_faces || []).map((face, faceIndex) => ({
+  const faces: NormalizedFace[] = (raw.card_faces ?? []).map((face, faceIndex) => ({
     oracleId: raw.oracle_id,
     faceIndex,
     name: face.name,
     manaCost: face.mana_cost && face.mana_cost.length > 0 ? face.mana_cost : undefined,
     typeLine: face.type_line,
     oracleText: face.oracle_text,
-    colors: face?.colors || [],
+    colors: face?.colors ?? [],
     power: face.power,
     toughness: face.toughness,
     loyalty: face.loyalty,

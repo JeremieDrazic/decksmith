@@ -20,6 +20,15 @@ export const Route = createFileRoute('/login')({ component: LoginPage })
 function LoginPage() { ... }
 ```
 
+## Native controls — default props must not override caller props
+
+`IconButton` accepted the native `type` prop but rendered `type="button"` after `{...props}`,
+silently overriding `type="submit"` and preventing form submission even when idle.
+
+Put overridable defaults before the prop spread; keep component-owned state attributes after it. For
+example: `<button type="button" {...props} aria-busy={isLoading || undefined}>`. Verify both idle
+submission and loading-time prevention, including implicit submission via Enter.
+
 **`<ScrollRestoration />` is deprecated — use the router option instead.** Pass
 `scrollRestoration: true` to `createRouter` in `router.tsx`. The component variant is deprecated
 since TanStack Router 1.170.
@@ -66,15 +75,16 @@ our `@theme inline` approach already handles it via CSS vars.
 ```
 
 **Never use raw Tailwind type utilities (`text-xl`, `font-bold`) in feature JSX.** Typography is
-encapsulated in `<Heading>`, `<Body>`, `<Label>` components from `packages/web-ui`. Raw utilities
-are allowed only inside those components.
+encapsulated in `<Heading>`, `<Text>`, `<Eyebrow>` and form `<FieldLabel>` components from
+`packages/web-ui`. Raw utilities are allowed only inside those components.
 
 ---
 
 ## Internationalisation
 
 **Never hardcode user-visible strings.** Every string goes through `react-i18next` from day one —
-even during scaffolding. Add the key to `src/locales/en.json` and use `useTranslation`.
+even during scaffolding. Add keys to the owning namespace in `packages/i18n/locales/en/` and `fr/`,
+and use `useTranslation`.
 
 ```tsx
 // ✅ correct
@@ -226,13 +236,18 @@ runs. Place it first in the `decorators` array (outermost wrapper).
 ```tsx
 // apps/storybook/.storybook/preview.tsx
 const withSyncTheme: Decorator = (Story, context) => {
-  const isDark = (context.globals['theme'] ?? 'dark') === 'dark';
+  const isDark = (context.globals['theme'] || 'dark') === 'dark';
   document.documentElement.classList.toggle('dark', isDark);
   return <Story />;
 };
 
 decorators: [withSyncTheme, withThemeByClassName({ ... })]
 ```
+
+The themes addon initializes its global to an empty string, meaning "use the default theme". Use
+`||`, matching the addon, rather than `??`: an empty string is not nullish. Otherwise the sync
+decorator applies light mode while the addon effect applies dark mode. Updating Controls reruns the
+sync decorator without rerunning the unchanged addon effect, switching the preview to light.
 
 Keep the `#storybook-root { background-color: literal }` rules in `preview.css` — axe-core reads the
 `background-color` property by traversing ancestors, and literal values bypass the CSS var chain.
@@ -565,6 +580,20 @@ component.
 
 ---
 
+## Tailwind v4 — tokens consumed by separately imported component CSS can be pruned
+
+Tailwind emits ordinary `@theme` variables only when its compilation detects a use. A component
+stylesheet imported from TSX is compiled separately from the main stylesheet, so its `var(...)`
+references may not retain the corresponding token in the main output.
+
+**Caught:** Spinner's five glyphs were all hidden and `getAnimations()` returned no animations:
+`--duration-loading-mana-frame` was absent, invalidating the animation shorthand.
+
+**Fix:** Put tokens required by separately imported CSS in a targeted `@theme static` block in
+`packages/tokens`. Keep component animation CSS colocated with the component. Do not copy token
+values into component styles or rely on an unrelated utility class to retain them. Verify the
+computed token and actual animation in a browser test.
+
 ## Tailwind v4 — `@source` path is relative to the CSS file, not the project root
 
 **`@source` paths are resolved relative to the CSS file that contains the directive**, not the
@@ -585,8 +614,9 @@ From `apps/web/src/styles/globals.css` (4 levels deep from monorepo root), reach
 are in a separate `@import`), but `Input`, `Button`, and other components from `web-ui` have no
 visible styling — their Tailwind classes are never generated.
 
-Compare to `apps/storybook/.storybook/preview.css` which is also 4 levels deep and uses the same
-`../../../../` prefix.
+`apps/storybook/.storybook/preview.css` is **three** levels deep, so its path is
+`../../../packages/web-ui/src/**/*.{ts,tsx}`. Do not copy the four-level web-app prefix into
+Storybook: the extra `../` points outside the repository and silently drops component styles.
 
 ---
 
@@ -654,3 +684,77 @@ Symptom is invisible in a local `vite build` (that bypasses turbo) and in an SSR
 
 Verify the baked value in the client bundle: `import.meta.env` should contain `VITE_API_URL:""`
 (empty → same-origin relative `/api`), not `VITE_API_URL:void 0`.
+
+## Effects — the last tool, not the first (#143 §3)
+
+A React effect is the last rung of a ladder, reached only to synchronise with something outside
+React. The incident that gave us the rule: Codex solved with a `useEffect` something a few lines of
+CSS already did — plausible code, green checks, the wrong tool. Nothing failed; the effect was
+simply the wrong altitude.
+
+Before `useEffect`, walk the ladder (full version in [coding-rules.md](../../agents/coding-rules.md)
+§ Effects) and stop at the first rung that works:
+
+1. **HTML / CSS** — hover, focus, open/close, sticky, media and container queries, `:has()`,
+   transitions. No JS.
+2. **A value derived during render** — compute from props/state (or `useMemo`); never mirror a prop
+   into state and sync it with an effect.
+3. **An event handler** — if it happens _because the user did something_, do it where the cause is.
+4. **An effect, last** — only to sync with the DOM, a cookie, `localStorage`, a subscription or a
+   timer. Prefer `useSyncExternalStore` for a subscription (see `use-media-query`, the
+   counter-example: it reads an external store without an effect).
+
+When an effect is genuine it lives in a **named `use-*` hook** with a colocated test, never inline
+in a component. `pnpm effects:ratchet` enforces both: every effect call sits in a `use-*` file, and
+the total is frozen at a budget that may only move by a deliberate PR (which raises the number and
+explains, in **Learned**, which rungs above did not work).
+
+> Why a script and not a lint rule: `no-restricted-imports` on `useEffect` also flags
+> `import * as React` (the namespace could expose it), which web-ui uses pervasively for
+> `forwardRef`. Matching the call site in `scripts/ratchet-effects.mjs` is precise and also catches
+> `React.useEffect(...)`.
+
+## Field context and floating layers (card browser consolidation, #163)
+
+FieldLabel, FieldDescription and an in-field FieldError participate in Base UI's Field context. Use
+them inside Field for one logical field; use Text for group-level help outside a Field. After #166
+changed the shared implementation, three orphaned help texts crashed the filter sheet. The
+filter/property stories exercise those compositions; do not restore standalone FieldDescription.
+
+A portal leaves the enclosing DOM stacking context, but retains React context. A generic menu or
+popover opened inside Dialog/Drawer must share its modal layer so the backdrop cannot intercept
+choices. The private ModalLayerContext expresses that scope; do not raise all menus globally.
+InsideDialog/InsideDrawer stories use actual pointer hit testing as well as keyboard dismissal and
+focus return. An element being in the accessibility tree does not prove it can be clicked.
+
+## Storybook MDX tables and static assets (#163)
+
+The current Storybook MDX pipeline does not parse GitHub-style pipe tables. Use an HTML table for
+structured documentation and inspect the rendered page, including its API table and long content. A
+passing MDX build alone did not catch three tables rendered as raw text in the handoff guides.
+
+Storybook owns copying staticDirs into its build output. Leave Vite's build.copyPublicDir disabled
+in the Storybook config; having both copy the same public tree races directory creation. Preserve
+the public directory in dev and verify the built card/set assets, not only the JavaScript bundle.
+
+## Focused story expectations and cold lint (#163)
+
+Use intentional example labels and independent expected accessible names in direct component
+stories. Avoid deriving expected text from the same API projection as the rendering. The first Linux
+CI run caught four story expressions whose metadata types were lost without prebuilt package
+outputs, while the warm local lint passed. Storybook's own TypeScript project checks app stories
+that the web app's project excludes. Keep that typecheck and a lint run without prebuilt outputs
+when validating such changes; a warm local workspace alone is not equivalent to a fresh CI job.
+
+## Storybook typecheck crosses Turbo package inputs (#163)
+
+Storybook's TypeScript project includes `apps/web/src/**/*.stories.tsx`, outside its own package.
+Turbo's default package-scoped cache key therefore did not change when a web story changed. Local
+`pnpm verify` replayed a prior successful typecheck while cold CI correctly rejected Playwright-only
+`exact` options passed to Testing Library's `getByRole`. String names already match exactly there;
+use only the options of the API actually imported.
+
+The root `@decksmith/storybook#typecheck` task now runs without cache. Keep that exception until its
+cache inputs cover the full cross-package TypeScript graph; a warm cached result does not prove a
+new story typechecks. The browser test runner executes valid JavaScript even when a story has a
+TypeScript error, so passing interaction tests cannot replace this check.

@@ -16,7 +16,7 @@ export const userKeys = {
   detail: (id: string) => ['user', id] as const,
 };
 
-type UseUserResult = UseQueryResult<User, Error> & {
+type UseUserResult = UseQueryResult<User> & {
   /** Typed error code from the API, or undefined if the error is not an ApiError. */
   errorCode: ErrorCode | undefined;
 };
@@ -32,7 +32,7 @@ type UseUserResult = UseQueryResult<User, Error> & {
 export function useUser(id: string | undefined): UseUserResult {
   const client = useApiClient();
 
-  const query = useQuery<User, Error>({
+  const query = useQuery<User>({
     queryKey: id ? userKeys.detail(id) : ['user'],
     queryFn: () => {
       if (!id) throw new Error('useUser: id is required');

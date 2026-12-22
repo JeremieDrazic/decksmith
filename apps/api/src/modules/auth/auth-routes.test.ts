@@ -36,8 +36,8 @@ describe('POST /api/v1/auth/register', () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValue({
       data: { user: authUser, session: null },
       error: null,
-    } as never);
-    vi.mocked(prisma.user.create).mockResolvedValue(buildPrismaUser() as never);
+    });
+    vi.mocked(prisma.user.create).mockResolvedValue(buildPrismaUser());
 
     const res = await asGuest(getApp(), 'POST', '/api/v1/auth/register', {
       email: 'user@example.com',
@@ -52,7 +52,7 @@ describe('POST /api/v1/auth/register', () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValue({
       data: { user: null, session: null },
       error: { code: SUPABASE_USER_ALREADY_EXISTS, message: 'Email already registered' } as never,
-    } as never);
+    });
 
     const res = await asGuest(getApp(), 'POST', '/api/v1/auth/register', {
       email: 'existing@example.com',
@@ -67,7 +67,7 @@ describe('POST /api/v1/auth/register', () => {
     vi.mocked(supabase.auth.signUp).mockResolvedValue({
       data: { user: null, session: null },
       error: { code: 'unexpected_failure', message: 'Something went wrong' } as never,
-    } as never);
+    });
 
     const res = await asGuest(getApp(), 'POST', '/api/v1/auth/register', {
       email: 'user@example.com',
@@ -101,7 +101,7 @@ describe('POST /api/v1/auth/login', () => {
       },
       error: null,
     } as never);
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser() as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser());
 
     const res = await asGuest(getApp(), 'POST', '/api/v1/auth/login', {
       email: 'user@example.com',
@@ -118,7 +118,7 @@ describe('POST /api/v1/auth/login', () => {
     vi.mocked(supabase.auth.signInWithPassword).mockResolvedValue({
       data: { user: null, session: null },
       error: { message: 'Invalid login credentials' } as never,
-    } as never);
+    });
 
     const res = await asGuest(getApp(), 'POST', '/api/v1/auth/login', {
       email: 'user@example.com',
@@ -187,7 +187,7 @@ describe('POST /api/v1/auth/refresh', () => {
     vi.mocked(supabase.auth.refreshSession).mockResolvedValue({
       data: { session: null, user: null },
       error: { message: 'Token expired' } as never,
-    } as never);
+    });
 
     const res = await getApp().inject({
       method: 'POST',
@@ -247,7 +247,7 @@ describe('POST /api/v1/auth/forgot-password', () => {
 
 describe('GET /api/v1/auth/me', () => {
   it('returns the user profile when authenticated', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser() as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(buildPrismaUser());
 
     const res = await asUser(getApp(), 'GET', '/api/v1/auth/me');
 
@@ -286,7 +286,7 @@ describe('POST /api/v1/auth/reset-password', () => {
     vi.mocked(supabase.auth.admin.updateUserById).mockResolvedValue({
       data: { user: null },
       error: { message: 'Update failed' } as never,
-    } as never);
+    });
 
     const res = await asUser(getApp(), 'POST', '/api/v1/auth/reset-password', {
       newPassword: 'NewPass123!',
@@ -298,9 +298,9 @@ describe('POST /api/v1/auth/reset-password', () => {
 
   it('returns 200 on successful password reset', async () => {
     vi.mocked(supabase.auth.admin.updateUserById).mockResolvedValue({
-      data: { user: buildAuthUser() as never },
+      data: { user: buildAuthUser() },
       error: null,
-    } as never);
+    });
 
     const res = await asUser(getApp(), 'POST', '/api/v1/auth/reset-password', {
       newPassword: 'NewPass123!',

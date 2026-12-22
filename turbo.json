@@ -30,6 +30,10 @@
     },
     "clean": {
       "cache": false
+    },
+    "@decksmith/storybook#typecheck": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   }
 }

@@ -14,20 +14,25 @@ the codebase remains maintainable as it grows.
 
 ## Project Context
 
-`apps/web` is a React SPA built with:
+`apps/web` uses TanStack Start for React SSR, with:
 
 - **Vite** — build tool
 - **TanStack Router** — file-based routing with type-safe navigation
 - **TanStack Query** — server state management (caching, refetching, mutations)
-- **Tailwind CSS** — utility-first styling (no inline styles, no CSS modules)
-- **shadcn/ui** — component library built on Radix UI primitives
+- **Tailwind CSS** — utility-first styling through shared tokens and components
+- **web-ui / Base UI** — shared components and accessible behavioral primitives
+
+Read `apps/docs/agents/architecture.md`, `design-rules.md`, `coding-rules.md` and the current
+reference models first. Their boundary, theme and effect rules govern this review. Read the screen
+handoff before comparing a fixture prototype with production behavior.
 
 Architecture:
 
 - Components live in `apps/web/src/components/`
 - Pages (route components) live in `apps/web/src/routes/`
 - Custom hooks live in `apps/web/src/hooks/` or `packages/query/`
-- Business logic lives in `packages/domain/` — never in components or hooks
+- Pure business rules live in `packages/domain/`; orchestration lives in `packages/services/`.
+  Client code follows the import boundaries in architecture.md.
 
 ## What to Review
 
@@ -63,21 +68,23 @@ render — they shouldn't decide.
 
 ### 4. Lazy Loading for Heavy Routes
 
-- Are route components wrapped in `React.lazy()` and `<Suspense>`?
+- Does route code use the existing TanStack Start/Router splitting conventions?
 - Are heavy third-party imports (e.g., Three.js for 3D viewer) in lazy-loaded routes?
 
 **Why this matters:** Without lazy loading, the entire app bundle loads on the first page visit. A
 user hitting the login page shouldn't download the 3D card viewer JavaScript. Bundle splitting
 directly impacts Time to Interactive.
 
-### 5. No Inline Styles
+### 5. Shared Visual Contract
 
-- Are there any `style={{ }}` props?
-- Are all styles Tailwind utility classes?
+- Does presentation follow the authoritative design rules and public control contracts?
+- Are colors, borders, density and focus treatment expressed through semantic tokens and shared
+  components rather than local literal values?
+- Does runtime DOM metadata have a concrete platform purpose, such as a view-transition identity,
+  instead of recreating a static style that belongs in the shared component?
 
-**Why this matters:** Inline styles bypass the design system — they create one-off values that don't
-respond to dark mode, don't scale consistently, and can't be audited. Tailwind classes tie every
-visual decision to a token.
+**Why this matters:** styling advice must follow the actual design contract. Separate arbitrary
+visual overrides from runtime identity or resource measurements before recommending a rewrite.
 
 ### 6. Hooks API
 

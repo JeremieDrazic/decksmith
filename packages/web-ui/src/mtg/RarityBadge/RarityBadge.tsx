@@ -1,3 +1,4 @@
+import type { AriaAttributes } from 'react';
 import type { Rarity } from '@decksmith/domain';
 import { cva } from 'class-variance-authority';
 
@@ -33,13 +34,17 @@ export type RarityBadgeProps = {
   rarity: Rarity;
   size?: 'sm' | 'md' | 'lg';
   'aria-label'?: string;
+  /** Hide the glyph when adjacent text already names the rarity. */
+  'aria-hidden'?: AriaAttributes['aria-hidden'];
   className?: string;
 };
 
+/** Canonical rarity glyph with an accessible label or an explicitly decorative presentation. */
 export function RarityBadge({
   rarity,
   size = 'md',
   'aria-label': ariaLabel,
+  'aria-hidden': ariaHidden,
   className,
 }: RarityBadgeProps) {
   const cfg = RARITY_MAP[rarity];
@@ -47,6 +52,7 @@ export function RarityBadge({
   return (
     <svg
       role="img"
+      aria-hidden={ariaHidden}
       aria-label={ariaLabel ?? cfg.label}
       viewBox="0 0 32 32"
       focusable="false"

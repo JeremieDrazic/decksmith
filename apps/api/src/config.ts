@@ -15,7 +15,7 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   // Required by packages/db (Supabase client). Validated here so a missing value fails at
   // startup with a clear message, not with a deep stack trace from inside the db package.
-  SUPABASE_URL: z.string().url(),
+  SUPABASE_URL: z.url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   COOKIE_SECRET: z
     .string()
@@ -30,7 +30,7 @@ const parsed = EnvSchema.safeParse(process.env);
 
 if (!parsed.success) {
   throw new Error(
-    `Invalid environment variables:\n${JSON.stringify(parsed.error.flatten().fieldErrors, null, 2)}`
+    `Invalid environment variables:\n${JSON.stringify(z.treeifyError(parsed.error), null, 2)}`
   );
 }
 

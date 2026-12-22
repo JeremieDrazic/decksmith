@@ -5,12 +5,7 @@ type ErrorKey = keyof I18nResources['errors'];
 
 function toMessage(e: unknown): string {
   if (typeof e === 'string') return e;
-  if (
-    e != null &&
-    typeof e === 'object' &&
-    'message' in e &&
-    typeof (e as { message: unknown }).message === 'string'
-  ) {
+  if (e != null && typeof e === 'object' && 'message' in e && typeof e.message === 'string') {
     return (e as { message: string }).message;
   }
   return String(e);

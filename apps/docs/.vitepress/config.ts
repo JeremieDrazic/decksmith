@@ -11,6 +11,12 @@ export default withMermaid({
   // the build rather than escaping every snippet.
   srcExclude: ['**/context/pitfalls/**'],
 
+  // Agent docs link to repo-root files that live outside the published site (.claude/*,
+  // .github/*, and the srcExcluded pitfalls). Those links resolve on GitHub and for the
+  // agents reading the pages; VitePress must not fail the build over them. Localhost preview
+  // links in the design exploration notes are ignored too — they are not site content.
+  ignoreDeadLinks: [/\.claude\//, /\.github\//, /context\/pitfalls\//, /^https?:\/\/localhost/],
+
   themeConfig: {
     logo: '🃏',
 
@@ -34,11 +40,27 @@ export default withMermaid({
         ],
       },
       {
+        text: 'For Agents',
+        collapsed: false,
+        items: [
+          { text: 'Working Mode', link: '/agents/working-mode' },
+          { text: 'Architecture', link: '/agents/architecture' },
+          { text: 'Coding Rules', link: '/agents/coding-rules' },
+          { text: 'Design Rules', link: '/agents/design-rules' },
+          { text: 'Testing', link: '/agents/testing' },
+          { text: 'Delivering', link: '/agents/delivering' },
+          { text: 'Dependencies', link: '/agents/dependencies' },
+        ],
+      },
+      {
         text: 'Design System',
         collapsed: false,
         items: [
           { text: 'Quick Reference', link: '/design/DESIGN' },
           { text: 'Visual Identity', link: '/design/identity' },
+          { text: 'Component Reuse', link: '/design/component-reuse' },
+          { text: 'Card Browser Implementation', link: '/design/card-browser-implementation' },
+          { text: 'Card Browser Review', link: '/design/card-browser-exploration' },
           { text: 'Decisions', link: '/design/decisions' },
           {
             text: 'Screens',

@@ -118,6 +118,10 @@ Update an existing ADR with new evolution. See [adr/index.md](adr/index.md).
 
 ## Subagents
 
+Reviewers are part of delivery, not an optional pass: before handing a PR to Jérémie, run the ones
+matching your diff — see [WORKFLOW.md](../../.claude/WORKFLOW.md) → "Reviewers before every PR".
+`cto-advisor` is the exception: on demand, before a structural decision.
+
 ### `api-reviewer`
 
 **Trigger:** After implementing any Fastify route or modifying an existing one.

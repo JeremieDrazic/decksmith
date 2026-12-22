@@ -57,14 +57,14 @@ function ForgotPasswordPage() {
         {t('forgotPassword.description')}
       </Text>
 
-      <form onSubmit={makeSubmitHandler(form.handleSubmit)}>
+      <form onSubmit={makeSubmitHandler(() => form.handleSubmit())}>
         <FieldGroup>
           <form.Field name="email" validators={{ onChange: ForgotPasswordInputSchema.shape.email }}>
             {(field) => {
               const { hasError, errors } = getFieldError(field.state.meta, tError);
               return (
                 <Field invalid={hasError}>
-                  <FieldLabel htmlFor={field.name}>{t('forgotPassword.email')}</FieldLabel>
+                  <FieldLabel>{t('forgotPassword.email')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="email"

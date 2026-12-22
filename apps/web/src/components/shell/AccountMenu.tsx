@@ -60,7 +60,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
 
   function handleLogout() {
     logout(undefined, {
-      onSuccess: () => navigate({ to: '/login', search: { redirectTo: undefined } }),
+      onSuccess: () => void navigate({ to: '/login', search: { redirectTo: undefined } }),
     });
   }
 
@@ -71,7 +71,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
           <button
             type="button"
             aria-label={t('account.title')}
-            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:size-8"
           />
         }
       >
@@ -80,7 +80,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
           <AvatarFallback>{user ? userInitials(user) : '?'}</AvatarFallback>
         </Avatar>
       </ResponsiveMenuTrigger>
-      <ResponsiveMenuContent title={t('account.title')}>
+      <ResponsiveMenuContent closeLabel={t('actions.close')} title={t('account.title')}>
         <ResponsiveMenuItem onClick={toggleTheme}>
           {theme === 'dark' ? (
             <Moon className="size-4" aria-hidden={true} />

@@ -1,9 +1,12 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import * as React from 'react';
+import type * as React from 'react';
 
 import { cn } from '../../lib/cn';
 import { ICON_IN_CONTROL } from '../../lib/sizing/icon-in-control';
 import { CONTROL_SQUARE } from '../../lib/sizing/control-square';
+import { Spinner } from '../Spinner/Spinner';
+
+import '../Button/button-loading.css';
 
 const iconButtonVariants = cva(
   [
@@ -58,7 +61,7 @@ export type IconButtonProps = Omit<React.ComponentProps<'button'>, 'aria-label' 
     icon: React.ReactNode;
     /** Required — the only accessible name (no visible label). */
     'aria-label': string;
-    /** Renders a spinner and blocks interaction without applying disabled styling. */
+    /** Blocks interaction immediately; shows a spinner after 160ms without disabled styling. */
     isLoading?: boolean;
     /**
      * Screen-reader label announced during loading (e.g. "Saving…").
@@ -66,24 +69,6 @@ export type IconButtonProps = Omit<React.ComponentProps<'button'>, 'aria-label' 
      */
     loadingLabel?: string;
   };
-
-function IconButtonSpinner() {
-  return (
-    <svg
-      className="motion-safe:animate-spin size-[1.1em]"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 22 6.477 22 12h-4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-      />
-    </svg>
-  );
-}
 
 /**
  * A square button containing a single icon, with no visible label.
@@ -111,40 +96,50 @@ export function IconButton({
   isLoading = false,
   loadingLabel,
   disabled,
+  'aria-disabled': ariaDisabled,
   onClick,
   ...props
 }: IconButtonProps) {
   return (
     <button
+      type="button"
       {...props}
       data-slot="button"
-      type="button"
+      data-loading={isLoading ? true : undefined}
       ref={ref}
       disabled={disabled}
-      onClick={isLoading ? undefined : onClick}
+      onClick={(event) => {
+        if (isLoading) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onClick?.(event);
+      }}
+      aria-disabled={isLoading ? true : ariaDisabled}
       aria-busy={isLoading ? true : undefined}
       aria-label={isLoading && loadingLabel ? loadingLabel : ariaLabel}
       className={cn(
         iconButtonVariants({ variant, size }),
-        isLoading && 'cursor-wait pointer-events-none',
+        isLoading ? 'cursor-wait' : undefined,
         className
       )}
     >
-      {/* visibility:hidden preserves layout while spinner is shown */}
       <span
-        aria-hidden={isLoading ? true : undefined}
-        className={cn(
-          'inline-flex items-center justify-center',
-          ICON_IN_CONTROL[size ?? 'md'],
-          isLoading && 'invisible'
-        )}
+        data-slot="button-content"
+        aria-hidden="true"
+        className={cn('inline-flex items-center justify-center', ICON_IN_CONTROL[size ?? 'md'])}
       >
         {icon}
       </span>
 
       {isLoading ? (
-        <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-          <IconButtonSpinner />
+        <span
+          data-slot="button-loading-indicator"
+          className="absolute inset-0 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <Spinner size={size ?? 'md'} />
         </span>
       ) : null}
     </button>

@@ -26,14 +26,28 @@ Updates ROADMAP, project-state, decisions-log, suggests commit message. Includes
 
 ---
 
-## Pair-Programming Zones (collab retro 2026-07-25)
+## Reviewers before every PR
 
-Who types the code depends on the zone — explanation depth is always full. See `.claude/PROFILE.md`
-§ Mode pair-programming:
+First run **`pnpm verify`** (the one command equal to CI — see
+[delivering.md](../apps/docs/agents/delivering.md)) and **`pnpm review`** (the pre-PR diff check).
+Then run the reviewers matching what the diff touched before handing the PR to Jérémie:
 
-- **High-learning** (`packages/domain`, `packages/services`, `packages/scryfall`, auth, DB schema):
-  Jérémie writes, Claude designs/guides/reviews.
-- **Ship-first** (devops, tooling, config, repetitive UI): Claude writes.
+| Diff touches                    | Reviewers                                                          |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `apps/api`, `packages/services` | `api-reviewer`, `test-writer`                                      |
+| `packages/domain`               | `domain-reviewer`, `test-writer`                                   |
+| Prisma schema                   | `db-reviewer`                                                      |
+| A component or a screen         | `frontend-reviewer`, `ui-reviewer`, `a11y-reviewer`, `ux-reviewer` |
+| CI, Docker, env                 | `devops-reviewer`                                                  |
+
+Findings are fixed or listed in the PR; opinions go to Jérémie. `cto-advisor` stays on demand,
+before a structural decision.
+
+**Cross-review (#143 §2).** A PR opened by one agent is read by the other before it reaches Jérémie:
+Codex's PRs go through Claude Code's reviewers above, and the reverse when useful. The review reads
+the diff against [drift-families.md](../apps/docs/agents/drift-families.md) — the reviewers' reading
+grid. Every drift caught becomes a rule in the same PR (linter or `pnpm review` if a machine can see
+it, otherwise a pitfall file) and is filed under its family there.
 
 ---
 
@@ -41,9 +55,9 @@ Who types the code depends on the zone — explanation depth is always full. See
 
 1. Read the relevant spec in `apps/docs/specs/<feature>.md`
 2. `/module.scaffold <name>` — generates routes + mapper, registers in v1-routes
-3. Write domain logic in `packages/domain` if needed (high-learning zone — Jérémie writes)
+3. Write domain logic in `packages/domain` if needed
 4. Tests are written in the same session as the implementation (CLAUDE.md testing rule)
-5. Optional second pass, on demand: `domain-reviewer`, `api-reviewer`, `test-writer`
+5. Reviewers matching the diff (see above)
 6. `/roadmap.update` when done
 
 ---
@@ -54,8 +68,7 @@ Who types the code depends on the zone — explanation depth is always full. See
 2. `/cto-advisor` if architecture is unclear before starting
 3. Build components using `packages/web-ui` base components
 4. Storybook stories + Vitest tests written with the implementation
-5. Optional second pass, on demand: `ux-reviewer`, `ui-reviewer`, `a11y-reviewer`,
-   `frontend-reviewer`
+5. Reviewers matching the diff (see above)
 6. `/roadmap.update` when done
 
 ---

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Copy, Search, X } from 'lucide-react';
 
 import {
@@ -18,6 +19,34 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {
+  render: () => (
+    <div className="w-80 space-y-4">
+      <InputGroup>
+        <InputGroupAddon>
+          <Search aria-hidden="true" />
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Search cards" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Card notes" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ['Search cards', 'Card notes']) {
+      const input = canvas.getByRole('textbox', { name });
+      await userEvent.click(input);
+      await expect(getComputedStyle(input).getPropertyValue('--tw-ring-offset-width')).toBe('0px');
+      await expect(getComputedStyle(input).borderTopWidth).toBe('0px');
+      const group = input.closest('[data-slot=input-group]');
+      if (!group) throw new globalThis.Error('Missing input group');
+      await expect(getComputedStyle(group).getPropertyValue('--tw-ring-offset-width')).toBe('0px');
+    }
+  },
+};
 
 export const LeftAddon: Story = {
   render: () => (
@@ -146,4 +175,38 @@ export const Disabled: Story = {
       <InputGroupInput aria-label="Website URL" disabled defaultValue="locked-site.com" />
     </InputGroup>
   ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="w-80 space-y-4">
+      {(['sm', 'md', 'lg'] as const).map((controlSize) => (
+        <InputGroup key={controlSize} controlSize={controlSize}>
+          <InputGroupAddon>€</InputGroupAddon>
+          <InputGroupInput aria-label={`Amount ${controlSize}`} />
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [size, height] of [
+      ['sm', 32],
+      ['md', 36],
+      ['lg', 44],
+    ] as const) {
+      const input = canvas.getByRole('textbox', { name: `Amount ${size}` });
+      const group = input.closest('[data-slot=input-group]');
+      if (!group) throw new globalThis.Error('Missing input group');
+      const bounds = group.getBoundingClientRect();
+      const innerBounds = input.getBoundingClientRect();
+      await expect(bounds.height).toBe(height);
+      await expect(innerBounds.top).toBeGreaterThanOrEqual(bounds.top);
+      await expect(innerBounds.bottom).toBeLessThanOrEqual(bounds.bottom);
+      await expect(getComputedStyle(input).fontSize).toBe(getComputedStyle(group).fontSize);
+      const addon = group.querySelector('[data-slot=input-group-addon]');
+      if (!addon) throw new globalThis.Error('Missing input group addon');
+      await expect(getComputedStyle(addon).fontSize).toBe(getComputedStyle(group).fontSize);
+    }
+  },
 };
