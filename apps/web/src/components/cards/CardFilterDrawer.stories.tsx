@@ -5,21 +5,21 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 
 import '../../i18n';
-import { CardFilterSheet } from './CardFilterSheet';
+import { CardFilterDrawer } from './CardFilterDrawer';
 
-/** Stateful host so the sheet's filters toggle live, as on the real page. */
-function ControlledSheet({ initialColors = [] }: { initialColors?: Color[] }) {
+/** Stateful host so the drawer's filters toggle live, as on the real page. */
+function Controlled({ initialColors = [] }: { initialColors?: Color[] }) {
   const [colors, setColors] = useState<Color[]>(initialColors);
-  const [rarities, setRarities] = useState<Rarity[]>([]);
+  const [rarity, setRarity] = useState<Rarity | ''>('');
   return (
-    <CardFilterSheet
+    <CardFilterDrawer
       colors={colors}
-      rarities={rarities}
+      rarity={rarity}
       onColorsChange={setColors}
-      onRaritiesChange={setRarities}
+      onRarityChange={setRarity}
       onReset={() => {
         setColors([]);
-        setRarities([]);
+        setRarity('');
       }}
       resultCount={128}
     />
@@ -27,38 +27,35 @@ function ControlledSheet({ initialColors = [] }: { initialColors?: Color[] }) {
 }
 
 const meta = {
-  title: 'Components/Cards/CardFilterSheet',
-  component: CardFilterSheet,
-  parameters: {
-    layout: 'padded',
-    controls: { disable: true },
-    viewport: { defaultViewport: 'mobile1' },
-  },
-  // Defaults so the stateful-wrapper stories (render only) satisfy the required-args type;
-  // those stories ignore these and drive the sheet through ControlledSheet.
+  title: 'Components/Cards/CardFilterDrawer',
+  component: CardFilterDrawer,
+  parameters: { layout: 'padded', controls: { disable: true } },
   args: {
     colors: [],
-    rarities: [],
+    rarity: '',
     onColorsChange: () => {},
-    onRaritiesChange: () => {},
+    onRarityChange: () => {},
     onReset: () => {},
     resultCount: 0,
   },
-} satisfies Meta<typeof CardFilterSheet>;
+} satisfies Meta<typeof CardFilterDrawer>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = { render: () => <ControlledSheet /> };
+export const Playground: Story = { render: () => <Controlled /> };
 
-export const WithActiveFilters: Story = {
-  render: () => <ControlledSheet initialColors={['U', 'R']} />,
+export const WithActiveFilters: Story = { render: () => <Controlled initialColors={['U', 'R']} /> };
+
+export const Mobile: Story = {
+  render: () => <Controlled />,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
 };
 
 export const Interaction: Story = {
-  render: () => <ControlledSheet />,
-  // Opening moves focus into the sheet; Escape closes it and returns focus to the
-  // trigger; the sheet is a labelled dialog.
+  render: () => <Controlled />,
+  // Opening moves focus into the drawer; Escape closes it and returns focus to the
+  // trigger; the drawer is a labelled dialog.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);

@@ -28,8 +28,11 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
   await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
 
-  // Filtering by red narrows to the single red card (colour matches any selected colour).
+  // Filtering by red narrows to the single red card. On desktop the colours live in a
+  // popover opened from the "Colours" button; close it afterwards so it doesn't overlay.
+  await page.getByRole('button', { name: 'Colours' }).click();
   await page.getByRole('button', { name: 'Red' }).click();
+  await page.keyboard.press('Escape');
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);

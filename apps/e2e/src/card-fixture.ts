@@ -22,18 +22,26 @@ type CardSeed = {
   eur: string;
 };
 
-/** Three one-print cards, one per colour, so the journey can search then filter by colour. */
+// Fixed, valid UUIDs: the API response schema validates `oracleId` as a UUID (real cards
+// have one), so made-up string ids would fail serialization. These are stable so cleanup
+// can target them exactly.
 const CARDS: CardSeed[] = [
   {
-    oracleId: 'e2e-card-r',
+    oracleId: '0e2e0000-0000-4000-8000-000000000001',
     name: 'Zqtest Emberwing',
     colors: ['R'],
     rarity: 'common',
     eur: '0.25',
   },
-  { oracleId: 'e2e-card-u', name: 'Zqtest Tideseer', colors: ['U'], rarity: 'rare', eur: '3.40' },
   {
-    oracleId: 'e2e-card-g',
+    oracleId: '0e2e0000-0000-4000-8000-000000000002',
+    name: 'Zqtest Tideseer',
+    colors: ['U'],
+    rarity: 'rare',
+    eur: '3.40',
+  },
+  {
+    oracleId: '0e2e0000-0000-4000-8000-000000000003',
     name: 'Zqtest Grovecaller',
     colors: ['G'],
     rarity: 'uncommon',

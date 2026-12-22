@@ -1,0 +1,129 @@
+import { Palette } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
+import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+import {
+  BREAKPOINTS,
+  Button,
+  InputGroup,
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+  useMediaQuery,
+} from '@decksmith/web-ui';
+
+import { ActiveFilterChips } from './ActiveFilterChips';
+import { CardFilterControls } from './CardFilterControls';
+import { CardFilterDrawer } from './CardFilterDrawer';
+import { CardSearchField } from './CardSearchField';
+
+/**
+ * The browse field: text search, responsive filter access and active-filter chips in
+ * one `InputGroup`, mirroring the reviewed reference (`BrowserSearchField`) for the
+ * in-scope subset. On wide viewports the colours live in a popover and the rarity in an
+ * inline picker, with a "Filters" drawer for the rest; on narrow viewports a single
+ * "Filters" button opens the drawer. Advanced criteria, mana value and recent-search
+ * history are a later slice.
+ *
+ * Presentational: the caller owns the URL and resets page to 1 on any change.
+ *
+ * @param query - The committed search query.
+ * @param onSearch - Commits a new query.
+ * @param colors - Selected colours.
+ * @param rarity - Selected rarity, or '' for all.
+ * @param onColorsChange - Called with the next colour selection.
+ * @param onRarityChange - Called with the next rarity ('' clears it).
+ * @param onReset - Clears every filter.
+ * @param resultCount - The number of results the current criteria produce.
+ */
+export function CardSearchBar({
+  query,
+  onSearch,
+  colors,
+  rarity,
+  onColorsChange,
+  onRarityChange,
+  onReset,
+  resultCount,
+}: {
+  query: string;
+  onSearch: (query: string) => void;
+  colors: Color[];
+  rarity: Rarity | '';
+  onColorsChange: (colors: Color[]) => void;
+  onRarityChange: (rarity: Rarity | '') => void;
+  onReset: () => void;
+  resultCount: number;
+}) {
+  const { t } = useTranslation('common');
+  const wide = useMediaQuery(BREAKPOINTS.md);
+
+  const drawer = (
+    <CardFilterDrawer
+      colors={colors}
+      rarity={rarity}
+      onColorsChange={onColorsChange}
+      onRarityChange={onRarityChange}
+      onReset={onReset}
+      resultCount={resultCount}
+    />
+  );
+
+  return (
+    <InputGroup className="@container/search h-auto flex-wrap gap-1.5 rounded-surface p-1 md:p-1.5">
+      <CardSearchField key={query} value={query} onSearch={onSearch} />
+
+      {wide ? (
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="hidden items-center gap-2 @min-[43rem]/search:flex">
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    startIcon={<Palette />}
+                    size="sm"
+                    aria-label={t('cardBrowser.colorsLabel')}
+                  />
+                }
+              >
+                <span className="hidden sm:inline">{t('cardBrowser.colorsLabel')}</span>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1rem)] p-3">
+                <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
+                <CardFilterControls
+                  colors={colors}
+                  rarity={rarity}
+                  onColorsChange={onColorsChange}
+                  onRarityChange={onRarityChange}
+                  colorsOnly
+                />
+              </PopoverContent>
+            </Popover>
+            <CardFilterControls
+              colors={colors}
+              rarity={rarity}
+              onColorsChange={onColorsChange}
+              onRarityChange={onRarityChange}
+              rarityOnly
+            />
+          </div>
+          {drawer}
+        </div>
+      ) : (
+        <div className="shrink-0">{drawer}</div>
+      )}
+
+      {wide ? (
+        <ActiveFilterChips
+          colors={colors}
+          rarity={rarity}
+          onRemoveColor={(color) => onColorsChange(colors.filter((value) => value !== color))}
+          onRemoveRarity={() => onRarityChange('')}
+          onReset={onReset}
+        />
+      ) : null}
+    </InputGroup>
+  );
+}

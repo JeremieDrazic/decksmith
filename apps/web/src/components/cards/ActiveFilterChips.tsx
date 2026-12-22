@@ -1,49 +1,80 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Tag } from '@decksmith/web-ui';
+import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+import { Button, ManaSymbol, Tag } from '@decksmith/web-ui';
+
+/** Per-colour chip tints, matching the reviewed reference's mana chips. */
+const MANA_CHIP: Record<Color, string> = {
+  W: 'border-mtg-white/25 bg-mtg-white/15 text-text',
+  U: 'border-mtg-blue/25 bg-mtg-blue/15 text-text',
+  B: 'border-mtg-black-fg/25 bg-mtg-black/40 text-text',
+  R: 'border-mtg-red/25 bg-mtg-red/15 text-text',
+  G: 'border-mtg-green/25 bg-mtg-green/15 text-text',
+  C: 'border-mtg-colorless/25 bg-mtg-colorless/15 text-text',
+};
+
+const CHIP_CLASS =
+  'h-7 gap-1.5 pl-2 [&_button]:grid [&_button]:size-6 [&_button]:place-items-center';
 
 /**
- * The active search/filter criteria as removable chips, so the current query is
- * visible and each constraint can be dropped individually. Long labels truncate
- * while the dismiss control stays reachable. A "clear all" appears once more than
- * one chip is active. Hidden when nothing is active.
+ * Removable chips for the active colour and rarity filters, mirroring the reference
+ * (`BrowserActiveFilters`). Renders nothing when no filter is active.
  *
- * @param chips - One entry per active criterion: a stable `key` and a display `label`.
- * @param onRemove - Drops a single criterion by its key.
- * @param onClearAll - Drops every criterion at once.
+ * @param colors - Selected colours, one chip each.
+ * @param rarity - Selected rarity, or '' for none.
+ * @param onRemoveColor - Removes a single colour.
+ * @param onRemoveRarity - Clears the rarity.
+ * @param onReset - Clears every filter.
  */
 export function ActiveFilterChips({
-  chips,
-  onRemove,
-  onClearAll,
+  colors,
+  rarity,
+  onRemoveColor,
+  onRemoveRarity,
+  onReset,
 }: {
-  chips: { key: string; label: string }[];
-  onRemove: (key: string) => void;
-  onClearAll: () => void;
+  colors: Color[];
+  rarity: Rarity | '';
+  onRemoveColor: (color: Color) => void;
+  onRemoveRarity: () => void;
+  onReset: () => void;
 }) {
   const { t } = useTranslation('common');
-
-  if (chips.length === 0) {
+  if (colors.length === 0 && rarity === '') {
     return null;
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {chips.map((chip) => (
+    <div className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2">
+      {colors.map((color) => (
         <Tag
-          key={chip.key}
-          tone="accent"
-          onDismiss={() => onRemove(chip.key)}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: chip.label })}
+          key={color}
+          tone="default"
+          onDismiss={() => onRemoveColor(color)}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: t(`cardBrowser.colors.${color}`) })}
+          className={`${CHIP_CLASS} ${MANA_CHIP[color]}`}
         >
-          <span className="max-w-40 truncate">{chip.label}</span>
+          <span aria-hidden="true" className="flex items-center">
+            <ManaSymbol symbol={color} size="sm" />
+          </span>
+          {t(`cardBrowser.colors.${color}`)}
         </Tag>
       ))}
-      {chips.length > 1 ? (
-        <Button variant="ghost" size="sm" onClick={onClearAll}>
-          {t('cardBrowser.removeFilters')}
-        </Button>
-      ) : null}
+      {rarity === '' ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={onRemoveRarity}
+          dismissLabel={t('cardBrowser.removeFilter', {
+            filter: t(`cardBrowser.rarities.${rarity}`),
+          })}
+          className={CHIP_CLASS}
+        >
+          {t(`cardBrowser.rarities.${rarity}`)}
+        </Tag>
+      )}
+      <Button variant="ghost" size="sm" onClick={onReset} className="min-h-8 md:min-h-0">
+        {t('cardBrowser.reset')}
+      </Button>
     </div>
   );
 }

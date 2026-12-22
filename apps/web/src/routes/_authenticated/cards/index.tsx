@@ -13,12 +13,9 @@ import {
 import { Heading, Text } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
-import { ActiveFilterChips } from '../../../components/cards/ActiveFilterChips';
-import { CardFilters } from '../../../components/cards/CardFilters';
-import { CardFilterSheet } from '../../../components/cards/CardFilterSheet';
 import { CardGrid } from '../../../components/cards/CardGrid';
 import { CardGridSkeleton } from '../../../components/cards/CardGridSkeleton';
-import { CardSearchField } from '../../../components/cards/CardSearchField';
+import { CardSearchBar } from '../../../components/cards/CardSearchBar';
 import { CardsEmptyState } from '../../../components/cards/CardsEmptyState';
 import { CardsErrorState } from '../../../components/cards/CardsErrorState';
 import { CardSortControl } from '../../../components/cards/CardSortControl';
@@ -82,7 +79,9 @@ function CardsPage() {
   const { data, isPending, isError, isFetching, refetch } = useCardSearch(toSearchParams(search));
 
   const colors = search.colors ?? [];
-  const rarities = search.rarities ?? [];
+  // Rarity is single-select in the UI (matching the reviewed reference); the URL keeps
+  // the `rarities` array for the API contract, holding at most one value.
+  const rarity: Rarity | '' = search.rarities?.[0] ?? '';
   const hasQuery = search.q !== undefined;
 
   // Any criterion change returns to page 1; a page change keeps everything else.
@@ -96,9 +95,9 @@ function CardsPage() {
       search: (prev) => ({ ...prev, colors: next.length > 0 ? next : undefined, page: 1 }),
     });
   };
-  const setRarities = (next: Rarity[]): void => {
+  const setRarity = (next: Rarity | ''): void => {
     void navigate({
-      search: (prev) => ({ ...prev, rarities: next.length > 0 ? next : undefined, page: 1 }),
+      search: (prev) => ({ ...prev, rarities: next === '' ? undefined : [next], page: 1 }),
     });
   };
   const setSort = (sort: CardSort): void => {
@@ -116,25 +115,6 @@ function CardsPage() {
     void navigate({ search: (prev) => ({ page: 1, sort: prev.sort }) });
   };
 
-  const removeChip = (key: string): void => {
-    if (key === 'q') {
-      setQuery('');
-    } else if (key.startsWith('color:')) {
-      setColors(colors.filter((color) => `color:${color}` !== key));
-    } else if (key.startsWith('rarity:')) {
-      setRarities(rarities.filter((rarity) => `rarity:${rarity}` !== key));
-    }
-  };
-
-  const chips = [
-    ...(search.q === undefined ? [] : [{ key: 'q', label: `“${search.q}”` }]),
-    ...colors.map((color) => ({ key: `color:${color}`, label: t(`cardBrowser.colors.${color}`) })),
-    ...rarities.map((rarity) => ({
-      key: `rarity:${rarity}`,
-      label: t(`cardBrowser.rarities.${rarity}`),
-    })),
-  ];
-
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
 
   return (
@@ -149,42 +129,27 @@ function CardsPage() {
       </header>
 
       <section aria-label={t('cardBrowser.search')} className="flex flex-col gap-4">
-        <CardSearchField key={search.q ?? ''} value={search.q ?? ''} onSearch={setQuery} />
+        <CardSearchBar
+          query={search.q ?? ''}
+          onSearch={setQuery}
+          colors={colors}
+          rarity={rarity}
+          onColorsChange={setColors}
+          onRarityChange={setRarity}
+          onReset={resetFilters}
+          resultCount={data?.total ?? 0}
+        />
 
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <div className="hidden md:block">
-              <CardFilters
-                colors={colors}
-                rarities={rarities}
-                onColorsChange={setColors}
-                onRaritiesChange={setRarities}
-                onReset={resetFilters}
-              />
-            </div>
-            <div className="md:hidden">
-              <CardFilterSheet
-                colors={colors}
-                rarities={rarities}
-                onColorsChange={setColors}
-                onRaritiesChange={setRarities}
-                onReset={resetFilters}
-                resultCount={data?.total}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {data ? (
-              <Text size="sm" tone="muted" role="status">
-                {t('cardBrowser.resultCount', { count: data.total })}
-              </Text>
-            ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          {data ? (
+            <Text size="sm" tone="muted" role="status">
+              {t('cardBrowser.resultCount', { count: data.total })}
+            </Text>
+          ) : null}
+          <div className="ml-auto">
             <CardSortControl value={search.sort} hasQuery={hasQuery} onChange={setSort} />
           </div>
         </div>
-
-        <ActiveFilterChips chips={chips} onRemove={removeChip} onClearAll={clearAll} />
       </section>
 
       <section aria-live="polite">

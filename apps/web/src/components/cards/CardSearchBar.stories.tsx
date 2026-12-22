@@ -1,0 +1,86 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+
+import '../../i18n';
+import { CardSearchBar } from './CardSearchBar';
+
+/** Stateful host so search, colours and rarity drive the field as on the real page. */
+function Controlled() {
+  const [query, setQuery] = useState('');
+  const [colors, setColors] = useState<Color[]>([]);
+  const [rarity, setRarity] = useState<Rarity | ''>('');
+  return (
+    <CardSearchBar
+      query={query}
+      onSearch={setQuery}
+      colors={colors}
+      rarity={rarity}
+      onColorsChange={setColors}
+      onRarityChange={setRarity}
+      onReset={() => {
+        setColors([]);
+        setRarity('');
+      }}
+      resultCount={128}
+    />
+  );
+}
+
+const meta = {
+  title: 'Components/Cards/CardSearchBar',
+  component: CardSearchBar,
+  parameters: { layout: 'padded', controls: { disable: true } },
+  args: {
+    query: '',
+    onSearch: () => {},
+    colors: [],
+    rarity: '',
+    onColorsChange: () => {},
+    onRarityChange: () => {},
+    onReset: () => {},
+    resultCount: 0,
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-[56rem] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta<typeof CardSearchBar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = { render: () => <Controlled /> };
+
+export const Mobile: Story = {
+  render: () => <Controlled />,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  decorators: [
+    (Story) => (
+      <div className="w-full">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export const Interaction: Story = {
+  render: () => <Controlled />,
+  // The desktop colours popover toggles a colour, which surfaces as a removable chip.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Colours' }));
+    await userEvent.click(await body.findByRole('button', { name: 'White' }));
+
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Remove White filter' })).toBeInTheDocument()
+    );
+  },
+};

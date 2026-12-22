@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+
+import { InputGroup } from '@decksmith/web-ui';
 
 import '../../i18n';
 import { CardSearchField } from './CardSearchField';
@@ -9,11 +11,12 @@ const meta = {
   component: CardSearchField,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: { value: '', onSearch: fn() },
+  // The field renders InputGroup addons/input, so it must live inside an InputGroup.
   decorators: [
     (Story) => (
-      <div className="max-w-md">
+      <InputGroup className="max-w-md">
         <Story />
-      </div>
+      </InputGroup>
     ),
   ],
 } satisfies Meta<typeof CardSearchField>;
@@ -23,22 +26,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const WithQuery: Story = { args: { value: 'bolt' } };
+export const WithQuery: Story = { args: { value: 'lightning' } };
 
 export const Interaction: Story = {
-  // Typing then Enter commits the trimmed query (keyboard path); the clear button
-  // resets and commits an empty query. The clear button has an accessible name.
+  // Typing then Enter commits the trimmed query; the clear button commits an empty one.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: 'Search cards' });
 
     await userEvent.type(input, '  bolt  ');
     await userEvent.keyboard('{Enter}');
-    await expect(args.onSearch).toHaveBeenCalledWith('bolt');
+    await expect(args.onSearch).toHaveBeenLastCalledWith('bolt');
 
     const clear = canvas.getByRole('button', { name: 'Clear search' });
     await userEvent.click(clear);
     await expect(args.onSearch).toHaveBeenLastCalledWith('');
-    await expect(input).toHaveValue('');
+    await waitFor(() => expect(input).toHaveValue(''));
   },
 };
