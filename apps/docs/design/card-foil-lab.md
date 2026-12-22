@@ -126,3 +126,11 @@ reference now supplies artwork/text rectangles in source-image pixels. A tested 
 image Y axis into UV space, and edge antialiasing straddles the specified boundary. Inferno Titan
 covers its full artwork panel; Breeding Pool covers the wider visible borderless artwork between its
 title/type bars. This matches the lab references' layouts, not arbitrary future cards.
+
+## Next integration discussion
+
+Jérémie approved the revised visual direction and requested planning for a lazy-loaded,
+printing-aware product viewer and optional hover/drag preference. See the production-integration
+proposal in [ADR-0036](../adr/0036-card-foil-lab.md) and the
+[Claude handoff](../context/handoffs/card-foil-viewer-claude.md). Entry points, preference behavior
+and the next implementation slice remain proposals. No production integration is added here.

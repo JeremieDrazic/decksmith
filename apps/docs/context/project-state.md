@@ -134,7 +134,10 @@ requested and scoped with Jérémie on 2026-12-22. Five simulated materials (non
 etched, surge, galaxy), local reference images, generic masks, adjustable view/light and nonfoil
 comparison. No API/database changes or collection integration. The Build a deck milestone remains
 unchanged. See [research and access](../design/card-foil-lab.md) and
-[ADR-0036](../adr/0036-card-foil-lab.md); production adoption remains a proposal.
+[ADR-0036](../adr/0036-card-foil-lab.md); production adoption remains a proposal. The requested
+next-integration requirements and open choices are recorded in ADR-0036;
+[Claude handoff](./handoffs/card-foil-viewer-claude.md) captures the implementation and review
+state.
 
 ---
 
