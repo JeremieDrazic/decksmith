@@ -227,6 +227,14 @@ fixtures and preview-only state. Production adapters must use route/query contra
 treating these controllers as remote-data infrastructure. The hook test harness is test-only. It
 uses React's native APIs and adds no dependency.
 
+`apps/web/src/prototypes/` is Storybook-only reference code: no route points to it, so it never
+ships in the production bundle. A lint wall (`.oxlintrc.json`, proven by `pnpm walls:prove`) forbids
+anything outside `prototypes/` from importing it, so a production screen can never pull prototype
+code into the bundle by accident. The wall self-retires when the directory does. Port each reviewed
+composition into a real feature under `routes/`/`components/` with its own colocated story (the
+permanent visual baseline), and delete the prototype piece once its callers and prototype stories
+have migrated.
+
 ## Reuse and migration
 
 Reuse the public controls in web-ui, including SearchableSelect, NumberField, InputGroup, Tag,

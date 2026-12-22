@@ -512,6 +512,10 @@
                   "@decksmith/services"
                 ],
                 "message": "Architecture wall (ADR-0005): apps/web talks to apps/api over HTTP and reaches domain only through web-ui. It cannot import db, domain, scryfall, pdf, native-ui or services."
+              },
+              {
+                "group": ["@/prototypes/**", "**/prototypes/**"],
+                "message": "Prototype wall (#163): apps/web/src/prototypes/ is Storybook-only design-reference code and must never reach the production bundle. Nothing outside prototypes/ may import it. Build the production screen under routes/ and components/, importing web-ui — then delete each prototype piece as it is ported."
               }
             ]
           }
