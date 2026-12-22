@@ -3,27 +3,27 @@ import { describe, expect, it } from 'vitest';
 import { cardAura } from './card-aura';
 
 describe('decorative card aura', () => {
-  it('uses the card colour and blends two colours without changing content colours', () => {
-    expect(cardAura(['G'])).toBe('from-mtg-green/20 via-mtg-green/5 to-transparent');
-    expect(cardAura(['G', 'U'])).toBe('from-mtg-green/20 via-mtg-blue/5 to-transparent');
+  it('fades a single colour from strong to faint', () => {
+    expect(cardAura(['G'])).toBe('from-mtg-green/40 via-mtg-green/20 to-mtg-green/10');
   });
-  it('provides a stronger ribbon while preserving both mana colours', () => {
-    expect(cardAura(['G', 'U'], 'ribbon')).toBe('from-mtg-green/50 via-mtg-blue/20 to-transparent');
+
+  it('blends two colours so both read, corner to corner', () => {
+    expect(cardAura(['G', 'U'])).toBe('from-mtg-green/40 to-mtg-blue/42');
   });
-  it('uses opaque mana stops for the separator line', () => {
-    expect(cardAura(['G', 'U'], 'line')).toBe('from-mtg-green via-mtg-blue to-transparent');
+
+  it('spans three colours across the diagonal', () => {
+    expect(cardAura(['R', 'G', 'U'])).toBe('from-mtg-red/40 via-mtg-green/30 to-mtg-blue/42');
   });
-  it('uses a neutral tint for colourless or unrecognised values', () => {
-    expect(cardAura([])).toBe('from-mtg-colorless/20 via-mtg-colorless/5 to-transparent');
+
+  it('uses the neutral tint for colourless or unrecognised values', () => {
+    expect(cardAura([])).toBe('from-mtg-colorless/40 via-mtg-colorless/24 to-mtg-colorless/14');
     expect(cardAura(['unknown'])).toBe(cardAura([]));
   });
-  it('keeps three or more colours restrained with a single multicolour tint', () => {
-    expect(cardAura(['W', 'U', 'G'])).toBe('from-mtg-multi/20 via-mtg-multi/5 to-transparent');
-  });
-  it('keeps a mana tint through the trailing edge for the panel background', () => {
-    expect(cardAura(['G'], 'panel')).toBe('from-mtg-green/30 via-mtg-green/15 to-mtg-green/5');
-    expect(cardAura(['G', 'U'], 'panel')).toContain('to-mtg-blue/5');
-    expect(cardAura([], 'panel')).toContain('to-mtg-colorless/15');
-    expect(cardAura(['W', 'U', 'G'], 'panel')).toContain('to-mtg-multi/5');
+
+  it('falls back to a single gold tint beyond three colours', () => {
+    expect(cardAura(['W', 'U', 'B', 'R'])).toBe(
+      'from-mtg-multi/40 via-mtg-multi/25 to-mtg-multi/12'
+    );
+    expect(cardAura(['W', 'U', 'B', 'R', 'G'])).toContain('mtg-multi');
   });
 });

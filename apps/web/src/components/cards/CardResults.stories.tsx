@@ -10,15 +10,16 @@ const meta = {
   title: 'Components/Cards/CardResults',
   component: CardResults,
   parameters: { layout: 'padded', controls: { disable: true } },
+  args: { results: CARDS, wide: true },
 } satisfies Meta<typeof CardResults>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = { args: { results: CARDS } };
+export const Playground: Story = {};
 
 export const Mobile: Story = {
-  // Below the `md` breakpoint the results render as the vertical list layout.
-  args: { results: CARDS },
+  // The list layout the route shows below the `md` breakpoint.
+  args: { wide: false },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 };

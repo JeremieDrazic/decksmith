@@ -1,104 +1,96 @@
-// Ported from the reviewed reference (`prototypes/card-browser/card-aura.ts`): the decorative
-// mana-colour gradient behind a card panel. Each colour has a scale of Tailwind gradient stops at
-// decreasing opacities; `cardAura` picks the pair of stops for a given strength. Decorative tint
-// only — never used for text, controls or collection status (DESIGN: `mtg-*` are not semantic).
+// The decorative mana-colour gradient behind a card panel. Each of a card's colours must be
+// visible, so the stops are placed from the card's actual colours: a single colour fades to faint,
+// two colours blend corner to corner, three span the diagonal. Four or five colours fall back to
+// the gold multicolour tint (too many to read as distinct bands). Decorative only — never used for
+// text, controls or collection status (DESIGN: `mtg-*` are not semantic tokens).
+//
+// The classes are written out in full (never built by concatenation) so Tailwind's scanner sees
+// each one and generates it.
 
-const AURA = {
-  W: [
-    'from-mtg-white/20',
-    'via-mtg-white/5',
-    'from-mtg-white/50',
-    'via-mtg-white/20',
-    'from-mtg-white',
-    'via-mtg-white',
-    'from-mtg-white/30',
-    'via-mtg-white/15',
-    'to-mtg-white/5',
-  ],
-  U: [
-    'from-mtg-blue/20',
-    'via-mtg-blue/5',
-    'from-mtg-blue/50',
-    'via-mtg-blue/20',
-    'from-mtg-blue',
-    'via-mtg-blue',
-    'from-mtg-blue/30',
-    'via-mtg-blue/15',
-    'to-mtg-blue/5',
-  ],
-  B: [
-    'from-mtg-black/20',
-    'via-mtg-black/5',
-    'from-mtg-black/50',
-    'via-mtg-black/20',
-    'from-mtg-black',
-    'via-mtg-black',
-    'from-mtg-black/30',
-    'via-mtg-black/15',
-    'to-mtg-black/5',
-  ],
-  R: [
-    'from-mtg-red/20',
-    'via-mtg-red/5',
-    'from-mtg-red/50',
-    'via-mtg-red/20',
-    'from-mtg-red',
-    'via-mtg-red',
-    'from-mtg-red/30',
-    'via-mtg-red/15',
-    'to-mtg-red/5',
-  ],
-  G: [
-    'from-mtg-green/20',
-    'via-mtg-green/5',
-    'from-mtg-green/50',
-    'via-mtg-green/20',
-    'from-mtg-green',
-    'via-mtg-green',
-    'from-mtg-green/30',
-    'via-mtg-green/15',
-    'to-mtg-green/5',
-  ],
-  C: [
-    'from-mtg-colorless/20',
-    'via-mtg-colorless/5',
-    'from-mtg-colorless/50',
-    'via-mtg-colorless/20',
-    'from-mtg-colorless',
-    'via-mtg-colorless',
-    'from-mtg-colorless/40',
-    'via-mtg-colorless/25',
-    'to-mtg-colorless/15',
-  ],
-} as const;
+type Stops = {
+  /** First stop, for a mono card and the start of a blend. */
+  from: string;
+  /** Middle stop of a mono fade. */
+  via: string;
+  /** Last stop of a mono fade. */
+  to: string;
+  /** End stop when this colour closes a two- or three-colour blend. */
+  end: string;
+  /** Middle stop when this colour sits between two others. */
+  mid: string;
+};
+
+const PANEL = {
+  W: {
+    from: 'from-mtg-white/40',
+    via: 'via-mtg-white/20',
+    to: 'to-mtg-white/10',
+    end: 'to-mtg-white/42',
+    mid: 'via-mtg-white/30',
+  },
+  U: {
+    from: 'from-mtg-blue/40',
+    via: 'via-mtg-blue/20',
+    to: 'to-mtg-blue/10',
+    end: 'to-mtg-blue/42',
+    mid: 'via-mtg-blue/30',
+  },
+  B: {
+    from: 'from-mtg-black/48',
+    via: 'via-mtg-black/26',
+    to: 'to-mtg-black/14',
+    end: 'to-mtg-black/50',
+    mid: 'via-mtg-black/36',
+  },
+  R: {
+    from: 'from-mtg-red/40',
+    via: 'via-mtg-red/20',
+    to: 'to-mtg-red/10',
+    end: 'to-mtg-red/42',
+    mid: 'via-mtg-red/30',
+  },
+  G: {
+    from: 'from-mtg-green/40',
+    via: 'via-mtg-green/20',
+    to: 'to-mtg-green/10',
+    end: 'to-mtg-green/42',
+    mid: 'via-mtg-green/30',
+  },
+  C: {
+    from: 'from-mtg-colorless/40',
+    via: 'via-mtg-colorless/24',
+    to: 'to-mtg-colorless/14',
+    end: 'to-mtg-colorless/42',
+    mid: 'via-mtg-colorless/30',
+  },
+} satisfies Record<string, Stops>;
+
+const MULTI = 'from-mtg-multi/40 via-mtg-multi/25 to-mtg-multi/12';
 
 /**
- * Builds the gradient-stop classes for a card's mana aura.
+ * Builds the gradient-stop classes for a card's mana aura, to put behind a
+ * `bg-linear-*` gradient. Every colour the card has is placed on the gradient so it
+ * reads; unknown colour codes are ignored.
  *
- * @param colors - The card's colours (WUBRG); 3+ colours use the multicolour tint.
- * @param strength - How strong the tint is: `soft` (default), `ribbon`, `line`, or `panel`
- *   (the full-panel background used by the gallery cells).
- * @returns The `from-*`/`via-*`/`to-*` Tailwind classes for a `bg-linear-*` gradient.
+ * @param colors - The card's colours (WUBRG). Empty (colourless) uses the neutral tint;
+ *   four or more colours use the gold multicolour tint.
+ * @returns The `from-*`/`via-*`/`to-*` Tailwind classes for the gradient.
  */
-export function cardAura(
-  colors: readonly string[],
-  strength: 'soft' | 'ribbon' | 'line' | 'panel' = 'soft'
-): string {
-  if (colors.length > 2 && strength === 'panel') {
-    return 'from-mtg-multi/30 via-mtg-multi/15 to-mtg-multi/5';
+export function cardAura(colors: readonly string[]): string {
+  const [first, second, third, fourth] = colors.filter((c): c is keyof typeof PANEL => c in PANEL);
+
+  if (first === undefined) {
+    return `${PANEL.C.from} ${PANEL.C.via} ${PANEL.C.to}`;
   }
-  if (colors.length > 2) {
-    return strength === 'soft'
-      ? 'from-mtg-multi/20 via-mtg-multi/5 to-transparent'
-      : strength === 'line'
-        ? 'from-mtg-multi via-mtg-multi to-transparent'
-        : 'from-mtg-multi/50 via-mtg-multi/20 to-transparent';
+  if (second === undefined) {
+    const c = PANEL[first];
+    return `${c.from} ${c.via} ${c.to}`;
   }
-  const first = AURA[(colors.at(0) ?? 'C') as keyof typeof AURA] ?? AURA.C;
-  const second = AURA[(colors.at(1) ?? colors.at(0) ?? 'C') as keyof typeof AURA] ?? AURA.C;
-  if (strength === 'panel') {
-    return `${first[6]} ${second[7]} ${second[8]}`;
+  if (third === undefined) {
+    return `${PANEL[first].from} ${PANEL[second].end}`;
   }
-  const offset = strength === 'soft' ? 0 : strength === 'line' ? 4 : 2;
-  return `${first[offset] ?? ''} ${second[offset + 1] ?? ''} to-transparent`;
+  if (fourth === undefined) {
+    return `${PANEL[first].from} ${PANEL[second].mid} ${PANEL[third].end}`;
+  }
+  return MULTI;
 }

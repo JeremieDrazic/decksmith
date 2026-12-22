@@ -6,15 +6,16 @@ const meta = {
   title: 'Components/Cards/CardResultsSkeleton',
   component: CardResultsSkeleton,
   parameters: { layout: 'padded', controls: { disable: true } },
+  args: { count: 10, wide: true },
 } satisfies Meta<typeof CardResultsSkeleton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = { args: { count: 10 } };
+export const Playground: Story = {};
 
 export const Mobile: Story = {
-  // Below the `md` breakpoint the placeholders match the list layout.
-  args: { count: 6 },
+  // The list-shaped placeholders the route shows below the `md` breakpoint.
+  args: { count: 6, wide: false },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 };

@@ -27,7 +27,7 @@ export function CardTile({ result }: { result: CardSearchResult }) {
     <li className="group/tile relative isolate flex min-w-0 flex-col rounded-surface bg-surface px-4 pt-4 pb-3">
       <span
         aria-hidden="true"
-        className={`absolute inset-0 -z-10 rounded-surface bg-linear-to-br ${cardAura(result.colors, 'panel')}`}
+        className={`absolute inset-0 -z-10 rounded-surface bg-linear-to-br ${cardAura(result.colors)}`}
       />
       <span className="block pb-4">
         <CardImage imageUrl={result.imageUrl} className="rounded-surface shadow-card-rest" />

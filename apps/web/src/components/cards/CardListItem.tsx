@@ -25,7 +25,7 @@ export function CardListItem({ result }: { result: CardSearchResult }) {
     <li className="relative isolate min-w-0 overflow-hidden rounded-surface bg-surface p-3">
       <span
         aria-hidden="true"
-        className={`absolute inset-0 -z-10 bg-linear-to-br ${cardAura(result.colors, 'panel')}`}
+        className={`absolute inset-0 -z-10 bg-linear-to-br ${cardAura(result.colors)}`}
       />
       <div className="flex items-start gap-3">
         <span className="w-24 shrink-0">

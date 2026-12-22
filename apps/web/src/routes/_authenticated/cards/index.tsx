@@ -1,4 +1,4 @@
-import { createFileRoute, getRouteApi } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, useLoaderData } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -10,7 +10,7 @@ import {
   type Color,
   type Rarity,
 } from '@decksmith/schema/primitives/enums';
-import { Heading, Text } from '@decksmith/web-ui';
+import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
 import { CardResults } from '../../../components/cards/CardResults';
@@ -77,6 +77,14 @@ function CardsPage() {
   const navigate = routeApi.useNavigate();
 
   const { data, isPending, isError, isFetching, refetch } = useCardSearch(toSearchParams(search));
+
+  // Choose the gallery grid (wide) or the mobile list, seeded from the shell's viewport
+  // cookie on the server and corrected to the live viewport after hydration — the same
+  // no-flash pattern as AppShell, so a desktop reload never paints the mobile list first.
+  const { wide: initialWide } = useLoaderData({ from: '/_authenticated' });
+  const measured = useMediaQuery(BREAKPOINTS.md);
+  const isHydrated = useIsHydrated();
+  const wide = isHydrated ? measured : initialWide;
 
   const colors = search.colors ?? [];
   // Rarity is single-select in the UI (matching the reviewed reference); the URL keeps
@@ -155,7 +163,7 @@ function CardsPage() {
       <section aria-live="polite">
         {isPending ? (
           <div role="status" aria-busy="true" aria-label={t('cardBrowser.loading')}>
-            <CardResultsSkeleton count={PAGE_SIZE} />
+            <CardResultsSkeleton count={PAGE_SIZE} wide={wide} />
           </div>
         ) : isError ? (
           <CardsErrorState onRetry={() => void refetch()} />
@@ -166,7 +174,7 @@ function CardsPage() {
             aria-busy={isFetching || undefined}
             className={isFetching ? 'opacity-60 transition-opacity duration-fast' : undefined}
           >
-            <CardResults results={data.data} />
+            <CardResults results={data.data} wide={wide} />
             <CardsPagination
               page={search.page}
               pageCount={pageCount}
