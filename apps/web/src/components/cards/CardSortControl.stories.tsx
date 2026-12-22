@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import '../../i18n';
 import { CardSortControl } from './CardSortControl';
@@ -22,38 +22,60 @@ export const WithoutQuery: Story = {
   args: { hasQuery: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const body = within(document.body);
-    const trigger = canvas.getByRole('button', { name: 'Sort cards' });
+    const trigger = canvas.getByRole('button', { name: /Sort/ });
     await expect(trigger).toHaveTextContent('Name');
 
     await userEvent.click(trigger);
-    await body.findByRole('button', { name: 'Release date' });
-    await expect(body.queryByRole('button', { name: 'Relevance' })).toBeNull();
+    await screen.findByRole('menuitem', { name: 'Release date' });
+    await expect(screen.queryByRole('menuitem', { name: 'Relevance' })).toBeNull();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 
-export const Mobile: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
-};
-
-export const Interaction: Story = {
-  // Choosing a criterion commits it and closes the popover (pointer); the popover
-  // opens by keyboard and Escape dismisses it, returning focus to the trigger.
+export const Keyboard: Story = {
+  // The desktop (menu) shape: the trigger opens on Enter with focus moving into the
+  // menu; choosing a criterion commits it, closes the menu and returns focus to the
+  // trigger; reopening and Escape also returns focus.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const body = within(document.body);
-    const trigger = canvas.getByRole('button', { name: 'Sort cards' });
+    const trigger = canvas.getByRole('button', { name: /Sort/ });
 
-    await userEvent.click(trigger);
-    await userEvent.click(await body.findByRole('button', { name: 'Mana value' }));
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true));
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Mana value' }));
     await expect(args.onChange).toHaveBeenCalledWith('cmc');
-    await waitFor(() => expect(trigger).toHaveFocus());
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await expect(trigger).toHaveFocus();
 
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+    await screen.findByRole('menu');
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(trigger).toHaveFocus());
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+export const Mobile: Story = {
+  // Below the `md` breakpoint the same control is a bottom sheet (a titled dialog,
+  // not a menu). Choosing a criterion commits it and dismisses the sheet; focus
+  // returns to the trigger.
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: /Sort/ });
+
+    await userEvent.click(trigger);
+    const sheet = await screen.findByRole('dialog', { name: 'Sort cards' });
+    await expect(within(sheet).getByText('Mana value')).toBeVisible();
+    await expect(screen.queryByRole('menu')).toBeNull();
+
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Mana value' }));
+    await expect(args.onChange).toHaveBeenCalledWith('cmc');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 2000 });
+    await expect(trigger).toHaveFocus();
   },
 };
