@@ -19,6 +19,10 @@ const PROBE_FILENAME = 'wall-probe-tmp.ts';
 // deny list in `.oxlintrc.json`.
 const WALLS = [
   { zone: 'apps/web', forbidden: '@decksmith/db' },
+  // Prototype wall (#163): apps/web/src/prototypes/ is Storybook-only reference
+  // code and must never reach the production bundle. Nothing outside it may
+  // import it. This is a path group, not a package, hence its own entry.
+  { zone: 'apps/web', forbidden: '@/prototypes/card-browser' },
   { zone: 'apps/mobile', forbidden: '@decksmith/db' },
   { zone: 'apps/api', forbidden: '@decksmith/query' },
   { zone: 'apps/worker', forbidden: '@decksmith/query' },

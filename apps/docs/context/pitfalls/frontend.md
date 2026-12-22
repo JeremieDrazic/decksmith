@@ -75,15 +75,16 @@ our `@theme inline` approach already handles it via CSS vars.
 ```
 
 **Never use raw Tailwind type utilities (`text-xl`, `font-bold`) in feature JSX.** Typography is
-encapsulated in `<Heading>`, `<Body>`, `<Label>` components from `packages/web-ui`. Raw utilities
-are allowed only inside those components.
+encapsulated in `<Heading>`, `<Text>`, `<Eyebrow>` and form `<FieldLabel>` components from
+`packages/web-ui`. Raw utilities are allowed only inside those components.
 
 ---
 
 ## Internationalisation
 
 **Never hardcode user-visible strings.** Every string goes through `react-i18next` from day one —
-even during scaffolding. Add the key to `src/locales/en.json` and use `useTranslation`.
+even during scaffolding. Add keys to the owning namespace in `packages/i18n/locales/en/` and `fr/`,
+and use `useTranslation`.
 
 ```tsx
 // ✅ correct
@@ -613,8 +614,9 @@ From `apps/web/src/styles/globals.css` (4 levels deep from monorepo root), reach
 are in a separate `@import`), but `Input`, `Button`, and other components from `web-ui` have no
 visible styling — their Tailwind classes are never generated.
 
-Compare to `apps/storybook/.storybook/preview.css` which is also 4 levels deep and uses the same
-`../../../../` prefix.
+`apps/storybook/.storybook/preview.css` is **three** levels deep, so its path is
+`../../../packages/web-ui/src/**/*.{ts,tsx}`. Do not copy the four-level web-app prefix into
+Storybook: the extra `../` points outside the repository and silently drops component styles.
 
 ---
 
@@ -711,3 +713,48 @@ explains, in **Learned**, which rungs above did not work).
 > `import * as React` (the namespace could expose it), which web-ui uses pervasively for
 > `forwardRef`. Matching the call site in `scripts/ratchet-effects.mjs` is precise and also catches
 > `React.useEffect(...)`.
+
+## Field context and floating layers (card browser consolidation, #163)
+
+FieldLabel, FieldDescription and an in-field FieldError participate in Base UI's Field context. Use
+them inside Field for one logical field; use Text for group-level help outside a Field. After #166
+changed the shared implementation, three orphaned help texts crashed the filter sheet. The
+filter/property stories exercise those compositions; do not restore standalone FieldDescription.
+
+A portal leaves the enclosing DOM stacking context, but retains React context. A generic menu or
+popover opened inside Dialog/Drawer must share its modal layer so the backdrop cannot intercept
+choices. The private ModalLayerContext expresses that scope; do not raise all menus globally.
+InsideDialog/InsideDrawer stories use actual pointer hit testing as well as keyboard dismissal and
+focus return. An element being in the accessibility tree does not prove it can be clicked.
+
+## Storybook MDX tables and static assets (#163)
+
+The current Storybook MDX pipeline does not parse GitHub-style pipe tables. Use an HTML table for
+structured documentation and inspect the rendered page, including its API table and long content. A
+passing MDX build alone did not catch three tables rendered as raw text in the handoff guides.
+
+Storybook owns copying staticDirs into its build output. Leave Vite's build.copyPublicDir disabled
+in the Storybook config; having both copy the same public tree races directory creation. Preserve
+the public directory in dev and verify the built card/set assets, not only the JavaScript bundle.
+
+## Focused story expectations and cold lint (#163)
+
+Use intentional example labels and independent expected accessible names in direct component
+stories. Avoid deriving expected text from the same API projection as the rendering. The first Linux
+CI run caught four story expressions whose metadata types were lost without prebuilt package
+outputs, while the warm local lint passed. Storybook's own TypeScript project checks app stories
+that the web app's project excludes. Keep that typecheck and a lint run without prebuilt outputs
+when validating such changes; a warm local workspace alone is not equivalent to a fresh CI job.
+
+## Storybook typecheck crosses Turbo package inputs (#163)
+
+Storybook's TypeScript project includes `apps/web/src/**/*.stories.tsx`, outside its own package.
+Turbo's default package-scoped cache key therefore did not change when a web story changed. Local
+`pnpm verify` replayed a prior successful typecheck while cold CI correctly rejected Playwright-only
+`exact` options passed to Testing Library's `getByRole`. String names already match exactly there;
+use only the options of the API actually imported.
+
+The root `@decksmith/storybook#typecheck` task now runs without cache. Keep that exception until its
+cache inputs cover the full cross-package TypeScript graph; a warm cached result does not prove a
+new story typechecks. The browser test runner executes valid JavaScript even when a story has a
+TypeScript error, so passing interaction tests cannot replace this check.

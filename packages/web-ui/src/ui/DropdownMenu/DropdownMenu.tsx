@@ -1,10 +1,11 @@
-import type { ComponentProps } from 'react';
+import { useContext, type ComponentProps } from 'react';
 
 import { Check, Trash, Trash2 } from 'lucide-react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 
 import { useArmedState } from '../../hooks/use-armed-state/use-armed-state';
 import { cn } from '../../lib/cn';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
 
 // ─── DropdownMenu (Root) ─────────────────────────────────────────────────────
@@ -56,15 +57,21 @@ export function DropdownMenuContent({
   children,
   ...props
 }: DropdownMenuContentProps) {
+  const inModal = useContext(ModalLayerContext);
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner side={side} align={align} sideOffset={sideOffset}>
+      <MenuPrimitive.Positioner
+        className={inModal ? 'z-modal' : 'z-sticky'}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+      >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
             // --available-height is injected by Base UI's positioner
-            'relative z-dropdown min-w-[11rem] max-h-[var(--available-height)] overflow-y-auto p-1',
-            'rounded-surface border border-border bg-surface',
+            'relative min-w-[11rem] max-h-[var(--available-height)] overflow-y-auto overscroll-contain p-1 [scroll-padding-block:0.25rem]',
+            'rounded-surface bg-surface-raised',
             'text-sm text-text shadow-popover',
             POPUP_ANIMATION,
             className

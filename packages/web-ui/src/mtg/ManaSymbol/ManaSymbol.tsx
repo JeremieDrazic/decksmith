@@ -49,7 +49,9 @@ const pip = cva(
 );
 
 export function ManaSymbol({ symbol, size = 'md', className }: ManaSymbolProps) {
-  const key = String(symbol).toLowerCase();
+  const sourceKey = String(symbol).toLowerCase();
+  const key =
+    sourceKey === 't' ? 'tap' : sourceKey === 'q' ? 'untap' : sourceKey.replaceAll('/', '');
 
   const hybridDef = HYBRID_DEFS[key as keyof typeof HYBRID_DEFS];
   if (hybridDef !== undefined) {
@@ -64,7 +66,7 @@ export function ManaSymbol({ symbol, size = 'md', className }: ManaSymbolProps) 
   return (
     <span
       role="img"
-      aria-label={isGeneric ? cfg.label : `{${key.toUpperCase()}}`}
+      aria-label={isGeneric ? cfg.label : `{${sourceKey.toUpperCase()}}`}
       className={cn(pip({ size }), cfg.bg, cfg.text, className)}
     >
       <ManaIcon symbol={key} size={ICON_SIZES[size]} />

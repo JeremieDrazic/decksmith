@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 
 import { Text } from '../../typography/Text';
 import { Eyebrow } from '../../typography/Eyebrow';
@@ -17,7 +18,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {};
+export const Playground: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('img')).toHaveAccessibleName();
+  },
+};
 
 export const AllRarities: Story = {
   render: () => (
@@ -87,7 +92,7 @@ export const WithLabel: Story = {
     <div className="flex flex-col gap-3">
       {RARITIES.map((rarity) => (
         <span key={rarity} className="inline-flex items-center gap-1.5">
-          <RarityBadge rarity={rarity} size="md" />
+          <RarityBadge rarity={rarity} size="md" aria-hidden="true" />
           <Text size="sm" tone="muted" mono>
             {rarity}
           </Text>
@@ -95,4 +100,25 @@ export const WithLabel: Story = {
       ))}
     </div>
   ),
+};
+
+export const Decorative: Story = {
+  render: () => (
+    <span className="inline-flex items-center gap-2">
+      <RarityBadge rarity="rare" aria-hidden="true" />
+      <Text size="sm">Rare</Text>
+    </span>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('img')).not.toBeInTheDocument();
+    await expect(canvas.getByText('Rare')).toBeVisible();
+    await expect(canvasElement.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  },
+};
+export const Localized: Story = {
+  args: { rarity: 'uncommon', 'aria-label': 'Peu commune' },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('img', { name: 'Peu commune' })).toBeVisible();
+  },
 };

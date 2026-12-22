@@ -1,0 +1,49 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks';
+import decision from '../../../docs/adr/0019-web-ui-component-architecture.md?raw';
+
+<Meta title="Patterns/Start here" />
+
+# Composing a Decksmith screen
+
+Start from the task. Each guide pairs an existing story with the decisions that belong to its
+caller. Use the source panel to inspect the example and import public controls from
+`@decksmith/web-ui`.
+
+- [Form controls](?path=/docs/patterns-form-control-guide--docs) — align field sizes, states and
+  surfaces.
+- [Search and filters](?path=/docs/patterns-search-and-filters--docs) — compose an input and
+  preserve the query.
+- [Results toolbar](?path=/docs/patterns-results-toolbar--docs) — change views without losing the
+  comparison.
+- [Sort choice](?path=/docs/patterns-sort-choice--docs) — expose the criterion and direction
+  directly.
+- [Collection indicators](?path=/docs/patterns-collection-indicators--docs) — distinguish copies,
+  proxies and deck usage.
+- [Responsive sheets](?path=/docs/patterns-responsive-sheets--docs) — choose a menu or a form and
+  manage dismissal.
+- [Result states](?path=/docs/patterns-result-states--docs) — preserve layout and recover from empty
+  or failed searches.
+
+## Current reference and scope
+
+Use **Screens / Card browser** with `apps/docs/design/card-browser-implementation.md` for the
+accepted card journey. Its prototype controllers and fixtures are local review tools. The
+[SearchableSelect component guide](?path=/docs/components-ui-searchableselect--docs) describes its
+bounded local option-list API and states. Shared component maturity follows ADR-0019; passing CI
+alone does not mark the entire design system stable.
+
+The pattern inventory in `apps/docs/design/component-reuse.md` records ownership. Earlier ASCII
+screens, global header spotlight, tag groups, full query syntax and the add journey retain their
+planning status.
+
+## Component lifecycle
+
+From **ADR-0019** in `apps/docs/adr/0019-web-ui-component-architecture.md`. The same file defines v1
+and stable criteria. ADR-0015 covers the screen workflow.
+
+<Markdown>{decision.split('<!-- reuse:start -->')[1].split('<!-- reuse:end -->')[0].trim()}</Markdown>
+
+## Record the decision
+
+Use `apps/docs/design/component-reuse.md` for the review template. See
+`apps/docs/design/card-browser-exploration.md` for the first worked example.

@@ -1,0 +1,131 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './SearchableSelect.stories';
+
+<Meta of={Stories} />
+
+# SearchableSelect
+
+A controlled, local, single-choice field for finding an option by its label or key. Use it for
+edition or format choices inside a scrollable form. The option list expands inside the field's host;
+it is not a portalled menu or a remote autocomplete.
+
+<Canvas of={Stories.Playground} />
+
+## Anatomy
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Visible label</td>
+      <td>Supplied by the caller and associated with the input ID.</td>
+    </tr>
+    <tr>
+      <td>Field boundary</td>
+      <td>Shared FIELD_CONTROL surface, size, border and focus/error ring.</td>
+    </tr>
+    <tr>
+      <td>Input</td>
+      <td>Named combobox containing the draft search or committed option label.</td>
+    </tr>
+    <tr>
+      <td>Disclosure</td>
+      <td>Pointer target for opening choices; keyboard users enter through the input.</td>
+    </tr>
+    <tr>
+      <td>Option list</td>
+      <td>Local matches, selected check and caller-supplied empty message.</td>
+    </tr>
+    <tr>
+      <td>Help/error</td>
+      <td>Supplied by the caller and linked with describedBy.</td>
+    </tr>
+  </tbody>
+</table>
+The canvas renders the actual component. The default does not insert a mobile popover. Inside a
+mobile sheet, its list expands in the sheet's scroll body.
+
+## API
+
+<ArgTypes of={Stories} />
+
+SearchOption has value, label and an optional decorative React icon. Keep keys unique. Pass an
+empty-string option for “All editions” or an equivalent unfiltered choice. The controlled value must
+be empty or identify an available option. Typing filters locally; onChange reports committed
+selections, including the empty choice.
+
+The caller supplies options, translations, validation and remote loading/error handling. This
+component has no remote-search, pagination, multiple-selection or per-option disabled API.
+
+## States and density
+
+<Canvas of={Stories.Selected} />
+<Canvas of={Stories.Sizes} />
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.EmptyOptions} />
+<Canvas of={Stories.LongContent} />
+
+Small is 32px, medium 36px and large 44px. Medium is the default. Use small controls in desktop
+toolbars and large controls for mobile touch input. The caller selects controlSize; responsive
+option targets remain at least 44px on mobile.
+
+## Keyboard and focus
+
+- Tab enters the named input; the disclosure icon is outside the tab order.
+- Type a label or key, use ArrowDown/ArrowUp to navigate, and Enter to commit.
+- Escape closes the list, restores the committed label and keeps input focus.
+- A draft or empty match does not call onChange. Clearing an existing choice requires selecting the
+  explicit empty option.
+- Disabled fields are skipped by Tab and cannot select an option.
+- Escape, Tab or an outside pointer action dismisses the option list. The input owns combobox focus;
+  Base UI manages its virtual-focus accessibility tree while choices are open. A surrounding Drawer
+  or Dialog owns the outer modal workflow.
+- Keep the empty-results live region mounted, including when it has no text.
+
+<Canvas of={Stories.SearchByCode} />
+<Canvas of={Stories.Mobile} />
+<Canvas of={Stories.Light} />
+
+## Usage guidance
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Avoid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Reuse the shared field size and surface contract.</td>
+      <td>Adding another border or focus ring around this control.</td>
+    </tr>
+    <tr>
+      <td>Keep labels visible and link help or errors with describedBy.</td>
+      <td>Using a placeholder as the only field label.</td>
+    </tr>
+    <tr>
+      <td>Keep option icons decorative and option labels readable.</td>
+      <td>Conveying the edition or selection only through a glyph.</td>
+    </tr>
+    <tr>
+      <td>Fetch options through the caller&#x27;s typed data/query layer.</td>
+      <td>Adding backend requests or domain filtering inside web-ui.</td>
+    </tr>
+    <tr>
+      <td>Use an appropriate existing menu for commands.</td>
+      <td>Treating this bounded selector as a universal combobox.</td>
+    </tr>
+  </tbody>
+</table>
+## Related
+
+[Form control guide](?path=/docs/patterns-form-control-guide--docs) ·
+[Search and filters](?path=/docs/patterns-search-and-filters--docs) ·
+[Responsive sheets](?path=/docs/patterns-responsive-sheets--docs)

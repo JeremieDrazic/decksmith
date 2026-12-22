@@ -1,0 +1,100 @@
+/* The illustration fades into the folio; mask colours describe opacity, not UI colours. */
+.card-folio-art {
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 70%, transparent);
+}
+
+/* A diagonal colour band with dissolving edges rather than a clipped polygon. */
+.card-mana-ribbon {
+  mask-image: linear-gradient(
+    155deg,
+    transparent,
+    rgb(0 0 0 / 65%) 14%,
+    black 28%,
+    rgb(0 0 0 / 55%) 42%,
+    transparent 65%
+  );
+  opacity: 0.9;
+  transition: opacity var(--duration-normal) var(--ease-in-out);
+}
+
+.card-mtg-image {
+  transform: translateY(0);
+  transition: transform var(--duration-slow) var(--ease-in-out);
+}
+.card-mtg-thumbnail {
+  transition: opacity var(--duration-slow) var(--ease-in-out);
+}
+
+@media (hover: hover) {
+  .group\/result:hover .card-mtg-image {
+    transform: translateY(-1px);
+  }
+}
+.group\/result:has(:focus-visible) .card-mtg-image {
+  transform: translateY(-1px);
+}
+
+.card-review-stamp {
+  animation: card-review-stamp var(--duration-normal) var(--ease-out) both;
+}
+@keyframes card-review-stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.card-flight {
+  view-transition-name: card-flight;
+}
+/* The outgoing snapshot stays opaque; the incoming fade covers it without a transparent gap. */
+::view-transition-old(root) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: card-page-in var(--duration-page) var(--ease-in-out) both;
+  mix-blend-mode: normal;
+}
+@keyframes card-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+::view-transition-group(card-flight) {
+  animation-duration: var(--duration-story);
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-old(card-flight),
+::view-transition-new(card-flight) {
+  height: 100%;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-mana-ribbon,
+  .card-mtg-image,
+  .card-mtg-thumbnail {
+    transition: none;
+  }
+  .group\/result:hover .card-mtg-image,
+  .group\/result:has(:focus-visible) .card-mtg-image {
+    transform: none;
+  }
+  .card-review-stamp {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(card-flight) {
+    animation-duration: 0s;
+  }
+}

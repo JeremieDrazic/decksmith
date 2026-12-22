@@ -1,4 +1,12 @@
 import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from '../Dialog/Dialog';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -320,4 +328,53 @@ export const WithGroups: Story = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
+};
+
+export const InsideDialog: Story = {
+  render: function NestedDialogMenu() {
+    const [applied, setApplied] = useState(false);
+    return (
+      <Dialog>
+        <DialogTrigger render={<Button />}>Open action dialog</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Deck actions</DialogTitle>
+          <DialogDescription>Choose an action without leaving the dialog.</DialogDescription>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="secondary" />}>
+              Nested actions
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => setApplied(true)}>Apply action</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {applied ? <p role="status">Action applied</p> : null}
+        </DialogContent>
+      </Dialog>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(document.body);
+    const outerTrigger = canvas.getByRole('button', { name: 'Open action dialog' });
+    await userEvent.click(outerTrigger);
+    const dialog = await page.findByRole('dialog', { name: 'Deck actions' });
+    const trigger = within(dialog).getByRole('button', { name: 'Nested actions' });
+    await userEvent.click(trigger);
+    const action = await page.findByRole('menuitem', { name: 'Apply action' });
+    await waitFor(async () => {
+      const rect = action.getBoundingClientRect();
+      const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      await expect(target !== null && action.contains(target)).toBe(true);
+    });
+    await userEvent.click(action);
+    await expect(within(dialog).getByRole('status')).toHaveTextContent('Action applied');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.click(trigger);
+    await page.findByRole('menu');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(dialog).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(outerTrigger).toHaveFocus());
+  },
 };

@@ -1,5 +1,6 @@
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -9,6 +10,7 @@ export {
 } from './Drawer';
 export type {
   DrawerCloseIcon,
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerDescriptionProps,
