@@ -57,15 +57,19 @@ export function CardListItem({ result }: { result: CardSearchResult }) {
                   title={print.setName ?? undefined}
                 >
                   {print.setCode.toUpperCase()}
+                  {print.setName === null ? null : (
+                    <span className="sr-only"> ({print.setName})</span>
+                  )}
                 </Text>
               </span>
               {print.eur === null ? (
-                <Text as="span" size="xs" tone="muted" aria-label={t('cardBrowser.unknownPrice')}>
-                  —
+                <Text as="span" size="xs" tone="muted">
+                  <span aria-hidden="true">—</span>
+                  <span className="sr-only">{t('cardBrowser.unknownPrice')}</span>
                 </Text>
               ) : (
                 <Text as="span" size="sm" mono className="shrink-0">
-                  {`€${print.eur}`}
+                  <span className="sr-only">{t('cardBrowser.priceLabel')} </span>€{print.eur}
                 </Text>
               )}
             </div>

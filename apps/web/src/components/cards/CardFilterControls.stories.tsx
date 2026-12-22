@@ -8,7 +8,14 @@ import '../../i18n';
 import { CardFilterControls } from './CardFilterControls';
 
 /** Stateful host so the toggles and the rarity picker reflect the selection. */
-function Controlled(props: { colorsOnly?: boolean; rarityOnly?: boolean }) {
+function Controlled({
+  wide = true,
+  ...props
+}: {
+  wide?: boolean;
+  colorsOnly?: boolean;
+  rarityOnly?: boolean;
+}) {
   const [colors, setColors] = useState<Color[]>([]);
   const [rarity, setRarity] = useState<Rarity | ''>('');
   return (
@@ -17,6 +24,7 @@ function Controlled(props: { colorsOnly?: boolean; rarityOnly?: boolean }) {
       rarity={rarity}
       onColorsChange={setColors}
       onRarityChange={setRarity}
+      wide={wide}
       {...props}
     />
   );
@@ -31,6 +39,7 @@ const meta = {
     rarity: '',
     onColorsChange: () => {},
     onRarityChange: () => {},
+    wide: true,
   },
   decorators: [
     (Story) => (

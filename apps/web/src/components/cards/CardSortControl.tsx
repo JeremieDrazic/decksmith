@@ -11,6 +11,8 @@ import {
   ResponsiveMenuTrigger,
 } from '@decksmith/web-ui';
 
+import { resolveCardSort } from './card-sort';
+
 /** One lucide icon per sort criterion (colocated: used only by this control). */
 const SORT_ICONS: Record<CardSort, typeof Check> = {
   relevance: Sparkles,
@@ -50,12 +52,8 @@ export function CardSortControl({
   const options = CardSortSchema.options.filter(
     (option) => option !== CardSortSchema.enum.relevance || hasQuery
   );
-  const effective =
-    value !== undefined && options.includes(value)
-      ? value
-      : hasQuery
-        ? CardSortSchema.enum.relevance
-        : CardSortSchema.enum.name;
+  // The sort the API actually applies, so the badge and the active marker never lie.
+  const effective = resolveCardSort(value, hasQuery);
 
   return (
     <ResponsiveMenu>
@@ -82,7 +80,10 @@ export function CardSortControl({
               <Icon aria-hidden="true" className="size-4" />
               {t(`cardBrowser.sorts.${option}`)}
               {option === effective ? (
-                <Check className="ml-auto size-4 text-accent-text" aria-hidden="true" />
+                <>
+                  <span className="sr-only">{t('cardBrowser.sortCurrent')}</span>
+                  <Check className="ml-auto size-4 text-accent-text" aria-hidden="true" />
+                </>
               ) : null}
             </ResponsiveMenuItem>
           );

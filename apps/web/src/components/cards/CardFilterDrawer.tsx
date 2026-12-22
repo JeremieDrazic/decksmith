@@ -1,10 +1,10 @@
 import { SlidersHorizontal, X } from 'lucide-react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import {
   Badge,
-  BREAKPOINTS,
   Button,
   Drawer,
   DrawerBody,
@@ -15,7 +15,6 @@ import {
   DrawerTrigger,
   IconButton,
   Text,
-  useMediaQuery,
 } from '@decksmith/web-ui';
 
 import { CardFilterControls } from './CardFilterControls';
@@ -33,6 +32,8 @@ import { CardFilterControls } from './CardFilterControls';
  * @param onRarityChange - Called with the next rarity ('' clears it).
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current filters produce.
+ * @param wide - The seeded viewport shape (from the route), not a local media query, so
+ *   the trigger and drawer side never flash the mobile shape on a desktop reload.
  */
 export function CardFilterDrawer({
   colors,
@@ -41,6 +42,7 @@ export function CardFilterDrawer({
   onRarityChange,
   onReset,
   resultCount,
+  wide,
 }: {
   colors: Color[];
   rarity: Rarity | '';
@@ -48,10 +50,13 @@ export function CardFilterDrawer({
   onRarityChange: (rarity: Rarity | '') => void;
   onReset: () => void;
   resultCount: number;
+  wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const wide = useMediaQuery(BREAKPOINTS.md);
   const activeCount = colors.length + (rarity === '' ? 0 : 1);
+  // Resetting unmounts the Reset button (active count hits zero); move focus to the
+  // always-present confirm button so it never falls to the document body (WCAG 2.4.3).
+  const showResultsRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Drawer side={wide ? 'right' : 'bottom'}>
@@ -102,20 +107,26 @@ export function CardFilterDrawer({
             rarity={rarity}
             onColorsChange={onColorsChange}
             onRarityChange={onRarityChange}
+            wide={wide}
           />
         </DrawerBody>
         <DrawerFooter className="mt-3 items-center border-t border-border-subtle pt-3">
           {activeCount > 0 ? (
             <Button
               variant="ghost"
-              onClick={onReset}
+              onClick={() => {
+                onReset();
+                showResultsRef.current?.focus();
+              }}
               size="sm"
               className="min-h-11 px-2 md:min-h-0"
             >
               {t('cardBrowser.reset')}
             </Button>
           ) : null}
-          <DrawerClose render={<Button size="sm" className="min-h-11 px-3 md:min-h-0" />}>
+          <DrawerClose
+            render={<Button ref={showResultsRef} size="sm" className="min-h-11 px-3 md:min-h-0" />}
+          >
             {t('cardBrowser.showResults', { count: resultCount })}
           </DrawerClose>
         </DrawerFooter>

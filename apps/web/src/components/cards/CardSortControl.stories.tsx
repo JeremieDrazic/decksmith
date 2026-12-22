@@ -17,17 +17,22 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const WithoutQuery: Story = {
-  // Relevance only ranks against query text, so it is not offered without a query;
-  // the effective default shown is Name (the service default without a query).
+  // Relevance only ranks against query text, so it is not offered without a query; the
+  // effective default shown is Release date (newest-first — the service default without
+  // a query), and the active option is conveyed to assistive tech, not only by the
+  // aria-hidden check icon.
   args: { hasQuery: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /Sort/ });
-    await expect(trigger).toHaveTextContent('Name');
+    await expect(trigger).toHaveTextContent('Release date');
 
     await userEvent.click(trigger);
-    await screen.findByRole('menuitem', { name: 'Release date' });
+    await screen.findByRole('menuitem', { name: /Release date/ });
     await expect(screen.queryByRole('menuitem', { name: 'Relevance' })).toBeNull();
+    await expect(screen.getByRole('menuitem', { name: /Release date/ })).toHaveAccessibleName(
+      /current/i
+    );
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
   },

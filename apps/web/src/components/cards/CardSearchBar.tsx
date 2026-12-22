@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import {
-  BREAKPOINTS,
   Button,
   InputGroup,
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-  useMediaQuery,
 } from '@decksmith/web-ui';
 
 import { ActiveFilterChips } from './ActiveFilterChips';
@@ -36,6 +34,8 @@ import { CardSearchField } from './CardSearchField';
  * @param onRarityChange - Called with the next rarity ('' clears it).
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current criteria produce.
+ * @param wide - The seeded viewport shape (from the route), not a local media query, so
+ *   the bar never flashes the mobile shape on a desktop reload.
  */
 export function CardSearchBar({
   query,
@@ -46,6 +46,7 @@ export function CardSearchBar({
   onRarityChange,
   onReset,
   resultCount,
+  wide,
 }: {
   query: string;
   onSearch: (query: string) => void;
@@ -55,9 +56,9 @@ export function CardSearchBar({
   onRarityChange: (rarity: Rarity | '') => void;
   onReset: () => void;
   resultCount: number;
+  wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const wide = useMediaQuery(BREAKPOINTS.md);
 
   const drawer = (
     <CardFilterDrawer
@@ -67,6 +68,7 @@ export function CardSearchBar({
       onRarityChange={onRarityChange}
       onReset={onReset}
       resultCount={resultCount}
+      wide={wide}
     />
   );
 
@@ -97,6 +99,7 @@ export function CardSearchBar({
                   rarity={rarity}
                   onColorsChange={onColorsChange}
                   onRarityChange={onRarityChange}
+                  wide={wide}
                   colorsOnly
                 />
               </PopoverContent>
@@ -106,6 +109,7 @@ export function CardSearchBar({
               rarity={rarity}
               onColorsChange={onColorsChange}
               onRarityChange={onRarityChange}
+              wide={wide}
               rarityOnly
             />
           </div>

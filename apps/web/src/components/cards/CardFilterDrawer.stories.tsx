@@ -8,7 +8,13 @@ import '../../i18n';
 import { CardFilterDrawer } from './CardFilterDrawer';
 
 /** Stateful host so the drawer's filters toggle live, as on the real page. */
-function Controlled({ initialColors = [] }: { initialColors?: Color[] }) {
+function Controlled({
+  initialColors = [],
+  wide = true,
+}: {
+  initialColors?: Color[];
+  wide?: boolean;
+}) {
   const [colors, setColors] = useState<Color[]>(initialColors);
   const [rarity, setRarity] = useState<Rarity | ''>('');
   return (
@@ -22,6 +28,7 @@ function Controlled({ initialColors = [] }: { initialColors?: Color[] }) {
         setRarity('');
       }}
       resultCount={128}
+      wide={wide}
     />
   );
 }
@@ -37,6 +44,7 @@ const meta = {
     onRarityChange: () => {},
     onReset: () => {},
     resultCount: 0,
+    wide: true,
   },
 } satisfies Meta<typeof CardFilterDrawer>;
 
@@ -48,7 +56,7 @@ export const Playground: Story = { render: () => <Controlled /> };
 export const WithActiveFilters: Story = { render: () => <Controlled initialColors={['U', 'R']} /> };
 
 export const Mobile: Story = {
-  render: () => <Controlled />,
+  render: () => <Controlled wide={false} />,
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 };
 

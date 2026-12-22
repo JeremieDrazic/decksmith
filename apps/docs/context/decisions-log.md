@@ -4,6 +4,22 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-22] — jscpd ignores `**/prototypes/**` (card-browser migration)
+
+**Context:** the `/cards` work ports the reviewed Storybook reference slice by slice from
+`apps/web/src/prototypes/card-browser/` into real components. A faithful port intentionally mirrors
+its origin (same JSX structure, same tokens), so `pnpm dupes` (jscpd) flagged each ported file as a
+clone of its prototype counterpart and pushed the ratio over the 1.3 % threshold.
+
+**Decision:** add `**/prototypes/**` to the `ignore` list in `.jscpd.json`. The prototype is
+throwaway reference code, already lint-walled from the app (routes cannot import it), and slated for
+removal once the migration completes — duplication against it is not production debt. This keeps the
+ratchet meaningful for real app-vs-app duplication.
+
+**Impact:** `.jscpd.json`. Duplication ratio dropped from 1.49 % to 1.13 %.
+
+---
+
 ## [2026-12-20] — Journey (end-to-end) test infrastructure (#143 §6)
 
 **Context:** unit tests and stories check pieces. Nothing checked that a whole journey still works

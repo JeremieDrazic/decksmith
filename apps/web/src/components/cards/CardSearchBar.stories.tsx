@@ -8,7 +8,7 @@ import '../../i18n';
 import { CardSearchBar } from './CardSearchBar';
 
 /** Stateful host so search, colours and rarity drive the field as on the real page. */
-function Controlled() {
+function Controlled({ wide = true }: { wide?: boolean }) {
   const [query, setQuery] = useState('');
   const [colors, setColors] = useState<Color[]>([]);
   const [rarity, setRarity] = useState<Rarity | ''>('');
@@ -25,6 +25,7 @@ function Controlled() {
         setRarity('');
       }}
       resultCount={128}
+      wide={wide}
     />
   );
 }
@@ -42,6 +43,7 @@ const meta = {
     onRarityChange: () => {},
     onReset: () => {},
     resultCount: 0,
+    wide: true,
   },
   decorators: [
     (Story) => (
@@ -58,7 +60,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = { render: () => <Controlled /> };
 
 export const Mobile: Story = {
-  render: () => <Controlled />,
+  render: () => <Controlled wide={false} />,
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   decorators: [
     (Story) => (

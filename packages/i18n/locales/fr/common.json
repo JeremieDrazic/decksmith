@@ -102,6 +102,8 @@
     "ownedCount_one": "{{count}} possédée",
     "ownedCount_other": "{{count}} possédées",
     "unknownPrice": "Prix inconnu",
+    "priceLabel": "Prix",
+    "sortCurrent": "actuel",
     "noImage": "Image indisponible",
     "loading": "Chargement des cartes…",
     "unavailable": "Résultats indisponibles",

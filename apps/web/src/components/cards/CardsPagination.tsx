@@ -41,6 +41,11 @@ export function CardsPagination({
   const items = getPageWindow(page, pageCount);
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalCount);
+  // At the bounds the prev/next controls are inert but stay focusable (aria-disabled,
+  // not `disabled`), so a keyboard user who reaches an edge keeps their place instead
+  // of being dropped to the document body.
+  const atStart = page === 1;
+  const atEnd = page === pageCount;
 
   return (
     <nav
@@ -54,10 +59,12 @@ export function CardsPagination({
         <IconButton
           icon={<ChevronLeft />}
           aria-label={t('cardBrowser.previousPage')}
-          disabled={page === 1}
+          aria-disabled={atStart || undefined}
           size="sm"
-          className={PAGER_CONTROL}
-          onClick={() => onPageChange(page - 1)}
+          className={atStart ? `${PAGER_CONTROL} opacity-disabled` : PAGER_CONTROL}
+          onClick={() => {
+            if (!atStart) onPageChange(page - 1);
+          }}
         />
         {items.map((item, index) =>
           item === 'ellipsis' ? (
@@ -87,10 +94,12 @@ export function CardsPagination({
         <IconButton
           icon={<ChevronRight />}
           aria-label={t('cardBrowser.nextPage')}
-          disabled={page === pageCount}
+          aria-disabled={atEnd || undefined}
           size="sm"
-          className={PAGER_CONTROL}
-          onClick={() => onPageChange(page + 1)}
+          className={atEnd ? `${PAGER_CONTROL} opacity-disabled` : PAGER_CONTROL}
+          onClick={() => {
+            if (!atEnd) onPageChange(page + 1);
+          }}
         />
       </div>
     </nav>

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
@@ -40,17 +41,32 @@ export function ActiveFilterChips({
   onReset: () => void;
 }) {
   const { t } = useTranslation('common');
+  // When a chip's dismiss button unmounts, move focus to the group rather than letting
+  // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
+  // group focused while the remaining chips re-render.
+  const groupRef = useRef<HTMLDivElement>(null);
+  const focusGroup = (): void => groupRef.current?.focus();
+
   if (colors.length === 0 && rarity === '') {
     return null;
   }
 
   return (
-    <div className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2">
+    <div
+      ref={groupRef}
+      tabIndex={-1}
+      role="group"
+      aria-label={t('cardBrowser.activeFilters', { count: colors.length + (rarity ? 1 : 0) })}
+      className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
+    >
       {colors.map((color) => (
         <Tag
           key={color}
           tone="default"
-          onDismiss={() => onRemoveColor(color)}
+          onDismiss={() => {
+            focusGroup();
+            onRemoveColor(color);
+          }}
           dismissLabel={t('cardBrowser.removeFilter', { filter: t(`cardBrowser.colors.${color}`) })}
           className={`${CHIP_CLASS} ${MANA_CHIP[color]}`}
         >
@@ -63,7 +79,10 @@ export function ActiveFilterChips({
       {rarity === '' ? null : (
         <Tag
           tone="accent"
-          onDismiss={onRemoveRarity}
+          onDismiss={() => {
+            focusGroup();
+            onRemoveRarity();
+          }}
           dismissLabel={t('cardBrowser.removeFilter', {
             filter: t(`cardBrowser.rarities.${rarity}`),
           })}

@@ -8,7 +8,6 @@ import {
   type Rarity,
 } from '@decksmith/schema/primitives/enums';
 import {
-  BREAKPOINTS,
   ManaSymbol,
   RarityBadge,
   Select,
@@ -19,7 +18,6 @@ import {
   Text,
   ToggleGroup,
   ToggleGroupItem,
-  useMediaQuery,
 } from '@decksmith/web-ui';
 
 /**
@@ -37,12 +35,15 @@ import {
  * @param onRarityChange - Called with the next rarity ('' clears it).
  * @param colorsOnly - Render only the colour toggles (the desktop colours popover).
  * @param rarityOnly - Render only the rarity picker (the desktop inline control).
+ * @param wide - The seeded viewport shape (from the route), not a local media query, so
+ *   the control never flashes the mobile shape on a desktop reload.
  */
 export function CardFilterControls({
   colors,
   rarity,
   onColorsChange,
   onRarityChange,
+  wide,
   colorsOnly = false,
   rarityOnly = false,
 }: {
@@ -50,11 +51,11 @@ export function CardFilterControls({
   rarity: Rarity | '';
   onColorsChange: (colors: Color[]) => void;
   onRarityChange: (rarity: Rarity | '') => void;
+  wide: boolean;
   colorsOnly?: boolean;
   rarityOnly?: boolean;
 }) {
   const { t } = useTranslation('common');
-  const wide = useMediaQuery(BREAKPOINTS.md);
   // The full panel stacks the two groups with labels; the single-group modes are bare.
   const full = !colorsOnly && !rarityOnly;
 

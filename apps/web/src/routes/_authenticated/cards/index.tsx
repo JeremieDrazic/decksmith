@@ -1,4 +1,6 @@
+import { captureException } from '@sentry/react';
 import { createFileRoute, getRouteApi, useLoaderData } from '@tanstack/react-router';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -44,17 +46,35 @@ const cardsSearchSchema = z.object({
 
 type CardsSearch = z.infer<typeof cardsSearchSchema>;
 
-/** Browse state a malformed URL falls back to, so a bad param never breaks navigation. */
-const DEFAULT_SEARCH: CardsSearch = { page: 1 };
+/**
+ * Parses one search field in isolation, falling back to undefined when it is absent or
+ * malformed. Field-by-field parsing is what lets one bad param drop only itself instead
+ * of resetting the whole browse state.
+ */
+function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> | undefined {
+  const result = schema.safeParse(value);
+  return result.success ? result.data : undefined;
+}
 
 /**
- * Validates the raw URL search params. On any failure (a hand-edited or malformed
- * param) it degrades to the default browse state rather than throwing and breaking
- * navigation.
+ * Validates and normalises the raw URL search params. Each field is parsed on its own,
+ * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
+ * URL, the UI and the API query in agreement:
+ * - rarity is single-select in the UI, so at most one `rarities` value is kept;
+ * - `sort=relevance` without a query cannot rank anything, so it is dropped (the
+ *   service then applies its newest-first default), matching `resolveCardSort`.
  */
 function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
-  const result = cardsSearchSchema.safeParse(search);
-  return result.success ? result.data : DEFAULT_SEARCH;
+  const shape = cardsSearchSchema.shape;
+  const q = parseField(shape.q, search['q']);
+  const sort = parseField(shape.sort, search['sort']);
+  return {
+    q,
+    colors: parseField(shape.colors, search['colors']),
+    rarities: parseField(shape.rarities, search['rarities'])?.slice(0, 1),
+    sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
+    page: parseField(shape.page, search['page']) ?? 1,
+  };
 }
 
 /** Maps the validated URL search-state onto the API's query contract. */
@@ -77,6 +97,14 @@ function CardsPage() {
   const navigate = routeApi.useNavigate();
 
   const { data, isPending, isError, isFetching, refetch } = useCardSearch(toSearchParams(search));
+
+  // Focus target for keyboard users after a page change or a reset: without it focus
+  // stays on the (now-unmounted or far-below) control that triggered the change.
+  const resultsRef = useRef<HTMLElement>(null);
+  const focusResults = (): void => {
+    resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    resultsRef.current?.focus({ preventScroll: true });
+  };
 
   // Choose the gallery grid (wide) or the mobile list, seeded from the shell's viewport
   // cookie on the server and corrected to the live viewport after hydration — the same
@@ -113,6 +141,7 @@ function CardsPage() {
   };
   const setPage = (page: number): void => {
     void navigate({ search: (prev) => ({ ...prev, page }) });
+    focusResults();
   };
   const resetFilters = (): void => {
     void navigate({
@@ -121,9 +150,24 @@ function CardsPage() {
   };
   const clearAll = (): void => {
     void navigate({ search: (prev) => ({ page: 1, sort: prev.sort }) });
+    focusResults();
   };
 
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
+
+  // A single always-mounted status line carries the state to assistive tech (loading,
+  // count, empty), so a live region never dumps the whole result subtree. The error
+  // state owns its own `role="alert"`, so the status stays silent there to avoid a
+  // double announcement.
+  const statusMessage = isPending
+    ? t('cardBrowser.loading')
+    : isError
+      ? ''
+      : data && data.data.length === 0
+        ? t('cardBrowser.noResults')
+        : data
+          ? t('cardBrowser.resultCount', { count: data.total })
+          : '';
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -146,25 +190,22 @@ function CardsPage() {
           onRarityChange={setRarity}
           onReset={resetFilters}
           resultCount={data?.total ?? 0}
+          wide={wide}
         />
 
         <div className="flex flex-wrap items-center gap-3">
-          {data ? (
-            <Text size="sm" tone="muted" role="status">
-              {t('cardBrowser.resultCount', { count: data.total })}
-            </Text>
-          ) : null}
+          <Text size="sm" tone="muted" role="status" aria-live="polite" className="min-h-5">
+            {statusMessage}
+          </Text>
           <div className="ml-auto">
             <CardSortControl value={search.sort} hasQuery={hasQuery} onChange={setSort} />
           </div>
         </div>
       </section>
 
-      <section aria-live="polite">
+      <section ref={resultsRef} tabIndex={-1} className="outline-none">
         {isPending ? (
-          <div role="status" aria-busy="true" aria-label={t('cardBrowser.loading')}>
-            <CardResultsSkeleton count={PAGE_SIZE} wide={wide} />
-          </div>
+          <CardResultsSkeleton count={PAGE_SIZE} wide={wide} />
         ) : isError ? (
           <CardsErrorState onRetry={() => void refetch()} />
         ) : data.data.length === 0 ? (
@@ -195,14 +236,17 @@ export const Route = createFileRoute('/_authenticated/cards/')({
   // loader (and re-prefetches) whenever the browse state changes.
   loaderDeps: ({ search }) => toSearchParams(search),
   // Prefetch the page into the request's QueryClient for SSR/first paint (ADR-0035).
-  // `staleTime: 'static'` reuses a fresh cache entry without a blocking refetch. Errors
-  // are swallowed so a failed prefetch never triggers the route error boundary — the
-  // component's `useCardSearch` surfaces loading/error locally, keeping the controls
-  // mounted (and `keepPreviousData` smooth during pagination).
+  // `staleTime: 'static'` reuses a fresh cache entry without a blocking refetch. A
+  // failed prefetch is reported but not rethrown, so it never trips the route error
+  // boundary — the component's `useCardSearch` surfaces loading/error locally, keeping
+  // the controls mounted (and `keepPreviousData` smooth during pagination).
   loader: ({ context, deps }) =>
     context.queryClient
       .query({ ...cardSearchQueryOptions(apiClient, deps), staleTime: 'static' })
-      .catch(() => null),
+      .catch((error: unknown) => {
+        captureException(error);
+        return null;
+      }),
   head: () => makePageHead('Cards'),
   component: CardsPage,
 });

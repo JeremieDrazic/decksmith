@@ -1,4 +1,5 @@
 import { WifiOff } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Heading, Text } from '@decksmith/web-ui';
@@ -11,11 +12,12 @@ import { Button, Heading, Text } from '@decksmith/web-ui';
  */
 export function CardsErrorState({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation('common');
+  const titleId = useId();
 
   return (
     <section
       role="alert"
-      aria-labelledby="cards-error-title"
+      aria-labelledby={titleId}
       className="relative isolate flex min-h-72 flex-col items-center justify-center gap-4 overflow-hidden rounded-surface bg-surface px-6 py-8 text-center md:min-h-88"
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-error" />
@@ -26,7 +28,7 @@ export function CardsErrorState({ onRetry }: { onRetry: () => void }) {
         <WifiOff className="size-7 md:size-8" />
       </span>
       <div className="max-w-prose space-y-2">
-        <Heading as="h2" id="cards-error-title" size="xl">
+        <Heading as="h2" id={titleId} size="xl">
           {t('cardBrowser.errorTitle')}
         </Heading>
         <Text as="p" size="sm" tone="muted">
