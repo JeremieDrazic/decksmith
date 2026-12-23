@@ -1,0 +1,85 @@
+@reference '../../styles/globals.css';
+
+/* White and transparent below encode mask coverage, never visible UI colors. */
+[data-slot='magic-background'] > div {
+  mask-position: left top;
+}
+
+[data-slot='magic-background'] [data-doodle-layer] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    linear-gradient(white, white), url('/prototype-backgrounds/magic-chat-doodles-v4-wide-fine.png');
+  mask-mode: alpha, alpha, luminance;
+  mask-composite: intersect, exclude;
+  mask-size:
+    100% 100%,
+    100% 100%,
+    1200px 525px;
+  mask-repeat: no-repeat, no-repeat, repeat;
+  opacity: 0.16;
+}
+
+[data-slot='magic-background'][data-tone='gold'] [data-doodle-layer] {
+  opacity: 0.045;
+}
+
+[data-slot='magic-background'] [data-mana-layer] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    url('/prototype-backgrounds/magic-mana-neutral.png');
+  mask-mode: alpha, alpha;
+  mask-composite: intersect;
+  mask-size:
+    100% 100%,
+    1200px 525px;
+  mask-repeat: no-repeat, repeat;
+}
+
+[data-slot='magic-background'] [data-mana-layer='white'] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    url('/prototype-backgrounds/magic-mana-white.png');
+}
+
+[data-slot='magic-background'] [data-mana-layer='blue'] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    url('/prototype-backgrounds/magic-mana-blue.png');
+}
+
+[data-slot='magic-background'] [data-mana-layer='black'] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    url('/prototype-backgrounds/magic-mana-black.png');
+}
+
+[data-slot='magic-background'] [data-mana-layer='red'] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    url('/prototype-backgrounds/magic-mana-red.png');
+}
+
+[data-slot='magic-background'] [data-mana-layer='green'] {
+  mask-image:
+    radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
+    url('/prototype-backgrounds/magic-mana-green.png');
+}
+
+/* Light paper needs more ivory ink and a dark skull stroke for balanced visibility. */
+:root:not(.dark) [data-slot='magic-background'] [data-mana-layer='white'] {
+  opacity: 0.16;
+}
+
+:root:not(.dark) [data-slot='magic-background'] [data-mana-layer='black'] {
+  @apply text-mtg-black;
+  opacity: 0.06;
+}
+
+:root:not(.dark) [data-slot='magic-background'] [data-mana-layer='blue'],
+:root:not(.dark) [data-slot='magic-background'] [data-mana-layer='green'] {
+  opacity: 0.1;
+}
+
+:root:not(.dark) [data-slot='magic-background'] [data-mana-layer='red'] {
+  opacity: 0.08;
+}
