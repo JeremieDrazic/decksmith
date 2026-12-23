@@ -72,6 +72,9 @@
     "showResults_other": "Voir {{count}} cartes",
     "resultCount_one": "{{count}} carte",
     "resultCount_other": "{{count}} cartes",
+    "resultCountWithPage_one": "{{count}} carte · page {{page}} sur {{pageCount}}",
+    "resultCountWithPage_other": "{{count}} cartes · page {{page}} sur {{pageCount}}",
+    "results": "Résultats de recherche",
     "sort": "Trier les cartes",
     "sorts": {
       "relevance": "Pertinence",

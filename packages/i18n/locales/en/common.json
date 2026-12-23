@@ -72,6 +72,9 @@
     "showResults_other": "Show {{count}} cards",
     "resultCount_one": "{{count}} card",
     "resultCount_other": "{{count}} cards",
+    "resultCountWithPage_one": "{{count}} card · page {{page}} of {{pageCount}}",
+    "resultCountWithPage_other": "{{count}} cards · page {{page}} of {{pageCount}}",
+    "results": "Search results",
     "sort": "Sort cards",
     "sorts": {
       "relevance": "Relevance",

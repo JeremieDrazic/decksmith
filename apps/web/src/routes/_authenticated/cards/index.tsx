@@ -15,6 +15,7 @@ import {
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
+import { getCardResultsStatus } from '../../../components/cards/card-results-status';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
 import { CardSearchBar } from '../../../components/cards/CardSearchBar';
@@ -96,7 +97,9 @@ function CardsPage() {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
 
-  const { data, isPending, isError, isFetching, refetch } = useCardSearch(toSearchParams(search));
+  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useCardSearch(
+    toSearchParams(search)
+  );
 
   // Focus target for keyboard users after a page change or a reset: without it focus
   // stays on the (now-unmounted or far-below) control that triggered the change.
@@ -156,18 +159,19 @@ function CardsPage() {
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
 
   // A single always-mounted status line carries the state to assistive tech (loading,
-  // count, empty), so a live region never dumps the whole result subtree. The error
-  // state owns its own `role="alert"`, so the status stays silent there to avoid a
-  // double announcement.
-  const statusMessage = isPending
-    ? t('cardBrowser.loading')
-    : isError
-      ? ''
-      : data && data.data.length === 0
-        ? t('cardBrowser.noResults')
-        : data
-          ? t('cardBrowser.resultCount', { count: data.total })
-          : '';
+  // count + page position, empty), so a live region never dumps the whole result subtree.
+  // The error state owns its own `role="alert"`, so the status stays silent there to avoid
+  // a double announcement. Logic extracted to a pure, tested descriptor.
+  const status = getCardResultsStatus({
+    isPending,
+    isError,
+    isPlaceholderData,
+    total: data?.total,
+    resultsOnPage: data?.data.length,
+    page: search.page,
+    pageCount,
+  });
+  const statusMessage = status ? t(status.key, status.params) : '';
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -203,7 +207,12 @@ function CardsPage() {
         </div>
       </div>
 
-      <section ref={resultsRef} tabIndex={-1} className="outline-none">
+      <section
+        ref={resultsRef}
+        tabIndex={-1}
+        aria-label={t('cardBrowser.results')}
+        className="outline-none"
+      >
         {isPending ? (
           <CardResultsSkeleton count={PAGE_SIZE} wide={wide} />
         ) : isError ? (
