@@ -23,9 +23,53 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const FirstPage: Story = { args: { page: 1 } };
+export const FirstPage: Story = {
+  args: { page: 1 },
+  // At the first page Previous is the inert edge: aria-disabled but NOT native `disabled`,
+  // so it keeps its place in the tab order and stays focusable. Neither a click nor a
+  // keyboard activation may change the page. Next is live.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const previous = canvas.getByRole('button', { name: 'Previous page' });
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await expect(previous).not.toBeDisabled();
+    previous.focus();
+    await expect(previous).toHaveFocus();
+    await userEvent.click(previous);
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onPageChange).not.toHaveBeenCalled();
+    await expect(canvas.getByRole('button', { name: 'Next page' })).not.toHaveAttribute(
+      'aria-disabled'
+    );
+  },
+};
 
-export const SinglePage: Story = { args: { page: 1, pageCount: 1, totalCount: 12 } };
+export const LastPage: Story = {
+  args: { page: 20, pageCount: 20, totalCount: 400 },
+  // Symmetric to FirstPage: Next is the inert edge, Previous is live.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole('button', { name: 'Next page' });
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expect(next).not.toBeDisabled();
+    next.focus();
+    await expect(next).toHaveFocus();
+    await userEvent.click(next);
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onPageChange).not.toHaveBeenCalled();
+    await expect(canvas.getByRole('button', { name: 'Previous page' })).not.toHaveAttribute(
+      'aria-disabled'
+    );
+  },
+};
+
+export const SinglePage: Story = {
+  args: { page: 1, pageCount: 1, totalCount: 12 },
+  // A single page has nothing to paginate → the whole nav is absent.
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole('navigation')).toBeNull();
+  },
+};
 
 export const Interaction: Story = {
   // Next and a numbered page commit by pointer; the page buttons are reachable and
