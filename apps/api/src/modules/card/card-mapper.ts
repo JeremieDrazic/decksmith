@@ -16,10 +16,30 @@ import type { AutocompleteRow, CardSearchRow, CardWithPrintsRecord } from '@deck
 /**
  * Convert one card-search row (snake_case, from the raw SQL query) to the API DTO.
  *
+ * The displayed-print columns arrive flat from the LEFT JOIN LATERAL; they are
+ * grouped into `print` only when the projection is complete (the required print
+ * columns are all present). An incomplete join yields a null print rather than a
+ * fabricated one, so the grid shows honest "no edition" rather than empty strings.
+ *
  * @param row - A raw search row from `searchCards`
- * @returns A grid-ready search result (with the most-recent print's image)
+ * @returns A grid-ready search result (with the displayed print's image and metadata)
  */
 export function toCardSearchResult(row: CardSearchRow): CardSearchResult {
+  const print: CardSearchResult['print'] =
+    row.print_id !== null &&
+    row.set_code !== null &&
+    row.collector_number !== null &&
+    row.rarity !== null
+      ? {
+          id: row.print_id,
+          setCode: row.set_code,
+          setName: row.set_name,
+          collectorNumber: row.collector_number,
+          rarity: row.rarity as Rarity,
+          eur: row.eur,
+        }
+      : null;
+
   return {
     oracleId: row.oracle_id,
     name: row.name,
@@ -28,6 +48,7 @@ export function toCardSearchResult(row: CardSearchRow): CardSearchResult {
     colors: row.colors as Color[],
     cmc: row.cmc,
     imageUrl: row.image_url,
+    print,
   };
 }
 
@@ -49,6 +70,7 @@ export function toAutocompleteResult(row: AutocompleteRow): CardSearchResult {
     colors: row.colors as Color[],
     cmc: row.cmc,
     imageUrl: null,
+    print: null,
   };
 }
 

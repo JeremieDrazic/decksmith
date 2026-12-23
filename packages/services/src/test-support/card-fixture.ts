@@ -109,10 +109,15 @@ type PrintSeed = {
   collectorNumber: string;
   releasedAt?: Date;
   imageUris?: { front: { normal: string } };
+  setCode?: string;
+  setName?: string;
+  rarity?: string;
+  prices?: Record<string, string>;
 };
 
 // One print per card (a card without a print is unrealistic), plus a second, newer print for the
-// image card so the newest-print image join has something to pick.
+// image card so the newest-print image join has something to pick. The two image-card prints carry
+// distinct set / rarity / price so the displayed-print projection can be proven to pick the newest.
 const PRINTS: PrintSeed[] = [
   ...CARDS.map((c, i) => ({
     scryfallId: `itest-print-${String(i)}`,
@@ -125,6 +130,10 @@ const PRINTS: PrintSeed[] = [
     collectorNumber: '100',
     releasedAt: new Date('2020-01-01'),
     imageUris: { front: { normal: OLD_PRINT_IMAGE } },
+    setCode: 'old',
+    setName: 'Brindle Classic',
+    rarity: 'common',
+    prices: { eur: '1.00' },
   },
   {
     scryfallId: 'itest-img-new',
@@ -132,11 +141,24 @@ const PRINTS: PrintSeed[] = [
     collectorNumber: '101',
     releasedAt: new Date('2023-06-01'),
     imageUris: { front: { normal: NEW_PRINT_IMAGE } },
+    setCode: 'new',
+    setName: 'Brindle Remastered',
+    rarity: 'mythic',
+    prices: { eur: '9.99' },
   },
 ];
 
 /** The image URL the search row should carry for the image card (its newest print's front normal). */
 export const EXPECTED_NEWEST_IMAGE = NEW_PRINT_IMAGE;
+
+/** The displayed-print projection the search row should carry for the image card (its newest print). */
+export const EXPECTED_NEWEST_PRINT = {
+  set_code: 'new',
+  set_name: 'Brindle Remastered',
+  collector_number: '101',
+  rarity: 'mythic',
+  eur: '9.99',
+} as const;
 
 /** Deletes only this fixture's rows (prints first — `onDelete: Restrict` on the card relation). */
 export async function cleanCardFixture(prisma: PrismaClient): Promise<void> {
@@ -173,11 +195,12 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
     data: PRINTS.map((p) => ({
       scryfallId: p.scryfallId,
       oracleId: p.oracleId,
-      setCode: 'tst',
+      setCode: p.setCode ?? 'tst',
+      setName: p.setName ?? null,
       collectorNumber: p.collectorNumber,
-      rarity: 'common',
+      rarity: p.rarity ?? 'common',
       finishes: ['nonfoil'],
-      prices: {},
+      prices: p.prices ?? {},
       releasedAt: p.releasedAt ?? null,
       imageUris: p.imageUris ?? undefined,
     })),

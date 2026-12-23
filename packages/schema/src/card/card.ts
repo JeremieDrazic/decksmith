@@ -205,10 +205,46 @@ export const CardSummarySchema = CardResponseSchema.pick({
 export type CardSummary = z.infer<typeof CardSummarySchema>;
 
 /**
+ * The printing chosen to represent a card in search results — the most-recent
+ * print (ADR-0032). Carries the edition/rarity/price metadata the result tile
+ * shows, so the grid never does one detail fetch per card.
+ *
+ * Which print "represents" a hit is the newest one today; once edition/rarity/
+ * price filters land (slice 3) this becomes the print matching those constraints.
+ */
+export const CardSearchPrintSchema = z.object({
+  /** The print's id (CardPrint.id) — identifies the printing for later detail navigation. */
+  id: UuidSchema,
+
+  /** Set code (e.g. "neo"). */
+  setCode: z.string(),
+
+  /** Human-readable set name (e.g. "Kamigawa: Neon Dynasty"). Null until backfilled. */
+  setName: z.string().nullable(),
+
+  /** Collector number within the set (e.g. "162"). */
+  collectorNumber: z.string(),
+
+  /** Rarity of this printing. */
+  rarity: RaritySchema,
+
+  /** Cardmarket non-foil price in EUR as a decimal string, or null when unknown. */
+  eur: z.string().nullable(),
+});
+export type CardSearchPrint = z.infer<typeof CardSearchPrintSchema>;
+
+/**
  * Card search result schema - includes relevance info.
+ *
+ * `print` is the displayed-print projection (null for sources with no printing,
+ * e.g. the autocomplete dropdown). `imageUrl` stays top-level: it predates the
+ * projection and is the one field autocomplete also carries (as null).
  */
 export const CardSearchResultSchema = CardSummarySchema.extend({
-  /** Primary image URL for display in search results */
+  /** Primary image URL for display in search results — the displayed print's front image. */
   imageUrl: z.url().nullable(),
+
+  /** The displayed printing's edition/rarity/price metadata, or null when none backs the result. */
+  print: CardSearchPrintSchema.nullable(),
 });
 export type CardSearchResult = z.infer<typeof CardSearchResultSchema>;

@@ -1,7 +1,7 @@
 import type { Card, CardSearchResult } from '@decksmith/schema/card/card';
 import type { CardPrint, CardPrintSummary } from '@decksmith/schema/card/card-print';
 
-export type PrototypeCard = CardSearchResult &
+export type PrototypeCard = Omit<CardSearchResult, 'print'> &
   Pick<
     Card,
     'oracleText' | 'legalities' | 'colorIdentity' | 'power' | 'toughness' | 'loyalty' | 'defense'

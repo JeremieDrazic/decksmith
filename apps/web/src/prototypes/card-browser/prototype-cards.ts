@@ -6,7 +6,7 @@ import { CardPrintResponseSchema, CardPrintSummarySchema } from '@decksmith/sche
 import cards from './cards.json';
 import type { PrototypeCard } from './card-browser.types';
 
-const fixtureSchema = CardSearchResultSchema.omit({ imageUrl: true })
+const fixtureSchema = CardSearchResultSchema.omit({ imageUrl: true, print: true })
   .extend({ imageUrl: z.string().startsWith('/prototype-cards/').nullable() })
   .extend(
     CardResponseSchema.pick({

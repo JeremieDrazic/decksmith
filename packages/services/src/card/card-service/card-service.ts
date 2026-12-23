@@ -227,8 +227,11 @@ function buildOrderBy(sort: CardSort, query: string | undefined): Prisma.Sql {
 
 /**
  * A raw card search row as selected from the DB (snake_case, plain domain
- * value). `image_url` is the most-recent print's front image, or null. The
- * `apps/api` mapper turns it into a `CardSearchResult`.
+ * value). The `print_*`/`image_url`/`eur` columns are the displayed print —
+ * the most-recent printing (ADR-0032) — projected onto the row so the grid
+ * never fetches a card's prints one by one. They are nullable because the join
+ * is a LEFT JOIN (defensive: a card should always have a print). The `apps/api`
+ * mapper turns the row into a `CardSearchResult`.
  */
 export type CardSearchRow = {
   oracle_id: string;
@@ -238,6 +241,12 @@ export type CardSearchRow = {
   colors: string[];
   cmc: number;
   image_url: string | null;
+  print_id: string | null;
+  set_code: string | null;
+  set_name: string | null;
+  collector_number: string | null;
+  rarity: string | null;
+  eur: string | null;
 };
 
 /** What `searchCards` returns: the page of rows plus the total match count. */
@@ -267,13 +276,16 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
     prisma.$queryRaw<CardSearchRow[]>`
       SELECT
         c.oracle_id, c.name, c.mana_cost, c.type_line, c.colors, c.cmc,
-        recent.image_uris -> 'front' ->> 'normal' AS image_url
+        recent.image_uris -> 'front' ->> 'normal' AS image_url,
+        recent.id AS print_id,
+        recent.set_code, recent.set_name, recent.collector_number, recent.rarity,
+        recent.prices ->> 'eur' AS eur
       FROM cards c
       LEFT JOIN LATERAL (
-        SELECT image_uris
+        SELECT id, set_code, set_name, collector_number, rarity, image_uris, prices
         FROM card_prints
         WHERE oracle_id = c.oracle_id
-        ORDER BY released_at DESC NULLS LAST
+        ORDER BY released_at DESC NULLS LAST, id
         LIMIT 1
       ) recent ON true
       ${where}
