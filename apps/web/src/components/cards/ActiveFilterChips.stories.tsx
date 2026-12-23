@@ -2,20 +2,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
-
 import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
+import type { CardFilters } from './card-filters.types';
 
 const meta = {
   title: 'Components/Cards/ActiveFilterChips',
   component: ActiveFilterChips,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    colors: ['U', 'R'],
-    rarity: 'mythic',
-    onRemoveColor: fn(),
-    onRemoveRarity: fn(),
+    filters: { colors: ['U', 'R'], rarity: 'mythic' },
+    onFiltersChange: fn(),
     onReset: fn(),
   },
 } satisfies Meta<typeof ActiveFilterChips>;
@@ -25,10 +22,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const ColoursOnly: Story = { args: { rarity: '' } };
+export const ColoursOnly: Story = { args: { filters: { colors: ['U', 'R'], rarity: '' } } };
 
 export const Empty: Story = {
-  args: { colors: [], rarity: '' },
+  args: { filters: { colors: [], rarity: '' } },
   // No active filter → the whole group is absent (nothing to dismiss or label).
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('group')).toBeNull();
@@ -37,18 +34,20 @@ export const Empty: Story = {
 
 export const Interaction: Story = {
   // The group carries its accessible name (the pluralised active-filter count), and each
-  // chip's dismiss fires its own callback; reset clears everything. (Focus survival on a
-  // real removal is proven by FocusAfterRemoval, which actually unmounts the chip.)
+  // chip's dismiss emits the next filter state with only that dimension cleared; reset
+  // calls its own handler. (Focus survival on a real removal is proven by FocusAfterRemoval,
+  // which actually unmounts the chip; here the mock leaves the filters prop unchanged, so
+  // every chip stays present between clicks.)
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     // Two colours + a rarity → "3 active filters".
     await expect(canvas.getByRole('group', { name: '3 active filters' })).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Blue filter' }));
-    await expect(args.onRemoveColor).toHaveBeenCalledWith('U');
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ colors: ['R'], rarity: 'mythic' });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Mythic filter' }));
-    await expect(args.onRemoveRarity).toHaveBeenCalledOnce();
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ colors: ['U', 'R'], rarity: '' });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
     await expect(args.onReset).toHaveBeenCalledOnce();
@@ -59,18 +58,12 @@ export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.
   render: function Render() {
-    const [colors, setColors] = useState<Color[]>(['U', 'R']);
-    const [rarity, setRarity] = useState<Rarity | ''>('mythic');
+    const [filters, setFilters] = useState<CardFilters>({ colors: ['U', 'R'], rarity: 'mythic' });
     return (
       <ActiveFilterChips
-        colors={colors}
-        rarity={rarity}
-        onRemoveColor={(color) => setColors((prev) => prev.filter((c) => c !== color))}
-        onRemoveRarity={() => setRarity('')}
-        onReset={() => {
-          setColors([]);
-          setRarity('');
-        }}
+        filters={filters}
+        onFiltersChange={setFilters}
+        onReset={() => setFilters({ colors: [], rarity: '' })}
       />
     );
   },

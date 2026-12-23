@@ -2,24 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
-
 import '../../i18n';
+import type { CardFilters } from './card-filters.types';
 import { CardFilterControls } from './CardFilterControls';
 
 /** Stateful host so the toggles and the rarity picker reflect the selection. */
 function Controlled({ wide = true }: { wide?: boolean }) {
-  const [colors, setColors] = useState<Color[]>([]);
-  const [rarity, setRarity] = useState<Rarity | ''>('');
-  return (
-    <CardFilterControls
-      colors={colors}
-      rarity={rarity}
-      onColorsChange={setColors}
-      onRarityChange={setRarity}
-      wide={wide}
-    />
-  );
+  const [filters, setFilters] = useState<CardFilters>({ colors: [], rarity: '' });
+  return <CardFilterControls filters={filters} onFiltersChange={setFilters} wide={wide} />;
 }
 
 const meta = {
@@ -27,10 +17,8 @@ const meta = {
   component: CardFilterControls,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    colors: [],
-    rarity: '',
-    onColorsChange: () => {},
-    onRarityChange: () => {},
+    filters: { colors: [], rarity: '' },
+    onFiltersChange: () => {},
     wide: true,
   },
   decorators: [

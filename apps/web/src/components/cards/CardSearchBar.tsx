@@ -1,7 +1,6 @@
 import { Palette } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import {
   Button,
   InputGroup,
@@ -12,6 +11,7 @@ import {
 } from '@decksmith/web-ui';
 
 import { ActiveFilterChips } from './ActiveFilterChips';
+import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
 import { CardFilterDrawer } from './CardFilterDrawer';
 import { CardRarityPicker } from './CardRarityPicker';
@@ -29,10 +29,8 @@ import { CardSearchField } from './CardSearchField';
  *
  * @param query - The committed search query.
  * @param onSearch - Commits a new query.
- * @param colors - Selected colours.
- * @param rarity - Selected rarity, or '' for all.
- * @param onColorsChange - Called with the next colour selection.
- * @param onRarityChange - Called with the next rarity ('' clears it).
+ * @param filters - The active filter state (colours, rarity, …).
+ * @param onFiltersChange - Called with the next filter state.
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current criteria produce.
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
@@ -41,32 +39,27 @@ import { CardSearchField } from './CardSearchField';
 export function CardSearchBar({
   query,
   onSearch,
-  colors,
-  rarity,
-  onColorsChange,
-  onRarityChange,
+  filters,
+  onFiltersChange,
   onReset,
   resultCount,
   wide,
 }: {
   query: string;
   onSearch: (query: string) => void;
-  colors: Color[];
-  rarity: Rarity | '';
-  onColorsChange: (colors: Color[]) => void;
-  onRarityChange: (rarity: Rarity | '') => void;
+  filters: CardFilters;
+  onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
   resultCount: number;
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
+  const { colors, rarity } = filters;
 
   const drawer = (
     <CardFilterDrawer
-      colors={colors}
-      rarity={rarity}
-      onColorsChange={onColorsChange}
-      onRarityChange={onRarityChange}
+      filters={filters}
+      onFiltersChange={onFiltersChange}
       onReset={onReset}
       resultCount={resultCount}
       wide={wide}
@@ -108,14 +101,14 @@ export function CardSearchBar({
                   <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
                   <CardColorToggles
                     colors={colors}
-                    onColorsChange={onColorsChange}
+                    onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
                     className="min-w-0"
                   />
                 </PopoverContent>
               </Popover>
               <CardRarityPicker
                 rarity={rarity}
-                onRarityChange={onRarityChange}
+                onRarityChange={(next) => onFiltersChange({ ...filters, rarity: next })}
                 wide={wide}
                 className="w-44"
               />
@@ -128,10 +121,8 @@ export function CardSearchBar({
 
         {wide ? (
           <ActiveFilterChips
-            colors={colors}
-            rarity={rarity}
-            onRemoveColor={(color) => onColorsChange(colors.filter((value) => value !== color))}
-            onRemoveRarity={() => onRarityChange('')}
+            filters={filters}
+            onFiltersChange={onFiltersChange}
             onReset={onReset}
           />
         ) : null}

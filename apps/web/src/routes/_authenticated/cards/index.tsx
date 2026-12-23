@@ -6,15 +6,11 @@ import { z } from 'zod';
 
 import { cardSearchQueryOptions, useCardSearch } from '@decksmith/query';
 import { CardSortSchema, type CardSearchQuery, type CardSort } from '@decksmith/schema/card/search';
-import {
-  ColorSchema,
-  RaritySchema,
-  type Color,
-  type Rarity,
-} from '@decksmith/schema/primitives/enums';
+import { ColorSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
+import type { CardFilters } from '../../../components/cards/card-filters.types';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
@@ -122,10 +118,12 @@ function CardsPage() {
   const isHydrated = useIsHydrated();
   const wide = isHydrated ? measured : initialWide;
 
-  const colors = search.colors ?? [];
   // Rarity is single-select in the UI (matching the reviewed reference); the URL keeps
   // the `rarities` array for the API contract, holding at most one value.
-  const rarity: Rarity | '' = search.rarities?.[0] ?? '';
+  const filters: CardFilters = {
+    colors: search.colors ?? [],
+    rarity: search.rarities?.[0] ?? '',
+  };
   const hasQuery = search.q !== undefined;
 
   // Any criterion change returns to page 1; a page change keeps everything else.
@@ -134,14 +132,20 @@ function CardsPage() {
       search: (prev) => ({ ...prev, q: query === '' ? undefined : query, page: 1 }),
     });
   };
-  const setColors = (next: Color[]): void => {
+  // One setter for the whole filter object: a new filter dimension maps its own URL param
+  // here, never a new prop threaded through the component tree (ADR-0018 § State Management).
+  // It writes the UI's complete filter state. Rarity is single-select in the UI, so a
+  // hand-edited multi-value `rarities` URL — which the picker already shows as its first
+  // entry only — collapses to that visible selection on the next change (by design: the
+  // URL is kept in step with what the user sees, not with a value the UI cannot represent).
+  const setFilters = (next: CardFilters): void => {
     void navigate({
-      search: (prev) => ({ ...prev, colors: next.length > 0 ? next : undefined, page: 1 }),
-    });
-  };
-  const setRarity = (next: Rarity | ''): void => {
-    void navigate({
-      search: (prev) => ({ ...prev, rarities: next === '' ? undefined : [next], page: 1 }),
+      search: (prev) => ({
+        ...prev,
+        colors: next.colors.length > 0 ? next.colors : undefined,
+        rarities: next.rarity === '' ? undefined : [next.rarity],
+        page: 1,
+      }),
     });
   };
   const setSort = (sort: CardSort): void => {
@@ -193,10 +197,8 @@ function CardsPage() {
         <CardSearchBar
           query={search.q ?? ''}
           onSearch={setQuery}
-          colors={colors}
-          rarity={rarity}
-          onColorsChange={setColors}
-          onRarityChange={setRarity}
+          filters={filters}
+          onFiltersChange={setFilters}
           onReset={resetFilters}
           resultCount={data?.total ?? 0}
           wide={wide}

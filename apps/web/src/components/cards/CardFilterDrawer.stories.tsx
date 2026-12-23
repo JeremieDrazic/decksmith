@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+import type { Color } from '@decksmith/schema/primitives/enums';
 
 import '../../i18n';
+import type { CardFilters } from './card-filters.types';
 import { CardFilterDrawer } from './CardFilterDrawer';
 
 /** Stateful host so the drawer's filters toggle live, as on the real page. */
@@ -15,18 +16,12 @@ function Controlled({
   initialColors?: Color[];
   wide?: boolean;
 }) {
-  const [colors, setColors] = useState<Color[]>(initialColors);
-  const [rarity, setRarity] = useState<Rarity | ''>('');
+  const [filters, setFilters] = useState<CardFilters>({ colors: initialColors, rarity: '' });
   return (
     <CardFilterDrawer
-      colors={colors}
-      rarity={rarity}
-      onColorsChange={setColors}
-      onRarityChange={setRarity}
-      onReset={() => {
-        setColors([]);
-        setRarity('');
-      }}
+      filters={filters}
+      onFiltersChange={setFilters}
+      onReset={() => setFilters({ colors: [], rarity: '' })}
       resultCount={128}
       wide={wide}
     />
@@ -38,10 +33,8 @@ const meta = {
   component: CardFilterDrawer,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    colors: [],
-    rarity: '',
-    onColorsChange: () => {},
-    onRarityChange: () => {},
+    filters: { colors: [], rarity: '' },
+    onFiltersChange: () => {},
     onReset: () => {},
     resultCount: 0,
     wide: true,
