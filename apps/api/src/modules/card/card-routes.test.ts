@@ -243,3 +243,34 @@ describe('GET /api/v1/cards/:oracleId/prints', () => {
     expect(res.json<{ code: string }>().code).toBe('CARD_NOT_FOUND');
   });
 });
+
+describe('GET /api/v1/cards/sets', () => {
+  it('returns 200 with sets as { code, name }, newest-first', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      {
+        setCode: 'lea',
+        _max: { setName: 'Limited Edition Alpha', releasedAt: new Date('1993-08-05') },
+      },
+      { setCode: 'm11', _max: { setName: 'Magic 2011', releasedAt: new Date('2010-07-16') } },
+    ] as never);
+
+    const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
+    const body = res.json<{ code: string; name: string }[]>();
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=3600');
+    expect(body).toEqual([
+      { code: 'm11', name: 'Magic 2011' },
+      { code: 'lea', name: 'Limited Edition Alpha' },
+    ]);
+  });
+
+  it('returns 200 with an empty list when there are no prints', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
+
+    const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual([]);
+  });
+});

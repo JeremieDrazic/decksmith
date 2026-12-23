@@ -8,12 +8,14 @@ import {
   CardWithPrintsSchema,
 } from '@decksmith/schema/card/card-print';
 import { CardSearchQuerySchema, CardSearchResponseSchema } from '@decksmith/schema/card/search';
+import { CardSetsResponseSchema } from '@decksmith/schema/card/sets';
 import { UuidSchema } from '@decksmith/schema/primitives/common';
 import { toPaginated } from '@decksmith/schema/primitives/pagination';
 import {
   autocompleteCards,
   getCardPrints,
   getCardWithPrints,
+  listCardSets,
   searchCards,
 } from '@decksmith/services';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -27,6 +29,13 @@ import {
 } from './card-mapper.js';
 
 const OracleIdParamsSchema = z.object({ oracleId: UuidSchema });
+
+/**
+ * Cache header for the sets list: it only changes when the daily Scryfall sync
+ * runs, and it is a full-table aggregate, so a public one-hour cache spares the DB
+ * repeated scans on this public, unauthenticated endpoint.
+ */
+const SETS_CACHE_CONTROL = 'public, max-age=3600';
 
 /**
  * Card domain routes — read-only, public (MTG reference data, not user-owned).
@@ -66,6 +75,21 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
     async (request, reply) => {
       const rows = await autocompleteCards(request.query.query);
       return reply.send(rows.map((row) => toAutocompleteResult(row)));
+    }
+  );
+
+  app.get(
+    '/sets',
+    {
+      schema: {
+        response: { 200: CardSetsResponseSchema },
+      },
+    },
+    async (_request, reply) => {
+      // The service value already matches the DTO shape (code + name, no dates or
+      // Json to narrow), so there is nothing to map — the response schema validates.
+      const sets = await listCardSets();
+      return reply.header('cache-control', SETS_CACHE_CONTROL).send(sets);
     }
   );
 

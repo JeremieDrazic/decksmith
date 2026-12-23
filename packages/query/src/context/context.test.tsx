@@ -18,6 +18,7 @@ const mockClient = {
     autocomplete: vi.fn(),
     getCard: vi.fn(),
     getCardPrints: vi.fn(),
+    getSets: vi.fn(),
   },
   users: {
     getUser: vi.fn(),

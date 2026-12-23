@@ -35,6 +35,7 @@ export const prisma = {
   },
   cardPrint: {
     findMany: vi.fn(),
+    groupBy: vi.fn(),
   },
   $queryRaw: vi.fn(),
 };

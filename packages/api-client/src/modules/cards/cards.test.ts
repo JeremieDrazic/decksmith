@@ -105,3 +105,21 @@ describe('cards.getCardPrints', () => {
     expect(new URL(capturedUrl).searchParams.has('sort')).toBe(false);
   });
 });
+
+describe('cards.getSets', () => {
+  it('fetches the sets list and returns the flat array', async () => {
+    server.use(
+      http.get(`${BASE_URL}/api/v1/cards/sets`, () =>
+        HttpResponse.json([
+          { code: 'm11', name: 'Magic 2011' },
+          { code: 'lea', name: 'Limited Edition Alpha' },
+        ])
+      )
+    );
+
+    const result = await cards.getSets();
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ code: 'm11', name: 'Magic 2011' });
+  });
+});
