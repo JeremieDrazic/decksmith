@@ -15,8 +15,16 @@ import { CardPrintMeta } from './CardPrintMeta';
  * ownership, deck usage and the per-card options menu arrive in later slices.
  *
  * @param result - A single card search result, including its displayed print.
+ * @param priority - Forwarded to {@link CardImage}: load this row's thumbnail eagerly at
+ *   high priority (set it for the first row, the likely LCP element).
  */
-export function CardListItem({ result }: { result: CardSearchResult }) {
+export function CardListItem({
+  result,
+  priority,
+}: {
+  result: CardSearchResult;
+  priority?: boolean;
+}) {
   const { print } = result;
 
   return (
@@ -27,7 +35,11 @@ export function CardListItem({ result }: { result: CardSearchResult }) {
       />
       <div className="flex items-start gap-3">
         <span className="w-24 shrink-0">
-          <CardImage imageUrl={result.imageUrl} className="rounded-surface shadow-card-rest" />
+          <CardImage
+            imageUrl={result.imageUrl}
+            priority={priority}
+            className="rounded-surface shadow-card-rest"
+          />
         </span>
         <div className="min-w-0 flex-1">
           <Text as="p" size="base" weight="semibold" className="min-w-0">
