@@ -1,0 +1,18 @@
+import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+
+/**
+ * The browse page's filter state as the UI holds it — a single value object threaded
+ * through the filter composers ({@link CardSearchBar}, {@link CardFilterControls},
+ * {@link CardFilterDrawer}, {@link ActiveFilterChips}) instead of one prop per dimension.
+ * Adding a filter means a field here and a control that reads it, never a new prop on
+ * every composer (see ADR-0018 § State Management, "prop drilling vs context").
+ *
+ * It is derived from the route's URL search params (the single source of truth) and the
+ * route maps it back through `navigate`; it is never stored in a context or a client
+ * store. Rarity is single-select in the UI (`''` = none), stored as the API's `rarities`
+ * array only at the route boundary.
+ */
+export type CardFilters = {
+  colors: Color[];
+  rarity: Rarity | '';
+};

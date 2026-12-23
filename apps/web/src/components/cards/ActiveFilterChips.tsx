@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+import type { Color } from '@decksmith/schema/primitives/enums';
 import { Button, ManaSymbol, Tag } from '@decksmith/web-ui';
+
+import type { CardFilters } from './card-filters.types';
 
 /** Per-colour chip tints, matching the reviewed reference's mana chips. */
 const MANA_CHIP: Record<Color, string> = {
@@ -21,26 +23,21 @@ const CHIP_CLASS =
  * Removable chips for the active colour and rarity filters, mirroring the reference
  * (`BrowserActiveFilters`). Renders nothing when no filter is active.
  *
- * @param colors - Selected colours, one chip each.
- * @param rarity - Selected rarity, or '' for none.
- * @param onRemoveColor - Removes a single colour.
- * @param onRemoveRarity - Clears the rarity.
+ * @param filters - The active filter state (colours, rarity, …).
+ * @param onFiltersChange - Called with the next filter state; a chip removal clears its dimension.
  * @param onReset - Clears every filter.
  */
 export function ActiveFilterChips({
-  colors,
-  rarity,
-  onRemoveColor,
-  onRemoveRarity,
+  filters,
+  onFiltersChange,
   onReset,
 }: {
-  colors: Color[];
-  rarity: Rarity | '';
-  onRemoveColor: (color: Color) => void;
-  onRemoveRarity: () => void;
+  filters: CardFilters;
+  onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
 }) {
   const { t } = useTranslation('common');
+  const { colors, rarity } = filters;
   // When a chip's dismiss button unmounts, move focus to the group rather than letting
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
@@ -65,7 +62,7 @@ export function ActiveFilterChips({
           tone="default"
           onDismiss={() => {
             focusGroup();
-            onRemoveColor(color);
+            onFiltersChange({ ...filters, colors: colors.filter((value) => value !== color) });
           }}
           dismissLabel={t('cardBrowser.removeFilter', { filter: t(`cardBrowser.colors.${color}`) })}
           className={`${CHIP_CLASS} ${MANA_CHIP[color]}`}
@@ -81,7 +78,7 @@ export function ActiveFilterChips({
           tone="accent"
           onDismiss={() => {
             focusGroup();
-            onRemoveRarity();
+            onFiltersChange({ ...filters, rarity: '' });
           }}
           dismissLabel={t('cardBrowser.removeFilter', {
             filter: t(`cardBrowser.rarities.${rarity}`),

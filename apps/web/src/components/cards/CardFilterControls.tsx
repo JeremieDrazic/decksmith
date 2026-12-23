@@ -1,9 +1,9 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import { Text } from '@decksmith/web-ui';
 
+import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
 import { CardRarityPicker } from './CardRarityPicker';
 
@@ -17,27 +17,22 @@ import { CardRarityPicker } from './CardRarityPicker';
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
- * @param colors - Selected colours.
- * @param rarity - Selected rarity, or '' for all.
- * @param onColorsChange - Called with the next colour selection.
- * @param onRarityChange - Called with the next rarity ('' clears it).
+ * @param filters - The active filter state (colours, rarity, …).
+ * @param onFiltersChange - Called with the next filter state.
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the rarity control never flashes the mobile shape on a desktop reload.
  */
 export function CardFilterControls({
-  colors,
-  rarity,
-  onColorsChange,
-  onRarityChange,
+  filters,
+  onFiltersChange,
   wide,
 }: {
-  colors: Color[];
-  rarity: Rarity | '';
-  onColorsChange: (colors: Color[]) => void;
-  onRarityChange: (rarity: Rarity | '') => void;
+  filters: CardFilters;
+  onFiltersChange: (filters: CardFilters) => void;
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
+  const { colors, rarity } = filters;
   // Associate the visible "Rarity" heading with the Select so its accessible name is
   // "Rarity, <value>" without an sr-only duplicate of the heading.
   const rarityLabelId = useId();
@@ -48,7 +43,10 @@ export function CardFilterControls({
         <Text as="p" size="sm" weight="medium" className="mb-2">
           {t('cardBrowser.colorsLabel')}
         </Text>
-        <CardColorToggles colors={colors} onColorsChange={onColorsChange} />
+        <CardColorToggles
+          colors={colors}
+          onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
+        />
         <Text as="p" size="xs" tone="muted" className="mt-1 leading-snug">
           {t('cardBrowser.colorsHelp')}
         </Text>
@@ -59,7 +57,7 @@ export function CardFilterControls({
         </Text>
         <CardRarityPicker
           rarity={rarity}
-          onRarityChange={onRarityChange}
+          onRarityChange={(next) => onFiltersChange({ ...filters, rarity: next })}
           wide={wide}
           labelId={rarityLabelId}
         />

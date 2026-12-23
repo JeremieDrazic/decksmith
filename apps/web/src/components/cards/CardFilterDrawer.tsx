@@ -2,7 +2,6 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import {
   Badge,
   Button,
@@ -17,6 +16,7 @@ import {
   Text,
 } from '@decksmith/web-ui';
 
+import type { CardFilters } from './card-filters.types';
 import { CardFilterControls } from './CardFilterControls';
 
 /**
@@ -26,34 +26,28 @@ import { CardFilterControls } from './CardFilterControls';
  * a footer to reset or confirm. Keeps the actions outside the scrollable body and
  * announces the live result count.
  *
- * @param colors - Selected colours.
- * @param rarity - Selected rarity, or '' for all.
- * @param onColorsChange - Called with the next colour selection.
- * @param onRarityChange - Called with the next rarity ('' clears it).
+ * @param filters - The active filter state (colours, rarity, …).
+ * @param onFiltersChange - Called with the next filter state.
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current filters produce.
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the trigger and drawer side never flash the mobile shape on a desktop reload.
  */
 export function CardFilterDrawer({
-  colors,
-  rarity,
-  onColorsChange,
-  onRarityChange,
+  filters,
+  onFiltersChange,
   onReset,
   resultCount,
   wide,
 }: {
-  colors: Color[];
-  rarity: Rarity | '';
-  onColorsChange: (colors: Color[]) => void;
-  onRarityChange: (rarity: Rarity | '') => void;
+  filters: CardFilters;
+  onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
   resultCount: number;
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const activeCount = colors.length + (rarity === '' ? 0 : 1);
+  const activeCount = filters.colors.length + (filters.rarity === '' ? 0 : 1);
   // Resetting unmounts the Reset button (active count hits zero); move focus to the
   // always-present confirm button so it never falls to the document body (WCAG 2.4.3).
   const showResultsRef = useRef<HTMLButtonElement>(null);
@@ -105,13 +99,7 @@ export function CardFilterDrawer({
           ) : null}
         </div>
         <DrawerBody className="scroll-py-3 pb-3">
-          <CardFilterControls
-            colors={colors}
-            rarity={rarity}
-            onColorsChange={onColorsChange}
-            onRarityChange={onRarityChange}
-            wide={wide}
-          />
+          <CardFilterControls filters={filters} onFiltersChange={onFiltersChange} wide={wide} />
         </DrawerBody>
         <DrawerFooter className="mt-3 items-center border-t border-border-subtle pt-3">
           {activeCount > 0 ? (
