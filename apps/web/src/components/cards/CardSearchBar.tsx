@@ -12,8 +12,9 @@ import {
 } from '@decksmith/web-ui';
 
 import { ActiveFilterChips } from './ActiveFilterChips';
-import { CardFilterControls } from './CardFilterControls';
+import { CardColorToggles } from './CardColorToggles';
 import { CardFilterDrawer } from './CardFilterDrawer';
+import { CardRarityPicker } from './CardRarityPicker';
 import { CardSearchField } from './CardSearchField';
 
 /**
@@ -94,23 +95,18 @@ export function CardSearchBar({
               </PopoverTrigger>
               <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1rem)] p-3">
                 <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
-                <CardFilterControls
+                <CardColorToggles
                   colors={colors}
-                  rarity={rarity}
                   onColorsChange={onColorsChange}
-                  onRarityChange={onRarityChange}
-                  wide={wide}
-                  colorsOnly
+                  className="min-w-0"
                 />
               </PopoverContent>
             </Popover>
-            <CardFilterControls
-              colors={colors}
+            <CardRarityPicker
               rarity={rarity}
-              onColorsChange={onColorsChange}
               onRarityChange={onRarityChange}
               wide={wide}
-              rarityOnly
+              className="w-44"
             />
           </div>
           {drawer}
