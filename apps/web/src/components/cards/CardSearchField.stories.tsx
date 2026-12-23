@@ -39,11 +39,17 @@ export const Interaction: Story = {
     await userEvent.type(input, '  bolt  ');
     await userEvent.keyboard('{Enter}');
     await expect(args.onSearch).toHaveBeenLastCalledWith('bolt');
+    // Committing no longer remounts the field, so focus stays on the input.
+    await expect(input).toHaveFocus();
 
     const clear = canvas.getByRole('button', { name: 'Clear search' });
     await userEvent.click(clear);
     await expect(args.onSearch).toHaveBeenLastCalledWith('');
     await waitFor(() => expect(input).toHaveValue(''));
+    // Clearing returns focus to the (now-empty) field rather than dropping it to <body>
+    // when the clear button unmounts.
+    await expect(input).toHaveFocus();
+    await expect(canvas.queryByRole('button', { name: 'Clear search' })).toBeNull();
 
     // Escape clears and commits too — keyboard parity with the clear button, and it
     // keeps the field from desyncing with the results under type="search".
