@@ -5,6 +5,7 @@ import { Text } from '@decksmith/web-ui';
 
 import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
+import { CardFormatPicker } from './CardFormatPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardRarityPicker } from './CardRarityPicker';
 
@@ -14,8 +15,8 @@ import { CardRarityPicker } from './CardRarityPicker';
  * stacked, each under a visible label, with help text for the multi-select colours. The
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
- * this panel only composes them, plus the mana-value filter. Finish and the other advanced
- * criteria are a later slice.
+ * this panel only composes them, plus the mana-value and format filters. Finish and the
+ * other advanced criteria are a later slice.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
@@ -35,9 +36,10 @@ export function CardFilterControls({
 }) {
   const { t } = useTranslation('common');
   const { colors, rarity } = filters;
-  // Associate the visible "Rarity" heading with the Select so its accessible name is
-  // "Rarity, <value>" without an sr-only duplicate of the heading.
+  // Associate each visible heading with its Select so the accessible name is "<label>,
+  // <value>" without an sr-only duplicate of the heading.
   const rarityLabelId = useId();
+  const formatLabelId = useId();
 
   return (
     <div className="grid gap-5">
@@ -70,6 +72,17 @@ export function CardFilterControls({
           onRarityChange={(next) => onFiltersChange({ ...filters, rarity: next })}
           wide={wide}
           labelId={rarityLabelId}
+        />
+      </div>
+      <div>
+        <Text as="p" id={formatLabelId} size="sm" weight="medium" className="mb-2">
+          {t('cardBrowser.format')}
+        </Text>
+        <CardFormatPicker
+          format={filters.format}
+          onFormatChange={(next) => onFiltersChange({ ...filters, format: next })}
+          wide={wide}
+          labelId={formatLabelId}
         />
       </div>
     </div>

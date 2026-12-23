@@ -22,6 +22,8 @@ type CardSeed = {
   eur: string;
   /** Distinct per card so the mana-value filter narrows the result deterministically. */
   cmc: number;
+  /** Per-card legalities so the format filter narrows the result deterministically. */
+  legalities: Record<string, string>;
 };
 
 // Fixed, valid UUIDs: the API response schema validates `oracleId` as a UUID (real cards
@@ -35,6 +37,7 @@ const CARDS: CardSeed[] = [
     rarity: 'common',
     eur: '0.25',
     cmc: 2,
+    legalities: { commander: 'legal', modern: 'legal' },
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000002',
@@ -43,6 +46,7 @@ const CARDS: CardSeed[] = [
     rarity: 'rare',
     eur: '3.40',
     cmc: 4,
+    legalities: { commander: 'legal' },
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000003',
@@ -51,6 +55,7 @@ const CARDS: CardSeed[] = [
     rarity: 'uncommon',
     eur: '1.10',
     cmc: 6,
+    legalities: { commander: 'legal' },
   },
 ];
 
@@ -78,7 +83,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       keywords: [],
       producedMana: [],
       layout: 'normal',
-      legalities: { commander: 'legal' },
+      legalities: card.legalities,
       rarities: [card.rarity],
       finishes: ['nonfoil'],
       sets: ['tst'],

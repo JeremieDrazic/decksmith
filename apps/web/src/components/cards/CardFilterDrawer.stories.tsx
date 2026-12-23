@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import type { Color } from '@decksmith/schema/primitives/enums';
+import type { Color, Format } from '@decksmith/schema/primitives/enums';
 
 import '../../i18n';
 import type { CardFilters } from './card-filters.types';
@@ -12,10 +12,12 @@ import { CardFilterDrawer } from './CardFilterDrawer';
 function Controlled({
   initialColors = [],
   initialCmc,
+  initialFormat,
   wide = true,
 }: {
   initialColors?: Color[];
   initialCmc?: number;
+  initialFormat?: Format;
   wide?: boolean;
 }) {
   const [filters, setFilters] = useState<CardFilters>({
@@ -23,6 +25,7 @@ function Controlled({
     rarity: '',
     cmcMin: initialCmc,
     cmcMax: initialCmc,
+    format: initialFormat,
   });
   return (
     <CardFilterDrawer
@@ -68,6 +71,17 @@ export const WithActiveFilters: Story = {
 export const WithManaFilter: Story = {
   render: () => <Controlled initialColors={['U']} initialCmc={3} />,
   // A colour + a mana-value filter → the trigger's accessible name counts both.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: /filters, 2 active filters/i })
+    ).toBeInTheDocument();
+  },
+};
+
+export const WithFormatFilter: Story = {
+  render: () => <Controlled initialColors={['U']} initialFormat="commander" />,
+  // A colour + a format filter → the trigger's accessible name counts both.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

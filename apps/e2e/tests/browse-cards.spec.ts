@@ -67,4 +67,12 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Format legality filters through the same URL → SSR → API path. Only Emberwing is
+  // modern-legal in the fixture, so `format=modern` keeps just that card.
+  await page.goto('/cards?q=Zqtest&format=modern');
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });
