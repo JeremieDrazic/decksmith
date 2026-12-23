@@ -92,7 +92,13 @@ export function CardSearchBar({
                       variant="ghost"
                       startIcon={<Palette />}
                       size="sm"
-                      aria-label={t('cardBrowser.colorsLabel')}
+                      // Selected-colour count in the accessible name, so AT announces
+                      // "Colours, 2 selected" without relying on the chips elsewhere.
+                      aria-label={
+                        colors.length > 0
+                          ? t('cardBrowser.colorsWithCount', { count: colors.length })
+                          : t('cardBrowser.colorsLabel')
+                      }
                     />
                   }
                 >

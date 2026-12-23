@@ -53,11 +53,29 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = { render: () => <Controlled /> };
 
-export const WithActiveFilters: Story = { render: () => <Controlled initialColors={['U', 'R']} /> };
+export const WithActiveFilters: Story = {
+  render: () => <Controlled initialColors={['U', 'R']} />,
+  // The active count lives in the trigger's accessible name, so AT announces it directly
+  // rather than from the (aria-hidden) count badge.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: /filters, 2 active filters/i })
+    ).toBeInTheDocument();
+  },
+};
 
 export const Mobile: Story = {
-  render: () => <Controlled wide={false} />,
+  render: () => <Controlled wide={false} initialColors={['U', 'R']} />,
   parameters: { viewport: { defaultViewport: 'mobile1' } },
+  // At phone width the trigger is icon + badge only (the "Filters" label is sr-only), so
+  // the aria-label is its sole accessible name — assert the active count still reads there.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: /filters, 2 active filters/i })
+    ).toBeInTheDocument();
+  },
 };
 
 export const Interaction: Story = {
