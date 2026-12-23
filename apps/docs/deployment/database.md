@@ -28,6 +28,11 @@ free project (one was already purged after a pause).
 Prerequisites: OrbStack (or Docker) running, and the Supabase CLI
 (`brew install supabase/tap/supabase`).
 
+> CI pins the Supabase CLI to a fixed version in `.github/workflows/ci.yml` (the journey job's
+> `supabase/setup-cli` step) so the local stack is identical in CI and on a laptop. The CLI version
+> decides which service images `supabase start` pulls, so after a local `brew upgrade supabase`,
+> bump the CI pin to match — move both together.
+
 ```bash
 supabase start          # first run pulls the images (~a few GB); then boots in seconds
 supabase status         # prints the local URLs + anon / service_role keys
