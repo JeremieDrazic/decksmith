@@ -258,6 +258,7 @@ describe('GET /api/v1/cards/sets', () => {
     const body = res.json<{ code: string; name: string }[]>();
 
     expect(res.statusCode).toBe(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=3600');
     expect(body).toEqual([
       { code: 'm11', name: 'Magic 2011' },
       { code: 'lea', name: 'Limited Edition Alpha' },

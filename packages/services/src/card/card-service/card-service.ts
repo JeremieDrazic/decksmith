@@ -322,7 +322,10 @@ function compareSetsNewestFirst(a: SetGroup, b: SetGroup): number {
     if (bTime === undefined) return -1;
     return bTime - aTime;
   }
-  return a.code.localeCompare(b.code);
+  // Plain ASCII comparison, not localeCompare: set codes are lowercase ASCII, so a
+  // locale-independent order is fully deterministic across environments.
+  if (a.code === b.code) return 0;
+  return a.code < b.code ? -1 : 1;
 }
 
 /**

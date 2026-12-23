@@ -31,6 +31,13 @@ import {
 const OracleIdParamsSchema = z.object({ oracleId: UuidSchema });
 
 /**
+ * Cache header for the sets list: it only changes when the daily Scryfall sync
+ * runs, and it is a full-table aggregate, so a public one-hour cache spares the DB
+ * repeated scans on this public, unauthenticated endpoint.
+ */
+const SETS_CACHE_CONTROL = 'public, max-age=3600';
+
+/**
  * Card domain routes — read-only, public (MTG reference data, not user-owned).
  *
  * All routes are prefixed by the parent plugin (`/api/v1/cards`). Handlers are
@@ -82,7 +89,7 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
       // The service value already matches the DTO shape (code + name, no dates or
       // Json to narrow), so there is nothing to map — the response schema validates.
       const sets = await listCardSets();
-      return reply.send(sets);
+      return reply.header('cache-control', SETS_CACHE_CONTROL).send(sets);
     }
   );
 
