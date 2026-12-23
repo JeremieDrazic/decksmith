@@ -46,7 +46,8 @@ const makeCsvSchema = <T extends z.ZodType>(item: T) =>
  *
  * The default is left to the service, not encoded here, because it depends on
  * `query`: `relevance` when a query is given (there is something to rank),
- * otherwise `name`. Passing `sort=relevance` without a query falls back to `name`.
+ * otherwise `released` (newest-first). Passing `sort=relevance` without a query
+ * falls back to `released`.
  */
 export const CardSortSchema = z.enum(['relevance', 'name', 'cmc', 'released']);
 export type CardSort = z.infer<typeof CardSortSchema>;

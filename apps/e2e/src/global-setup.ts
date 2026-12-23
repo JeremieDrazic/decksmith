@@ -9,6 +9,7 @@
 // Idempotent: it deletes any previous instance first, so a re-run against a persistent local stack
 // starts clean. In CI the stack is fresh each run, so there is nothing to delete.
 
+import { seedCardFixture } from './card-fixture.js';
 import { loadStackEnv } from './e2e-env.js';
 import { TEST_USER } from './test-user.js';
 
@@ -53,6 +54,9 @@ export default async function globalSetup(): Promise<void> {
         },
       },
     });
+
+    // 4. Seed the browse-journey card fixture (idempotent; #142 step 1).
+    await seedCardFixture(prisma);
   } finally {
     await prisma.$disconnect();
   }

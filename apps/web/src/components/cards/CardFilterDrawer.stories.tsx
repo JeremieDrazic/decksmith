@@ -1,0 +1,81 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+
+import '../../i18n';
+import { CardFilterDrawer } from './CardFilterDrawer';
+
+/** Stateful host so the drawer's filters toggle live, as on the real page. */
+function Controlled({
+  initialColors = [],
+  wide = true,
+}: {
+  initialColors?: Color[];
+  wide?: boolean;
+}) {
+  const [colors, setColors] = useState<Color[]>(initialColors);
+  const [rarity, setRarity] = useState<Rarity | ''>('');
+  return (
+    <CardFilterDrawer
+      colors={colors}
+      rarity={rarity}
+      onColorsChange={setColors}
+      onRarityChange={setRarity}
+      onReset={() => {
+        setColors([]);
+        setRarity('');
+      }}
+      resultCount={128}
+      wide={wide}
+    />
+  );
+}
+
+const meta = {
+  title: 'Components/Cards/CardFilterDrawer',
+  component: CardFilterDrawer,
+  parameters: { layout: 'padded', controls: { disable: true } },
+  args: {
+    colors: [],
+    rarity: '',
+    onColorsChange: () => {},
+    onRarityChange: () => {},
+    onReset: () => {},
+    resultCount: 0,
+    wide: true,
+  },
+} satisfies Meta<typeof CardFilterDrawer>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = { render: () => <Controlled /> };
+
+export const WithActiveFilters: Story = { render: () => <Controlled initialColors={['U', 'R']} /> };
+
+export const Mobile: Story = {
+  render: () => <Controlled wide={false} />,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+};
+
+export const Interaction: Story = {
+  render: () => <Controlled />,
+  // Opening moves focus into the drawer; Escape closes it and returns focus to the
+  // trigger; the drawer is a labelled dialog.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    const trigger = canvas.getByRole('button', { name: 'Filters' });
+
+    await userEvent.click(trigger);
+    const dialog = await body.findByRole('dialog');
+    await expect(dialog).toHaveAccessibleName('Filters');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};

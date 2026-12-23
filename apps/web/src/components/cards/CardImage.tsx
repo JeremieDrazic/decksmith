@@ -1,0 +1,42 @@
+import { ImageOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
+import { Text } from '@decksmith/web-ui';
+
+/**
+ * A card's print image at the MTG card aspect ratio (488×680), with a matching
+ * "image unavailable" fallback so a missing image keeps the cell's geometry.
+ * Mirrors the reviewed reference's `CardImage`. The image is decorative (the card
+ * name labels the cell), so its `alt` is empty.
+ *
+ * @param imageUrl - The print image URL, or null when none is available.
+ * @param className - Classes applied to both the image and the fallback (rounding,
+ *   shadow, width from the caller).
+ */
+export function CardImage({ imageUrl, className }: { imageUrl: string | null; className: string }) {
+  const { t } = useTranslation('common');
+
+  if (imageUrl === null) {
+    return (
+      <span
+        className={`flex aspect-[488/680] flex-col items-center justify-center gap-3 bg-surface-raised ${className}`}
+      >
+        <ImageOff className="size-6 text-text-muted" aria-hidden="true" />
+        <Text size="xs" tone="muted">
+          {t('cardBrowser.noImage')}
+        </Text>
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={imageUrl}
+      alt=""
+      width={488}
+      height={680}
+      loading="lazy"
+      className={`aspect-[488/680] w-full object-contain ${className}`}
+    />
+  );
+}

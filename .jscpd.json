@@ -6,6 +6,7 @@
   "pattern": "**/*.{ts,tsx}",
   "ignore": [
     "**/node_modules/**",
+    "**/prototypes/**",
     "**/dist/**",
     "**/.turbo/**",
     "**/.output/**",

@@ -69,6 +69,8 @@
     "resultCount_other": "{{count}} cards",
     "sort": "Sort cards",
     "sorts": {
+      "relevance": "Relevance",
+      "released": "Release date",
       "name": "Name",
       "cmc": "Mana value",
       "type": "Type",
@@ -100,6 +102,8 @@
     "ownedCount_one": "{{count}} owned",
     "ownedCount_other": "{{count}} owned",
     "unknownPrice": "Price unknown",
+    "priceLabel": "Price",
+    "sortCurrent": "current",
     "noImage": "Image unavailable",
     "loading": "Loading cards…",
     "unavailable": "Results unavailable",
