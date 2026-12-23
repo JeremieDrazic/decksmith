@@ -1,10 +1,9 @@
-import { useTranslation } from 'react-i18next';
-
 import type { CardSearchResult } from '@decksmith/schema/card/card';
-import { ManaCost, RarityBadge, Text } from '@decksmith/web-ui';
+import { ManaCost, Text } from '@decksmith/web-ui';
 
 import { cardAura } from './card-aura';
 import { CardImage } from './CardImage';
+import { CardPrintMeta } from './CardPrintMeta';
 
 /**
  * One result in the mobile list layout, mirroring the reviewed reference's
@@ -18,7 +17,6 @@ import { CardImage } from './CardImage';
  * @param result - A single card search result, including its displayed print.
  */
 export function CardListItem({ result }: { result: CardSearchResult }) {
-  const { t } = useTranslation('common');
   const { print } = result;
 
   return (
@@ -41,39 +39,7 @@ export function CardListItem({ result }: { result: CardSearchResult }) {
             </Text>
           )}
           <ManaCost className="mt-2" cost={result.manaCost ?? ''} size="md" />
-          {print === null ? null : (
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <RarityBadge
-                  rarity={print.rarity}
-                  size="sm"
-                  aria-label={t(`cardBrowser.rarities.${print.rarity}`)}
-                />
-                <Text
-                  as="span"
-                  size="xs"
-                  tone="muted"
-                  className="truncate"
-                  title={print.setName ?? undefined}
-                >
-                  {print.setCode.toUpperCase()}
-                  {print.setName === null ? null : (
-                    <span className="sr-only"> ({print.setName})</span>
-                  )}
-                </Text>
-              </span>
-              {print.eur === null ? (
-                <Text as="span" size="xs" tone="muted">
-                  <span aria-hidden="true">—</span>
-                  <span className="sr-only">{t('cardBrowser.unknownPrice')}</span>
-                </Text>
-              ) : (
-                <Text as="span" size="sm" mono className="shrink-0">
-                  <span className="sr-only">{t('cardBrowser.priceLabel')} </span>€{print.eur}
-                </Text>
-              )}
-            </div>
-          )}
+          {print === null ? null : <CardPrintMeta print={print} priceSize="sm" className="mt-2" />}
         </div>
       </div>
     </li>
