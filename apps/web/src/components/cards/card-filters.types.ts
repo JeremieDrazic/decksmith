@@ -1,4 +1,4 @@
-import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
+import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
 
 /**
  * The browse page's filter state as the UI holds it — a single value object threaded
@@ -22,4 +22,6 @@ export type CardFilters = {
    */
   cmcMin?: number;
   cmcMax?: number;
+  /** Format legality: keeps only cards legal in this format. `undefined` = any format. */
+  format?: Format;
 };

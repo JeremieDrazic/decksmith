@@ -73,6 +73,24 @@ export const WithManaValue: Story = {
   },
 };
 
+export const WithFormat: Story = {
+  args: { filters: { colors: [], rarity: '', format: 'commander' } },
+  // A format filter shows its own "Commander" chip, counts toward the group label, and its
+  // dismiss clears the format.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('Commander')).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Commander filter' }));
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      rarity: '',
+      format: undefined,
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.

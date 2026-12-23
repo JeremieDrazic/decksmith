@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { cardSearchQueryOptions, useCardSearch } from '@decksmith/query';
 import { CardSortSchema, type CardSearchQuery, type CardSort } from '@decksmith/schema/card/search';
-import { ColorSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
+import { ColorSchema, FormatSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
@@ -38,6 +38,8 @@ const cardsSearchSchema = z.object({
   /** Inclusive mana-value bounds, e.g. `?cmcMin=3&cmcMax=3` (exactly 3). */
   cmcMin: z.coerce.number().int().nonnegative().optional(),
   cmcMax: z.coerce.number().int().nonnegative().optional(),
+  /** Format legality, e.g. `?format=commander` — keeps only cards legal in that format. */
+  format: FormatSchema.optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -74,6 +76,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     rarities: parseField(shape.rarities, search['rarities'])?.slice(0, 1),
     cmcMin: parseField(shape.cmcMin, search['cmcMin']),
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
+    format: parseField(shape.format, search['format']),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -87,6 +90,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     rarities: search.rarities,
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
+    format: search.format,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
@@ -132,6 +136,7 @@ function CardsPage() {
     rarity: search.rarities?.[0] ?? '',
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
+    format: search.format,
   };
   const hasQuery = search.q !== undefined;
 
@@ -155,6 +160,7 @@ function CardsPage() {
         rarities: next.rarity === '' ? undefined : [next.rarity],
         cmcMin: next.cmcMin,
         cmcMax: next.cmcMax,
+        format: next.format,
         page: 1,
       }),
     });
@@ -174,6 +180,7 @@ function CardsPage() {
         rarities: undefined,
         cmcMin: undefined,
         cmcMax: undefined,
+        format: undefined,
         page: 1,
       }),
     });
