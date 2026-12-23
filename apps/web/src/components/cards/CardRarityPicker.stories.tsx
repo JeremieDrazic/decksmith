@@ -41,16 +41,19 @@ export const Mobile: Story = {
 
 export const Interaction: Story = {
   render: () => <Controlled />,
-  // On wide viewports the rarity commits a single value by pointer; the trigger then
-  // shows the chosen rarity (its accessible name).
+  // On wide viewports the rarity commits a single value by pointer. The value is part of
+  // the combobox's accessible name (label + value) — an aria-label would hide it — so a
+  // screen reader announces the current selection, not just "Rarity".
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
 
-    const trigger = canvas.getByRole('combobox', { name: 'Rarity' });
+    const trigger = canvas.getByRole('combobox', { name: /rarity/i });
+    await expect(trigger).toHaveAccessibleName(/rarity.*all rarities/i);
+
     await userEvent.click(trigger);
     await userEvent.click(await body.findByRole('option', { name: 'Mythic' }));
-    await waitFor(() => expect(trigger).toHaveTextContent('Mythic'));
+    await waitFor(() => expect(trigger).toHaveAccessibleName(/rarity.*mythic/i));
   },
 };
 

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
@@ -37,6 +38,9 @@ export function CardFilterControls({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
+  // Associate the visible "Rarity" heading with the Select so its accessible name is
+  // "Rarity, <value>" without an sr-only duplicate of the heading.
+  const rarityLabelId = useId();
 
   return (
     <div className="grid gap-5">
@@ -50,10 +54,15 @@ export function CardFilterControls({
         </Text>
       </div>
       <div>
-        <Text as="p" size="sm" weight="medium" className="mb-2">
+        <Text as="p" id={rarityLabelId} size="sm" weight="medium" className="mb-2">
           {t('cardBrowser.rarity')}
         </Text>
-        <CardRarityPicker rarity={rarity} onRarityChange={onRarityChange} wide={wide} />
+        <CardRarityPicker
+          rarity={rarity}
+          onRarityChange={onRarityChange}
+          wide={wide}
+          labelId={rarityLabelId}
+        />
       </div>
     </div>
   );

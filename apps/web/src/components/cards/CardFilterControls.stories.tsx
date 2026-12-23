@@ -72,9 +72,14 @@ export const Interaction: Story = {
     await expect(red).toHaveAttribute('aria-pressed', 'true');
 
     // Rarity is a single-select Select on wide viewports (the Storybook browser default).
-    const rarity = canvas.getByRole('combobox', { name: 'Rarity' });
+    // The panel's visible "Rarity" heading names the combobox, and the value joins it, so
+    // the accessible name carries the selection.
+    const rarity = canvas.getByRole('combobox', { name: /rarity/i });
+    // Exact names prove the labelId path: the visible "Rarity" heading + the live value,
+    // so a regression that drops the labelId wiring (name sourced elsewhere) fails here.
+    await expect(rarity).toHaveAccessibleName('Rarity All rarities');
     await userEvent.click(rarity);
     await userEvent.click(await body.findByRole('option', { name: 'Mythic' }));
-    await waitFor(() => expect(rarity).toHaveTextContent('Mythic'));
+    await waitFor(() => expect(rarity).toHaveAccessibleName('Rarity Mythic'));
   },
 };

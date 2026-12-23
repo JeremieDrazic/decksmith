@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RaritySchema, type Rarity } from '@decksmith/schema/primitives/enums';
@@ -15,8 +16,9 @@ import {
 /**
  * Single-select rarity filter: a `Select` on wide viewports, a toggle group with an
  * explicit "all" option on narrow ones (where a wider touch target beats a dropdown).
- * Carries its own `aria-label`, so it stands alone in the desktop inline control; the
- * full filter panel ({@link CardFilterControls}) adds a visible label around it.
+ * The Select's accessible name combines the "Rarity" label with the current value, so a
+ * screen reader announces the selection (an `aria-label` would override the value). The
+ * toggle group names itself "Rarity" and conveys the value through the pressed option.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
@@ -25,19 +27,26 @@ import {
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the control never flashes the mobile shape on a desktop reload.
  * @param className - Optional wrapper class (e.g. a fixed width for the inline control).
+ * @param labelId - Id of an existing visible "Rarity" label to name the Select with (the
+ *   full panel passes its heading). Without it the Select names itself via an sr-only
+ *   label, so the inline control still announces "Rarity".
  */
 export function CardRarityPicker({
   rarity,
   onRarityChange,
   wide,
   className,
+  labelId,
 }: {
   rarity: Rarity | '';
   onRarityChange: (rarity: Rarity | '') => void;
   wide: boolean;
   className?: string;
+  labelId?: string;
 }) {
   const { t } = useTranslation('common');
+  const fallbackLabelId = useId();
+  const valueId = useId();
 
   if (!wide) {
     return (
@@ -69,13 +78,21 @@ export function CardRarityPicker({
 
   return (
     <div className={className}>
+      {labelId === undefined ? (
+        <span id={fallbackLabelId} className="sr-only">
+          {t('cardBrowser.rarity')}
+        </span>
+      ) : null}
       <Select
         value={rarity}
         onValueChange={(value) => onRarityChange((value as Rarity | null) ?? '')}
       >
-        <SelectTrigger aria-label={t('cardBrowser.rarity')} controlSize="sm">
+        <SelectTrigger
+          aria-labelledby={`${labelId ?? fallbackLabelId} ${valueId}`}
+          controlSize="sm"
+        >
           <SelectValue>
-            <span className="inline-flex items-center gap-2">
+            <span id={valueId} className="inline-flex items-center gap-2">
               {rarity === '' ? null : (
                 <span aria-hidden="true">
                   <RarityBadge rarity={rarity} size="sm" className="size-2.5" />
