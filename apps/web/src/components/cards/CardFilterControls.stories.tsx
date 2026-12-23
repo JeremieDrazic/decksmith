@@ -8,14 +8,7 @@ import '../../i18n';
 import { CardFilterControls } from './CardFilterControls';
 
 /** Stateful host so the toggles and the rarity picker reflect the selection. */
-function Controlled({
-  wide = true,
-  ...props
-}: {
-  wide?: boolean;
-  colorsOnly?: boolean;
-  rarityOnly?: boolean;
-}) {
+function Controlled({ wide = true }: { wide?: boolean }) {
   const [colors, setColors] = useState<Color[]>([]);
   const [rarity, setRarity] = useState<Rarity | ''>('');
   return (
@@ -25,7 +18,6 @@ function Controlled({
       onColorsChange={setColors}
       onRarityChange={setRarity}
       wide={wide}
-      {...props}
     />
   );
 }
@@ -55,9 +47,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = { render: () => <Controlled /> };
 
-export const ColorsOnly: Story = { render: () => <Controlled colorsOnly /> };
-
-export const RarityOnly: Story = { render: () => <Controlled rarityOnly /> };
+/** Narrow viewports: the rarity picker becomes a toggle group inside the panel. */
+export const Mobile: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => <Controlled wide={false} />,
+};
 
 export const Interaction: Story = {
   render: () => <Controlled />,
