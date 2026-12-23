@@ -2,6 +2,10 @@
 
 Status: ✅ Done · 🔄 In progress · ⬜ Not started
 
+Visual side exploration: [background implementation handoff](./design/background-implementation.md).
+Three static variants are visually accepted; production integration is separate from the milestone
+below.
+
 ---
 
 ## 🎯 Milestone: Build a deck (current focus)

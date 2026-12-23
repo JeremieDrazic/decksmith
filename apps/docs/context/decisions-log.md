@@ -4,6 +4,15 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-23] — Static decorative background reference
+
+Jérémie accepted three continuous Magic/tabletop doodle variants in Storybook: violet, subtle gold
+and mana colors, including a separately balanced light mana palette. The background is static; the
+earlier illumination animation and pause control were explicitly removed. Existing semantic and MTG
+tokens tint cached image masks. No dependency or production route change is introduced. Screen
+placement and any variant selection policy remain undecided. The
+[handoff](../design/background-implementation.md) records the approved values and integration work.
+
 ## [2026-12-22] — jscpd ignores `**/prototypes/**` (card-browser migration)
 
 **Context:** the `/cards` work ports the reviewed Storybook reference slice by slice from

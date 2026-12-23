@@ -758,3 +758,13 @@ The root `@decksmith/storybook#typecheck` task now runs without cache. Keep that
 cache inputs cover the full cross-package TypeScript graph; a warm cached result does not prove a
 new story typechecks. The browser test runner executes valid JavaScript even when a story has a
 TypeScript error, so passing interaction tests cannot replace this check.
+
+## Storybook backgrounds must survive subpath hosting
+
+Storybook is deployed under `/design-system/`, not the web-app root. Absolute public URLs such as
+`/prototype-backgrounds/image.png` can pass local preview and interaction tests while requesting the
+wrong server after deployment. Keep runtime background images beside the prototype and use relative
+CSS URLs so Vite bundles and rewrites them. Check the built preview under its hosting prefix, not
+just the dev server. For the background reference, run the Storybook build followed by
+`node scripts/check-background-build.mjs`; it decodes every mask under `/design-system/` and checks
+320px fixture layout. Caught in the static background pre-PR review on 2026-12-23.

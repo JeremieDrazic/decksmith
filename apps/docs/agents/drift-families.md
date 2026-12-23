@@ -133,3 +133,13 @@ inputs.
 cross-package sources. Use the actual imported test API's options and require the TypeScript check
 as well as interaction tests. The concrete incident and cache boundary are recorded in frontend
 pitfalls; no TypeScript rule was relaxed.
+
+### Forgotten states — Storybook hosting prefix (2026-12-23)
+
+**What happened:** the decorative background used root-absolute public image URLs. Dev preview and
+stories passed, but the deployed Storybook lives under `/design-system/`; those image requests would
+reach the web-app root instead. Pre-PR review caught the missing hosting state.
+
+**The rule it became:** colocated runtime assets with Vite-resolved relative CSS URLs, plus
+`scripts/check-background-build.mjs` to decode the built masks under the actual prefix and check
+small-screen layout. The hosting-prefix check is documented in `context/pitfalls/frontend.md`.
