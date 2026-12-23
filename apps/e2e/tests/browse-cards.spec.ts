@@ -13,7 +13,8 @@ test('browse, search and filter cards', async ({ page }) => {
   await page.goto('/cards');
   await expect(page.getByRole('heading', { name: 'Cards', level: 1 })).toBeVisible();
 
-  const search = page.getByRole('textbox', { name: 'Search cards' });
+  // `type="search"` exposes the field as a searchbox, inside the `role="search"` landmark.
+  const search = page.getByRole('searchbox', { name: 'Search cards' });
 
   // Commit the search, retrying until React has hydrated and the results render — the same
   // SSR-hydration caveat as the login form, with no public "hydrated" signal to await.

@@ -38,6 +38,7 @@
     "title": "Cards",
     "subtitle": "Find the next card for your deck.",
     "search": "Search cards",
+    "searchLandmark": "Card search",
     "searchPlaceholder": "Card name, type or rules text…",
     "clearSearch": "Clear search",
     "filters": "Filters",
