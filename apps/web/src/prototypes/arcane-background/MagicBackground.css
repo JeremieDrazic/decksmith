@@ -8,7 +8,7 @@
 [data-slot='magic-background'] [data-doodle-layer] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    linear-gradient(white, white), url('/prototype-backgrounds/magic-chat-doodles-v4-wide-fine.png');
+    linear-gradient(white, white), url('./assets/magic-chat-doodles-v4-wide-fine.png');
   mask-mode: alpha, alpha, luminance;
   mask-composite: intersect, exclude;
   mask-size:
@@ -26,7 +26,7 @@
 [data-slot='magic-background'] [data-mana-layer] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    url('/prototype-backgrounds/magic-mana-neutral.png');
+    url('./assets/magic-mana-neutral.png');
   mask-mode: alpha, alpha;
   mask-composite: intersect;
   mask-size:
@@ -38,31 +38,31 @@
 [data-slot='magic-background'] [data-mana-layer='white'] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    url('/prototype-backgrounds/magic-mana-white.png');
+    url('./assets/magic-mana-white.png');
 }
 
 [data-slot='magic-background'] [data-mana-layer='blue'] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    url('/prototype-backgrounds/magic-mana-blue.png');
+    url('./assets/magic-mana-blue.png');
 }
 
 [data-slot='magic-background'] [data-mana-layer='black'] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    url('/prototype-backgrounds/magic-mana-black.png');
+    url('./assets/magic-mana-black.png');
 }
 
 [data-slot='magic-background'] [data-mana-layer='red'] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    url('/prototype-backgrounds/magic-mana-red.png');
+    url('./assets/magic-mana-red.png');
 }
 
 [data-slot='magic-background'] [data-mana-layer='green'] {
   mask-image:
     radial-gradient(ellipse 280px 360px at 50% 42%, rgb(255 255 255 / 0.25), white),
-    url('/prototype-backgrounds/magic-mana-green.png');
+    url('./assets/magic-mana-green.png');
 }
 
 /* Light paper needs more ivory ink and a dark skull stroke for balanced visibility. */

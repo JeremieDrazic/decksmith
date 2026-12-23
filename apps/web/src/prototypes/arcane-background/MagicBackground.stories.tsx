@@ -19,7 +19,7 @@ import { MagicBackground } from './MagicBackground';
 function MagicPreview(props: ComponentProps<typeof MagicBackground>) {
   const [tone, setTone] = useState(props.tone ?? 'violet');
   return (
-    <div className="relative isolate flex min-h-dvh flex-col items-center justify-center bg-bg px-5 py-20">
+    <div className="relative isolate flex min-h-dvh flex-col items-center justify-center bg-bg px-5 pt-36 pb-20 md:py-20">
       <MagicBackground tone={tone} />
       <div
         role="group"
@@ -160,7 +160,17 @@ export const Mana: Story = {
     await expect(new Set(layers.map((layer) => getComputedStyle(layer).color)).size).toBe(6);
   },
 };
-export const Mobile: Story = { parameters: { viewport: { defaultViewport: 'mobile1' } } };
+export const Mobile: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const controls = canvas.getByRole('group', { name: 'Background tone' });
+    const wordmark = canvas.getByText('Deck', { exact: true });
+    await expect(controls.getBoundingClientRect().bottom).toBeLessThan(
+      wordmark.getBoundingClientRect().top
+    );
+  },
+};
 export const MobileGold: Story = { ...Mobile, args: { tone: 'gold' } };
 export const MobileMana: Story = { ...Mobile, args: { tone: 'mana' } };
 export const Light: Story = { globals: { theme: 'light' } };

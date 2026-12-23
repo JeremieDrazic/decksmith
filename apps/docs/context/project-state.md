@@ -153,9 +153,9 @@ full-dataset filtering and user-scoped inventory/deck data.
 
 Visual side exploration:
 [background implementation handoff](../design/background-implementation.md). Jérémie accepted three
-static variants (violet, gold, mana), including light-mode mana adjustments. The prototype is still
-uncommitted in `/private/tmp/decksmith-arcane-worktree`; source/asset transfer and production
-integration remain separate work and do not change milestone sequencing.
+static variants (violet, gold, mana), including light-mode mana adjustments. The accepted reference
+and its assets are versioned on `feat/arcane-background`; production integration remains separate
+work and does not change milestone sequencing.
 
 **Milestone "Build a deck"** (roadmap top, #142) is the current focus — and the first work done in
 **product learning mode** (agents implement everywhere, Jérémie decides & reviews; #141). Steps in

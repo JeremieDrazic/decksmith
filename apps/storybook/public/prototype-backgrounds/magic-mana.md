@@ -4,6 +4,9 @@ Source: `magic-chat-doodles-v4-wide-fine.png`, edited with the built-in image_ge
 2026-12-23. The result is `magic-mana-segmentation.png`. Its saturated colors label subjects; they
 are not the displayed palette. The generated labeling is illustrative, not canonical icon data.
 
+Runtime masks live in `apps/web/src/prototypes/arcane-background/assets/`, colocated with the
+component and referenced through relative CSS URLs so Vite bundles them for subpath hosting.
+
 With Storybook running, `node scripts/bake-mana-masks.mjs` extracts six cached alpha masks: neutral
 doodles, white, blue, black, red and green mana. Paper is removed through channel differences;
 low-level segmentation noise is discarded and alpha coverage quantized to keep assets small. No

@@ -1,6 +1,7 @@
 # Magic chat doodles v4 — wider, quieter composition
 
-Current asset: [magic-chat-doodles-v4-wide-fine.png](./magic-chat-doodles-v4-wide-fine.png).
+Current asset:
+[magic-chat-doodles-v4-wide-fine.png](../../../web/src/prototypes/arcane-background/assets/magic-chat-doodles-v4-wide-fine.png).
 
 Created with the built-in image_gen tool from the v3 illustration on 2026-12-23. This is a new
 drawing with a 16:7 wide composition, rendered at 1200 × 525 CSS pixels instead of the earlier

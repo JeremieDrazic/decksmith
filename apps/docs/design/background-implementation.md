@@ -68,18 +68,22 @@ Runtime reference:
 - `apps/web/src/prototypes/arcane-background/MagicBackground.css`
 - `apps/web/src/prototypes/arcane-background/MagicBackground.stories.tsx`
 
-Assets under `apps/storybook/public/prototype-backgrounds/`:
+Runtime assets under `apps/web/src/prototypes/arcane-background/assets/`:
 
 - `magic-chat-doodles-v4-wide-fine.png`: violet/gold source, about 3.2 MB.
 - `magic-mana-neutral.png`, `magic-mana-white.png`, `magic-mana-blue.png`, `magic-mana-black.png`,
   `magic-mana-red.png`, `magic-mana-green.png`: cached alpha masks for the mana variant, about 2 MB
   combined. All six are required.
-- `magic-chat-doodles-v4.md` and `magic-mana.md`: provenance, exact imagegen prompts and rendering
-  details. Preserve these records with the artwork.
+
+Provenance records under `apps/storybook/public/prototype-backgrounds/`:
+
+- `magic-chat-doodles-v4.md` and `magic-mana.md`: exact imagegen prompts and rendering details.
+  Preserve these records with the artwork.
 
 Build inputs, not runtime requirements:
 
-- `magic-mana-segmentation.png`: saturated subject labels generated from the wide illustration.
+- `apps/storybook/public/prototype-backgrounds/magic-mana-segmentation.png`: saturated subject
+  labels generated from the wide illustration.
 - `scripts/bake-mana-masks.mjs`: extracts cached alpha masks using existing Playwright/Chromium.
   With Storybook running, execute `node scripts/bake-mana-masks.mjs` from the checkout root. Runtime
   rendering performs no analysis, canvas processing or per-frame work.
@@ -119,9 +123,10 @@ that reference if the component moves. No new dependency was added.
    with Jérémie. Preserve all three approved variants without inventing a settings flow.
 2. Choose the component's ownership using ADR-0019. Keep the local sign-in fixture and comparison
    controls in Storybook; use the existing production auth form and behavior.
-3. Give runtime assets a production-served location such as `apps/web/public/`, or the project's
-   chosen static asset pipeline. Storybook's public directory alone is not served by the web app.
-   Update CSS URLs together with asset placement and verify the built app loads them.
+3. Preserve the colocated runtime assets and relative CSS references when moving the component. Vite
+   resolves and bundles these URLs, including under Storybook's deployed `/design-system/` prefix.
+   Recheck the built app's asset requests after integration; do not replace them with absolute
+   Storybook-public URLs.
 4. Evaluate asset encoding and transfer size for production while preserving fine strokes and
    transparency. Inspect any optimized output against the accepted artwork at the same scale.
 5. Recheck layout, readable form/content contrast, stacking, pointer input, keyboard access and
@@ -129,6 +134,13 @@ that reference if the component moves. No new dependency was added.
    runtime background static and its decorative DOM small.
 6. Follow delivering.md: run `pnpm verify` and `pnpm review`, applicable journey checks and
    cross-agent review before the implementation PR reaches Jérémie. Stop at the PR.
+
+## Built preview check
+
+After `pnpm --filter @decksmith/storybook build`, run `node scripts/check-background-build.mjs`. It
+serves the build under `/design-system/`, decodes every variant's masks, checks static rendering and
+verifies the 320px fixture controls do not overlap branding. Mobile comparison controls have
+reserved top space; they are not a production navigation proposal.
 
 ## Validation reference
 
@@ -138,9 +150,9 @@ light-to-dark switch, keyboard/pointer tone selection, mask loading and absence 
 Chromium screenshots were inspected on desktop and phone, including light mana. Browser checks
 reported no page errors or horizontal overflow; the static field preserved pixels over time.
 
-The full `pnpm verify` and `pnpm review` have **not** been rerun for this final state. These checks
-remain required before opening a PR. This document does not imply production acceptance, a merge, or
-a final decision about which variant each route uses.
+The PR description records final full verification and independent review results. Re-run
+`pnpm verify` and `pnpm review` after integration changes. Visual acceptance does not imply
+production acceptance, a merge, or a final decision about which variant each route uses.
 
 For the iteration history, see [the exploration log](./arcane-background-exploration.md). Its
 earlier sections describe rejected or superseded designs; the current source and this guide take

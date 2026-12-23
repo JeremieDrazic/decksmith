@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 const require = createRequire(resolve('apps/storybook/package.json'));
 const { chromium } = require('playwright');
-const output = resolve('apps/storybook/public/prototype-backgrounds');
+const output = resolve('apps/web/src/prototypes/arcane-background/assets');
 const baseUrl = process.argv[2] ?? 'http://localhost:6006';
 const browser = await chromium.launch({ headless: true });
 
@@ -13,7 +13,7 @@ try {
   await page.goto(`${baseUrl}/iframe.html`);
   const masks = await page.evaluate(async () => {
     const source = new Image();
-    source.src = '/prototype-backgrounds/magic-mana-segmentation.png';
+    source.src = './prototype-backgrounds/magic-mana-segmentation.png';
     await source.decode();
     const canvas = document.createElement('canvas');
     canvas.width = source.naturalWidth;
