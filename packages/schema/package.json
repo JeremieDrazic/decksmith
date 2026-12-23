@@ -63,6 +63,11 @@
       "import": "./dist/card/autocomplete/autocomplete.js",
       "types": "./dist/card/autocomplete/autocomplete.d.ts"
     },
+    "./card/sets": {
+      "source": "./src/card/sets/sets.ts",
+      "import": "./dist/card/sets/sets.js",
+      "types": "./dist/card/sets/sets.d.ts"
+    },
     "./user/user": {
       "source": "./src/user/user.ts",
       "import": "./dist/user/user.js",

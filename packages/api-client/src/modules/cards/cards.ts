@@ -1,6 +1,7 @@
 import type { CardAutocompleteResponse } from '@decksmith/schema/card/autocomplete';
 import type { CardPrint, CardPrintSort, CardWithPrints } from '@decksmith/schema/card/card-print';
 import type { CardSearchQuery, CardSearchResponse } from '@decksmith/schema/card/search';
+import type { CardSetsResponse } from '@decksmith/schema/card/sets';
 import { toQueryString } from '@decksmith/utils';
 
 import type { Fetcher } from '../../fetcher/fetcher.js';
@@ -52,5 +53,14 @@ export function createCardsModule(fetcher: Fetcher) {
         method: 'GET',
         path: `/api/v1/cards/${oracleId}/prints${toQueryString({ sort })}`,
       }),
+
+    /**
+     * List the distinct sets cards have been printed in (for the set/edition
+     * filter). A flat list, newest-first; no pagination.
+     *
+     * @returns Every set as `{ code, name }`.
+     */
+    getSets: (): Promise<CardSetsResponse> =>
+      fetcher({ method: 'GET', path: '/api/v1/cards/sets' }),
   };
 }

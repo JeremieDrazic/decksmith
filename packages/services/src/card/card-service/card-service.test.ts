@@ -8,6 +8,7 @@ import {
   autocompleteCards,
   getCardPrints,
   getCardWithPrints,
+  listCardSets,
   resolveSort,
   searchCards,
 } from './card-service.js';
@@ -203,5 +204,57 @@ describe('searchCards', () => {
 
     expect(result.rows).toEqual(rows);
     expect(result.total).toBe(128);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// listCardSets
+// ---------------------------------------------------------------------------
+
+describe('listCardSets', () => {
+  it('maps groups to { code, name } ordered newest-first, undated last', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'old', _max: { setName: 'Old Set', releasedAt: new Date('1993-08-05') } },
+      { setCode: 'new', _max: { setName: 'New Set', releasedAt: new Date('2024-02-09') } },
+      { setCode: 'undated', _max: { setName: 'Undated Set', releasedAt: null } },
+    ] as never);
+
+    const result = await listCardSets();
+
+    expect(result).toEqual([
+      { code: 'new', name: 'New Set' },
+      { code: 'old', name: 'Old Set' },
+      { code: 'undated', name: 'Undated Set' },
+    ]);
+  });
+
+  it('falls back to the uppercased code when the set has no name', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'lea', _max: { setName: null, releasedAt: new Date('1993-08-05') } },
+    ] as never);
+
+    const result = await listCardSets();
+
+    expect(result).toEqual([{ code: 'lea', name: 'LEA' }]);
+  });
+
+  it('breaks ties on identical release dates by code', async () => {
+    const sameDay = new Date('2024-02-09');
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'zzz', _max: { setName: 'Zzz', releasedAt: sameDay } },
+      { setCode: 'aaa', _max: { setName: 'Aaa', releasedAt: sameDay } },
+    ] as never);
+
+    const result = await listCardSets();
+
+    expect(result.map((set) => set.code)).toEqual(['aaa', 'zzz']);
+  });
+
+  it('returns an empty list when there are no prints', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
+
+    const result = await listCardSets();
+
+    expect(result).toEqual([]);
   });
 });

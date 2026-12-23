@@ -299,3 +299,54 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
 
   return { rows, total: Number(count) };
 }
+
+/**
+ * One MTG set cards have been printed in — the value {@link listCardSets} returns.
+ */
+export type CardSetRecord = { code: string; name: string };
+
+/** A grouped set before its display name and order are resolved. */
+type SetGroup = { code: string; name: string | null; releasedAt: Date | null };
+
+/**
+ * Orders sets newest-first by most recent release, undated sets last, ties broken
+ * by code — a stable, deterministic order for the filter list. Done in JS (the list
+ * is a few hundred rows) rather than in the grouped query, whose aggregate `orderBy`
+ * cannot express "nulls last" portably.
+ */
+function compareSetsNewestFirst(a: SetGroup, b: SetGroup): number {
+  const aTime = a.releasedAt?.getTime();
+  const bTime = b.releasedAt?.getTime();
+  if (aTime !== bTime) {
+    if (aTime === undefined) return 1;
+    if (bTime === undefined) return -1;
+    return bTime - aTime;
+  }
+  return a.code.localeCompare(b.code);
+}
+
+/**
+ * Lists the distinct sets cards have been printed in, newest-first, for the
+ * set/edition browse filter.
+ *
+ * Grouped by set code (the value the `?sets=` filter sends); the display name is
+ * the set's recorded name, falling back to the uppercased code when the sync has
+ * not stored one, so every entry has a label.
+ *
+ * @returns The distinct sets, newest release first (undated last)
+ */
+export async function listCardSets(): Promise<CardSetRecord[]> {
+  const groups = await prisma.cardPrint.groupBy({
+    by: ['setCode'],
+    _max: { setName: true, releasedAt: true },
+  });
+
+  return groups
+    .map((group): SetGroup => ({
+      code: group.setCode,
+      name: group._max.setName,
+      releasedAt: group._max.releasedAt,
+    }))
+    .sort(compareSetsNewestFirst)
+    .map(({ code, name }) => ({ code, name: name ?? code.toUpperCase() }));
+}
