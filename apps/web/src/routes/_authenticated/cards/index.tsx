@@ -97,12 +97,17 @@ function CardsPage() {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
 
-  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useCardSearch(
+  const { data, isPending, isError, isPlaceholderData, refetch } = useCardSearch(
     toSearchParams(search)
   );
 
   // Focus target for keyboard users after a page change or a reset: without it focus
   // stays on the (now-unmounted or far-below) control that triggered the change.
+  // Order matters: callers run focusResults() synchronously in the handler, before the
+  // re-render marks the results `inert` (see below) — so focus moves to this section
+  // (outside the inert subtree) and never onto a pager button as it turns inert, which
+  // browsers would otherwise drop to <body>. Keep it synchronous; never move it behind an
+  // effect or awaited navigation.
   const resultsRef = useRef<HTMLElement>(null);
   const focusResults = (): void => {
     resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -221,8 +226,15 @@ function CardsPage() {
           <CardsEmptyState onClear={clearAll} />
         ) : (
           <div
-            aria-busy={isFetching || undefined}
-            className={isFetching ? 'opacity-60 transition-opacity duration-fast' : undefined}
+            // Placeholder data = the previous page shown while new criteria load. `inert`
+            // makes that stale grid non-interactive and drops it from the a11y tree (the
+            // "Loading…" status is the live cue); the dim is the visual cue. A same-criteria
+            // background refetch is not placeholder, so it stays fully live.
+            aria-busy={isPlaceholderData || undefined}
+            inert={isPlaceholderData}
+            className={
+              isPlaceholderData ? 'opacity-60 transition-opacity duration-fast' : undefined
+            }
           >
             <CardResults results={data.data} wide={wide} />
             <CardsPagination
