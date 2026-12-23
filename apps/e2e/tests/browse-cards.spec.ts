@@ -29,6 +29,11 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
   await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
 
+  // The polite status region announces the count to assistive tech — this is the
+  // route → live-region wiring that story-level axe cannot see (the status logic itself
+  // is unit-tested in card-results-status.test.ts). Three matches on a single page.
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+
   // Filtering by red narrows to the single red card. On desktop the colours live in a
   // popover opened from the "Colours" button; close it afterwards so it doesn't overlay.
   await page.getByRole('button', { name: 'Colours' }).click();
@@ -38,6 +43,19 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
 
+  // The live region re-announces the narrowed count (a single red match).
+  await expect(page.getByRole('status')).toHaveText('1 card');
+
   // The filter is reflected in the URL (shareable browse state).
   await expect(page).toHaveURL(/colors/);
+
+  // A search with no matches announces the empty state in the status region and renders
+  // the empty UI (rather than a stale grid or a bogus count).
+  await expect(async () => {
+    await search.fill('');
+    await search.pressSequentially('Zqtestnomatch');
+    await search.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('No matches', { timeout: 4000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'No cards found' })).toBeVisible();
 });
