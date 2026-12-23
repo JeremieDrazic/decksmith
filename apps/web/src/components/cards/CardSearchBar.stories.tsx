@@ -73,10 +73,14 @@ export const Mobile: Story = {
 
 export const Interaction: Story = {
   render: () => <Controlled />,
-  // The desktop colours popover toggles a colour, which surfaces as a removable chip.
+  // The controls sit in a `role="search"` landmark named distinctly from the field, and
+  // the desktop colours popover toggles a colour, which surfaces as a removable chip.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
+
+    const search = canvas.getByRole('search', { name: 'Card search' });
+    await expect(within(search).getByRole('searchbox', { name: 'Search cards' })).toBeVisible();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Colours' }));
     await userEvent.click(await body.findByRole('button', { name: 'White' }));

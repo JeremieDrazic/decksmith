@@ -74,56 +74,62 @@ export function CardSearchBar({
   );
 
   return (
-    <InputGroup className="@container/search h-auto flex-wrap gap-1.5 rounded-surface p-1 md:p-1.5">
-      <CardSearchField key={query} value={query} onSearch={onSearch} />
+    // `role="search"` landmark around the controls (field + filters), with a name
+    // distinct from the input's own label so screen-reader users can jump to the search
+    // region and still hear the field's purpose. An explicit role (not the native
+    // `<search>` element) so the mapping resolves the same in axe, Testing Library and AT.
+    <div role="search" aria-label={t('cardBrowser.searchLandmark')}>
+      <InputGroup className="@container/search h-auto flex-wrap gap-1.5 rounded-surface p-1 md:p-1.5">
+        <CardSearchField key={query} value={query} onSearch={onSearch} />
 
-      {wide ? (
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-2 @min-[43rem]/search:flex">
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    startIcon={<Palette />}
-                    size="sm"
-                    aria-label={t('cardBrowser.colorsLabel')}
+        {wide ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden items-center gap-2 @min-[43rem]/search:flex">
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      startIcon={<Palette />}
+                      size="sm"
+                      aria-label={t('cardBrowser.colorsLabel')}
+                    />
+                  }
+                >
+                  <span className="hidden sm:inline">{t('cardBrowser.colorsLabel')}</span>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1rem)] p-3">
+                  <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
+                  <CardColorToggles
+                    colors={colors}
+                    onColorsChange={onColorsChange}
+                    className="min-w-0"
                   />
-                }
-              >
-                <span className="hidden sm:inline">{t('cardBrowser.colorsLabel')}</span>
-              </PopoverTrigger>
-              <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1rem)] p-3">
-                <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
-                <CardColorToggles
-                  colors={colors}
-                  onColorsChange={onColorsChange}
-                  className="min-w-0"
-                />
-              </PopoverContent>
-            </Popover>
-            <CardRarityPicker
-              rarity={rarity}
-              onRarityChange={onRarityChange}
-              wide={wide}
-              className="w-44"
-            />
+                </PopoverContent>
+              </Popover>
+              <CardRarityPicker
+                rarity={rarity}
+                onRarityChange={onRarityChange}
+                wide={wide}
+                className="w-44"
+              />
+            </div>
+            {drawer}
           </div>
-          {drawer}
-        </div>
-      ) : (
-        <div className="shrink-0">{drawer}</div>
-      )}
+        ) : (
+          <div className="shrink-0">{drawer}</div>
+        )}
 
-      {wide ? (
-        <ActiveFilterChips
-          colors={colors}
-          rarity={rarity}
-          onRemoveColor={(color) => onColorsChange(colors.filter((value) => value !== color))}
-          onRemoveRarity={() => onRarityChange('')}
-          onReset={onReset}
-        />
-      ) : null}
-    </InputGroup>
+        {wide ? (
+          <ActiveFilterChips
+            colors={colors}
+            rarity={rarity}
+            onRemoveColor={(color) => onColorsChange(colors.filter((value) => value !== color))}
+            onRemoveRarity={() => onRarityChange('')}
+            onReset={onReset}
+          />
+        ) : null}
+      </InputGroup>
+    </div>
   );
 }

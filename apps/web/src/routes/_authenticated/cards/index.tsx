@@ -180,7 +180,7 @@ function CardsPage() {
         </Text>
       </header>
 
-      <section aria-label={t('cardBrowser.search')} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <CardSearchBar
           query={search.q ?? ''}
           onSearch={setQuery}
@@ -201,7 +201,7 @@ function CardsPage() {
             <CardSortControl value={search.sort} hasQuery={hasQuery} onChange={setSort} />
           </div>
         </div>
-      </section>
+      </div>
 
       <section ref={resultsRef} tabIndex={-1} className="outline-none">
         {isPending ? (

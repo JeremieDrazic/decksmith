@@ -38,6 +38,7 @@
     "title": "Cartes",
     "subtitle": "Trouve la prochaine carte de ton deck.",
     "search": "Rechercher des cartes",
+    "searchLandmark": "Recherche de cartes",
     "searchPlaceholder": "Nom, type ou texte de la carte…",
     "clearSearch": "Effacer la recherche",
     "filters": "Filtres",
