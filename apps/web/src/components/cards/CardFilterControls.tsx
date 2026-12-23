@@ -5,6 +5,7 @@ import { Text } from '@decksmith/web-ui';
 
 import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
+import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardRarityPicker } from './CardRarityPicker';
 
 /**
@@ -13,7 +14,8 @@ import { CardRarityPicker } from './CardRarityPicker';
  * stacked, each under a visible label, with help text for the multi-select colours. The
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
- * this panel only composes them. Advanced criteria, mana value and finish are a later slice.
+ * this panel only composes them, plus the mana-value filter. Finish and the other advanced
+ * criteria are a later slice.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
@@ -51,6 +53,14 @@ export function CardFilterControls({
           {t('cardBrowser.colorsHelp')}
         </Text>
       </div>
+      <CardManaValueFilter
+        cmcMin={filters.cmcMin}
+        cmcMax={filters.cmcMax}
+        onChange={(range) =>
+          onFiltersChange({ ...filters, cmcMin: range.cmcMin, cmcMax: range.cmcMax })
+        }
+        wide={wide}
+      />
       <div>
         <Text as="p" id={rarityLabelId} size="sm" weight="medium" className="mb-2">
           {t('cardBrowser.rarity')}
