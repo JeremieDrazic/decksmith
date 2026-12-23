@@ -80,7 +80,7 @@ export function CardSearchBar({
     // `<search>` element) so the mapping resolves the same in axe, Testing Library and AT.
     <div role="search" aria-label={t('cardBrowser.searchLandmark')}>
       <InputGroup className="@container/search h-auto flex-wrap gap-1.5 rounded-surface p-1 md:p-1.5">
-        <CardSearchField key={query} value={query} onSearch={onSearch} />
+        <CardSearchField value={query} onSearch={onSearch} />
 
         {wide ? (
           <div className="flex shrink-0 items-center gap-2">
