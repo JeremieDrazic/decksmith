@@ -4,6 +4,30 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-23] — Browse filters: URL state + a value object, not a context/store
+
+**Context:** the `/cards` advanced filters (CMC, format, set, then identity/finish/keyword) are
+being added one per PR. The existing filter props (`colors`, `rarity`, `onColorsChange`, …) are
+threaded individually through `CardSearchBar → CardFilterDrawer → CardFilterControls` +
+`ActiveFilterChips`. Adding ~2–3 props per filter across those components would bloat every
+signature. The question was whether the grouped filter state should become a React context or a
+Zustand store.
+
+**Decision:** neither. The filters are **URL state** (TanStack Router search params) — already the
+single source of truth; a context/store would be a second one (divergence risk) and the re-render
+fan-out we want to avoid. Group the filters into **one `CardFilters` value object + a single
+`onFiltersChange`**, threaded as one prop, keeping the controls presentational (props in / callbacks
+out, so they stay Storybook-testable). ADR-0018 § State Management amended to add the URL-state row
+and the "prop drilling vs context" rule; `coding-rules.md` gains a "State ownership & prop drilling"
+section. Rejected: a context (couples controls to a provider, breaks standalone stories, re-render
+fan-out) and Zustand (second source of truth for navigational state — ADR-0018's Zustand is for UI
+state shared between _unrelated_ components, which these are not).
+
+**Impact:** `apps/docs/adr/0018-frontend-library-stack.md`, `apps/docs/agents/coding-rules.md`.
+Unblocks a small refactor PR (introduce `CardFilters`) before the per-filter PRs.
+
+---
+
 ## [2026-12-22] — jscpd ignores `**/prototypes/**` (card-browser migration)
 
 **Context:** the `/cards` work ports the reviewed Storybook reference slice by slice from
