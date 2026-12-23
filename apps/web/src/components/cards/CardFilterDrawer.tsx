@@ -65,9 +65,12 @@ export function CardFilterDrawer({
           <Button
             variant="secondary"
             startIcon={<SlidersHorizontal />}
-            aria-label={t('cardBrowser.filters')}
-            aria-description={
-              activeCount > 0 ? t('cardBrowser.activeFilters', { count: activeCount }) : undefined
+            // The active count lives in the accessible name (not an aria-hidden badge or a
+            // patchily-supported aria-description), so AT announces "Filters, 2 active filters".
+            aria-label={
+              activeCount > 0
+                ? t('cardBrowser.filtersWithCount', { count: activeCount })
+                : t('cardBrowser.filters')
             }
             size="sm"
             className="relative min-h-11 min-w-11 shrink-0 px-3 md:min-h-0"
