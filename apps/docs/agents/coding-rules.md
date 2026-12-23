@@ -40,3 +40,28 @@ When an effect is genuine, it **lives in a named `use-*` hook** — never inline
 name says what it syncs; the hook gets a colocated test; and `pnpm effects:ratchet` enforces both
 (every effect in a `use-*` file, the total frozen at a budget). A PR that adds an effect raises that
 budget and says, in its **Learned** section, which rungs above it did not work and why.
+
+## State ownership & prop drilling
+
+Put each piece of state in the home its _nature_ dictates
+([ADR-0018](../adr/0018-frontend-library-stack.md) § State Management), not the one that is closest
+to hand:
+
+- **Server data** → TanStack Query.
+- **URL / shareable state** (filters, sort, current page, active tab) → the router's search params.
+  It is the single source of truth — shareable, back-button-friendly, server-rendered. Never mirror
+  it into a `useState`, a context or Zustand; the route reads `search` and writes with `navigate`,
+  and components derive from it.
+- **Shared UI state between _unrelated_ components** (sidebar, mobile nav) → Zustand.
+- **Scoped feature state** (deck builder) → `useReducer` + a context scoped to that route.
+- **Local** (hover, open/close, a draft input) → `useState`.
+
+When passing a feature's data down its own subtree, the smell to avoid is **signature bloat** — the
+same handful of components each growing `foo, onFooChange, bar, onBarChange, …` as the feature gains
+fields. The fix is **one grouped value object + callbacks**, drilled as a single prop, _not_ a
+context. Keep the leaf components presentational (props in, callbacks out) so they stay
+Storybook-testable without a provider. A cohesive object drilled ≤ 4 levels is fine and preferred to
+a context. Reach for a React context only for cross-cutting, rarely-changing, widely-read values
+(theme, auth, locale) or a scoped feature reducer; when you do, split value / dispatch or memoize so
+a change does not re-render every consumer. No new client-state library beyond ADR-0018's Zustand
+without an ADR.

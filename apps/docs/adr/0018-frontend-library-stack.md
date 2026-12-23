@@ -73,14 +73,33 @@ as custom React components animating individual SVG paths.
 
 ### State Management
 
-| State type                                    | Solution                                    |
-| --------------------------------------------- | ------------------------------------------- |
-| Server state (decks, cards, collection, user) | TanStack Query                              |
-| Shared UI state (sidebar, search, mobile nav) | Zustand                                     |
-| Local component state (forms, hover, scroll)  | useState / useReducer                       |
-| Scoped feature state (deck builder)           | useReducer + React context, scoped to route |
+_Amended 2026-12-23: added the URL / shareable-state row and the "prop drilling vs context" rule
+below, when wiring the `/cards` browse filters._
+
+| State type                                       | Solution                                    |
+| ------------------------------------------------ | ------------------------------------------- |
+| Server state (decks, cards, collection, user)    | TanStack Query                              |
+| URL / shareable state (filters, sort, page, tab) | TanStack Router search params               |
+| Shared UI state (sidebar, mobile nav)            | Zustand                                     |
+| Local component state (forms, hover, scroll)     | useState / useReducer                       |
+| Scoped feature state (deck builder)              | useReducer + React context, scoped to route |
 
 Rule: Zustand for state shared between unrelated components. Not for server data.
+
+**URL / shareable state** — the browse filters, sort, current page, an active tab — lives in the
+router's search params: one source of truth that is shareable, back-button-friendly and
+server-renderable. Never mirror it into Zustand, a React context or `useState`; the route reads
+`search` and writes via `navigate`, and components derive from it. (This supersedes the earlier
+"search" entry in the Zustand row — the browse search _query_ is URL state, not shared UI state.)
+
+**Prop drilling vs context** — when data belongs to one feature's component subtree and the
+components should stay presentational (props in, callbacks out, so they remain testable in Storybook
+without a provider), pass it as **one grouped value object + callbacks**, not as N individual props
+and not through a context. A single cohesive object drilled ≤ 4 levels is fine; the smell to avoid
+is signature bloat (many sibling props), which the object fixes without adding a second source of
+truth or a re-render fan-out. Reach for a context only for cross-cutting, rarely-changing,
+widely-read values (theme, auth, locale) or a scoped feature reducer — and then split value /
+dispatch (or memoize) to contain re-renders.
 
 ### Keyboard Shortcuts — tinykeys
 
