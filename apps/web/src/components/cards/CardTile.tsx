@@ -17,8 +17,10 @@ import { CardPrintMeta } from './CardPrintMeta';
  * accessible dash rather than a fabricated value.
  *
  * @param result - A single card search result, including its displayed print.
+ * @param priority - Forwarded to {@link CardImage}: load this tile's image eagerly at high
+ *   priority (set it for the first tile, the likely LCP element).
  */
-export function CardTile({ result }: { result: CardSearchResult }) {
+export function CardTile({ result, priority }: { result: CardSearchResult; priority?: boolean }) {
   const { print } = result;
 
   return (
@@ -28,7 +30,11 @@ export function CardTile({ result }: { result: CardSearchResult }) {
         className={`absolute inset-0 -z-10 rounded-surface bg-linear-to-br ${cardAura(result.colors)}`}
       />
       <span className="block pb-4">
-        <CardImage imageUrl={result.imageUrl} className="rounded-surface shadow-card-rest" />
+        <CardImage
+          imageUrl={result.imageUrl}
+          priority={priority}
+          className="rounded-surface shadow-card-rest"
+        />
       </span>
       <Text as="p" size="sm" weight="medium" className="min-w-0">
         {result.name}

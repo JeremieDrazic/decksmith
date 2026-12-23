@@ -25,8 +25,8 @@ export function CardResults({ results, wide }: { results: CardSearchResult[]; wi
   if (wide) {
     return (
       <ul aria-label={t('cardBrowser.results')} className={CARD_GRID_CLASS}>
-        {results.map((result) => (
-          <CardTile key={result.oracleId} result={result} />
+        {results.map((result, index) => (
+          <CardTile key={result.oracleId} result={result} priority={index === 0} />
         ))}
       </ul>
     );
@@ -34,8 +34,8 @@ export function CardResults({ results, wide }: { results: CardSearchResult[]; wi
 
   return (
     <ul aria-label={t('cardBrowser.results')} className="space-y-4">
-      {results.map((result) => (
-        <CardListItem key={result.oracleId} result={result} />
+      {results.map((result, index) => (
+        <CardListItem key={result.oracleId} result={result} priority={index === 0} />
       ))}
     </ul>
   );
