@@ -11,12 +11,19 @@ import { CardFilterDrawer } from './CardFilterDrawer';
 /** Stateful host so the drawer's filters toggle live, as on the real page. */
 function Controlled({
   initialColors = [],
+  initialCmc,
   wide = true,
 }: {
   initialColors?: Color[];
+  initialCmc?: number;
   wide?: boolean;
 }) {
-  const [filters, setFilters] = useState<CardFilters>({ colors: initialColors, rarity: '' });
+  const [filters, setFilters] = useState<CardFilters>({
+    colors: initialColors,
+    rarity: '',
+    cmcMin: initialCmc,
+    cmcMax: initialCmc,
+  });
   return (
     <CardFilterDrawer
       filters={filters}
@@ -50,6 +57,17 @@ export const WithActiveFilters: Story = {
   render: () => <Controlled initialColors={['U', 'R']} />,
   // The active count lives in the trigger's accessible name, so AT announces it directly
   // rather than from the (aria-hidden) count badge.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: /filters, 2 active filters/i })
+    ).toBeInTheDocument();
+  },
+};
+
+export const WithManaFilter: Story = {
+  render: () => <Controlled initialColors={['U']} initialCmc={3} />,
+  // A colour + a mana-value filter → the trigger's accessible name counts both.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

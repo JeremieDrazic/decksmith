@@ -35,6 +35,9 @@ const cardsSearchSchema = z.object({
   colors: z.array(ColorSchema).optional(),
   /** Rarity filter, e.g. `?rarities=rare,mythic`. */
   rarities: z.array(RaritySchema).optional(),
+  /** Inclusive mana-value bounds, e.g. `?cmcMin=3&cmcMax=3` (exactly 3). */
+  cmcMin: z.coerce.number().int().nonnegative().optional(),
+  cmcMax: z.coerce.number().int().nonnegative().optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -69,6 +72,8 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     q,
     colors: parseField(shape.colors, search['colors']),
     rarities: parseField(shape.rarities, search['rarities'])?.slice(0, 1),
+    cmcMin: parseField(shape.cmcMin, search['cmcMin']),
+    cmcMax: parseField(shape.cmcMax, search['cmcMax']),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -80,6 +85,8 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     query: search.q,
     colors: search.colors,
     rarities: search.rarities,
+    cmcMin: search.cmcMin,
+    cmcMax: search.cmcMax,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
@@ -123,6 +130,8 @@ function CardsPage() {
   const filters: CardFilters = {
     colors: search.colors ?? [],
     rarity: search.rarities?.[0] ?? '',
+    cmcMin: search.cmcMin,
+    cmcMax: search.cmcMax,
   };
   const hasQuery = search.q !== undefined;
 
@@ -144,6 +153,8 @@ function CardsPage() {
         ...prev,
         colors: next.colors.length > 0 ? next.colors : undefined,
         rarities: next.rarity === '' ? undefined : [next.rarity],
+        cmcMin: next.cmcMin,
+        cmcMax: next.cmcMax,
         page: 1,
       }),
     });
@@ -157,7 +168,14 @@ function CardsPage() {
   };
   const resetFilters = (): void => {
     void navigate({
-      search: (prev) => ({ ...prev, colors: undefined, rarities: undefined, page: 1 }),
+      search: (prev) => ({
+        ...prev,
+        colors: undefined,
+        rarities: undefined,
+        cmcMin: undefined,
+        cmcMax: undefined,
+        page: 1,
+      }),
     });
   };
   const clearAll = (): void => {

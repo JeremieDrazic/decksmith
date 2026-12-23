@@ -58,4 +58,13 @@ test('browse, search and filter cards', async ({ page }) => {
     await expect(page.getByRole('status')).toHaveText('No matches', { timeout: 4000 });
   }).toPass({ timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'No cards found' })).toBeVisible();
+
+  // Mana value filters through the same URL → SSR loader → API → DB path (the control's own
+  // interaction is covered by CardManaValueFilter's stories). The fixture cards have distinct
+  // mana values (2, 4, 6), so `cmcMax=2` keeps only the cheapest one, server-rendered.
+  await page.goto('/cards?q=Zqtest&cmcMax=2');
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

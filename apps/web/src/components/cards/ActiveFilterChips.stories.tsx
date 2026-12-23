@@ -54,6 +54,25 @@ export const Interaction: Story = {
   },
 };
 
+export const WithManaValue: Story = {
+  args: { filters: { colors: [], rarity: '', cmcMin: 4 } },
+  // A mana-value filter shows its own "Mana ≥ 4" chip, counts toward the group label, and
+  // its dismiss clears both bounds.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('Mana at least 4')).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Mana at least 4 filter' }));
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      rarity: '',
+      cmcMin: undefined,
+      cmcMax: undefined,
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.

@@ -15,4 +15,11 @@ import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 export type CardFilters = {
   colors: Color[];
   rarity: Rarity | '';
+  /**
+   * Inclusive mana-value bounds, matching the API's `cmcMin`/`cmcMax`. The UI is an
+   * operator + value (`= / ≥ / ≤`): an exact value is `cmcMin === cmcMax`, `≥` sets only
+   * `cmcMin`, `≤` only `cmcMax`. Both `undefined` means no mana-value filter.
+   */
+  cmcMin?: number;
+  cmcMax?: number;
 };

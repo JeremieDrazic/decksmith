@@ -20,6 +20,30 @@ const CHIP_CLASS =
   'h-7 gap-1.5 pl-2 [&_button]:grid [&_button]:size-6 [&_button]:place-items-center';
 
 /**
+ * The comparison operator and value an inclusive `cmcMin`/`cmcMax` pair shows on its chip, or
+ * `null` when no mana-value filter is set. Returns the operator *key* so the label uses the
+ * same words as the filter control (`manaOperators.*`) — spoken clearly by assistive tech,
+ * unlike the `≥`/`≤` glyphs (WCAG 1.3.1 / 3.2.4). A hand-edited `min < max` range (which the
+ * UI cannot produce) reads as the exact-value shape of its lower bound.
+ */
+function manaChip(
+  cmcMin: number | undefined,
+  cmcMax: number | undefined
+): { operator: 'eq' | 'gte' | 'lte'; value: number } | null {
+  const value = cmcMin ?? cmcMax;
+  if (value === undefined) {
+    return null;
+  }
+  if (cmcMin !== undefined && cmcMax !== undefined) {
+    return { operator: 'eq', value };
+  }
+  if (cmcMin !== undefined) {
+    return { operator: 'gte', value };
+  }
+  return { operator: 'lte', value };
+}
+
+/**
  * Removable chips for the active colour and rarity filters, mirroring the reference
  * (`BrowserActiveFilters`). Renders nothing when no filter is active.
  *
@@ -38,13 +62,21 @@ export function ActiveFilterChips({
 }) {
   const { t } = useTranslation('common');
   const { colors, rarity } = filters;
+  const mana = manaChip(filters.cmcMin, filters.cmcMax);
+  const manaLabel =
+    mana === null
+      ? null
+      : t('cardBrowser.manaComparison', {
+          operator: t(`cardBrowser.manaOperators.${mana.operator}`).toLowerCase(),
+          value: mana.value,
+        });
   // When a chip's dismiss button unmounts, move focus to the group rather than letting
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
   const groupRef = useRef<HTMLDivElement>(null);
   const focusGroup = (): void => groupRef.current?.focus();
 
-  if (colors.length === 0 && rarity === '') {
+  if (colors.length === 0 && rarity === '' && manaLabel === null) {
     return null;
   }
 
@@ -53,7 +85,9 @@ export function ActiveFilterChips({
       ref={groupRef}
       tabIndex={-1}
       role="group"
-      aria-label={t('cardBrowser.activeFilters', { count: colors.length + (rarity ? 1 : 0) })}
+      aria-label={t('cardBrowser.activeFilters', {
+        count: colors.length + (rarity ? 1 : 0) + (manaLabel ? 1 : 0),
+      })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
     >
       {colors.map((color) => (
@@ -86,6 +120,19 @@ export function ActiveFilterChips({
           className={CHIP_CLASS}
         >
           {t(`cardBrowser.rarities.${rarity}`)}
+        </Tag>
+      )}
+      {manaLabel === null ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={() => {
+            focusGroup();
+            onFiltersChange({ ...filters, cmcMin: undefined, cmcMax: undefined });
+          }}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: manaLabel })}
+          className={CHIP_CLASS}
+        >
+          {manaLabel}
         </Tag>
       )}
       <Button variant="ghost" size="sm" onClick={onReset} className="min-h-8 md:min-h-0">
