@@ -102,7 +102,12 @@ jobs:
       # pin to a commit SHA in a follow-up, like the other actions above.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pin the CLI version. `version: latest` makes setup-cli resolve the newest release
+          # through the unauthenticated GitHub API (60 req/h per IP, shared across runners),
+          # which this job kept exhausting — the run failed in ~20s with "rate limit exceeded".
+          # A pinned version downloads the release asset directly (no API call), and matches the
+          # CLI used in local dev, so the stack is identical in CI and on a laptop.
+          version: 3.6.0
       - name: Start the Supabase local stack
         run: supabase start
       - name: Export the stack's connection details
