@@ -328,18 +328,30 @@ export const Route = createFileRoute('/_authenticated/cards/')({
   // Search params are not loader inputs by default; declaring them as deps re-runs the
   // loader (and re-prefetches) whenever the browse state changes.
   loaderDeps: ({ search }) => toSearchParams(search),
-  // Prefetch the page into the request's QueryClient for SSR/first paint (ADR-0035).
-  // `staleTime: 'static'` reuses a fresh cache entry without a blocking refetch. A
-  // failed prefetch is reported but not rethrown, so it never trips the route error
-  // boundary — the component's `useCardSearch` surfaces loading/error locally, keeping
-  // the controls mounted (and `keepPreviousData` smooth during pagination).
-  loader: ({ context, deps }) =>
-    context.queryClient
+  // Warm the request's QueryClient for SSR/first paint (ADR-0035): `staleTime: 'static'`
+  // reuses a fresh cache entry without a blocking refetch. A failed prefetch is reported but
+  // not rethrown, so it never trips the route error boundary — the component's `useCardSearch`
+  // surfaces loading/error locally, keeping the controls mounted.
+  //
+  // Crucially, the loader blocks the navigation **only on the server**. On the client it does
+  // nothing and returns immediately, so a filter change commits the URL at once: the active
+  // chips and the search state update instantly, and `useCardSearch` (useQuery +
+  // `keepPreviousData`) shows the one established pending pattern — the stale grid dimmed
+  // `inert` plus the "loading" status line — while the new query resolves. A loader that
+  // blocked on the client would instead freeze the whole page with no cue until the query
+  // returned, which reads as "nothing happened" (the bug this fixes). `useCardSearch` is the
+  // single client fetch path, so skipping the client prefetch only drops a duplicate request.
+  loader: ({ context, deps }) => {
+    if (!import.meta.env.SSR) {
+      return;
+    }
+    return context.queryClient
       .query({ ...cardSearchQueryOptions(apiClient, deps), staleTime: 'static' })
       .catch((error: unknown) => {
         captureException(error);
         return null;
-      }),
+      });
+  },
   head: () => makePageHead('Cards'),
   component: CardsPage,
 });
