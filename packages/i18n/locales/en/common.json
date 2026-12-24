@@ -41,6 +41,8 @@
     "searchLandmark": "Card search",
     "searchPlaceholder": "Card name, type or rules text…",
     "clearSearch": "Clear search",
+    "oraclePlaceholder": "Rules text contains…",
+    "clearOracle": "Clear oracle text",
     "filters": "Filters",
     "filtersWithCount_one": "Filters, {{count}} active filter",
     "filtersWithCount_other": "Filters, {{count}} active filters",

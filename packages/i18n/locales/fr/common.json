@@ -41,6 +41,8 @@
     "searchLandmark": "Recherche de cartes",
     "searchPlaceholder": "Nom, type ou texte de la carte…",
     "clearSearch": "Effacer la recherche",
+    "oraclePlaceholder": "Le texte de règles contient…",
+    "clearOracle": "Effacer le texte de règles",
     "filters": "Filtres",
     "filtersWithCount_one": "Filtres, {{count}} filtre actif",
     "filtersWithCount_other": "Filtres, {{count}} filtres actifs",
