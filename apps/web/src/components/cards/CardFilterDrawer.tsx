@@ -89,9 +89,10 @@ export function CardFilterDrawer({
         <span className={wide ? '' : 'sr-only'}>{t('cardBrowser.filters')}</span>
         {activeCount > 0 ? (
           <Badge
+            variant="count"
             size="sm"
             aria-hidden="true"
-            className="pointer-events-none absolute -top-1 -right-1 size-4 justify-center border-0 bg-accent px-0 text-on-accent ring-2 ring-surface"
+            className="pointer-events-none absolute -top-1 -right-1 ring-2 ring-surface"
           >
             {activeCount}
           </Badge>
