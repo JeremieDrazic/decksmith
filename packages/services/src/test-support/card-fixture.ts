@@ -64,6 +64,7 @@ const CARDS: CardSeed[] = [
   {
     oracleId: 'itest-fil-r',
     name: 'Ember quvorn',
+    typeLine: 'Legendary Creature — Phoenix',
     oracleText: 'quvorn ember',
     cmc: 1,
     colors: ['R'],
@@ -73,6 +74,7 @@ const CARDS: CardSeed[] = [
   {
     oracleId: 'itest-fil-u',
     name: 'Tide quvorn',
+    typeLine: 'Instant',
     oracleText: 'quvorn tide',
     cmc: 5,
     colors: ['U'],
@@ -82,6 +84,7 @@ const CARDS: CardSeed[] = [
   {
     oracleId: 'itest-fil-rg',
     name: 'Bramble quvorn',
+    typeLine: 'Creature — Beast',
     oracleText: 'quvorn bramble',
     cmc: 3,
     colors: ['R', 'G'],
@@ -94,6 +97,7 @@ const CARDS: CardSeed[] = [
   {
     oracleId: 'itest-fil-c',
     name: 'Void quvorn',
+    typeLine: 'Artifact',
     oracleText: 'quvorn void',
     cmc: 7,
     colors: [],

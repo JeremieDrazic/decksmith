@@ -103,6 +103,28 @@ describe('searchCards — filters', () => {
     expect(cr.rows.map((x) => x.oracle_id).sort()).toEqual(['itest-fil-c', 'itest-fil-r']);
   });
 
+  it('filters by card type (per-term AND, case-insensitive substring on the type line)', async () => {
+    // A single term is a substring match on the type line: both creatures, not the
+    // Instant or the Artifact.
+    const creatures = await searchCards(search({ query: TOKEN.filter, cardType: ['Creature'] }));
+    expect(creatures.rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
+
+    // Two terms AND: only the type line containing both "Legendary" and "Creature".
+    const legendary = await searchCards(
+      search({ query: TOKEN.filter, cardType: ['Legendary', 'Creature'] })
+    );
+    expect(legendary.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
+
+    // Case-insensitive: a lowercase term matches the same rows.
+    const lower = await searchCards(search({ query: TOKEN.filter, cardType: ['creature'] }));
+    expect(lower.rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
+
+    // A LIKE wildcard is escaped (matched literally), not treated as a pattern: no type
+    // line contains a literal '%', so the result is empty — proving the escaping is wired.
+    const wildcard = await searchCards(search({ query: TOKEN.filter, cardType: ['%'] }));
+    expect(wildcard.rows).toHaveLength(0);
+  });
+
   it('filters by finish (array overlap)', async () => {
     const foil = await searchCards(search({ query: TOKEN.filter, finishes: ['foil'] }));
     expect(foil.total).toBe(1);

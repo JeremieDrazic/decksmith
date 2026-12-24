@@ -58,6 +58,30 @@ describe('CardSearchQuerySchema', () => {
     expect(CardSearchQuerySchema.parse({}).finishes).toBeUndefined();
   });
 
+  it('parses comma-separated cardType terms, trimming and dropping blanks', () => {
+    expect(CardSearchQuerySchema.parse({ cardType: 'Legendary , Creature' }).cardType).toEqual([
+      'Legendary',
+      'Creature',
+    ]);
+    expect(CardSearchQuerySchema.parse({}).cardType).toBeUndefined();
+    // Separators-only collapses to an empty list (no filter), never undefined.
+    expect(CardSearchQuerySchema.parse({ cardType: '  ,  ' }).cardType).toEqual([]);
+  });
+
+  it('caps cardType term length and count (public free-text filter)', () => {
+    expect(CardSearchQuerySchema.safeParse({ cardType: 'x'.repeat(41) }).success).toBe(false);
+    expect(
+      CardSearchQuerySchema.safeParse({
+        cardType: Array.from({ length: 9 }, (_, i) => i).join(','),
+      }).success
+    ).toBe(false);
+    expect(
+      CardSearchQuerySchema.safeParse({
+        cardType: Array.from({ length: 8 }, (_, i) => i).join(','),
+      }).success
+    ).toBe(true);
+  });
+
   it('accepts a known format and rejects an unknown one', () => {
     expect(CardSearchQuerySchema.parse({ format: 'commander' }).format).toBe('commander');
     expect(CardSearchQuerySchema.safeParse({ format: 'pauperz' }).success).toBe(false);

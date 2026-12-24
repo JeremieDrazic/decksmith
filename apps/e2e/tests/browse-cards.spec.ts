@@ -144,4 +144,26 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Card type is a text filter: each term is a case-insensitive substring ANDed against
+  // the type line, committed in the drawer field. Only Emberwing is a Phoenix.
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+  const cardType = page.getByRole('textbox', { name: 'Card type' });
+  await expect(async () => {
+    if (!(await cardType.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(cardType).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await cardType.fill('Phoenix');
+  await cardType.press('Enter');
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  // Wait for the drawer to close before asserting the single results status (the open
+  // drawer also renders a live `role="status"` count).
+  await expect(cardType).toBeHidden();
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

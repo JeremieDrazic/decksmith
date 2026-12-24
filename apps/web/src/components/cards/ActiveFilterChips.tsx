@@ -70,6 +70,21 @@ export function ActiveFilterChips({
       : `${t('cardBrowser.criteria.identity')} · ${identity
           .map((color) => t(`cardBrowser.colors.${color}`))
           .join(', ')}`;
+  // Card type is one chip listing its terms (free text, ANDed), like identity — not one
+  // chip per term. Terms are shown through the same keywordLabels translation as the
+  // field's tags, so the chip and the field read identically (a raw term falls back to
+  // itself).
+  const cardTypeTerms = filters.cardType ?? [];
+  const cardTypeLabel =
+    cardTypeTerms.length === 0
+      ? null
+      : `${t('cardBrowser.criteria.cardType')} · ${cardTypeTerms
+          .map((term) =>
+            t(`cardBrowser.keywordLabels.${term}` as 'cardBrowser.keywordLabels.Flying', {
+              defaultValue: term,
+            })
+          )
+          .join(', ')}`;
   const mana = manaChip(filters.cmcMin, filters.cmcMax);
   const manaLabel =
     mana === null
@@ -101,6 +116,7 @@ export function ActiveFilterChips({
   if (
     colors.length === 0 &&
     identityLabel === null &&
+    cardTypeLabel === null &&
     rarity === '' &&
     manaLabel === null &&
     formatLabel === null &&
@@ -119,6 +135,7 @@ export function ActiveFilterChips({
         count:
           colors.length +
           (identityLabel ? 1 : 0) +
+          (cardTypeLabel ? 1 : 0) +
           (rarity ? 1 : 0) +
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
@@ -155,6 +172,19 @@ export function ActiveFilterChips({
           className={CHIP_CLASS}
         >
           {identityLabel}
+        </Tag>
+      )}
+      {cardTypeLabel === null ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={() => {
+            focusGroup();
+            onFiltersChange({ ...filters, cardType: [] });
+          }}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: cardTypeLabel })}
+          className={CHIP_CLASS}
+        >
+          {cardTypeLabel}
         </Tag>
       )}
       {rarity === '' ? null : (
