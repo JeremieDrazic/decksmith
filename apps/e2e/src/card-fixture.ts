@@ -30,6 +30,8 @@ type CardSeed = {
   finishes: string[];
   /** Distinct type line per card so the card-type filter narrows deterministically. */
   typeLine: string;
+  /** Distinct oracle text per card so the oracle-text filter narrows deterministically. */
+  oracleText: string;
 };
 
 // Fixed, valid UUIDs: the API response schema validates `oracleId` as a UUID (real cards
@@ -47,6 +49,7 @@ const CARDS: CardSeed[] = [
     set: { code: 'zqa', name: 'Zqtest Set A' },
     finishes: ['nonfoil', 'foil'],
     typeLine: 'Legendary Creature — Phoenix',
+    oracleText: 'Flying. When Zqtest Emberwing enters, it deals 2 damage.',
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000002',
@@ -59,6 +62,7 @@ const CARDS: CardSeed[] = [
     set: { code: 'zqb', name: 'Zqtest Set B' },
     finishes: ['nonfoil'],
     typeLine: 'Creature — Merfolk Wizard',
+    oracleText: 'Draw a card, then discard a card.',
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000003',
@@ -71,6 +75,7 @@ const CARDS: CardSeed[] = [
     set: { code: 'zqc', name: 'Zqtest Set C' },
     finishes: ['etched'],
     typeLine: 'Sorcery',
+    oracleText: 'Search your library for a land card.',
   },
 ];
 
@@ -92,6 +97,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       oracleId: card.oracleId,
       name: card.name,
       typeLine: card.typeLine,
+      oracleText: card.oracleText,
       cmc: card.cmc,
       colors: card.colors,
       colorIdentity: card.colors,

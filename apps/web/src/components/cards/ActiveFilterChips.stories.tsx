@@ -182,6 +182,27 @@ export const WithCardType: Story = {
   },
 };
 
+export const WithOracle: Story = {
+  args: { filters: { colors: [], identity: [], rarity: '', oracle: ['Flying', 'Draw'] } },
+  // Oracle text shows one chip listing its terms, counts as a single filter, and its
+  // dismiss clears every term at once.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('Oracle text · Flying, Draw')).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Oracle text · Flying, Draw filter' })
+    );
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      identity: [],
+      rarity: '',
+      oracle: [],
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.

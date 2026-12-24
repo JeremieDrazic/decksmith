@@ -99,6 +99,13 @@ export const CardSearchQuerySchema = z
      */
     cardType: makeCsvSchema(z.string().trim().min(1).max(40), 8).optional(),
 
+    /**
+     * Oracle-text terms, e.g. ?oracle=flying,trample. Each term must appear in the card's
+     * rules text (AND, case-insensitive substring). Capped (8 terms, 80 chars each) — free
+     * text on a public endpoint — and terms can be short phrases ("search your library").
+     */
+    oracle: makeCsvSchema(z.string().trim().min(1).max(80), 8).optional(),
+
     /** Sort order. Optional — the service resolves the default (see CardSortSchema). */
     sort: CardSortSchema.optional(),
 
