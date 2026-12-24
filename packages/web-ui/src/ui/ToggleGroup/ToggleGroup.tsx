@@ -57,6 +57,7 @@ export function ToggleGroup({
   className,
   variant,
   size,
+  touch,
   spacing = 2,
   orientation = 'horizontal',
   children,
@@ -79,7 +80,7 @@ export function ToggleGroup({
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, spacing, orientation }}>
+      <ToggleGroupContext.Provider value={{ variant, size, touch, spacing, orientation }}>
         {children}
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
@@ -102,11 +103,15 @@ export function ToggleGroupItem({
   children,
   variant,
   size,
+  touch,
   ...props
 }: ToggleGroupItemProps) {
   const context = React.useContext(ToggleGroupContext);
   const resolvedVariant = context.variant ?? variant;
   const resolvedSize = context.size ?? size;
+  // The group can set `touch` for all items (group-first, like variant/size); an item may still
+  // opt in on its own when the group leaves it unset.
+  const resolvedTouch = context.touch ?? touch;
 
   return (
     <TogglePrimitive
@@ -129,7 +134,7 @@ export function ToggleGroupItem({
         'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first:border-l',
         'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:border-t-0',
         'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first:border-t',
-        toggleVariants({ variant: resolvedVariant, size: resolvedSize }),
+        toggleVariants({ variant: resolvedVariant, size: resolvedSize, touch: resolvedTouch }),
         className
       )}
       {...props}

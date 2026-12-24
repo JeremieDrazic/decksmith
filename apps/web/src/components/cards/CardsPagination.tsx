@@ -5,9 +5,6 @@ import { Button, IconButton, Text } from '@decksmith/web-ui';
 
 import { getPageWindow } from './page-window';
 
-/** Shared touch-target sizing: 44px on mobile, compact on desktop. */
-const PAGER_CONTROL = 'min-h-11 min-w-11 md:min-h-0 md:min-w-0';
-
 /**
  * Pagination for the whole result set (not a local slice). Renders a bounded window
  * of page buttons ({@link getPageWindow}) plus previous/next, and a range summary.
@@ -61,7 +58,8 @@ export function CardsPagination({
           aria-label={t('cardBrowser.previousPage')}
           aria-disabled={atStart || undefined}
           size="sm"
-          className={atStart ? `${PAGER_CONTROL} opacity-disabled` : PAGER_CONTROL}
+          touch
+          className={atStart ? 'opacity-disabled' : undefined}
           onClick={() => {
             if (!atStart) onPageChange(page - 1);
           }}
@@ -84,7 +82,7 @@ export function CardsPagination({
               aria-current={item === page ? 'page' : undefined}
               aria-label={t('cardBrowser.page', { page: item })}
               size="sm"
-              className={PAGER_CONTROL}
+              touch
               onClick={() => onPageChange(item)}
             >
               {item}
@@ -96,7 +94,8 @@ export function CardsPagination({
           aria-label={t('cardBrowser.nextPage')}
           aria-disabled={atEnd || undefined}
           size="sm"
-          className={atEnd ? `${PAGER_CONTROL} opacity-disabled` : PAGER_CONTROL}
+          touch
+          className={atEnd ? 'opacity-disabled' : undefined}
           onClick={() => {
             if (!atEnd) onPageChange(page + 1);
           }}

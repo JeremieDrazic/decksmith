@@ -4,6 +4,7 @@ import type * as React from 'react';
 import { cn } from '../../lib/cn';
 import { ICON_IN_CONTROL } from '../../lib/sizing/icon-in-control';
 import { CONTROL_SQUARE } from '../../lib/sizing/control-square';
+import { CONTROL_TOUCH } from '../../lib/sizing/control-touch';
 import { Spinner } from '../Spinner/Spinner';
 
 import '../Button/button-loading.css';
@@ -47,10 +48,17 @@ const iconButtonVariants = cva(
         md: CONTROL_SQUARE.md,
         lg: CONTROL_SQUARE.lg,
       },
+      // Mobile 44px touch-target floor, released at `md` (see CONTROL_TOUCH). Off by default so
+      // the button stays at its `size`; turn on for a control that must be tappable on mobile.
+      touch: {
+        true: CONTROL_TOUCH,
+        false: '',
+      },
     },
     defaultVariants: {
       variant: 'ghost',
       size: 'md',
+      touch: false,
     },
   }
 );
@@ -91,6 +99,7 @@ export function IconButton({
   className,
   variant,
   size = 'md',
+  touch,
   icon,
   'aria-label': ariaLabel,
   isLoading = false,
@@ -120,7 +129,7 @@ export function IconButton({
       aria-busy={isLoading ? true : undefined}
       aria-label={isLoading && loadingLabel ? loadingLabel : ariaLabel}
       className={cn(
-        iconButtonVariants({ variant, size }),
+        iconButtonVariants({ variant, size, touch }),
         isLoading ? 'cursor-wait' : undefined,
         className
       )}

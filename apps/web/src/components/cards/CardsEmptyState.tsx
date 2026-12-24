@@ -21,7 +21,7 @@ export function CardsEmptyState({ onClear }: { onClear: () => void }) {
       <Text as="p" size="sm" tone="muted" className="max-w-prose">
         {t('cardBrowser.emptyHelp')}
       </Text>
-      <Button variant="secondary" onClick={onClear} className="min-h-11 md:min-h-0">
+      <Button variant="secondary" onClick={onClear} touch>
         {t('cardBrowser.clearAll')}
       </Button>
     </div>

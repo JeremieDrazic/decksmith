@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LayoutGrid, List, Table } from 'lucide-react';
+import { expect, within } from 'storybook/test';
 
 import { ToggleGroup, ToggleGroupItem } from './ToggleGroup';
 
@@ -20,6 +21,39 @@ export const Default: Story = {
       <ToggleGroupItem value="right">Right</ToggleGroupItem>
     </ToggleGroup>
   ),
+};
+
+export const Touch: Story = {
+  // `touch` on the group floors every item at a 44px tap target on mobile widths (WCAG 2.5.8),
+  // released to its `size` at `md`+. Set once on the group, inherited by the items.
+  render: () => (
+    <ToggleGroup touch size="sm" variant="secondary" aria-label="Rarity">
+      <ToggleGroupItem value="all">All</ToggleGroupItem>
+      <ToggleGroupItem value="rare">Rare</ToggleGroupItem>
+    </ToggleGroup>
+  ),
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // Both items inherit `touch` from the group (context propagation): each floors at 44 on mobile.
+    await expect(canvas.getByRole('button', { name: 'All' }).offsetHeight).toBe(44);
+    await expect(canvas.getByRole('button', { name: 'Rare' }).offsetHeight).toBe(44);
+  },
+};
+
+export const TouchReleased: Story = {
+  // The other half of the contract: at md+ (the default test viewport) the floor is released,
+  // so the `touch` sm items return to their own 32px height.
+  render: () => (
+    <ToggleGroup touch size="sm" variant="secondary" aria-label="Rarity">
+      <ToggleGroupItem value="all">All</ToggleGroupItem>
+      <ToggleGroupItem value="rare">Rare</ToggleGroupItem>
+    </ToggleGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const item = within(canvasElement).getByRole('button', { name: 'Rare' });
+    await expect(item.offsetHeight).toBe(32);
+  },
 };
 
 export const ViewSwitcher: Story = {
