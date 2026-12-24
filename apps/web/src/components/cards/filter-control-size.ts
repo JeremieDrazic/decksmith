@@ -4,12 +4,14 @@
  * panel's one source of truth for density — never inline `wide ? 'sm' : 'lg'` in a picker
  * (DS rule: a panel passes one size; see design-rules.md).
  *
- * Desktop is `md` (36px) rather than `sm` (32px): a chip-bearing control (the edition
- * multi-select, the card-type field) needs ≥36px to seat a chip with a 24px remove target
- * (WCAG 2.5.8), so 36 is the shared floor. Mobile is `lg` (44px) for touch.
+ * The triggers keep their design-system-mapped sizes: `sm` (32px) on desktop, `lg` (44px)
+ * on mobile (touch). A chip-bearing control (the edition multi-select, the card-type field)
+ * is **not** inflated to fit a chip — it adapts its chips down to sit at the trigger's
+ * height (see each control's per-size scale), so every trigger in the panel is the same
+ * height and none lands off-scale.
  *
  * @param wide - The seeded viewport shape (from the route), not a live media query.
  */
-export function filterControlSize(wide: boolean): 'md' | 'lg' {
-  return wide ? 'md' : 'lg';
+export function filterControlSize(wide: boolean): 'sm' | 'lg' {
+  return wide ? 'sm' : 'lg';
 }

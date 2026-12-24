@@ -7,17 +7,45 @@ import { cn } from '../../lib/cn';
 import type { SearchOption } from '../SearchableSelect/SearchableSelect';
 
 /**
- * Per-size text and icon scale (the height floor comes from {@link CONTROL_MIN_HEIGHT}).
- * Unlike the single-select control the height is a minimum, not a fixed value: selected
- * chips wrap to new rows and the control grows.
+ * Per-size scale. The row's height floor comes from {@link CONTROL_MIN_HEIGHT}; unlike the
+ * single-select the height is a *minimum*, not fixed — selected chips wrap to new rows and
+ * the control grows. The chips adapt **down** to the control's size rather than the control
+ * growing to fit a chip: the input, chip remove button and trigger shrink per size so a
+ * single row sits exactly at the floor (border-box: child height + vertical padding + the
+ * 1px border must stay under the floor, or the control drifts off-scale).
  *
- * `md` is the smallest size: a chip with a 24px remove target (WCAG 2.5.8) needs a ≥36px
- * (`md`) row to sit in, so a chip-bearing control never offers `sm` (32px) — see
+ * The remove target follows the size: `lg` (mobile, touch) keeps the 24px WCAG 2.5.8 target;
+ * `sm`/`md` (desktop, pointer) use a smaller target that fits the shorter row. See
  * design-rules.md.
  */
-const MULTI_TEXT = {
-  md: 'text-sm [&_svg:not([class*="size-"])]:size-4',
-  lg: 'text-sm [&_svg:not([class*="size-"])]:size-5',
+const MULTI_SCALE = {
+  // sm: chip/input 24 + 4 (py-0.5) + 2 (border) = 30 ≤ 32 floor.
+  sm: {
+    text: 'text-sm [&_svg:not([class*="size-"])]:size-4',
+    pad: 'py-0.5',
+    input: 'h-6',
+    chip: 'h-6',
+    remove: 'size-5',
+    trigger: 'size-6',
+  },
+  // md: 28 + 4 + 2 = 34 ≤ 36 floor.
+  md: {
+    text: 'text-sm [&_svg:not([class*="size-"])]:size-4',
+    pad: 'py-0.5',
+    input: 'h-7',
+    chip: 'h-7',
+    remove: 'size-6',
+    trigger: 'size-7',
+  },
+  // lg: 32 + 8 (py-1) + 2 = 42 ≤ 44 floor; 24px remove for touch.
+  lg: {
+    text: 'text-sm [&_svg:not([class*="size-"])]:size-5',
+    pad: 'py-1',
+    input: 'h-8',
+    chip: 'h-8',
+    remove: 'size-6',
+    trigger: 'size-8',
+  },
 } as const;
 
 export type SearchableMultiSelectProps = {
@@ -36,7 +64,7 @@ export type SearchableMultiSelectProps = {
   placeholder?: string;
   /** Called with the next list of selected keys (a removal or a toggle). */
   onChange: (values: string[]) => void;
-  controlSize?: keyof typeof MULTI_TEXT;
+  controlSize?: keyof typeof MULTI_SCALE;
   disabled?: boolean;
   invalid?: boolean;
   /** IDs of help/error elements rendered by the caller. */
@@ -65,6 +93,7 @@ export function SearchableMultiSelect({
   describedBy,
 }: SearchableMultiSelectProps) {
   const host = useRef<HTMLDivElement>(null);
+  const scale = MULTI_SCALE[controlSize];
   const selected = values
     .map((value) => options.find((option) => option.value === value))
     .filter((option): option is SearchOption => option !== undefined);
@@ -90,24 +119,34 @@ export function SearchableMultiSelect({
           className={cn(
             FIELD_CONTROL.base,
             CONTROL_MIN_HEIGHT[controlSize],
-            MULTI_TEXT[controlSize],
-            // py-0.5 (not py-1): the row is border-box, so input/chip height + vertical padding
-            // + the 1px border must stay under the CONTROL_MIN_HEIGHT floor, or the control
-            // drifts off-scale (28 + 8 + 2 = 38 > 36). 28 + 4 + 2 = 34 keeps the 36 floor.
-            'flex w-full flex-wrap items-center gap-1 px-2 py-0.5'
+            scale.text,
+            scale.pad,
+            // The row is border-box: the tallest child + this vertical padding + the 1px border
+            // must stay under the CONTROL_MIN_HEIGHT floor (see MULTI_SCALE), so the control sits
+            // at its DS height instead of drifting off-scale.
+            'flex w-full flex-wrap items-center gap-1 px-2'
           )}
           aria-label={label}
         >
           {selected.map((option) => (
             <Combobox.Chip
               key={option.value}
-              className="flex items-center gap-1 rounded-badge border border-border bg-surface-raised py-0.5 pl-2 pr-0.5"
+              // Fixed height per size (not content-sized): a content-sized chip would be driven
+              // by the text line-height and drift the row off-scale by a pixel. The height sits
+              // under the row floor (border-box), so one row matches a plain control.
+              className={cn(
+                'flex items-center gap-1 rounded-badge border border-border bg-surface-raised pl-2 pr-0.5',
+                scale.chip
+              )}
             >
               {option.icon}
               <span className="max-w-40 truncate">{option.label}</span>
               <Combobox.ChipRemove
                 aria-label={removeLabel(option.label)}
-                className="grid size-6 shrink-0 place-items-center rounded-badge text-text-muted hover:text-text focus-visible:ring-2 focus-visible:ring-border-focus"
+                className={cn(
+                  'grid shrink-0 place-items-center rounded-badge text-text-muted hover:text-text focus-visible:ring-2 focus-visible:ring-border-focus',
+                  scale.remove
+                )}
               >
                 <X className="size-3" aria-hidden="true" />
               </Combobox.ChipRemove>
@@ -120,13 +159,16 @@ export function SearchableMultiSelect({
             aria-describedby={describedBy}
             placeholder={selected.length === 0 ? placeholder : undefined}
             onFocus={(event) => event.currentTarget.select()}
-            className="h-7 min-w-24 flex-1 bg-transparent text-inherit placeholder:text-text-muted outline-none"
+            className={cn(
+              'min-w-24 flex-1 bg-transparent text-inherit placeholder:text-text-muted outline-none',
+              scale.input
+            )}
           />
           <Combobox.Trigger
             aria-label={label}
             tabIndex={-1}
             aria-hidden="true"
-            className="grid h-7 w-7 shrink-0 place-items-center text-text-muted"
+            className={cn('grid shrink-0 place-items-center text-text-muted', scale.trigger)}
           >
             <ChevronDown className="size-4" aria-hidden="true" />
           </Combobox.Trigger>

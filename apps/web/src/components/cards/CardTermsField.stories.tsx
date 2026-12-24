@@ -6,9 +6,9 @@ import '../../i18n';
 import { CardTermsField } from './CardTermsField';
 
 /** Stateful host so committed terms accumulate as the story drives the field. */
-function Controlled({ initial = [] }: { initial?: string[] }) {
+function Controlled({ initial = [], wide }: { initial?: string[]; wide?: boolean }) {
   const [terms, setTerms] = useState<string[]>(initial);
-  return <CardTermsField kind="cardType" terms={terms} onTermsChange={setTerms} />;
+  return <CardTermsField kind="cardType" terms={terms} onTermsChange={setTerms} wide={wide} />;
 }
 
 const meta = {
@@ -25,6 +25,17 @@ export const Playground: Story = { render: () => <Controlled /> };
 
 export const WithTerms: Story = {
   render: () => <Controlled initial={['Legendary', 'Creature']} />,
+};
+
+export const Desktop: Story = {
+  // wide = the DS desktop size (sm, 32px): the tag adapts down to seat in a single on-scale
+  // row rather than inflating the control. On-scale height guard (real Chromium).
+  render: () => <Controlled initial={['Creature']} wide />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Card type' });
+    await expect(input.parentElement?.offsetHeight).toBe(32);
+  },
 };
 
 export const Mobile: Story = {

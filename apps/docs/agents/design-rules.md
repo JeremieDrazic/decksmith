@@ -11,9 +11,13 @@
   that grows with its content floors its min-height at `CONTROL_MIN_HEIGHT[size]` **and** keeps
   content + padding + border under that floor (it is border-box), so it matches a plain control of
   the same size instead of drifting taller. A panel passes **one** `size` to all its controls —
-  never a mix of `sm`/`lg` inlined per control. A chip-bearing control floors at `md` (36): a 24px
-  remove target (WCAG 2.5.8) does not fit `sm` (32). Change a component's height at the DS level
-  (the component, `lib/sizing`, a shared helper), never as a local patch on one screen.
+  never a mix of `sm`/`lg` inlined per control. **Keep the triggers at their DS-mapped size; adapt
+  the chips to it, not the reverse.** A chip-bearing control does not inflate to seat a chip — its
+  chip, remove button and inner input shrink per `size` (a per-size scale map) so a single row sits
+  at the control's height. The remove target follows the size: `lg` (mobile, touch) keeps a 24px
+  target (WCAG 2.5.8); `sm`/`md` (desktop, pointer) use a smaller one that fits the shorter row.
+  Change a component's height at the DS level (the component, `lib/sizing`, a shared helper), never
+  as a local patch on one screen.
 - Before building UI, read [DESIGN.md](../design/DESIGN.md) and flag conflicts with current tokens.
   Follow [ADR-0015](../adr/0015-design-system-architecture.md) for screen review and
   [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for component
