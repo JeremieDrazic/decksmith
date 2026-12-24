@@ -72,8 +72,8 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
  * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
  * URL, the UI and the API query in agreement:
- * - rarity, set/edition and finish are single-select in the UI, so at most one
- *   `rarities` / `sets` / `finishes` value is kept;
+ * - rarity and finish are single-select in the UI, so at most one `rarities` /
+ *   `finishes` value is kept (set/edition is multi-select, so its array passes whole);
  * - `sort=relevance` without a query cannot rank anything, so it is dropped (the
  *   service then applies its newest-first default), matching `resolveCardSort`.
  */
@@ -81,6 +81,9 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   const shape = cardsSearchSchema.shape;
   const q = parseField(shape.q, search['q']);
   const sort = parseField(shape.sort, search['sort']);
+  // Multi-select edition: dedupe a hand-edited `?sets=fdn&sets=fdn` so a repeated code
+  // cannot render two same-key chips or inflate the active-filter count.
+  const sets = parseField(shape.sets, search['sets']);
   return {
     q,
     colors: parseField(shape.colors, search['colors']),
@@ -89,7 +92,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     cmcMin: parseField(shape.cmcMin, search['cmcMin']),
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
     format: parseField(shape.format, search['format']),
-    sets: parseField(shape.sets, search['sets'])?.slice(0, 1),
+    sets: sets ? [...new Set(sets)] : undefined,
     finishes: parseField(shape.finishes, search['finishes'])?.slice(0, 1),
     cardType: parseField(shape.cardType, search['cardType']),
     oracle: parseField(shape.oracle, search['oracle']),
@@ -162,7 +165,7 @@ function CardsPage() {
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
     format: search.format,
-    set: search.sets?.[0],
+    sets: search.sets ?? [],
     finish: search.finishes?.[0],
     cardType: search.cardType,
     oracle: search.oracle,
@@ -191,7 +194,7 @@ function CardsPage() {
         cmcMin: next.cmcMin,
         cmcMax: next.cmcMax,
         format: next.format,
-        sets: next.set === undefined ? undefined : [next.set],
+        sets: next.sets.length > 0 ? next.sets : undefined,
         finishes: next.finish === undefined ? undefined : [next.finish],
         cardType: next.cardType && next.cardType.length > 0 ? next.cardType : undefined,
         oracle: next.oracle && next.oracle.length > 0 ? next.oracle : undefined,

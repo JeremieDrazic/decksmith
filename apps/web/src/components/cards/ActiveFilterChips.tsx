@@ -106,10 +106,6 @@ export function ActiveFilterChips({
         });
   const formatLabel =
     filters.format === undefined ? null : t(`cardBrowser.formats.${filters.format}`);
-  // The set chip shows the uppercased code (e.g. "FDN"); the full name lives in the
-  // picker. Derived from filters.set alone, so the chip stays presentational — no set
-  // list to resolve here.
-  const setLabel = filters.set === undefined ? null : filters.set.toUpperCase();
   // Finish is a known set of values with their own labels, so the chip reads "Foil", not a
   // code; an unknown value from a hand-edited URL falls back to the raw string.
   const finishLabel =
@@ -132,7 +128,7 @@ export function ActiveFilterChips({
     rarity === '' &&
     manaLabel === null &&
     formatLabel === null &&
-    setLabel === null &&
+    filters.sets.length === 0 &&
     finishLabel === null
   ) {
     return null;
@@ -152,7 +148,7 @@ export function ActiveFilterChips({
           (rarity ? 1 : 0) +
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
-          (setLabel ? 1 : 0) +
+          filters.sets.length +
           (finishLabel ? 1 : 0),
       })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
@@ -254,19 +250,22 @@ export function ActiveFilterChips({
           {formatLabel}
         </Tag>
       )}
-      {setLabel === null ? null : (
+      {/* One chip per selected edition (uppercased code, e.g. "FDN"); the full name lives
+          in the picker. Each dismiss removes just its own code. */}
+      {filters.sets.map((code) => (
         <Tag
+          key={code}
           tone="accent"
           onDismiss={() => {
             focusGroup();
-            onFiltersChange({ ...filters, set: undefined });
+            onFiltersChange({ ...filters, sets: filters.sets.filter((value) => value !== code) });
           }}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: setLabel })}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: code.toUpperCase() })}
           className={CHIP_CLASS}
         >
-          {setLabel}
+          {code.toUpperCase()}
         </Tag>
-      )}
+      ))}
       {finishLabel === null ? null : (
         <Tag
           tone="accent"

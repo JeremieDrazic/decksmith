@@ -80,6 +80,16 @@ describe('searchCards — filters', () => {
     expect(rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
   });
 
+  it('filters by set/edition (array overlap; multiple sets are ORed)', async () => {
+    // Two fixture cards carry distinct set codes (the rest share 'tst'). Selecting both
+    // keeps both — overlap is OR, not AND; a single set narrows to its one card.
+    const both = await searchCards(search({ query: TOKEN.filter, sets: ['zqtsa', 'zqtsb'] }));
+    expect(both.rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-u']);
+
+    const one = await searchCards(search({ query: TOKEN.filter, sets: ['zqtsa'] }));
+    expect(one.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
+  });
+
   it('filters by colour identity (subset; colourless fits any)', async () => {
     // Subset: a card matches when its identity ⊆ the selection. Colourless (empty
     // identity) is a subset of everything, so it is kept.

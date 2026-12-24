@@ -119,8 +119,8 @@ export function CardFilterControls({
           {t('cardBrowser.criteria.edition')}
         </Text>
         <CardSetPicker
-          set={filters.set}
-          onSetChange={(next) => onFiltersChange({ ...filters, set: next })}
+          value={filters.sets}
+          onChange={(next) => onFiltersChange({ ...filters, sets: next })}
           sets={sets}
           wide={wide}
           id={editionFieldId}
