@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import '../../i18n';
@@ -14,6 +14,7 @@ const meta = {
     filters: { colors: ['U', 'R'], identity: [], rarity: 'mythic', sets: [] },
     onFiltersChange: fn(),
     onReset: fn(),
+    onEmptied: fn(),
   },
 } satisfies Meta<typeof ActiveFilterChips>;
 
@@ -225,7 +226,7 @@ export const WithOracle: Story = {
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.
-  render: function Render() {
+  render: function Render(args) {
     const [filters, setFilters] = useState<CardFilters>({
       colors: ['U', 'R'],
       identity: [],
@@ -237,10 +238,11 @@ export const FocusAfterRemoval: Story = {
         filters={filters}
         onFiltersChange={setFilters}
         onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
+        onEmptied={args.onEmptied}
       />
     );
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const group = canvas.getByRole('group');
 
@@ -261,5 +263,57 @@ export const FocusAfterRemoval: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(canvas.queryByRole('button', { name: 'Remove Red filter' })).toBeNull();
     await expect(group).toHaveFocus();
+
+    // Two chips remained after each removal, so the group kept focus and the results-region
+    // escape hatch was never used — it fires only when the last filter goes (below).
+    await expect(args.onEmptied).not.toHaveBeenCalled();
+  },
+};
+
+/** A stand-in for the route's always-mounted results region, the `onEmptied` focus target. */
+function ClearingHost({ initial }: { initial: CardFilters }) {
+  const resultsRef = useRef<HTMLElement>(null);
+  const [filters, setFilters] = useState<CardFilters>(initial);
+  const empty: CardFilters = { colors: [], identity: [], rarity: '', sets: [] };
+  return (
+    <>
+      <ActiveFilterChips
+        filters={filters}
+        onFiltersChange={setFilters}
+        onReset={() => setFilters(empty)}
+        onEmptied={() => resultsRef.current?.focus()}
+      />
+      <section ref={resultsRef} tabIndex={-1} aria-label="Search results" className="mt-4" />
+    </>
+  );
+}
+
+export const FocusAfterClearingLast: Story = {
+  // Removing the *last* chip unmounts the whole group, so focus can no longer rest on it.
+  // The component calls onEmptied, which the route points at the results region; focus must
+  // land there, never on document.body (WCAG 2.4.3).
+  render: () => <ClearingHost initial={{ colors: [], identity: [], rarity: 'mythic', sets: [] }} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Mythic filter' }));
+
+    await expect(canvas.queryByRole('group')).toBeNull();
+    await expect(document.body).not.toHaveFocus();
+    await expect(canvas.getByRole('region', { name: 'Search results' })).toHaveFocus();
+  },
+};
+
+export const FocusAfterReset: Story = {
+  // Reset clears every filter at once — same unmount, same focus move to the results region.
+  render: () => (
+    <ClearingHost initial={{ colors: ['U', 'R'], identity: [], rarity: 'mythic', sets: [] }} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+
+    await expect(canvas.queryByRole('group')).toBeNull();
+    await expect(document.body).not.toHaveFocus();
+    await expect(canvas.getByRole('region', { name: 'Search results' })).toHaveFocus();
   },
 };
