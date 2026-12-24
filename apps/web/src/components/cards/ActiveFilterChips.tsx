@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -44,6 +45,27 @@ function manaChip(
 }
 
 /**
+ * The combined chip label for a free-text term filter (card type / oracle text): the
+ * criterion name and its terms, each shown through the same `keywordLabels` translation
+ * as the field's tags (a raw term falls back to itself). `null` when no term is set.
+ */
+function keywordTermsLabel(
+  t: TFunction,
+  criterionKey: 'cardType' | 'oracle',
+  terms: string[]
+): string | null {
+  if (terms.length === 0) {
+    return null;
+  }
+  const names = terms.map((term) =>
+    t(`cardBrowser.keywordLabels.${term}` as 'cardBrowser.keywordLabels.Flying', {
+      defaultValue: term,
+    })
+  );
+  return `${t(`cardBrowser.criteria.${criterionKey}`)} · ${names.join(', ')}`;
+}
+
+/**
  * Removable chips for the active colour and rarity filters, mirroring the reference
  * (`BrowserActiveFilters`). Renders nothing when no filter is active.
  *
@@ -70,21 +92,10 @@ export function ActiveFilterChips({
       : `${t('cardBrowser.criteria.identity')} · ${identity
           .map((color) => t(`cardBrowser.colors.${color}`))
           .join(', ')}`;
-  // Card type is one chip listing its terms (free text, ANDed), like identity — not one
-  // chip per term. Terms are shown through the same keywordLabels translation as the
-  // field's tags, so the chip and the field read identically (a raw term falls back to
-  // itself).
-  const cardTypeTerms = filters.cardType ?? [];
-  const cardTypeLabel =
-    cardTypeTerms.length === 0
-      ? null
-      : `${t('cardBrowser.criteria.cardType')} · ${cardTypeTerms
-          .map((term) =>
-            t(`cardBrowser.keywordLabels.${term}` as 'cardBrowser.keywordLabels.Flying', {
-              defaultValue: term,
-            })
-          )
-          .join(', ')}`;
+  // Card type and oracle text are each one chip listing their terms (free text, ANDed),
+  // like identity — not one chip per term. See keywordTermsLabel for the translation.
+  const cardTypeLabel = keywordTermsLabel(t, 'cardType', filters.cardType ?? []);
+  const oracleLabel = keywordTermsLabel(t, 'oracle', filters.oracle ?? []);
   const mana = manaChip(filters.cmcMin, filters.cmcMax);
   const manaLabel =
     mana === null
@@ -117,6 +128,7 @@ export function ActiveFilterChips({
     colors.length === 0 &&
     identityLabel === null &&
     cardTypeLabel === null &&
+    oracleLabel === null &&
     rarity === '' &&
     manaLabel === null &&
     formatLabel === null &&
@@ -136,6 +148,7 @@ export function ActiveFilterChips({
           colors.length +
           (identityLabel ? 1 : 0) +
           (cardTypeLabel ? 1 : 0) +
+          (oracleLabel ? 1 : 0) +
           (rarity ? 1 : 0) +
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
@@ -185,6 +198,19 @@ export function ActiveFilterChips({
           className={CHIP_CLASS}
         >
           {cardTypeLabel}
+        </Tag>
+      )}
+      {oracleLabel === null ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={() => {
+            focusGroup();
+            onFiltersChange({ ...filters, oracle: [] });
+          }}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: oracleLabel })}
+          className={CHIP_CLASS}
+        >
+          {oracleLabel}
         </Tag>
       )}
       {rarity === '' ? null : (

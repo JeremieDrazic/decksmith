@@ -211,6 +211,15 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
       conditions.push(Prisma.sql`lower(type_line) LIKE ${makeContainsPattern(term.toLowerCase())}`);
     }
   }
+  if (params.oracle?.length) {
+    // Same per-term AND substring, on the oracle (rules) text — mirrors the prototype's
+    // per-term `.includes()` on oracleText.
+    for (const term of params.oracle) {
+      conditions.push(
+        Prisma.sql`lower(oracle_text) LIKE ${makeContainsPattern(term.toLowerCase())}`
+      );
+    }
+  }
 
   return conditions.length > 0
     ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`

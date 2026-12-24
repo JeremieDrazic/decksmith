@@ -166,4 +166,24 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Oracle text is the same term field on the rules text. Only Emberwing's oracle text
+  // mentions flying.
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+  const oracle = page.getByRole('textbox', { name: 'Oracle text' });
+  await expect(async () => {
+    if (!(await oracle.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(oracle).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await oracle.fill('flying');
+  await oracle.press('Enter');
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(oracle).toBeHidden();
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

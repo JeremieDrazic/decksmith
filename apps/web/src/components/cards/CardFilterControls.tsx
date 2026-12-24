@@ -22,8 +22,8 @@ import { CardTermsField } from './CardTermsField';
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
  * this panel only composes them, plus the colour-identity, mana-value, format,
- * set/edition, finish and card-type filters. The other advanced criteria (oracle text,
- * stats) are later slices.
+ * set/edition, finish, card-type and oracle-text filters. The remaining advanced criteria
+ * (power/toughness/loyalty stats, price) are later slices.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
@@ -140,6 +140,12 @@ export function CardFilterControls({
         kind="cardType"
         terms={filters.cardType ?? []}
         onTermsChange={(next) => onFiltersChange({ ...filters, cardType: next })}
+        wide={wide}
+      />
+      <CardTermsField
+        kind="oracle"
+        terms={filters.oracle ?? []}
+        onTermsChange={(next) => onFiltersChange({ ...filters, oracle: next })}
         wide={wide}
       />
     </div>

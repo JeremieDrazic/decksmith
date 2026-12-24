@@ -32,6 +32,11 @@ export type CardFilters = {
    */
   cardType?: string[];
   /**
+   * Oracle-text terms (AND, case-insensitive substring on the rules text), e.g.
+   * `['flying', 'trample']`. Absent/empty = no oracle filter.
+   */
+  oracle?: string[];
+  /**
    * Inclusive mana-value bounds, matching the API's `cmcMin`/`cmcMax`. The UI is an
    * operator + value (`= / ≥ / ≤`): an exact value is `cmcMin === cmcMax`, `≥` sets only
    * `cmcMin`, `≤` only `cmcMax`. Both `undefined` means no mana-value filter.

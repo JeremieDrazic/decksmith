@@ -125,6 +125,20 @@ describe('searchCards — filters', () => {
     expect(wildcard.rows).toHaveLength(0);
   });
 
+  it('filters by oracle text (per-term AND, case-insensitive substring)', async () => {
+    // Each fil-* card's oracle text is "quvorn <word>"; a unique word selects one card.
+    const ember = await searchCards(search({ query: TOKEN.filter, oracle: ['ember'] }));
+    expect(ember.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
+
+    // Two terms AND: the shared word plus one card's unique word → just that card.
+    const voidCard = await searchCards(search({ query: TOKEN.filter, oracle: ['quvorn', 'void'] }));
+    expect(voidCard.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-c']);
+
+    // Case-insensitive: an uppercase term matches the lowercase stored text.
+    const upper = await searchCards(search({ query: TOKEN.filter, oracle: ['EMBER'] }));
+    expect(upper.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
+  });
+
   it('filters by finish (array overlap)', async () => {
     const foil = await searchCards(search({ query: TOKEN.filter, finishes: ['foil'] }));
     expect(foil.total).toBe(1);

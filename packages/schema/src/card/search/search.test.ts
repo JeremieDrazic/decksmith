@@ -82,6 +82,15 @@ describe('CardSearchQuerySchema', () => {
     ).toBe(true);
   });
 
+  it('parses comma-separated oracle terms and caps their length/count', () => {
+    expect(CardSearchQuerySchema.parse({ oracle: 'flying, trample' }).oracle).toEqual([
+      'flying',
+      'trample',
+    ]);
+    expect(CardSearchQuerySchema.parse({}).oracle).toBeUndefined();
+    expect(CardSearchQuerySchema.safeParse({ oracle: 'x'.repeat(81) }).success).toBe(false);
+  });
+
   it('accepts a known format and rejects an unknown one', () => {
     expect(CardSearchQuerySchema.parse({ format: 'commander' }).format).toBe('commander');
     expect(CardSearchQuerySchema.safeParse({ format: 'pauperz' }).success).toBe(false);
