@@ -258,7 +258,7 @@
     "raisePrice": "Increase · {{label}}",
     "statsTitle": "Characteristics",
     "identityColor": "Identity · {{color}}",
-    "identityHelp": "Playable within the selected colors, including colorless cards.",
+    "identityHelp": "Playable within the selected colours, including colourless cards. Colourless can't be combined with other colours.",
     "statsHelp": "An empty field accepts all values. Missing and variable (*) characteristics are excluded from comparisons.",
     "compareProperty": "Compare · {{property}}",
     "finishes": {

@@ -55,6 +55,7 @@ export function CardFilterDrawer({
   const hasManaFilter = filters.cmcMin !== undefined || filters.cmcMax !== undefined;
   const activeCount =
     filters.colors.length +
+    (filters.identity.length > 0 ? 1 : 0) +
     (filters.rarity === '' ? 0 : 1) +
     (hasManaFilter ? 1 : 0) +
     (filters.format === undefined ? 0 : 1) +

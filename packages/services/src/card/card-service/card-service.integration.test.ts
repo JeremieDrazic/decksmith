@@ -80,6 +80,29 @@ describe('searchCards — filters', () => {
     expect(rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
   });
 
+  it('filters by colour identity (subset; colourless fits any)', async () => {
+    // Subset: a card matches when its identity ⊆ the selection. Colourless (empty
+    // identity) is a subset of everything, so it is kept.
+    const rg = await searchCards(search({ query: TOKEN.filter, identity: ['R', 'G'] }));
+    expect(rg.rows.map((r) => r.oracle_id).sort()).toEqual([
+      'itest-fil-c',
+      'itest-fil-r',
+      'itest-fil-rg',
+    ]);
+
+    // A narrower selection drops the multi-colour card but keeps mono-red + colourless.
+    const r = await searchCards(search({ query: TOKEN.filter, identity: ['R'] }));
+    expect(r.rows.map((x) => x.oracle_id).sort()).toEqual(['itest-fil-c', 'itest-fil-r']);
+
+    // `C` is colourless-only: the allowed set is empty, so only empty identities match.
+    const c = await searchCards(search({ query: TOKEN.filter, identity: ['C'] }));
+    expect(c.rows.map((x) => x.oracle_id)).toEqual(['itest-fil-c']);
+
+    // `C` mixed with a colour: `C` is stripped, so it reads as "mono-red or colourless".
+    const cr = await searchCards(search({ query: TOKEN.filter, identity: ['C', 'R'] }));
+    expect(cr.rows.map((x) => x.oracle_id).sort()).toEqual(['itest-fil-c', 'itest-fil-r']);
+  });
+
   it('filters by finish (array overlap)', async () => {
     const foil = await searchCards(search({ query: TOKEN.filter, finishes: ['foil'] }));
     expect(foil.total).toBe(1);

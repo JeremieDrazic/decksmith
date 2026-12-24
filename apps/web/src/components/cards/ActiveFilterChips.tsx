@@ -61,7 +61,15 @@ export function ActiveFilterChips({
   onReset: () => void;
 }) {
   const { t } = useTranslation('common');
-  const { colors, rarity } = filters;
+  const { colors, identity, rarity } = filters;
+  // Colour identity is one chip ("Color identity · White, Blue"), not per-colour pips —
+  // keeping it visually distinct from the `colors` mana chips above.
+  const identityLabel =
+    identity.length === 0
+      ? null
+      : `${t('cardBrowser.criteria.identity')} · ${identity
+          .map((color) => t(`cardBrowser.colors.${color}`))
+          .join(', ')}`;
   const mana = manaChip(filters.cmcMin, filters.cmcMax);
   const manaLabel =
     mana === null
@@ -92,6 +100,7 @@ export function ActiveFilterChips({
 
   if (
     colors.length === 0 &&
+    identityLabel === null &&
     rarity === '' &&
     manaLabel === null &&
     formatLabel === null &&
@@ -109,6 +118,7 @@ export function ActiveFilterChips({
       aria-label={t('cardBrowser.activeFilters', {
         count:
           colors.length +
+          (identityLabel ? 1 : 0) +
           (rarity ? 1 : 0) +
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
@@ -134,6 +144,19 @@ export function ActiveFilterChips({
           {t(`cardBrowser.colors.${color}`)}
         </Tag>
       ))}
+      {identityLabel === null ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={() => {
+            focusGroup();
+            onFiltersChange({ ...filters, identity: [] });
+          }}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: identityLabel })}
+          className={CHIP_CLASS}
+        >
+          {identityLabel}
+        </Tag>
+      )}
       {rarity === '' ? null : (
         <Tag
           tone="accent"

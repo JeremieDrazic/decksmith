@@ -14,6 +14,12 @@ import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
  */
 export type CardFilters = {
   colors: Color[];
+  /**
+   * Colour identity (the Commander sense): keeps cards whose identity is a subset of
+   * these colours; colourless cards fit any. Multi-select WUBRG, or `['C']` for
+   * colourless-only (`C` is exclusive in the UI). Empty = no identity filter.
+   */
+  identity: Color[];
   rarity: Rarity | '';
   /**
    * Inclusive mana-value bounds, matching the API's `cmcMin`/`cmcMax`. The UI is an

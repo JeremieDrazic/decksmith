@@ -13,7 +13,7 @@ const SETS = [
 
 /** Stateful host so the toggles and the rarity picker reflect the selection. */
 function Controlled({ wide = true }: { wide?: boolean }) {
-  const [filters, setFilters] = useState<CardFilters>({ colors: [], rarity: '' });
+  const [filters, setFilters] = useState<CardFilters>({ colors: [], identity: [], rarity: '' });
   return (
     <CardFilterControls filters={filters} onFiltersChange={setFilters} sets={SETS} wide={wide} />
   );
@@ -24,7 +24,7 @@ const meta = {
   component: CardFilterControls,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    filters: { colors: [], rarity: '' },
+    filters: { colors: [], identity: [], rarity: '' },
     onFiltersChange: () => {},
     sets: SETS,
     wide: true,

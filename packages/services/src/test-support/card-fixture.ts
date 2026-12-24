@@ -88,6 +88,18 @@ const CARDS: CardSeed[] = [
     legalities: { standard: 'legal' },
     finishes: ['etched'],
   },
+  // Colourless (empty colour identity) — a subset of any identity selection, so the
+  // identity filter keeps it. Kept out of the colour/cmc/format/finish assertions by
+  // having no colours, a high cmc, no Standard legality and only nonfoil.
+  {
+    oracleId: 'itest-fil-c',
+    name: 'Void quvorn',
+    oracleText: 'quvorn void',
+    cmc: 7,
+    colors: [],
+    legalities: {},
+    finishes: ['nonfoil'],
+  },
 
   // Pagination: three cards, same token in the name, no release date → `released` sort ties on
   // NULLS LAST, so the oracle_id tie-break decides the order (a, b, c).

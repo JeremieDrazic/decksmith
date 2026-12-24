@@ -123,4 +123,25 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Colour identity (subset) is an array param, driven through the UI. Each fixture card
+  // is mono-coloured, so a red identity keeps only the red Emberwing (R ⊆ {R}; the blue
+  // and green cards are not).
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+  // Exact, so it matches only the toggle, not the "Remove Color identity · Red filter" chip.
+  const identityRed = page.getByRole('button', { name: 'Identity · Red', exact: true });
+  await expect(async () => {
+    if (!(await identityRed.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(identityRed).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await identityRed.click();
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(identityRed).toBeHidden();
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

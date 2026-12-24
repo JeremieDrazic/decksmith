@@ -75,6 +75,13 @@ export const CardSearchQuerySchema = z
     /** Finish filter, e.g. ?finishes=foil — keeps cards available in any of these. */
     finishes: makeCsvSchema(z.string().toLowerCase().min(1)).optional(),
 
+    /**
+     * Colour-identity filter, e.g. ?identity=R,G — keeps cards whose colour identity is a
+     * subset of these colours (the Commander sense: cards playable in that identity;
+     * colourless cards fit any). `C` means colourless-only (an empty allowed set).
+     */
+    identity: makeCsvSchema(ColorSchema).optional(),
+
     /** Minimum mana value (inclusive). An exact cmc is cmcMin === cmcMax. */
     cmcMin: z.coerce.number().nonnegative().optional(),
 
