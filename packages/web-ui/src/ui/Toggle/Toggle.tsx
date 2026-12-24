@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
+import { CONTROL_TOUCH } from '../../lib/sizing/control-touch';
 import { ICON_INLINE } from '../../lib/sizing/icon-inline';
 
 export const toggleBaseClasses = [
@@ -37,10 +38,17 @@ export const toggleVariants = cva(toggleBaseClasses, {
       md: `${CONTROL_HEIGHT.md} px-2.5 text-sm ${ICON_INLINE.md}`,
       lg: `${CONTROL_HEIGHT.lg} px-2.5 text-sm ${ICON_INLINE.lg}`,
     },
+    // Mobile 44px touch-target floor, released at `md` (see CONTROL_TOUCH). Off by default; a
+    // ToggleGroup can turn it on for all its items at once (see ToggleGroup `touch`).
+    touch: {
+      true: CONTROL_TOUCH,
+      false: '',
+    },
   },
   defaultVariants: {
     variant: 'ghost',
     size: 'md',
+    touch: false,
   },
 });
 
@@ -61,11 +69,11 @@ export type ToggleProps = TogglePrimitive.Props & VariantProps<typeof toggleVari
  *   Commander
  * </Toggle>
  */
-export function Toggle({ className, variant, size, ...props }: ToggleProps) {
+export function Toggle({ className, variant, size, touch, ...props }: ToggleProps) {
   return (
     <TogglePrimitive
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
+      className={cn(toggleVariants({ variant, size, touch, className }))}
       {...props}
     />
   );

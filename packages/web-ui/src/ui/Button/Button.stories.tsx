@@ -37,6 +37,28 @@ export const Playground: Story = {
   parameters: { controls: { disable: false } },
 };
 
+export const Touch: Story = {
+  // The `touch` floor: a small button is bumped to a 44px tap target on mobile widths
+  // (WCAG 2.5.8) and released to its `size` at `md`+. Asserted at phone width.
+  args: { size: 'sm', touch: true, children: 'Reset' },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Reset' });
+    // sm is 32px tall normally; `touch` floors it at 44 on mobile.
+    await expect(button.offsetHeight).toBe(44);
+  },
+};
+
+export const TouchReleased: Story = {
+  // The other half of the contract: at md+ (the default test viewport) the floor is released,
+  // so a `touch` sm button returns to its own 32px height rather than staying at 44.
+  args: { size: 'sm', touch: true, children: 'Reset' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Reset' });
+    await expect(button.offsetHeight).toBe(32);
+  },
+};
+
 export const Behavior: Story = {
   args: { onClick: fn() },
   render: (args) => (

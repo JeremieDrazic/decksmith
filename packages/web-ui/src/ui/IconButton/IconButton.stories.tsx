@@ -38,6 +38,19 @@ export const Playground: Story = {
   parameters: { controls: { disable: false } },
 };
 
+export const Touch: Story = {
+  // The `touch` floor: a small icon button becomes a 44×44 tap target on mobile widths
+  // (WCAG 2.5.8) and releases to its `size` at `md`+. Asserted at phone width.
+  args: { size: 'sm', touch: true, icon: <Plus aria-hidden={true} />, 'aria-label': 'Add card' },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Add card' });
+    // sm is 32×32 normally; `touch` floors both axes at 44 on mobile.
+    await expect(button.offsetHeight).toBe(44);
+    await expect(button.offsetWidth).toBe(44);
+  },
+};
+
 export const Variants: Story = {
   render: () => (
     <div className="inline-grid grid-cols-[auto_auto] items-center justify-items-start gap-x-8 gap-y-3">

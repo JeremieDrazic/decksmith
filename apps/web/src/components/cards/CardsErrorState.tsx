@@ -35,7 +35,7 @@ export function CardsErrorState({ onRetry }: { onRetry: () => void }) {
           {t('cardBrowser.errorHelp')}
         </Text>
       </div>
-      <Button onClick={onRetry} className="min-h-11 md:min-h-0">
+      <Button onClick={onRetry} touch>
         {t('cardBrowser.retry')}
       </Button>
     </section>

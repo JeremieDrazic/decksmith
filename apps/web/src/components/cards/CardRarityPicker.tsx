@@ -62,13 +62,12 @@ export function CardRarityPicker({
           aria-label={t('cardBrowser.rarity')}
           variant="secondary"
           spacing={2}
+          touch
           className="flex-wrap"
         >
-          <ToggleGroupItem value="all" className="min-h-11">
-            {t('cardBrowser.allRarities')}
-          </ToggleGroupItem>
+          <ToggleGroupItem value="all">{t('cardBrowser.allRarities')}</ToggleGroupItem>
           {RaritySchema.options.map((option) => (
-            <ToggleGroupItem key={option} value={option} className="min-h-11 gap-1.5">
+            <ToggleGroupItem key={option} value={option} className="gap-1.5">
               <RarityBadge rarity={option} size="sm" aria-hidden="true" />
               {t(`cardBrowser.rarities.${option}`)}
             </ToggleGroupItem>

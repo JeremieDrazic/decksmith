@@ -82,7 +82,8 @@ export function CardFilterDrawer({
                 : t('cardBrowser.filters')
             }
             size="sm"
-            className="relative min-h-11 min-w-11 shrink-0 px-3 md:min-h-0"
+            touch
+            className="relative shrink-0 px-3"
           />
         }
       >
@@ -131,14 +132,13 @@ export function CardFilterDrawer({
                 showResultsRef.current?.focus();
               }}
               size="sm"
-              className="min-h-11 px-2 md:min-h-0"
+              touch
+              className="px-2"
             >
               {t('cardBrowser.reset')}
             </Button>
           ) : null}
-          <DrawerClose
-            render={<Button ref={showResultsRef} size="sm" className="min-h-11 px-3 md:min-h-0" />}
-          >
+          <DrawerClose render={<Button ref={showResultsRef} size="sm" touch className="px-3" />}>
             {t('cardBrowser.showResults', { count: resultCount })}
           </DrawerClose>
         </DrawerFooter>
