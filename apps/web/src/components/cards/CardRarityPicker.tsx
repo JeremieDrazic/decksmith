@@ -13,6 +13,8 @@ import {
   ToggleGroupItem,
 } from '@decksmith/web-ui';
 
+import { filterControlSize } from './filter-control-size';
+
 /**
  * Single-select rarity filter: a `Select` on wide viewports, a toggle group with an
  * explicit "all" option on narrow ones (where a wider touch target beats a dropdown).
@@ -89,7 +91,7 @@ export function CardRarityPicker({
       >
         <SelectTrigger
           aria-labelledby={`${labelId ?? fallbackLabelId} ${valueId}`}
-          controlSize="sm"
+          controlSize={filterControlSize(wide)}
         >
           <SelectValue>
             <span id={valueId} className="inline-flex items-center gap-2">

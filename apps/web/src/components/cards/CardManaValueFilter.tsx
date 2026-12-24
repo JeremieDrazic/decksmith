@@ -17,6 +17,8 @@ import {
   ToggleGroupItem,
 } from '@decksmith/web-ui';
 
+import { filterControlSize } from './filter-control-size';
+
 /** The mana-value comparisons the UI offers (inclusive), mirroring the reviewed reference. */
 type ManaOperator = 'eq' | 'gte' | 'lte';
 const MANA_OPERATORS: readonly ManaOperator[] = ['eq', 'gte', 'lte'];
@@ -133,7 +135,7 @@ export function CardManaValueFilter({
           >
             <SelectTrigger
               aria-label={t('cardBrowser.manaOperator')}
-              controlSize="sm"
+              controlSize={filterControlSize(wide)}
               className="w-36"
             >
               <SelectValue>{t(`cardBrowser.manaOperators.${operator}`)}</SelectValue>
@@ -189,7 +191,7 @@ export function CardManaValueFilter({
             onChange(toManaRange(operator, next === null ? null : Math.trunc(next)));
           }}
         >
-          <NumberFieldGroup size={wide ? 'sm' : 'lg'} className="w-full">
+          <NumberFieldGroup size={filterControlSize(wide)} className="w-full">
             <NumberFieldDecrement
               className="min-w-11 justify-center md:min-w-0"
               aria-label={t('cardBrowser.decreaseMana')}

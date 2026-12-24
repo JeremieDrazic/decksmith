@@ -75,8 +75,8 @@ const meta = {
   argTypes: {
     controlSize: {
       control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
-      table: { type: { summary: 'sm | md | lg' }, defaultValue: { summary: 'md' } },
+      options: ['md', 'lg'],
+      table: { type: { summary: 'md | lg' }, defaultValue: { summary: 'md' } },
     },
     disabled: { control: 'boolean' },
     invalid: { control: 'boolean' },
