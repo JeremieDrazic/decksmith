@@ -270,6 +270,11 @@
     "removeKeyword": "Remove {{keyword}}",
     "keywordPlaceholder": "Add a term…",
     "keywordSuggestions": "Suggestions · {{field}}",
+    "termsHint": "Press Enter to add a term. Backspace removes the last.",
+    "termsApplied": "Applied: {{terms}}.",
+    "termAdded": "Added {{term}}.",
+    "termRemoved": "Removed {{term}}.",
+    "termDuplicate": "{{term}} is already applied.",
     "keywordLabels": {
       "Creature": "Creature",
       "Instant": "Instant",

@@ -46,6 +46,8 @@ const cardsSearchSchema = z.object({
   sets: z.array(z.string().trim().min(1)).optional(),
   /** Finish filter, e.g. `?finishes=foil` (array in the URL, CSV'd by the api-client). */
   finishes: z.array(z.string().trim().min(1)).optional(),
+  /** Card-type terms (AND), e.g. `?cardType=legendary,creature` (array in the URL). */
+  cardType: z.array(z.string().trim().min(1)).optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -87,6 +89,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     format: parseField(shape.format, search['format']),
     sets: parseField(shape.sets, search['sets'])?.slice(0, 1),
     finishes: parseField(shape.finishes, search['finishes'])?.slice(0, 1),
+    cardType: parseField(shape.cardType, search['cardType']),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -104,6 +107,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     format: search.format,
     sets: search.sets,
     finishes: search.finishes,
+    cardType: search.cardType,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
@@ -156,6 +160,7 @@ function CardsPage() {
     format: search.format,
     set: search.sets?.[0],
     finish: search.finishes?.[0],
+    cardType: search.cardType,
   };
   const hasQuery = search.q !== undefined;
 
@@ -183,6 +188,7 @@ function CardsPage() {
         format: next.format,
         sets: next.set === undefined ? undefined : [next.set],
         finishes: next.finish === undefined ? undefined : [next.finish],
+        cardType: next.cardType && next.cardType.length > 0 ? next.cardType : undefined,
         page: 1,
       }),
     });
@@ -206,6 +212,7 @@ function CardsPage() {
         format: undefined,
         sets: undefined,
         finishes: undefined,
+        cardType: undefined,
         page: 1,
       }),
     });

@@ -270,6 +270,11 @@
     "removeKeyword": "Retirer {{keyword}}",
     "keywordPlaceholder": "Ajouter un terme…",
     "keywordSuggestions": "Suggestions · {{field}}",
+    "termsHint": "Appuyez sur Entrée pour ajouter un terme. Retour arrière supprime le dernier.",
+    "termsApplied": "Appliqués : {{terms}}.",
+    "termAdded": "{{term}} ajouté.",
+    "termRemoved": "{{term}} retiré.",
+    "termDuplicate": "{{term}} est déjà appliqué.",
     "keywordLabels": {
       "Creature": "Créature",
       "Instant": "Éphémère",

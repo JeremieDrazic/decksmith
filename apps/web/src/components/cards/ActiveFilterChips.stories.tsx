@@ -161,6 +161,27 @@ export const WithFinish: Story = {
   },
 };
 
+export const WithCardType: Story = {
+  args: { filters: { colors: [], identity: [], rarity: '', cardType: ['Creature', 'Legendary'] } },
+  // Card type shows one chip listing its terms verbatim, counts as a single filter, and
+  // its dismiss clears every term at once.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('Card type · Creature, Legendary')).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Card type · Creature, Legendary filter' })
+    );
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      identity: [],
+      rarity: '',
+      cardType: [],
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.

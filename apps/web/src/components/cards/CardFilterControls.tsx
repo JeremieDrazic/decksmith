@@ -13,6 +13,7 @@ import { CardFormatPicker } from './CardFormatPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardRarityPicker } from './CardRarityPicker';
 import { CardSetPicker } from './CardSetPicker';
+import { CardTermsField } from './CardTermsField';
 
 /**
  * The full filter panel for the browse page (the "Filters" drawer body), mirroring the
@@ -21,7 +22,7 @@ import { CardSetPicker } from './CardSetPicker';
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
  * this panel only composes them, plus the colour-identity, mana-value, format,
- * set/edition and finish filters. The other advanced criteria (card type, oracle text,
+ * set/edition, finish and card-type filters. The other advanced criteria (oracle text,
  * stats) are later slices.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
@@ -135,6 +136,12 @@ export function CardFilterControls({
           wide={wide}
         />
       </div>
+      <CardTermsField
+        kind="cardType"
+        terms={filters.cardType ?? []}
+        onTermsChange={(next) => onFiltersChange({ ...filters, cardType: next })}
+        wide={wide}
+      />
     </div>
   );
 }

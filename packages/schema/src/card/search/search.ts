@@ -24,7 +24,7 @@ import { CardSearchResultSchema } from '../card.js';
  * Generic over `item` so the parsed array keeps its element type (`Color[]`,
  * `Rarity[]`) rather than collapsing to `unknown[]`.
  */
-const makeCsvSchema = <T extends z.ZodType>(item: T) =>
+const makeCsvSchema = <T extends z.ZodType>(item: T, maxItems?: number) =>
   z.preprocess(
     (raw) =>
       typeof raw === 'string'
@@ -33,7 +33,7 @@ const makeCsvSchema = <T extends z.ZodType>(item: T) =>
             .map((v) => v.trim())
             .filter(Boolean)
         : raw,
-    z.array(item)
+    maxItems === undefined ? z.array(item) : z.array(item).max(maxItems)
   );
 
 /**
@@ -90,6 +90,14 @@ export const CardSearchQuerySchema = z
 
     /** Format legality — keeps only cards legal in this format, e.g. ?format=commander. */
     format: FormatSchema.optional(),
+
+    /**
+     * Card-type terms, e.g. ?cardType=legendary,creature. Each term must appear in the
+     * card's type line (AND, case-insensitive substring) — so `legendary,creature` keeps
+     * only legendary creatures. Capped (8 terms, 40 chars each) — it is free text on a
+     * public endpoint, so the term count and length are bounded against abuse.
+     */
+    cardType: makeCsvSchema(z.string().trim().min(1).max(40), 8).optional(),
 
     /** Sort order. Optional — the service resolves the default (see CardSortSchema). */
     sort: CardSortSchema.optional(),

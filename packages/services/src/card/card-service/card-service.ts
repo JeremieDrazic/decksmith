@@ -204,6 +204,13 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
   if (params.format) {
     conditions.push(Prisma.sql`legalities->>${params.format} = ${LegalityStatusSchema.enum.legal}`);
   }
+  if (params.cardType?.length) {
+    // Each term must appear in the type line (AND), case-insensitive substring —
+    // mirrors the reviewed prototype's per-term `.includes()` on the type line.
+    for (const term of params.cardType) {
+      conditions.push(Prisma.sql`lower(type_line) LIKE ${makeContainsPattern(term.toLowerCase())}`);
+    }
+  }
 
   return conditions.length > 0
     ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`
