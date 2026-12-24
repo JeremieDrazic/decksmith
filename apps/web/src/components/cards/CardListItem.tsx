@@ -2,6 +2,8 @@ import type { CardSearchResult } from '@decksmith/schema/card/card';
 import { ManaCost, Text } from '@decksmith/web-ui';
 
 import { cardAura } from './card-aura';
+import { CARD_AURA_CLASS } from './card-aura-class';
+import { CARD_PANEL_CLASS } from './card-panel-class';
 import { CardImage } from './CardImage';
 import { CardPrintMeta } from './CardPrintMeta';
 
@@ -28,11 +30,8 @@ export function CardListItem({
   const { print } = result;
 
   return (
-    <li className="relative isolate min-w-0 overflow-hidden rounded-surface bg-surface p-3">
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 -z-10 bg-linear-to-br ${cardAura(result.colors)}`}
-      />
+    <li className={`${CARD_PANEL_CLASS} p-3`}>
+      <span aria-hidden="true" className={`${CARD_AURA_CLASS} ${cardAura(result.colors)}`} />
       <div className="flex items-start gap-3">
         <span className="w-24 shrink-0">
           <CardImage
@@ -42,7 +41,7 @@ export function CardListItem({
           />
         </span>
         <div className="min-w-0 flex-1">
-          <Text as="p" size="base" weight="semibold" className="min-w-0">
+          <Text as="p" size="base" weight="semibold" className="min-w-0 break-words">
             {result.name}
           </Text>
           {result.typeLine === null ? null : (

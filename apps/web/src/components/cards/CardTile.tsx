@@ -2,6 +2,8 @@ import type { CardSearchResult } from '@decksmith/schema/card/card';
 import { Text } from '@decksmith/web-ui';
 
 import { cardAura } from './card-aura';
+import { CARD_AURA_CLASS } from './card-aura-class';
+import { CARD_PANEL_CLASS } from './card-panel-class';
 import { CardImage } from './CardImage';
 import { CardPrintMeta } from './CardPrintMeta';
 
@@ -24,11 +26,8 @@ export function CardTile({ result, priority }: { result: CardSearchResult; prior
   const { print } = result;
 
   return (
-    <li className="group/tile relative isolate flex min-w-0 flex-col rounded-surface bg-surface px-4 pt-4 pb-3">
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 -z-10 rounded-surface bg-linear-to-br ${cardAura(result.colors)}`}
-      />
+    <li className={`${CARD_PANEL_CLASS} group/tile flex flex-col px-4 pt-4 pb-3`}>
+      <span aria-hidden="true" className={`${CARD_AURA_CLASS} ${cardAura(result.colors)}`} />
       <span className="block pb-4">
         <CardImage
           imageUrl={result.imageUrl}
