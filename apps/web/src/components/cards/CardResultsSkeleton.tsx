@@ -1,9 +1,7 @@
 import { Skeleton } from '@decksmith/web-ui';
 
 import { CARD_GRID_CLASS } from './card-grid-class';
-
-/** Default number of placeholder results — one page at the default page size. */
-const DEFAULT_COUNT = 20;
+import { CARD_PANEL_CLASS } from './card-panel-class';
 
 /**
  * Loading projection for {@link CardResults}: placeholder panels in the exact grid
@@ -12,26 +10,18 @@ const DEFAULT_COUNT = 20;
  * results, so a single shape is rendered (no first-paint flash). Decorative and hidden
  * from assistive technology — the caller owns the `aria-busy`/live-region announcement.
  *
- * @param count - How many placeholders to render (defaults to one page).
+ * @param count - How many placeholders to render — the caller passes its page size, so this
+ *   stays required rather than defaulting to a second copy of that constant.
  * @param wide - Render the gallery-grid skeleton (true) or the list skeleton (false).
  */
-export function CardResultsSkeleton({
-  count = DEFAULT_COUNT,
-  wide,
-}: {
-  count?: number;
-  wide: boolean;
-}) {
+export function CardResultsSkeleton({ count, wide }: { count: number; wide: boolean }) {
   const placeholders = Array.from({ length: count }, (_, index) => index);
 
   if (wide) {
     return (
       <ul aria-hidden="true" className={CARD_GRID_CLASS}>
         {placeholders.map((index) => (
-          <li
-            key={index}
-            className="flex min-w-0 flex-col rounded-surface bg-surface px-4 pt-4 pb-3"
-          >
+          <li key={index} className={`${CARD_PANEL_CLASS} flex flex-col px-4 pt-4 pb-3`}>
             <Skeleton className="aspect-[488/680] w-full rounded-surface" />
             <Skeleton shape="text" className="mt-4 h-4 w-3/4" />
             <div className="mt-2 flex items-center justify-between gap-2">
@@ -47,7 +37,7 @@ export function CardResultsSkeleton({
   return (
     <ul aria-hidden="true" className="space-y-4">
       {placeholders.map((index) => (
-        <li key={index} className="flex gap-3 rounded-surface bg-surface p-3">
+        <li key={index} className={`${CARD_PANEL_CLASS} flex gap-3 p-3`}>
           <Skeleton className="aspect-[488/680] w-24 shrink-0 rounded-surface" />
           <div className="flex-1 space-y-2 pt-1">
             <Skeleton shape="text" className="h-5 w-3/4" />
