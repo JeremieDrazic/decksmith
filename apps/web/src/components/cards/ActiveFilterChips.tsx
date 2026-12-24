@@ -76,6 +76,14 @@ export function ActiveFilterChips({
   // picker. Derived from filters.set alone, so the chip stays presentational — no set
   // list to resolve here.
   const setLabel = filters.set === undefined ? null : filters.set.toUpperCase();
+  // Finish is a known set of values with their own labels, so the chip reads "Foil", not a
+  // code; an unknown value from a hand-edited URL falls back to the raw string.
+  const finishLabel =
+    filters.finish === undefined
+      ? null
+      : t(`cardBrowser.finishes.${filters.finish}` as 'cardBrowser.finishes.foil', {
+          defaultValue: filters.finish,
+        });
   // When a chip's dismiss button unmounts, move focus to the group rather than letting
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
@@ -87,7 +95,8 @@ export function ActiveFilterChips({
     rarity === '' &&
     manaLabel === null &&
     formatLabel === null &&
-    setLabel === null
+    setLabel === null &&
+    finishLabel === null
   ) {
     return null;
   }
@@ -103,7 +112,8 @@ export function ActiveFilterChips({
           (rarity ? 1 : 0) +
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
-          (setLabel ? 1 : 0),
+          (setLabel ? 1 : 0) +
+          (finishLabel ? 1 : 0),
       })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
     >
@@ -176,6 +186,19 @@ export function ActiveFilterChips({
           className={CHIP_CLASS}
         >
           {setLabel}
+        </Tag>
+      )}
+      {finishLabel === null ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={() => {
+            focusGroup();
+            onFiltersChange({ ...filters, finish: undefined });
+          }}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: finishLabel })}
+          className={CHIP_CLASS}
+        >
+          {finishLabel}
         </Tag>
       )}
       <Button variant="ghost" size="sm" onClick={onReset} className="min-h-8 md:min-h-0">

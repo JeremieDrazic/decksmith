@@ -42,6 +42,8 @@ const cardsSearchSchema = z.object({
   format: FormatSchema.optional(),
   /** Set/edition filter, e.g. `?sets=fdn` (array in the URL, CSV'd by the api-client). */
   sets: z.array(z.string().trim().min(1)).optional(),
+  /** Finish filter, e.g. `?finishes=foil` (array in the URL, CSV'd by the api-client). */
+  finishes: z.array(z.string().trim().min(1)).optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -64,8 +66,8 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
  * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
  * URL, the UI and the API query in agreement:
- * - rarity and set/edition are single-select in the UI, so at most one `rarities` /
- *   `sets` value is kept;
+ * - rarity, set/edition and finish are single-select in the UI, so at most one
+ *   `rarities` / `sets` / `finishes` value is kept;
  * - `sort=relevance` without a query cannot rank anything, so it is dropped (the
  *   service then applies its newest-first default), matching `resolveCardSort`.
  */
@@ -81,6 +83,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
     format: parseField(shape.format, search['format']),
     sets: parseField(shape.sets, search['sets'])?.slice(0, 1),
+    finishes: parseField(shape.finishes, search['finishes'])?.slice(0, 1),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -96,6 +99,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     cmcMax: search.cmcMax,
     format: search.format,
     sets: search.sets,
+    finishes: search.finishes,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
@@ -146,6 +150,7 @@ function CardsPage() {
     cmcMax: search.cmcMax,
     format: search.format,
     set: search.sets?.[0],
+    finish: search.finishes?.[0],
   };
   const hasQuery = search.q !== undefined;
 
@@ -171,6 +176,7 @@ function CardsPage() {
         cmcMax: next.cmcMax,
         format: next.format,
         sets: next.set === undefined ? undefined : [next.set],
+        finishes: next.finish === undefined ? undefined : [next.finish],
         page: 1,
       }),
     });
@@ -192,6 +198,7 @@ function CardsPage() {
         cmcMax: undefined,
         format: undefined,
         sets: undefined,
+        finishes: undefined,
         page: 1,
       }),
     });

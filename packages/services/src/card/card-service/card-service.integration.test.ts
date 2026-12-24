@@ -79,6 +79,21 @@ describe('searchCards — filters', () => {
     expect(total).toBe(2);
     expect(rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
   });
+
+  it('filters by finish (array overlap)', async () => {
+    const foil = await searchCards(search({ query: TOKEN.filter, finishes: ['foil'] }));
+    expect(foil.total).toBe(1);
+    expect(foil.rows[0]?.oracle_id).toBe('itest-fil-r');
+
+    // Overlap, not containment: a card in any of the requested finishes matches.
+    const foilOrEtched = await searchCards(
+      search({ query: TOKEN.filter, finishes: ['foil', 'etched'] })
+    );
+    expect(foilOrEtched.rows.map((r) => r.oracle_id).sort()).toEqual([
+      'itest-fil-r',
+      'itest-fil-rg',
+    ]);
+  });
 });
 
 describe('searchCards — pagination', () => {

@@ -7,6 +7,7 @@ import type { CardSet } from '@decksmith/schema/card/sets';
 
 import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
+import { CardFinishPicker } from './CardFinishPicker';
 import { CardFormatPicker } from './CardFormatPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardRarityPicker } from './CardRarityPicker';
@@ -18,8 +19,8 @@ import { CardSetPicker } from './CardSetPicker';
  * stacked, each under a visible label, with help text for the multi-select colours. The
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
- * this panel only composes them, plus the mana-value, format and set/edition filters.
- * Finish and the other advanced criteria are a later slice.
+ * this panel only composes them, plus the mana-value, format, set/edition and finish
+ * filters. The other advanced criteria (card type, oracle text, stats) are later slices.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
@@ -104,6 +105,16 @@ export function CardFilterControls({
           sets={sets}
           wide={wide}
           id={editionFieldId}
+        />
+      </div>
+      <div>
+        <Text as="p" size="sm" weight="medium" className="mb-2">
+          {t('cardBrowser.criteria.finish')}
+        </Text>
+        <CardFinishPicker
+          finish={filters.finish}
+          onFinishChange={(next) => onFiltersChange({ ...filters, finish: next })}
+          wide={wide}
         />
       </div>
     </div>

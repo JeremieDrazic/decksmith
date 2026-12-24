@@ -44,6 +44,14 @@ describe('CardSearchQuerySchema', () => {
     expect(CardSearchQuerySchema.parse({ sets: 'LEA,M11' }).sets).toEqual(['lea', 'm11']);
   });
 
+  it('parses and lowercases a comma-separated finishes filter', () => {
+    expect(CardSearchQuerySchema.parse({ finishes: 'Foil,Etched' }).finishes).toEqual([
+      'foil',
+      'etched',
+    ]);
+    expect(CardSearchQuerySchema.parse({}).finishes).toBeUndefined();
+  });
+
   it('accepts a known format and rejects an unknown one', () => {
     expect(CardSearchQuerySchema.parse({ format: 'commander' }).format).toBe('commander');
     expect(CardSearchQuerySchema.safeParse({ format: 'pauperz' }).success).toBe(false);

@@ -102,4 +102,25 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Finish is likewise an array param, driven through the UI. Grovecaller is the only
+  // etched card, so choosing "Etched" in the drawer keeps only it.
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+  // Exact, so this matches only the toggle, not the "Remove Etched filter" chip button
+  // that appears once a finish is selected.
+  const etched = page.getByRole('button', { name: 'Etched', exact: true });
+  await expect(async () => {
+    if (!(await etched.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(etched).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await etched.click();
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(etched).toBeHidden();
+  await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
+  await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

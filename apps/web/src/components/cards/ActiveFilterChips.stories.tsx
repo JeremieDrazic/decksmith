@@ -109,6 +109,24 @@ export const WithSet: Story = {
   },
 };
 
+export const WithFinish: Story = {
+  args: { filters: { colors: [], rarity: '', finish: 'foil' } },
+  // A finish filter shows its translated label (not a code), counts toward the group
+  // label, and its dismiss clears the finish.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('Foil')).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Foil filter' }));
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      rarity: '',
+      finish: undefined,
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.
