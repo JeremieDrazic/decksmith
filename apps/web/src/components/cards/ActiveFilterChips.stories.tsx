@@ -11,7 +11,7 @@ const meta = {
   component: ActiveFilterChips,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    filters: { colors: ['U', 'R'], rarity: 'mythic' },
+    filters: { colors: ['U', 'R'], identity: [], rarity: 'mythic' },
     onFiltersChange: fn(),
     onReset: fn(),
   },
@@ -22,10 +22,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const ColoursOnly: Story = { args: { filters: { colors: ['U', 'R'], rarity: '' } } };
+export const ColoursOnly: Story = {
+  args: { filters: { colors: ['U', 'R'], identity: [], rarity: '' } },
+};
 
 export const Empty: Story = {
-  args: { filters: { colors: [], rarity: '' } },
+  args: { filters: { colors: [], identity: [], rarity: '' } },
   // No active filter → the whole group is absent (nothing to dismiss or label).
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('group')).toBeNull();
@@ -44,18 +46,46 @@ export const Interaction: Story = {
     await expect(canvas.getByRole('group', { name: '3 active filters' })).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Blue filter' }));
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({ colors: ['R'], rarity: 'mythic' });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: ['R'],
+      identity: [],
+      rarity: 'mythic',
+    });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Mythic filter' }));
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({ colors: ['U', 'R'], rarity: '' });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: ['U', 'R'],
+      identity: [],
+      rarity: '',
+    });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
     await expect(args.onReset).toHaveBeenCalledOnce();
   },
 };
 
+export const WithIdentity: Story = {
+  args: { filters: { colors: [], identity: ['R', 'G'], rarity: '' } },
+  // Colour identity shows one chip ("Color identity · Red, Green"), counts as a single
+  // filter (not one per colour), and its dismiss clears the whole identity.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('Color identity · Red, Green')).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Color identity · Red, Green filter' })
+    );
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      identity: [],
+      rarity: '',
+    });
+  },
+};
+
 export const WithManaValue: Story = {
-  args: { filters: { colors: [], rarity: '', cmcMin: 4 } },
+  args: { filters: { colors: [], identity: [], rarity: '', cmcMin: 4 } },
   // A mana-value filter shows its own "Mana ≥ 4" chip, counts toward the group label, and
   // its dismiss clears both bounds.
   play: async ({ args, canvasElement }) => {
@@ -66,6 +96,7 @@ export const WithManaValue: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Mana at least 4 filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
+      identity: [],
       rarity: '',
       cmcMin: undefined,
       cmcMax: undefined,
@@ -74,7 +105,7 @@ export const WithManaValue: Story = {
 };
 
 export const WithFormat: Story = {
-  args: { filters: { colors: [], rarity: '', format: 'commander' } },
+  args: { filters: { colors: [], identity: [], rarity: '', format: 'commander' } },
   // A format filter shows its own "Commander" chip, counts toward the group label, and its
   // dismiss clears the format.
   play: async ({ args, canvasElement }) => {
@@ -85,6 +116,7 @@ export const WithFormat: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Commander filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
+      identity: [],
       rarity: '',
       format: undefined,
     });
@@ -92,7 +124,7 @@ export const WithFormat: Story = {
 };
 
 export const WithSet: Story = {
-  args: { filters: { colors: [], rarity: '', set: 'fdn' } },
+  args: { filters: { colors: [], identity: [], rarity: '', set: 'fdn' } },
   // A set filter shows its uppercased code as its own chip, counts toward the group
   // label, and its dismiss clears the set.
   play: async ({ args, canvasElement }) => {
@@ -103,6 +135,7 @@ export const WithSet: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove FDN filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
+      identity: [],
       rarity: '',
       set: undefined,
     });
@@ -110,7 +143,7 @@ export const WithSet: Story = {
 };
 
 export const WithFinish: Story = {
-  args: { filters: { colors: [], rarity: '', finish: 'foil' } },
+  args: { filters: { colors: [], identity: [], rarity: '', finish: 'foil' } },
   // A finish filter shows its translated label (not a code), counts toward the group
   // label, and its dismiss clears the finish.
   play: async ({ args, canvasElement }) => {
@@ -121,6 +154,7 @@ export const WithFinish: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Foil filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
+      identity: [],
       rarity: '',
       finish: undefined,
     });
@@ -131,12 +165,16 @@ export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.
   render: function Render() {
-    const [filters, setFilters] = useState<CardFilters>({ colors: ['U', 'R'], rarity: 'mythic' });
+    const [filters, setFilters] = useState<CardFilters>({
+      colors: ['U', 'R'],
+      identity: [],
+      rarity: 'mythic',
+    });
     return (
       <ActiveFilterChips
         filters={filters}
         onFiltersChange={setFilters}
-        onReset={() => setFilters({ colors: [], rarity: '' })}
+        onReset={() => setFilters({ colors: [], identity: [], rarity: '' })}
       />
     );
   },

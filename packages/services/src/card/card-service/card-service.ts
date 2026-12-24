@@ -187,6 +187,14 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
   if (params.finishes?.length) {
     conditions.push(Prisma.sql`finishes && ${params.finishes}::text[]`);
   }
+  if (params.identity?.length) {
+    // Subset (the Commander sense): a card matches when its colour identity is contained
+    // by the selected colours; colourless cards (empty identity) fit any selection. `C`
+    // is the UI's sentinel for colourless-only, so it drops out of the allowed set,
+    // leaving `<@ '{}'` — which matches only empty identities.
+    const allowed = params.identity.filter((color) => color !== 'C');
+    conditions.push(Prisma.sql`color_identity <@ ${allowed}::text[]`);
+  }
   if (params.cmcMin !== undefined) {
     conditions.push(Prisma.sql`cmc >= ${params.cmcMin}`);
   }

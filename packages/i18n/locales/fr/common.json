@@ -258,7 +258,7 @@
     "raisePrice": "Augmenter · {{label}}",
     "statsTitle": "Caractéristiques",
     "identityColor": "Identité · {{color}}",
-    "identityHelp": "Jouable avec les couleurs choisies, cartes incolores incluses.",
+    "identityHelp": "Jouable avec les couleurs choisies, cartes incolores incluses. L'incolore ne se combine pas avec d'autres couleurs.",
     "statsHelp": "Un champ vide accepte toutes les valeurs. Les caractéristiques absentes ou variables (*) sont exclues des comparaisons.",
     "compareProperty": "Comparer · {{property}}",
     "finishes": {

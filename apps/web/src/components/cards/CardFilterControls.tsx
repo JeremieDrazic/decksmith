@@ -8,6 +8,7 @@ import type { CardSet } from '@decksmith/schema/card/sets';
 import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
 import { CardFinishPicker } from './CardFinishPicker';
+import { CardIdentityToggles } from './CardIdentityToggles';
 import { CardFormatPicker } from './CardFormatPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardRarityPicker } from './CardRarityPicker';
@@ -19,8 +20,9 @@ import { CardSetPicker } from './CardSetPicker';
  * stacked, each under a visible label, with help text for the multi-select colours. The
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
- * this panel only composes them, plus the mana-value, format, set/edition and finish
- * filters. The other advanced criteria (card type, oracle text, stats) are later slices.
+ * this panel only composes them, plus the colour-identity, mana-value, format,
+ * set/edition and finish filters. The other advanced criteria (card type, oracle text,
+ * stats) are later slices.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
@@ -42,12 +44,15 @@ export function CardFilterControls({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const { colors, rarity } = filters;
+  const { colors, identity, rarity } = filters;
   // Associate each visible heading with its Select so the accessible name is "<label>,
   // <value>" without an sr-only duplicate of the heading.
   const rarityLabelId = useId();
   const formatLabelId = useId();
   const editionFieldId = useId();
+  // The identity help carries the colourless-exclusivity rule, so it is wired to the
+  // group (aria-describedby), not left as mere adjacent text.
+  const identityHelpId = useId();
 
   return (
     <div className="grid gap-5">
@@ -61,6 +66,19 @@ export function CardFilterControls({
         />
         <Text as="p" size="xs" tone="muted" className="mt-1 leading-snug">
           {t('cardBrowser.colorsHelp')}
+        </Text>
+      </div>
+      <div>
+        <Text as="p" size="sm" weight="medium" className="mb-2">
+          {t('cardBrowser.criteria.identity')}
+        </Text>
+        <CardIdentityToggles
+          identity={identity}
+          onIdentityChange={(next) => onFiltersChange({ ...filters, identity: next })}
+          describedBy={identityHelpId}
+        />
+        <Text as="p" id={identityHelpId} size="xs" tone="muted" className="mt-1 leading-snug">
+          {t('cardBrowser.identityHelp')}
         </Text>
       </div>
       <CardManaValueFilter

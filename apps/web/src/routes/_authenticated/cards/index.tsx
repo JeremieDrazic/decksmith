@@ -33,6 +33,8 @@ const cardsSearchSchema = z.object({
   q: z.string().trim().min(1).optional(),
   /** Colour filter, e.g. `?colors=R,U` (array in the URL, CSV'd by the api-client). */
   colors: z.array(ColorSchema).optional(),
+  /** Colour-identity filter (subset), e.g. `?identity=R,G` or `?identity=C` (colourless). */
+  identity: z.array(ColorSchema).optional(),
   /** Rarity filter, e.g. `?rarities=rare,mythic`. */
   rarities: z.array(RaritySchema).optional(),
   /** Inclusive mana-value bounds, e.g. `?cmcMin=3&cmcMax=3` (exactly 3). */
@@ -78,6 +80,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   return {
     q,
     colors: parseField(shape.colors, search['colors']),
+    identity: parseField(shape.identity, search['identity']),
     rarities: parseField(shape.rarities, search['rarities'])?.slice(0, 1),
     cmcMin: parseField(shape.cmcMin, search['cmcMin']),
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
@@ -94,6 +97,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
   return {
     query: search.q,
     colors: search.colors,
+    identity: search.identity,
     rarities: search.rarities,
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
@@ -145,6 +149,7 @@ function CardsPage() {
   // the `rarities` array for the API contract, holding at most one value.
   const filters: CardFilters = {
     colors: search.colors ?? [],
+    identity: search.identity ?? [],
     rarity: search.rarities?.[0] ?? '',
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
@@ -171,6 +176,7 @@ function CardsPage() {
       search: (prev) => ({
         ...prev,
         colors: next.colors.length > 0 ? next.colors : undefined,
+        identity: next.identity.length > 0 ? next.identity : undefined,
         rarities: next.rarity === '' ? undefined : [next.rarity],
         cmcMin: next.cmcMin,
         cmcMax: next.cmcMax,
@@ -193,6 +199,7 @@ function CardsPage() {
       search: (prev) => ({
         ...prev,
         colors: undefined,
+        identity: undefined,
         rarities: undefined,
         cmcMin: undefined,
         cmcMax: undefined,
