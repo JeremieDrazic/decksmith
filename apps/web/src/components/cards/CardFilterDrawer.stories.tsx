@@ -29,6 +29,7 @@ function Controlled({
     colors: initialColors,
     identity: [],
     rarity: '',
+    sets: [],
     cmcMin: initialCmc,
     cmcMax: initialCmc,
     format: initialFormat,
@@ -37,7 +38,7 @@ function Controlled({
     <CardFilterDrawer
       filters={filters}
       onFiltersChange={setFilters}
-      onReset={() => setFilters({ colors: [], identity: [], rarity: '' })}
+      onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
       resultCount={128}
       sets={SETS}
       wide={wide}
@@ -50,7 +51,7 @@ const meta = {
   component: CardFilterDrawer,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    filters: { colors: [], identity: [], rarity: '' },
+    filters: { colors: [], identity: [], rarity: '', sets: [] },
     onFiltersChange: () => {},
     onReset: () => {},
     resultCount: 0,

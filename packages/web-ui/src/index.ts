@@ -405,3 +405,7 @@ export {
   type SearchableSelectProps,
   type SearchOption,
 } from './ui/SearchableSelect/SearchableSelect';
+export {
+  SearchableMultiSelect,
+  type SearchableMultiSelectProps,
+} from './ui/SearchableMultiSelect/SearchableMultiSelect';

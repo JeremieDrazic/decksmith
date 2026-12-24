@@ -76,9 +76,10 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
 
-  // Set/edition is an array param (like colours), so it is driven through the UI rather
-  // than a hand-written URL. Each fixture card is in a distinct set, so choosing
-  // "Zqtest Set B" in the Filters drawer keeps only Tideseer.
+  // Set/edition is a multi-select array param (like colours), driven through the UI
+  // rather than a hand-written URL. Each fixture card is in a distinct set; choosing both
+  // "Zqtest Set B" and "Zqtest Set C" in the Filters drawer keeps their two cards (the
+  // sets are ORed), proving the multi-select — not Set A's Emberwing.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
   const edition = page.getByRole('combobox', { name: 'Edition' });
@@ -94,14 +95,18 @@ test('browse, search and filter cards', async ({ page }) => {
   await edition.click();
   await edition.pressSequentially('Zqtest Set B');
   await page.getByRole('option', { name: 'Zqtest Set B' }).click();
+  // The popup stays open for more (multi-select); add a second edition.
+  await edition.fill('');
+  await edition.pressSequentially('Zqtest Set C');
+  await page.getByRole('option', { name: 'Zqtest Set C' }).click();
   // Close the drawer so it and the combobox's live regions unmount, leaving only the
   // page's result status (otherwise several role="status" elements match).
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(edition).toBeHidden();
   await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
+  await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
   await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
-  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('1 card');
+  await expect(page.getByRole('status')).toHaveText('2 cards');
 
   // Finish is likewise an array param, driven through the UI. Grovecaller is the only
   // etched card, so choosing "Etched" in the drawer keeps only it.

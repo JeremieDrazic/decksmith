@@ -70,6 +70,7 @@ const CARDS: CardSeed[] = [
     colors: ['R'],
     legalities: { standard: 'legal' },
     finishes: ['nonfoil', 'foil'],
+    sets: ['zqtsa'],
   },
   {
     oracleId: 'itest-fil-u',
@@ -80,6 +81,7 @@ const CARDS: CardSeed[] = [
     colors: ['U'],
     legalities: { standard: 'not_legal' },
     finishes: ['nonfoil'],
+    sets: ['zqtsb'],
   },
   {
     oracleId: 'itest-fil-rg',

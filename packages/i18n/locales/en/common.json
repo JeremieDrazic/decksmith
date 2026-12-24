@@ -249,6 +249,7 @@
       "defense": "Defense"
     },
     "anyEdition": "All editions",
+    "removeEdition": "Remove {{edition}}",
     "sortBy": "Sort by",
     "sortDirection": "Sort direction",
     "ascending": "Ascending",

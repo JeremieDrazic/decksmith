@@ -14,14 +14,19 @@ const SETS = [
 /** Stateful host so search, colours and rarity drive the field as on the real page. */
 function Controlled({ wide = true }: { wide?: boolean }) {
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<CardFilters>({ colors: [], identity: [], rarity: '' });
+  const [filters, setFilters] = useState<CardFilters>({
+    colors: [],
+    identity: [],
+    rarity: '',
+    sets: [],
+  });
   return (
     <CardSearchBar
       query={query}
       onSearch={setQuery}
       filters={filters}
       onFiltersChange={setFilters}
-      onReset={() => setFilters({ colors: [], identity: [], rarity: '' })}
+      onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
       resultCount={128}
       sets={SETS}
       wide={wide}
@@ -36,7 +41,7 @@ const meta = {
   args: {
     query: '',
     onSearch: () => {},
-    filters: { colors: [], identity: [], rarity: '' },
+    filters: { colors: [], identity: [], rarity: '', sets: [] },
     onFiltersChange: () => {},
     onReset: () => {},
     resultCount: 0,

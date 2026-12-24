@@ -249,6 +249,7 @@
       "defense": "Défense"
     },
     "anyEdition": "Toutes les éditions",
+    "removeEdition": "Retirer {{edition}}",
     "sortBy": "Critère de tri",
     "sortDirection": "Sens du tri",
     "ascending": "Croissant",
