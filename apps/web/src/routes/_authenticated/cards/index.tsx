@@ -245,26 +245,15 @@ function CardsPage() {
 
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
 
-  // Clamp a hand-edited out-of-range `?page` (e.g. 9999): once the real total is known
-  // (data.total is correct even on an empty overflow page), redirect to the last page rather
-  // than show the empty state. `replace` so the bad page leaves no history entry; the router's
-  // own effect drives the redirect, so this adds none of ours. Skipped while data is absent
-  // (pending/error) and for a genuine no-results set (pageCount 0 → the empty state shows).
-  // Crucially skipped on placeholder data too (keepPreviousData): when the criteria AND the page
-  // change together, the placeholder pageCount belongs to the *previous* query, so clamping then
-  // (with `replace`) would redirect against the wrong total and destroy the URL. Waiting for the
-  // real data re-evaluates against the matching total and converges in one hop.
+  // Clamp an out-of-range `?page` to the last page (see resolvePageOverflow), with `replace` so
+  // the bad URL leaves no history. Skipped on placeholder data (keepPreviousData): its pageCount
+  // is the previous query's, so clamping then would redirect against the wrong total and lose the
+  // URL — the real data re-evaluates and converges.
   const overflowPage =
     data && !isPlaceholderData ? resolvePageOverflow(search.page, pageCount) : null;
   if (overflowPage !== null) {
-    return (
-      <Navigate
-        from="/cards/"
-        to="."
-        search={(prev) => ({ ...prev, page: overflowPage })}
-        replace
-      />
-    );
+    const toLastPage = (prev: CardsSearch): CardsSearch => ({ ...prev, page: overflowPage });
+    return <Navigate from="/cards/" to="." search={toLastPage} replace />;
   }
 
   // A single always-mounted status line carries the state to assistive tech (loading,
