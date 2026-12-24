@@ -24,20 +24,17 @@ export const Mobile: Story = {
 };
 
 export const Interaction: Story = {
-  // Typing commits nothing until Enter; Enter commits the trimmed phrase; the clear button
-  // and Escape reset it. The field is a searchbox named by its "Oracle text" label.
+  // Typing applies live (debounced); Enter applies immediately; the clear button and Escape
+  // reset it. The field is a searchbox named by its "Oracle text" label.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('searchbox', { name: 'Oracle text' });
     await expect(input).toHaveAttribute('type', 'search');
 
-    // Typing alone does not commit — the draft is local until Enter.
-    await userEvent.type(input, '  draw a card  ');
-    await expect(args.onOracleChange).not.toHaveBeenCalled();
-
-    // Enter commits the trimmed phrase; the field stays focused (no remount).
-    await userEvent.keyboard('{Enter}');
-    await expect(args.onOracleChange).toHaveBeenLastCalledWith('draw a card');
+    // Typing applies live after the quiet window — no Enter needed (like the other filters),
+    // and the phrase is trimmed.
+    await userEvent.type(input, 'draw a card');
+    await waitFor(() => expect(args.onOracleChange).toHaveBeenLastCalledWith('draw a card'));
     await expect(input).toHaveFocus();
 
     // The clear button commits '' (the caller maps it to "no filter") and returns focus to
@@ -49,8 +46,11 @@ export const Interaction: Story = {
     await expect(input).toHaveFocus();
     await expect(canvas.queryByRole('button', { name: 'Clear oracle text' })).toBeNull();
 
-    // Escape clears and commits too — keyboard parity with the clear button.
-    await userEvent.type(input, 'flying');
+    // Enter applies immediately, trimmed — keyboard parity for power users.
+    await userEvent.type(input, 'bolt{Enter}');
+    await expect(args.onOracleChange).toHaveBeenLastCalledWith('bolt');
+
+    // Escape clears too.
     await userEvent.keyboard('{Escape}');
     await expect(args.onOracleChange).toHaveBeenLastCalledWith('');
     await waitFor(() => expect(input).toHaveValue(''));
