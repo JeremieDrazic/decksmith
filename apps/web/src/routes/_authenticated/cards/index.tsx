@@ -1,5 +1,5 @@
 import { captureException } from '@sentry/react';
-import { createFileRoute, getRouteApi, useLoaderData } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, Navigate, useLoaderData } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -19,6 +19,7 @@ import { CardsEmptyState } from '../../../components/cards/CardsEmptyState';
 import { CardsErrorState } from '../../../components/cards/CardsErrorState';
 import { CardSortControl } from '../../../components/cards/CardSortControl';
 import { CardsPagination } from '../../../components/cards/CardsPagination';
+import { resolvePageOverflow } from '../../../components/cards/resolve-page-overflow';
 import { makePageHead } from '../../../lib/head/make-page-head';
 
 /** Results requested per page — fixed for v1 (no page-size picker yet). */
@@ -243,6 +244,17 @@ function CardsPage() {
   };
 
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
+
+  // Clamp an out-of-range `?page` to the last page (see resolvePageOverflow), with `replace` so
+  // the bad URL leaves no history. Skipped on placeholder data (keepPreviousData): its pageCount
+  // is the previous query's, so clamping then would redirect against the wrong total and lose the
+  // URL — the real data re-evaluates and converges.
+  const overflowPage =
+    data && !isPlaceholderData ? resolvePageOverflow(search.page, pageCount) : null;
+  if (overflowPage !== null) {
+    const toLastPage = (prev: CardsSearch): CardsSearch => ({ ...prev, page: overflowPage });
+    return <Navigate from="/cards/" to="." search={toLastPage} replace />;
+  }
 
   // A single always-mounted status line carries the state to assistive tech (loading,
   // count + page position, empty), so a live region never dumps the whole result subtree.
