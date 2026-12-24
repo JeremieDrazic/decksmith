@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
 
+import { ALL_FILTER_VALUE } from './all-filter-value';
 import { filterControlSize } from './filter-control-size';
 
 /**
@@ -38,10 +39,10 @@ export function CardFinishPicker({
 
   return (
     <ToggleGroup
-      value={[finish ?? 'all']}
+      value={[finish ?? ALL_FILTER_VALUE]}
       onValueChange={(values) => {
         const value = values.at(0);
-        onFinishChange(value === 'all' || value === undefined ? undefined : value);
+        onFinishChange(value === ALL_FILTER_VALUE || value === undefined ? undefined : value);
       }}
       aria-label={t('cardBrowser.criteria.finish')}
       variant="secondary"
@@ -49,7 +50,7 @@ export function CardFinishPicker({
       spacing={2}
       className="flex-wrap"
     >
-      <ToggleGroupItem value="all">{t('cardBrowser.finishes.all')}</ToggleGroupItem>
+      <ToggleGroupItem value={ALL_FILTER_VALUE}>{t('cardBrowser.finishes.all')}</ToggleGroupItem>
       {FINISH_OPTIONS.map((option) => (
         <ToggleGroupItem key={option} value={option}>
           {t(`cardBrowser.finishes.${option}`)}

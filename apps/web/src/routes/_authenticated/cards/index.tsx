@@ -1,5 +1,5 @@
 import { captureException } from '@sentry/react';
-import { createFileRoute, getRouteApi, useLoaderData } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, Navigate, useLoaderData } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -19,6 +19,7 @@ import { CardsEmptyState } from '../../../components/cards/CardsEmptyState';
 import { CardsErrorState } from '../../../components/cards/CardsErrorState';
 import { CardSortControl } from '../../../components/cards/CardSortControl';
 import { CardsPagination } from '../../../components/cards/CardsPagination';
+import { resolvePageOverflow } from '../../../components/cards/resolve-page-overflow';
 import { makePageHead } from '../../../lib/head/make-page-head';
 
 /** Results requested per page — fixed for v1 (no page-size picker yet). */
@@ -243,6 +244,28 @@ function CardsPage() {
   };
 
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
+
+  // Clamp a hand-edited out-of-range `?page` (e.g. 9999): once the real total is known
+  // (data.total is correct even on an empty overflow page), redirect to the last page rather
+  // than show the empty state. `replace` so the bad page leaves no history entry; the router's
+  // own effect drives the redirect, so this adds none of ours. Skipped while data is absent
+  // (pending/error) and for a genuine no-results set (pageCount 0 → the empty state shows).
+  // Crucially skipped on placeholder data too (keepPreviousData): when the criteria AND the page
+  // change together, the placeholder pageCount belongs to the *previous* query, so clamping then
+  // (with `replace`) would redirect against the wrong total and destroy the URL. Waiting for the
+  // real data re-evaluates against the matching total and converges in one hop.
+  const overflowPage =
+    data && !isPlaceholderData ? resolvePageOverflow(search.page, pageCount) : null;
+  if (overflowPage !== null) {
+    return (
+      <Navigate
+        from="/cards/"
+        to="."
+        search={(prev) => ({ ...prev, page: overflowPage })}
+        replace
+      />
+    );
+  }
 
   // A single always-mounted status line carries the state to assistive tech (loading,
   // count + page position, empty), so a live region never dumps the whole result subtree.

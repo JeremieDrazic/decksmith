@@ -13,6 +13,7 @@ import {
   ToggleGroupItem,
 } from '@decksmith/web-ui';
 
+import { ALL_FILTER_VALUE } from './all-filter-value';
 import { filterControlSize } from './filter-control-size';
 
 /**
@@ -54,10 +55,12 @@ export function CardRarityPicker({
     return (
       <div className={className}>
         <ToggleGroup
-          value={[rarity || 'all']}
+          value={[rarity || ALL_FILTER_VALUE]}
           onValueChange={(values) => {
             const value = values.at(0);
-            onRarityChange(value === 'all' || value === undefined ? '' : (value as Rarity));
+            onRarityChange(
+              value === ALL_FILTER_VALUE || value === undefined ? '' : (value as Rarity)
+            );
           }}
           aria-label={t('cardBrowser.rarity')}
           variant="secondary"
@@ -65,7 +68,7 @@ export function CardRarityPicker({
           touch
           className="flex-wrap"
         >
-          <ToggleGroupItem value="all">{t('cardBrowser.allRarities')}</ToggleGroupItem>
+          <ToggleGroupItem value={ALL_FILTER_VALUE}>{t('cardBrowser.allRarities')}</ToggleGroupItem>
           {RaritySchema.options.map((option) => (
             <ToggleGroupItem key={option} value={option} className="gap-1.5">
               <RarityBadge rarity={option} size="sm" aria-hidden="true" />
