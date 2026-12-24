@@ -6,6 +6,7 @@ import type { Color } from '@decksmith/schema/primitives/enums';
 import { Button, ManaSymbol, Tag } from '@decksmith/web-ui';
 
 import type { CardFilters } from './card-filters.types';
+import { isCardFiltersEmpty } from './is-card-filters-empty';
 
 /** Per-colour chip tints, matching the reviewed reference's mana chips. */
 const MANA_CHIP: Record<Color, string> = {
@@ -69,15 +70,20 @@ function keywordTermsLabel(t: TFunction, terms: string[]): string | null {
  * @param filters - The active filter state (colours, rarity, …).
  * @param onFiltersChange - Called with the next filter state; a chip removal clears its dimension.
  * @param onReset - Clears every filter.
+ * @param onEmptied - Called when a removal (or reset) clears the last active filter, so the
+ *   group is about to unmount. The route moves focus to the results region, since the group
+ *   can no longer hold it and focus would otherwise fall to `document.body` (WCAG 2.4.3).
  */
 export function ActiveFilterChips({
   filters,
   onFiltersChange,
   onReset,
+  onEmptied,
 }: {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
+  onEmptied: () => void;
 }) {
   const { t } = useTranslation('common');
   const { colors, identity, rarity } = filters;
@@ -117,19 +123,20 @@ export function ActiveFilterChips({
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
   const groupRef = useRef<HTMLDivElement>(null);
-  const focusGroup = (): void => groupRef.current?.focus();
+  // Removes one dimension, then parks focus so it never falls to `document.body`: on the
+  // group while chips remain, but on the results region (via `onEmptied`) when this was the
+  // last filter, because the group itself is about to unmount. Both run synchronously before
+  // the re-render, like the route's page-change focus move.
+  const removeFilter = (next: CardFilters): void => {
+    if (isCardFiltersEmpty(next)) {
+      onEmptied();
+    } else {
+      groupRef.current?.focus();
+    }
+    onFiltersChange(next);
+  };
 
-  if (
-    colors.length === 0 &&
-    identityLabel === null &&
-    cardTypeLabel === null &&
-    oracleLabel === null &&
-    rarity === '' &&
-    manaLabel === null &&
-    formatLabel === null &&
-    filters.sets.length === 0 &&
-    finishLabel === null
-  ) {
+  if (isCardFiltersEmpty(filters)) {
     return null;
   }
 
@@ -156,10 +163,9 @@ export function ActiveFilterChips({
         <Tag
           key={color}
           tone="default"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, colors: colors.filter((value) => value !== color) });
-          }}
+          onDismiss={() =>
+            removeFilter({ ...filters, colors: colors.filter((value) => value !== color) })
+          }
           dismissLabel={t('cardBrowser.removeFilter', { filter: t(`cardBrowser.colors.${color}`) })}
           className={`${CHIP_CLASS} ${MANA_CHIP[color]}`}
         >
@@ -172,10 +178,7 @@ export function ActiveFilterChips({
       {identityLabel === null ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, identity: [] });
-          }}
+          onDismiss={() => removeFilter({ ...filters, identity: [] })}
           dismissLabel={t('cardBrowser.removeFilter', { filter: identityLabel })}
           className={CHIP_CLASS}
         >
@@ -185,10 +188,7 @@ export function ActiveFilterChips({
       {cardTypeLabel === null ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, cardType: [] });
-          }}
+          onDismiss={() => removeFilter({ ...filters, cardType: [] })}
           dismissLabel={t('cardBrowser.removeFilter', { filter: cardTypeLabel })}
           className={CHIP_CLASS}
         >
@@ -198,10 +198,7 @@ export function ActiveFilterChips({
       {oracleLabel === null ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, oracle: undefined });
-          }}
+          onDismiss={() => removeFilter({ ...filters, oracle: undefined })}
           dismissLabel={t('cardBrowser.removeFilter', { filter: oracleLabel })}
           className={CHIP_CLASS}
         >
@@ -211,10 +208,7 @@ export function ActiveFilterChips({
       {rarity === '' ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, rarity: '' });
-          }}
+          onDismiss={() => removeFilter({ ...filters, rarity: '' })}
           dismissLabel={t('cardBrowser.removeFilter', {
             filter: t(`cardBrowser.rarities.${rarity}`),
           })}
@@ -226,10 +220,7 @@ export function ActiveFilterChips({
       {manaLabel === null ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, cmcMin: undefined, cmcMax: undefined });
-          }}
+          onDismiss={() => removeFilter({ ...filters, cmcMin: undefined, cmcMax: undefined })}
           dismissLabel={t('cardBrowser.removeFilter', { filter: manaLabel })}
           className={CHIP_CLASS}
         >
@@ -239,10 +230,7 @@ export function ActiveFilterChips({
       {formatLabel === null ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, format: undefined });
-          }}
+          onDismiss={() => removeFilter({ ...filters, format: undefined })}
           dismissLabel={t('cardBrowser.removeFilter', { filter: formatLabel })}
           className={CHIP_CLASS}
         >
@@ -255,10 +243,9 @@ export function ActiveFilterChips({
         <Tag
           key={code}
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, sets: filters.sets.filter((value) => value !== code) });
-          }}
+          onDismiss={() =>
+            removeFilter({ ...filters, sets: filters.sets.filter((value) => value !== code) })
+          }
           dismissLabel={t('cardBrowser.removeFilter', { filter: code.toUpperCase() })}
           className={CHIP_CLASS}
         >
@@ -268,17 +255,24 @@ export function ActiveFilterChips({
       {finishLabel === null ? null : (
         <Tag
           tone="accent"
-          onDismiss={() => {
-            focusGroup();
-            onFiltersChange({ ...filters, finish: undefined });
-          }}
+          onDismiss={() => removeFilter({ ...filters, finish: undefined })}
           dismissLabel={t('cardBrowser.removeFilter', { filter: finishLabel })}
           className={CHIP_CLASS}
         >
           {finishLabel}
         </Tag>
       )}
-      <Button variant="ghost" size="sm" onClick={onReset} className="min-h-8 md:min-h-0">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          // Reset always empties the group, so move focus to the results region before the
+          // group unmounts, same as the last-chip removal above.
+          onEmptied();
+          onReset();
+        }}
+        className="min-h-8 md:min-h-0"
+      >
         {t('cardBrowser.reset')}
       </Button>
     </div>

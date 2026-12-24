@@ -27,6 +27,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
       filters={filters}
       onFiltersChange={setFilters}
       onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
+      onEmptied={() => {}}
       resultCount={128}
       sets={SETS}
       wide={wide}
@@ -44,6 +45,7 @@ const meta = {
     filters: { colors: [], identity: [], rarity: '', sets: [] },
     onFiltersChange: () => {},
     onReset: () => {},
+    onEmptied: () => {},
     resultCount: 0,
     sets: SETS,
     wide: true,

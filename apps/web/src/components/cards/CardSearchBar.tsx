@@ -34,6 +34,8 @@ import { CardSearchField } from './CardSearchField';
  * @param filters - The active filter state (colours, rarity, …).
  * @param onFiltersChange - Called with the next filter state.
  * @param onReset - Clears every filter.
+ * @param onEmptied - Called when clearing the last active filter chip (or Reset) empties the
+ *   chip group; the route moves focus to the results region so it never falls to the body.
  * @param resultCount - The number of results the current criteria produce.
  * @param sets - The set list for the edition picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
@@ -45,6 +47,7 @@ export function CardSearchBar({
   filters,
   onFiltersChange,
   onReset,
+  onEmptied,
   resultCount,
   sets,
   wide,
@@ -54,6 +57,7 @@ export function CardSearchBar({
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
+  onEmptied: () => void;
   resultCount: number;
   sets: CardSet[];
   wide: boolean;
@@ -130,6 +134,7 @@ export function CardSearchBar({
             filters={filters}
             onFiltersChange={onFiltersChange}
             onReset={onReset}
+            onEmptied={onEmptied}
           />
         ) : null}
       </InputGroup>

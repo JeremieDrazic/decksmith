@@ -147,6 +147,14 @@ function CardsPage() {
     resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     resultsRef.current?.focus({ preventScroll: true });
   };
+  // Clearing the last filter (or Reset) unmounts the chip group, so focus is moved here to
+  // keep it off `document.body` (WCAG 2.4.3). Unlike a page change this is not navigation, so
+  // it skips the smooth scroll and only nudges the region into view when it is off-screen —
+  // the viewport does not jump when the user is already at the top (where the chips live).
+  const focusResultsAfterClear = (): void => {
+    resultsRef.current?.scrollIntoView({ block: 'nearest' });
+    resultsRef.current?.focus({ preventScroll: true });
+  };
 
   // Choose the gallery grid (wide) or the mobile list, seeded from the shell's viewport
   // cookie on the server and corrected to the live viewport after hydration — the same
@@ -269,6 +277,7 @@ function CardsPage() {
           filters={filters}
           onFiltersChange={setFilters}
           onReset={resetFilters}
+          onEmptied={focusResultsAfterClear}
           resultCount={data?.total ?? 0}
           sets={sets}
           wide={wide}
