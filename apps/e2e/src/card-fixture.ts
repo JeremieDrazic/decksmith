@@ -26,6 +26,8 @@ type CardSeed = {
   legalities: Record<string, string>;
   /** Distinct set code per card so the set/edition filter narrows deterministically. */
   set: { code: string; name: string };
+  /** Distinct finishes per card so the finish filter narrows deterministically. */
+  finishes: string[];
 };
 
 // Fixed, valid UUIDs: the API response schema validates `oracleId` as a UUID (real cards
@@ -41,6 +43,7 @@ const CARDS: CardSeed[] = [
     cmc: 2,
     legalities: { commander: 'legal', modern: 'legal' },
     set: { code: 'zqa', name: 'Zqtest Set A' },
+    finishes: ['nonfoil', 'foil'],
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000002',
@@ -51,6 +54,7 @@ const CARDS: CardSeed[] = [
     cmc: 4,
     legalities: { commander: 'legal' },
     set: { code: 'zqb', name: 'Zqtest Set B' },
+    finishes: ['nonfoil'],
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000003',
@@ -61,6 +65,7 @@ const CARDS: CardSeed[] = [
     cmc: 6,
     legalities: { commander: 'legal' },
     set: { code: 'zqc', name: 'Zqtest Set C' },
+    finishes: ['etched'],
   },
 ];
 
@@ -90,7 +95,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       layout: 'normal',
       legalities: card.legalities,
       rarities: [card.rarity],
-      finishes: ['nonfoil'],
+      finishes: card.finishes,
       sets: [card.set.code],
       scryfallUri: `https://scryfall.test/${card.oracleId}`,
       firstReleasedAt: new Date('2024-01-01'),
@@ -105,7 +110,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       setName: card.set.name,
       collectorNumber: String(index + 1),
       rarity: card.rarity,
-      finishes: ['nonfoil'],
+      finishes: card.finishes,
       prices: { eur: card.eur },
       releasedAt: new Date('2024-01-01'),
     })),

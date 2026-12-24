@@ -34,6 +34,7 @@ type CardSeed = {
   colors?: string[];
   rarities?: string[];
   sets?: string[];
+  finishes?: string[];
   legalities?: Record<string, string>;
   firstReleasedAt?: Date;
 };
@@ -59,7 +60,7 @@ const CARDS: CardSeed[] = [
     rarities: ['uncommon'],
   },
 
-  // Filters: all share the token; they differ by colour, cmc and Standard legality.
+  // Filters: all share the token; they differ by colour, cmc, Standard legality and finish.
   {
     oracleId: 'itest-fil-r',
     name: 'Ember quvorn',
@@ -67,6 +68,7 @@ const CARDS: CardSeed[] = [
     cmc: 1,
     colors: ['R'],
     legalities: { standard: 'legal' },
+    finishes: ['nonfoil', 'foil'],
   },
   {
     oracleId: 'itest-fil-u',
@@ -75,6 +77,7 @@ const CARDS: CardSeed[] = [
     cmc: 5,
     colors: ['U'],
     legalities: { standard: 'not_legal' },
+    finishes: ['nonfoil'],
   },
   {
     oracleId: 'itest-fil-rg',
@@ -83,6 +86,7 @@ const CARDS: CardSeed[] = [
     cmc: 3,
     colors: ['R', 'G'],
     legalities: { standard: 'legal' },
+    finishes: ['etched'],
   },
 
   // Pagination: three cards, same token in the name, no release date → `released` sort ties on
@@ -184,7 +188,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       layout: 'normal',
       legalities: c.legalities ?? {},
       rarities: c.rarities ?? ['common'],
-      finishes: ['nonfoil'],
+      finishes: c.finishes ?? ['nonfoil'],
       sets: c.sets ?? ['tst'],
       scryfallUri: `https://scryfall.test/${c.oracleId}`,
       firstReleasedAt: c.firstReleasedAt ?? null,

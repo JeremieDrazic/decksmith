@@ -184,6 +184,9 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
   if (params.sets?.length) {
     conditions.push(Prisma.sql`sets && ${params.sets}::text[]`);
   }
+  if (params.finishes?.length) {
+    conditions.push(Prisma.sql`finishes && ${params.finishes}::text[]`);
+  }
   if (params.cmcMin !== undefined) {
     conditions.push(Prisma.sql`cmc >= ${params.cmcMin}`);
   }

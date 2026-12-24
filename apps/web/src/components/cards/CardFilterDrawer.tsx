@@ -58,7 +58,8 @@ export function CardFilterDrawer({
     (filters.rarity === '' ? 0 : 1) +
     (hasManaFilter ? 1 : 0) +
     (filters.format === undefined ? 0 : 1) +
-    (filters.set === undefined ? 0 : 1);
+    (filters.set === undefined ? 0 : 1) +
+    (filters.finish === undefined ? 0 : 1);
   // Resetting unmounts the Reset button (active count hits zero); move focus to the
   // always-present confirm button so it never falls to the document body (WCAG 2.4.3).
   const showResultsRef = useRef<HTMLButtonElement>(null);

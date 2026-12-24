@@ -72,6 +72,9 @@ export const CardSearchQuerySchema = z
     /** Set-code filter, e.g. ?sets=lea,m11. Lowercased to match stored codes. */
     sets: makeCsvSchema(z.string().toLowerCase().min(1)).optional(),
 
+    /** Finish filter, e.g. ?finishes=foil — keeps cards available in any of these. */
+    finishes: makeCsvSchema(z.string().toLowerCase().min(1)).optional(),
+
     /** Minimum mana value (inclusive). An exact cmc is cmcMin === cmcMax. */
     cmcMin: z.coerce.number().nonnegative().optional(),
 

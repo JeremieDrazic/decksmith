@@ -30,4 +30,10 @@ export type CardFilters = {
    * at the route boundary, like {@link CardFilters.rarity}.
    */
   set?: string;
+  /**
+   * Finish: keeps only cards available in this finish (nonfoil / foil / etched). Single-
+   * select in the UI (`undefined` = any finish), stored as the API's `finishes` array
+   * only at the route boundary, like {@link CardFilters.set}.
+   */
+  finish?: string;
 };
