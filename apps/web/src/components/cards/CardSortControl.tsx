@@ -61,10 +61,7 @@ export function CardSortControl({
         render={<Button variant="secondary" size="sm" startIcon={<ArrowUpDown />} />}
       >
         {t('cardBrowser.sortLabel')}
-        <Badge
-          size="sm"
-          className="ml-1 border-0 bg-surface-raised px-2 font-body font-medium text-text"
-        >
+        <Badge variant="value" size="sm" className="ml-1">
           {t(`cardBrowser.sorts.${effective}`)}
         </Badge>
       </ResponsiveMenuTrigger>

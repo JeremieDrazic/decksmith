@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 
 import { Badge } from './Badge';
 
@@ -8,14 +9,17 @@ const meta = {
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
     children: 'Commander',
+    variant: 'status',
     tone: 'default',
     size: 'md',
     dot: false,
   },
   argTypes: {
+    variant: { control: 'select', options: ['status', 'value', 'count'] },
     tone: {
       control: 'select',
       options: ['default', 'accent', 'success', 'warning', 'error', 'info'],
+      description: 'Colour — applies to the `status` variant only (ignored by value/count).',
     },
     size: { control: 'select', options: ['sm', 'md'] },
     dot: { control: 'boolean' },
@@ -27,6 +31,49 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   parameters: { controls: { disable: false } },
+};
+
+export const Variants: Story = {
+  // The three shapes: a bordered mono status chip (tone-coloured), a readable body-font value
+  // label, and a solid accent numeric count pip — a circle for one digit, a pill for more
+  // (positioned by its caller; shown inline here).
+  render: () => (
+    <div className="inline-grid grid-cols-[auto_auto] items-center gap-x-8 gap-y-3">
+      <span className="font-mono text-xs text-text-muted">status</span>
+      <Badge variant="status" tone="success" dot>
+        Synced
+      </Badge>
+      <span className="font-mono text-xs text-text-muted">value</span>
+      <Badge variant="value">Newest first</Badge>
+      <span className="font-mono text-xs text-text-muted">count · 1 digit</span>
+      <Badge variant="count" size="md" aria-hidden="true">
+        3
+      </Badge>
+      <span className="font-mono text-xs text-text-muted">count · 2 digits</span>
+      <Badge variant="count" size="md" aria-hidden="true">
+        128
+      </Badge>
+    </div>
+  ),
+};
+
+export const CountIgnoresTone: Story = {
+  // The regression this refactor exists to prevent: a `count` pip is self-coloured, so an
+  // incompatible `tone` must not leak a competing background (the old fragile-override failure).
+  render: () => (
+    <Badge variant="count" tone="error" size="sm" aria-hidden="true">
+      9
+    </Badge>
+  ),
+  play: async ({ canvasElement }) => {
+    const pip = canvasElement.querySelector('[data-slot="badge"]');
+    if (pip === null) {
+      throw new Error('expected the count badge');
+    }
+    // Solid accent, never the error tone's subtle background.
+    await expect(pip).toHaveClass('bg-accent');
+    await expect(pip.className).not.toContain('bg-error');
+  },
 };
 
 export const Tones: Story = {
