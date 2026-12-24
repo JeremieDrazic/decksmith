@@ -10,9 +10,12 @@ import type { SearchOption } from '../SearchableSelect/SearchableSelect';
  * Per-size text and icon scale (the height floor comes from {@link CONTROL_MIN_HEIGHT}).
  * Unlike the single-select control the height is a minimum, not a fixed value: selected
  * chips wrap to new rows and the control grows.
+ *
+ * `md` is the smallest size: a chip with a 24px remove target (WCAG 2.5.8) needs a ≥36px
+ * (`md`) row to sit in, so a chip-bearing control never offers `sm` (32px) — see
+ * design-rules.md.
  */
 const MULTI_TEXT = {
-  sm: 'text-xs [&_svg:not([class*="size-"])]:size-3',
   md: 'text-sm [&_svg:not([class*="size-"])]:size-4',
   lg: 'text-sm [&_svg:not([class*="size-"])]:size-5',
 } as const;
@@ -88,7 +91,10 @@ export function SearchableMultiSelect({
             FIELD_CONTROL.base,
             CONTROL_MIN_HEIGHT[controlSize],
             MULTI_TEXT[controlSize],
-            'flex w-full flex-wrap items-center gap-1 px-2 py-1'
+            // py-0.5 (not py-1): the row is border-box, so input/chip height + vertical padding
+            // + the 1px border must stay under the CONTROL_MIN_HEIGHT floor, or the control
+            // drifts off-scale (28 + 8 + 2 = 38 > 36). 28 + 4 + 2 = 34 keeps the 36 floor.
+            'flex w-full flex-wrap items-center gap-1 px-2 py-0.5'
           )}
           aria-label={label}
         >

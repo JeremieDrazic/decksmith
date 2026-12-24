@@ -400,6 +400,11 @@ export type { ThemeToggleProps } from './ui/ThemeToggle';
 export { writeCookie, ONE_YEAR_SECONDS } from './lib/write-cookie/write-cookie';
 export type { WriteCookieOptions } from './lib/write-cookie/write-cookie';
 
+// The control-height floor scale, so a composite in an app (a chip-bearing field that grows
+// with its content) can floor its min-height at the same value a plain control of that size
+// has — the one source of truth for "size X is this tall", shared with the primitives.
+export { CONTROL_MIN_HEIGHT } from './lib/sizing/control-min-height';
+
 export {
   SearchableSelect,
   type SearchableSelectProps,

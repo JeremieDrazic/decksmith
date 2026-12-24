@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { CardSet } from '@decksmith/schema/card/sets';
 import { SearchableMultiSelect, type SearchOption } from '@decksmith/web-ui';
 
+import { filterControlSize } from './filter-control-size';
+
 /**
  * Multi-select set/edition filter: a searchable combobox over the full set list
  * (hundreds of entries, so a plain dropdown would not do), each chosen edition kept as a
@@ -55,7 +57,7 @@ export function CardSetPicker({
     <SearchableMultiSelect
       id={id}
       label={t('cardBrowser.criteria.edition')}
-      controlSize={wide ? 'sm' : 'lg'}
+      controlSize={filterControlSize(wide)}
       emptyMessage={t('cardBrowser.noMatchingOption')}
       placeholder={t('cardBrowser.anyEdition')}
       values={value}

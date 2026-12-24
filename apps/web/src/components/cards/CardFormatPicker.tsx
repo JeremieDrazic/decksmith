@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { FormatSchema, type Format } from '@decksmith/schema/primitives/enums';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@decksmith/web-ui';
 
+import { filterControlSize } from './filter-control-size';
+
 /**
  * Single-select format-legality filter: a `Select` on both viewports (unlike the few-option
  * colour and rarity controls, eleven formats are too many for a touch toggle group), larger
@@ -51,7 +53,7 @@ export function CardFormatPicker({
       >
         <SelectTrigger
           aria-labelledby={`${labelId ?? fallbackLabelId} ${valueId}`}
-          controlSize={wide ? 'sm' : 'lg'}
+          controlSize={filterControlSize(wide)}
         >
           <SelectValue>
             <span id={valueId}>

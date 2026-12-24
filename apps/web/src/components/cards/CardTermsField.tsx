@@ -1,7 +1,17 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Field, FieldLabel, InputGroup, InputGroupInput, Tag } from '@decksmith/web-ui';
+import {
+  Button,
+  CONTROL_MIN_HEIGHT,
+  Field,
+  FieldLabel,
+  InputGroup,
+  InputGroupInput,
+  Tag,
+} from '@decksmith/web-ui';
+
+import { filterControlSize } from './filter-control-size';
 
 /** Common suggestions offered as one-click buttons, per field. Presentational only. */
 const SUGGESTIONS = {
@@ -48,6 +58,7 @@ export function CardTermsField({
   wide?: boolean;
 }) {
   const { t } = useTranslation('common');
+  const controlSize = filterControlSize(wide ?? false);
   const id = useId();
   const descriptionId = useId();
   const [draft, setDraft] = useState('');
@@ -94,15 +105,18 @@ export function CardTermsField({
         {t(`cardBrowser.criteria.${kind}`)}
       </FieldLabel>
       <InputGroup
-        controlSize={wide ? 'sm' : 'lg'}
-        className="h-auto min-h-11 flex-wrap gap-1 p-1 md:min-h-8"
+        controlSize={controlSize}
+        // py-0.5 (not p-1): the group is border-box, so chip/input height + vertical padding +
+        // the 1px border must stay under the CONTROL_MIN_HEIGHT floor, or the field drifts
+        // off-scale (28 + 8 + 2 = 38 > 36). 28 + 4 + 2 = 34 keeps the 36 floor.
+        className={`h-auto flex-wrap gap-1 px-1 py-0.5 ${CONTROL_MIN_HEIGHT[controlSize]}`}
       >
         {terms.map((term) => (
           <Tag
             key={term}
             tone="accent"
             size="sm"
-            className="h-8 max-w-full gap-2 text-xs md:h-6 md:text-[10px] [&_button]:grid [&_button]:size-7 [&_button]:place-items-center md:[&_button]:size-5"
+            className="h-7 max-w-full gap-1 text-xs [&_button]:grid [&_button]:size-6 [&_button]:place-items-center"
             onDismiss={() => removeTerm(term)}
             dismissLabel={t('cardBrowser.removeKeyword', { keyword: label(term) })}
           >
@@ -112,10 +126,10 @@ export function CardTermsField({
         <InputGroupInput
           id={id}
           ref={inputRef}
-          controlSize={wide ? 'sm' : 'lg'}
+          controlSize={controlSize}
           value={draft}
           aria-describedby={descriptionId}
-          className="h-8 min-w-20 flex-1 px-2 md:h-6"
+          className="h-7 min-w-20 flex-1 px-2"
           placeholder={t('cardBrowser.keywordPlaceholder')}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {

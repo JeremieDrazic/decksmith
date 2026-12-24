@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
 
+import { filterControlSize } from './filter-control-size';
+
 /**
  * The finishes a card can be printed in. A local constant, not a schema enum: the
  * `Card.finishes` column is an open-ended `String[]` (Scryfall may add finish kinds),
@@ -43,15 +45,13 @@ export function CardFinishPicker({
       }}
       aria-label={t('cardBrowser.criteria.finish')}
       variant="secondary"
-      size={wide ? 'sm' : 'lg'}
+      size={filterControlSize(wide)}
       spacing={2}
       className="flex-wrap"
     >
-      <ToggleGroupItem value="all" className="min-h-11 md:min-h-8">
-        {t('cardBrowser.finishes.all')}
-      </ToggleGroupItem>
+      <ToggleGroupItem value="all">{t('cardBrowser.finishes.all')}</ToggleGroupItem>
       {FINISH_OPTIONS.map((option) => (
-        <ToggleGroupItem key={option} value={option} className="min-h-11 md:min-h-8">
+        <ToggleGroupItem key={option} value={option}>
           {t(`cardBrowser.finishes.${option}`)}
         </ToggleGroupItem>
       ))}
