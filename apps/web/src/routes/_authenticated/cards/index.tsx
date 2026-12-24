@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { cardSearchQueryOptions, useCardSearch } from '@decksmith/query';
+import { cardSearchQueryOptions, useCardSearch, useCardSets } from '@decksmith/query';
 import { CardSortSchema, type CardSearchQuery, type CardSort } from '@decksmith/schema/card/search';
 import { ColorSchema, FormatSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
@@ -40,6 +40,8 @@ const cardsSearchSchema = z.object({
   cmcMax: z.coerce.number().int().nonnegative().optional(),
   /** Format legality, e.g. `?format=commander` — keeps only cards legal in that format. */
   format: FormatSchema.optional(),
+  /** Set/edition filter, e.g. `?sets=fdn` (array in the URL, CSV'd by the api-client). */
+  sets: z.array(z.string().trim().min(1)).optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -62,7 +64,8 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
  * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
  * URL, the UI and the API query in agreement:
- * - rarity is single-select in the UI, so at most one `rarities` value is kept;
+ * - rarity and set/edition are single-select in the UI, so at most one `rarities` /
+ *   `sets` value is kept;
  * - `sort=relevance` without a query cannot rank anything, so it is dropped (the
  *   service then applies its newest-first default), matching `resolveCardSort`.
  */
@@ -77,6 +80,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     cmcMin: parseField(shape.cmcMin, search['cmcMin']),
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
     format: parseField(shape.format, search['format']),
+    sets: parseField(shape.sets, search['sets'])?.slice(0, 1),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -91,6 +95,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
     format: search.format,
+    sets: search.sets,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
@@ -107,6 +112,9 @@ function CardsPage() {
   const { data, isPending, isError, isPlaceholderData, refetch } = useCardSearch(
     toSearchParams(search)
   );
+  // The set list for the edition filter — server data, fetched once and cached here
+  // rather than drilled as a hook into the filter composers (which stay presentational).
+  const { data: sets = [] } = useCardSets();
 
   // Focus target for keyboard users after a page change or a reset: without it focus
   // stays on the (now-unmounted or far-below) control that triggered the change.
@@ -137,6 +145,7 @@ function CardsPage() {
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
     format: search.format,
+    set: search.sets?.[0],
   };
   const hasQuery = search.q !== undefined;
 
@@ -161,6 +170,7 @@ function CardsPage() {
         cmcMin: next.cmcMin,
         cmcMax: next.cmcMax,
         format: next.format,
+        sets: next.set === undefined ? undefined : [next.set],
         page: 1,
       }),
     });
@@ -181,6 +191,7 @@ function CardsPage() {
         cmcMin: undefined,
         cmcMax: undefined,
         format: undefined,
+        sets: undefined,
         page: 1,
       }),
     });
@@ -226,6 +237,7 @@ function CardsPage() {
           onFiltersChange={setFilters}
           onReset={resetFilters}
           resultCount={data?.total ?? 0}
+          sets={sets}
           wide={wide}
         />
 

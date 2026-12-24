@@ -6,6 +6,11 @@ import '../../i18n';
 import type { CardFilters } from './card-filters.types';
 import { CardSearchBar } from './CardSearchBar';
 
+const SETS = [
+  { code: 'fdn', name: 'Foundations' },
+  { code: 'cmm', name: 'Commander Masters' },
+];
+
 /** Stateful host so search, colours and rarity drive the field as on the real page. */
 function Controlled({ wide = true }: { wide?: boolean }) {
   const [query, setQuery] = useState('');
@@ -18,6 +23,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
       onFiltersChange={setFilters}
       onReset={() => setFilters({ colors: [], rarity: '' })}
       resultCount={128}
+      sets={SETS}
       wide={wide}
     />
   );
@@ -34,6 +40,7 @@ const meta = {
     onFiltersChange: () => {},
     onReset: () => {},
     resultCount: 0,
+    sets: SETS,
     wide: true,
   },
   decorators: [

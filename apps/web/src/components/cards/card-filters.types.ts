@@ -24,4 +24,10 @@ export type CardFilters = {
   cmcMax?: number;
   /** Format legality: keeps only cards legal in this format. `undefined` = any format. */
   format?: Format;
+  /**
+   * Set/edition: keeps only cards printed in this set (by lowercase set code). Single-
+   * select in the UI (`undefined` = all editions), stored as the API's `sets` array only
+   * at the route boundary, like {@link CardFilters.rarity}.
+   */
+  set?: string;
 };

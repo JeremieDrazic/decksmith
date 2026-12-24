@@ -6,10 +6,17 @@ import '../../i18n';
 import type { CardFilters } from './card-filters.types';
 import { CardFilterControls } from './CardFilterControls';
 
+const SETS = [
+  { code: 'fdn', name: 'Foundations' },
+  { code: 'cmm', name: 'Commander Masters' },
+];
+
 /** Stateful host so the toggles and the rarity picker reflect the selection. */
 function Controlled({ wide = true }: { wide?: boolean }) {
   const [filters, setFilters] = useState<CardFilters>({ colors: [], rarity: '' });
-  return <CardFilterControls filters={filters} onFiltersChange={setFilters} wide={wide} />;
+  return (
+    <CardFilterControls filters={filters} onFiltersChange={setFilters} sets={SETS} wide={wide} />
+  );
 }
 
 const meta = {
@@ -19,6 +26,7 @@ const meta = {
   args: {
     filters: { colors: [], rarity: '' },
     onFiltersChange: () => {},
+    sets: SETS,
     wide: true,
   },
   decorators: [

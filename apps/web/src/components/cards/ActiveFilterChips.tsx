@@ -72,13 +72,23 @@ export function ActiveFilterChips({
         });
   const formatLabel =
     filters.format === undefined ? null : t(`cardBrowser.formats.${filters.format}`);
+  // The set chip shows the uppercased code (e.g. "FDN"); the full name lives in the
+  // picker. Derived from filters.set alone, so the chip stays presentational — no set
+  // list to resolve here.
+  const setLabel = filters.set === undefined ? null : filters.set.toUpperCase();
   // When a chip's dismiss button unmounts, move focus to the group rather than letting
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
   const groupRef = useRef<HTMLDivElement>(null);
   const focusGroup = (): void => groupRef.current?.focus();
 
-  if (colors.length === 0 && rarity === '' && manaLabel === null && formatLabel === null) {
+  if (
+    colors.length === 0 &&
+    rarity === '' &&
+    manaLabel === null &&
+    formatLabel === null &&
+    setLabel === null
+  ) {
     return null;
   }
 
@@ -88,7 +98,12 @@ export function ActiveFilterChips({
       tabIndex={-1}
       role="group"
       aria-label={t('cardBrowser.activeFilters', {
-        count: colors.length + (rarity ? 1 : 0) + (manaLabel ? 1 : 0) + (formatLabel ? 1 : 0),
+        count:
+          colors.length +
+          (rarity ? 1 : 0) +
+          (manaLabel ? 1 : 0) +
+          (formatLabel ? 1 : 0) +
+          (setLabel ? 1 : 0),
       })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
     >
@@ -148,6 +163,19 @@ export function ActiveFilterChips({
           className={CHIP_CLASS}
         >
           {formatLabel}
+        </Tag>
+      )}
+      {setLabel === null ? null : (
+        <Tag
+          tone="accent"
+          onDismiss={() => {
+            focusGroup();
+            onFiltersChange({ ...filters, set: undefined });
+          }}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: setLabel })}
+          className={CHIP_CLASS}
+        >
+          {setLabel}
         </Tag>
       )}
       <Button variant="ghost" size="sm" onClick={onReset} className="min-h-8 md:min-h-0">

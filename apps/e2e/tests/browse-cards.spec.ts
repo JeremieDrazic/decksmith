@@ -75,4 +75,31 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Set/edition is an array param (like colours), so it is driven through the UI rather
+  // than a hand-written URL. Each fixture card is in a distinct set, so choosing
+  // "Zqtest Set B" in the Filters drawer keeps only Tideseer.
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+  const edition = page.getByRole('combobox', { name: 'Edition' });
+  // Open the Filters drawer, retrying until React has hydrated the trigger (the same
+  // post-navigation hydration guard the search uses); the visibility check keeps a
+  // retry from toggling an already-open drawer shut.
+  await expect(async () => {
+    if (!(await edition.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(edition).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await edition.click();
+  await edition.pressSequentially('Zqtest Set B');
+  await page.getByRole('option', { name: 'Zqtest Set B' }).click();
+  // Close the drawer so it and the combobox's live regions unmount, leaving only the
+  // page's result status (otherwise several role="status" elements match).
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(edition).toBeHidden();
+  await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
+  await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

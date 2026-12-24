@@ -10,6 +10,8 @@ import {
   PopoverTrigger,
 } from '@decksmith/web-ui';
 
+import type { CardSet } from '@decksmith/schema/card/sets';
+
 import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
@@ -33,6 +35,7 @@ import { CardSearchField } from './CardSearchField';
  * @param onFiltersChange - Called with the next filter state.
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current criteria produce.
+ * @param sets - The set list for the edition picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the bar never flashes the mobile shape on a desktop reload.
  */
@@ -43,6 +46,7 @@ export function CardSearchBar({
   onFiltersChange,
   onReset,
   resultCount,
+  sets,
   wide,
 }: {
   query: string;
@@ -51,6 +55,7 @@ export function CardSearchBar({
   onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
   resultCount: number;
+  sets: CardSet[];
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
@@ -62,6 +67,7 @@ export function CardSearchBar({
       onFiltersChange={onFiltersChange}
       onReset={onReset}
       resultCount={resultCount}
+      sets={sets}
       wide={wide}
     />
   );
