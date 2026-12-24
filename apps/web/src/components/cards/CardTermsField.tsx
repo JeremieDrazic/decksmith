@@ -13,10 +13,13 @@ import {
 
 import { filterControlSize } from './filter-control-size';
 
-/** Common suggestions offered as one-click buttons, per field. Presentational only. */
+/**
+ * Common suggestions offered as one-click buttons, per field. Presentational only. Only
+ * `cardType` remains: oracle text is a single free-text input ({@link CardOracleField}), not
+ * an enumerable term list, so it has no chips or suggestions.
+ */
 const SUGGESTIONS = {
   cardType: ['Creature', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'],
-  oracle: ['Flying', 'Draw', 'Destroy', 'Search your library', 'Landfall'],
 } as const;
 
 /** Whether `term` is already present (case-insensitive), matching the commit dedupe. */
@@ -25,11 +28,11 @@ function hasTerm(terms: string[], term: string): boolean {
 }
 
 /**
- * A multi-term text filter (card type or oracle text): the committed terms show as
- * removable tags inside the input, a draft is typed in the trailing input and committed
- * with Enter (or a suggestion button), and Backspace on an empty draft removes the last
- * term. Each term is a case-insensitive substring the server ANDs against the matching
- * column — so two terms narrow, they do not widen.
+ * A multi-term card-type filter: the committed terms show as removable tags inside the
+ * input, a draft is typed in the trailing input and committed with Enter (or a suggestion
+ * button), and Backspace on an empty draft removes the last term. Each term is a
+ * case-insensitive substring the server ANDs against the type line — so two terms narrow,
+ * they do not widen.
  *
  * Presentational: the committed terms are the caller's (URL) state; the draft is local
  * (a value being typed is not shareable, so it never touches the URL). The caller owns

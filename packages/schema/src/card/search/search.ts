@@ -100,11 +100,13 @@ export const CardSearchQuerySchema = z
     cardType: makeCsvSchema(z.string().trim().min(1).max(40), 8).optional(),
 
     /**
-     * Oracle-text terms, e.g. ?oracle=flying,trample. Each term must appear in the card's
-     * rules text (AND, case-insensitive substring). Capped (8 terms, 80 chars each) — free
-     * text on a public endpoint — and terms can be short phrases ("search your library").
+     * Oracle-text query, e.g. ?oracle=draw a card. A single case-insensitive substring the
+     * card's rules text must contain — the whole phrase, not split into terms, so
+     * "draw a card" matches that exact wording. Capped at 80 chars (free text on a public
+     * endpoint); phrases are common. For structured abilities, use the keyword filter rather
+     * than free oracle text (oracle text is English-only — Scryfall `default_cards`).
      */
-    oracle: makeCsvSchema(z.string().trim().min(1).max(80), 8).optional(),
+    oracle: z.string().trim().min(1).max(80).optional(),
 
     /** Sort order. Optional — the service resolves the default (see CardSortSchema). */
     sort: CardSortSchema.optional(),

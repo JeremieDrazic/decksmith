@@ -135,17 +135,20 @@ describe('searchCards — filters', () => {
     expect(wildcard.rows).toHaveLength(0);
   });
 
-  it('filters by oracle text (per-term AND, case-insensitive substring)', async () => {
+  it('filters by oracle text (single case-insensitive substring, whole phrase)', async () => {
     // Each fil-* card's oracle text is "quvorn <word>"; a unique word selects one card.
-    const ember = await searchCards(search({ query: TOKEN.filter, oracle: ['ember'] }));
+    const ember = await searchCards(search({ query: TOKEN.filter, oracle: 'ember' }));
     expect(ember.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
 
-    // Two terms AND: the shared word plus one card's unique word → just that card.
-    const voidCard = await searchCards(search({ query: TOKEN.filter, oracle: ['quvorn', 'void'] }));
-    expect(voidCard.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-c']);
+    // The whole phrase must appear contiguously: "quvorn ember" matches, but the two words
+    // in the wrong order ("ember quvorn") do not — oracle is not split into ANDed terms.
+    const phrase = await searchCards(search({ query: TOKEN.filter, oracle: 'quvorn ember' }));
+    expect(phrase.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
+    const reversed = await searchCards(search({ query: TOKEN.filter, oracle: 'ember quvorn' }));
+    expect(reversed.rows).toEqual([]);
 
-    // Case-insensitive: an uppercase term matches the lowercase stored text.
-    const upper = await searchCards(search({ query: TOKEN.filter, oracle: ['EMBER'] }));
+    // Case-insensitive: an uppercase query matches the lowercase stored text.
+    const upper = await searchCards(search({ query: TOKEN.filter, oracle: 'EMBER' }));
     expect(upper.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
   });
 

@@ -11,6 +11,7 @@ import { CardFinishPicker } from './CardFinishPicker';
 import { CardIdentityToggles } from './CardIdentityToggles';
 import { CardFormatPicker } from './CardFormatPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
+import { CardOracleField } from './CardOracleField';
 import { CardRarityPicker } from './CardRarityPicker';
 import { CardSetPicker } from './CardSetPicker';
 import { CardTermsField } from './CardTermsField';
@@ -142,10 +143,11 @@ export function CardFilterControls({
         onTermsChange={(next) => onFiltersChange({ ...filters, cardType: next })}
         wide={wide}
       />
-      <CardTermsField
-        kind="oracle"
-        terms={filters.oracle ?? []}
-        onTermsChange={(next) => onFiltersChange({ ...filters, oracle: next })}
+      <CardOracleField
+        oracle={filters.oracle}
+        onOracleChange={(next) =>
+          onFiltersChange({ ...filters, oracle: next === '' ? undefined : next })
+        }
         wide={wide}
       />
     </div>

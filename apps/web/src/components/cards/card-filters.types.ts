@@ -32,10 +32,12 @@ export type CardFilters = {
    */
   cardType?: string[];
   /**
-   * Oracle-text terms (AND, case-insensitive substring on the rules text), e.g.
-   * `['flying', 'trample']`. Absent/empty = no oracle filter.
+   * Oracle-text query: a single case-insensitive substring the rules text must contain
+   * (the whole phrase, not split into terms), e.g. `'draw a card'`. Absent/empty = no
+   * oracle filter. Free text, English-only — structured abilities belong to a keyword
+   * filter, not here.
    */
-  oracle?: string[];
+  oracle?: string;
   /**
    * Inclusive mana-value bounds, matching the API's `cmcMin`/`cmcMax`. The UI is an
    * operator + value (`= / ≥ / ≤`): an exact value is `cmcMin === cmcMax`, `≥` sets only

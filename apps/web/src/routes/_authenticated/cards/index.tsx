@@ -48,8 +48,8 @@ const cardsSearchSchema = z.object({
   finishes: z.array(z.string().trim().min(1)).optional(),
   /** Card-type terms (AND), e.g. `?cardType=legendary,creature` (array in the URL). */
   cardType: z.array(z.string().trim().min(1)).optional(),
-  /** Oracle-text terms (AND), e.g. `?oracle=flying,trample` (array in the URL). */
-  oracle: z.array(z.string().trim().min(1)).optional(),
+  /** Oracle-text query, e.g. `?oracle=draw a card` — one free-text substring (not a list). */
+  oracle: z.string().trim().min(1).optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -197,7 +197,9 @@ function CardsPage() {
         sets: next.sets.length > 0 ? next.sets : undefined,
         finishes: next.finish === undefined ? undefined : [next.finish],
         cardType: next.cardType && next.cardType.length > 0 ? next.cardType : undefined,
-        oracle: next.oracle && next.oracle.length > 0 ? next.oracle : undefined,
+        // Oracle is a single free-text string; CardOracleField already commits undefined when
+        // it is cleared, so it maps straight through (no empty string reaches the URL).
+        oracle: next.oracle,
         page: 1,
       }),
     });

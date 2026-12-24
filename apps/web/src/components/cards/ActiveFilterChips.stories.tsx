@@ -199,22 +199,24 @@ export const WithCardType: Story = {
 };
 
 export const WithOracle: Story = {
-  args: { filters: { colors: [], identity: [], rarity: '', oracle: ['Flying', 'Draw'], sets: [] } },
-  // Oracle text shows one chip listing its terms, counts as a single filter, and its
-  // dismiss clears every term at once.
+  args: {
+    filters: { colors: [], identity: [], rarity: '', oracle: 'draw a card', sets: [] },
+  },
+  // Oracle text is one free-text substring: one chip showing it verbatim, counting as a
+  // single filter, and its dismiss clears it.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
-    await expect(canvas.getByText('Oracle text · Flying, Draw')).toBeInTheDocument();
+    await expect(canvas.getByText('Oracle text · draw a card')).toBeInTheDocument();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove Oracle text · Flying, Draw filter' })
+      canvas.getByRole('button', { name: 'Remove Oracle text · draw a card filter' })
     );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
       rarity: '',
-      oracle: [],
+      oracle: undefined,
       sets: [],
     });
   },

@@ -82,11 +82,11 @@ describe('CardSearchQuerySchema', () => {
     ).toBe(true);
   });
 
-  it('parses comma-separated oracle terms and caps their length/count', () => {
-    expect(CardSearchQuerySchema.parse({ oracle: 'flying, trample' }).oracle).toEqual([
-      'flying',
-      'trample',
-    ]);
+  it('parses oracle as a single trimmed substring (not split on commas), capped at 80 chars', () => {
+    // A comma is part of the phrase, not a term separator — oracle is free substring search.
+    expect(CardSearchQuerySchema.parse({ oracle: '  draw a card, then  ' }).oracle).toBe(
+      'draw a card, then'
+    );
     expect(CardSearchQuerySchema.parse({}).oracle).toBeUndefined();
     expect(CardSearchQuerySchema.safeParse({ oracle: 'x'.repeat(81) }).success).toBe(false);
   });

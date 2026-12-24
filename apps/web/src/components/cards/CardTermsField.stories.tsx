@@ -6,9 +6,9 @@ import '../../i18n';
 import { CardTermsField } from './CardTermsField';
 
 /** Stateful host so committed terms accumulate as the story drives the field. */
-function Controlled({ kind, initial = [] }: { kind: 'cardType' | 'oracle'; initial?: string[] }) {
+function Controlled({ initial = [] }: { initial?: string[] }) {
   const [terms, setTerms] = useState<string[]>(initial);
-  return <CardTermsField kind={kind} terms={terms} onTermsChange={setTerms} />;
+  return <CardTermsField kind="cardType" terms={terms} onTermsChange={setTerms} />;
 }
 
 const meta = {
@@ -21,22 +21,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = { render: () => <Controlled kind="cardType" /> };
+export const Playground: Story = { render: () => <Controlled /> };
 
 export const WithTerms: Story = {
-  render: () => <Controlled kind="cardType" initial={['Legendary', 'Creature']} />,
+  render: () => <Controlled initial={['Legendary', 'Creature']} />,
 };
-
-/** The same field for oracle text — a different label and suggestion list. */
-export const Oracle: Story = { render: () => <Controlled kind="oracle" initial={['Flying']} /> };
 
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
-  render: () => <Controlled kind="cardType" />,
+  render: () => <Controlled />,
 };
 
 export const Interaction: Story = {
-  render: () => <Controlled kind="cardType" />,
+  render: () => <Controlled />,
   // A term is added by a suggestion button and by typing + Enter, removed by its tag's
   // dismiss and by Backspace on an empty input — pointer and keyboard both drive it, and
   // the committed terms are what the accessible result reflects.

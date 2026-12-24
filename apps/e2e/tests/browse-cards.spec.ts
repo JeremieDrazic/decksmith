@@ -172,11 +172,11 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
 
-  // Oracle text is the same term field on the rules text. Only Emberwing's oracle text
-  // mentions flying.
+  // Oracle text is a single free-text substring on the rules text (a searchbox, committed
+  // with Enter), not a term field. Only Emberwing's oracle text mentions flying.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
-  const oracle = page.getByRole('textbox', { name: 'Oracle text' });
+  const oracle = page.getByRole('searchbox', { name: 'Oracle text' });
   await expect(async () => {
     if (!(await oracle.isVisible())) {
       await page.getByRole('button', { name: 'Filters' }).click();

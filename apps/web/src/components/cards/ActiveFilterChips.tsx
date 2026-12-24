@@ -45,15 +45,12 @@ function manaChip(
 }
 
 /**
- * The combined chip label for a free-text term filter (card type / oracle text): the
- * criterion name and its terms, each shown through the same `keywordLabels` translation
- * as the field's tags (a raw term falls back to itself). `null` when no term is set.
+ * The combined chip label for the card-type filter: the criterion name and its terms, each
+ * shown through the same `keywordLabels` translation as the field's tags (a raw term falls
+ * back to itself). `null` when no term is set. (Oracle text is one free-text string, shown
+ * verbatim, so it does not go through here.)
  */
-function keywordTermsLabel(
-  t: TFunction,
-  criterionKey: 'cardType' | 'oracle',
-  terms: string[]
-): string | null {
+function keywordTermsLabel(t: TFunction, terms: string[]): string | null {
   if (terms.length === 0) {
     return null;
   }
@@ -62,7 +59,7 @@ function keywordTermsLabel(
       defaultValue: term,
     })
   );
-  return `${t(`cardBrowser.criteria.${criterionKey}`)} · ${names.join(', ')}`;
+  return `${t('cardBrowser.criteria.cardType')} · ${names.join(', ')}`;
 }
 
 /**
@@ -92,10 +89,12 @@ export function ActiveFilterChips({
       : `${t('cardBrowser.criteria.identity')} · ${identity
           .map((color) => t(`cardBrowser.colors.${color}`))
           .join(', ')}`;
-  // Card type and oracle text are each one chip listing their terms (free text, ANDed),
-  // like identity — not one chip per term. See keywordTermsLabel for the translation.
-  const cardTypeLabel = keywordTermsLabel(t, 'cardType', filters.cardType ?? []);
-  const oracleLabel = keywordTermsLabel(t, 'oracle', filters.oracle ?? []);
+  // Card type is one chip listing its terms (free text, ANDed), like identity — not one chip
+  // per term. Oracle text is one free-text substring, shown verbatim beside its criterion.
+  const cardTypeLabel = keywordTermsLabel(t, filters.cardType ?? []);
+  const oracleLabel = filters.oracle
+    ? `${t('cardBrowser.criteria.oracle')} · ${filters.oracle}`
+    : null;
   const mana = manaChip(filters.cmcMin, filters.cmcMax);
   const manaLabel =
     mana === null
@@ -201,7 +200,7 @@ export function ActiveFilterChips({
           tone="accent"
           onDismiss={() => {
             focusGroup();
-            onFiltersChange({ ...filters, oracle: [] });
+            onFiltersChange({ ...filters, oracle: undefined });
           }}
           dismissLabel={t('cardBrowser.removeFilter', { filter: oracleLabel })}
           className={CHIP_CLASS}
