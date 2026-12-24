@@ -91,6 +91,24 @@ export const WithFormat: Story = {
   },
 };
 
+export const WithSet: Story = {
+  args: { filters: { colors: [], rarity: '', set: 'fdn' } },
+  // A set filter shows its uppercased code as its own chip, counts toward the group
+  // label, and its dismiss clears the set.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByText('FDN')).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove FDN filter' }));
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      rarity: '',
+      set: undefined,
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.

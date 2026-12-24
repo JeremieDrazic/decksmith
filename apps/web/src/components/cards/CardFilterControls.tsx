@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { Text } from '@decksmith/web-ui';
 
+import type { CardSet } from '@decksmith/schema/card/sets';
+
 import type { CardFilters } from './card-filters.types';
 import { CardColorToggles } from './CardColorToggles';
 import { CardFormatPicker } from './CardFormatPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardRarityPicker } from './CardRarityPicker';
+import { CardSetPicker } from './CardSetPicker';
 
 /**
  * The full filter panel for the browse page (the "Filters" drawer body), mirroring the
@@ -15,23 +18,26 @@ import { CardRarityPicker } from './CardRarityPicker';
  * stacked, each under a visible label, with help text for the multi-select colours. The
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
- * this panel only composes them, plus the mana-value and format filters. Finish and the
- * other advanced criteria are a later slice.
+ * this panel only composes them, plus the mana-value, format and set/edition filters.
+ * Finish and the other advanced criteria are a later slice.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
  * @param filters - The active filter state (colours, rarity, …).
  * @param onFiltersChange - Called with the next filter state.
+ * @param sets - The set list for the edition picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the rarity control never flashes the mobile shape on a desktop reload.
  */
 export function CardFilterControls({
   filters,
   onFiltersChange,
+  sets,
   wide,
 }: {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
+  sets: CardSet[];
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
@@ -40,6 +46,7 @@ export function CardFilterControls({
   // <value>" without an sr-only duplicate of the heading.
   const rarityLabelId = useId();
   const formatLabelId = useId();
+  const editionFieldId = useId();
 
   return (
     <div className="grid gap-5">
@@ -83,6 +90,20 @@ export function CardFilterControls({
           onFormatChange={(next) => onFiltersChange({ ...filters, format: next })}
           wide={wide}
           labelId={formatLabelId}
+        />
+      </div>
+      <div>
+        {/* SearchableSelect names its own input via the `label` prop (aria-label), so this
+            heading is the visible counterpart; no htmlFor/labelId is threaded. */}
+        <Text as="p" size="sm" weight="medium" className="mb-2">
+          {t('cardBrowser.criteria.edition')}
+        </Text>
+        <CardSetPicker
+          set={filters.set}
+          onSetChange={(next) => onFiltersChange({ ...filters, set: next })}
+          sets={sets}
+          wide={wide}
+          id={editionFieldId}
         />
       </div>
     </div>

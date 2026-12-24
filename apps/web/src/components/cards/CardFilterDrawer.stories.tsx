@@ -8,6 +8,11 @@ import '../../i18n';
 import type { CardFilters } from './card-filters.types';
 import { CardFilterDrawer } from './CardFilterDrawer';
 
+const SETS = [
+  { code: 'fdn', name: 'Foundations' },
+  { code: 'cmm', name: 'Commander Masters' },
+];
+
 /** Stateful host so the drawer's filters toggle live, as on the real page. */
 function Controlled({
   initialColors = [],
@@ -33,6 +38,7 @@ function Controlled({
       onFiltersChange={setFilters}
       onReset={() => setFilters({ colors: [], rarity: '' })}
       resultCount={128}
+      sets={SETS}
       wide={wide}
     />
   );
@@ -47,6 +53,7 @@ const meta = {
     onFiltersChange: () => {},
     onReset: () => {},
     resultCount: 0,
+    sets: SETS,
     wide: true,
   },
 } satisfies Meta<typeof CardFilterDrawer>;
