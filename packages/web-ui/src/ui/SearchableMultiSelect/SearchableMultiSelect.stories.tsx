@@ -75,8 +75,8 @@ const meta = {
   argTypes: {
     controlSize: {
       control: 'inline-radio',
-      options: ['md', 'lg'],
-      table: { type: { summary: 'md | lg' }, defaultValue: { summary: 'md' } },
+      options: ['sm', 'md', 'lg'],
+      table: { type: { summary: 'sm | md | lg' }, defaultValue: { summary: 'md' } },
     },
     disabled: { control: 'boolean' },
     invalid: { control: 'boolean' },
@@ -159,6 +159,26 @@ export const Disabled: Story = {
     await userEvent.click(input);
     await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
     await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+export const Small: Story = {
+  // The DS desktop size (32px): the chips adapt down to seat in the shorter row rather than
+  // the control growing. The two preselected chips prove the single row stays on-scale, and
+  // their remove button still works at the smaller size.
+  args: { controlSize: 'sm', values: ['fdn'] },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Editions' });
+    // On-scale height guard (real Chromium): a chip seats in a single 32px row (the DS `sm`
+    // height) instead of drifting the control taller — the exact regression this scale fixes.
+    // (When chips wrap to more rows the control grows on purpose; this asserts the single-row
+    // floor.)
+    const row = input.parentElement;
+    await expect(row?.offsetHeight).toBe(32);
+    const remove = canvas.getByRole('button', { name: 'Remove Foundations' });
+    await userEvent.click(remove);
+    await expect(args.onChange).toHaveBeenLastCalledWith([]);
   },
 };
 
