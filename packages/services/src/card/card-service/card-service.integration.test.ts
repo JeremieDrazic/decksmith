@@ -13,7 +13,8 @@ import { prisma } from '@decksmith/db';
 import type { CardSearchQuery } from '@decksmith/schema/card/search';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { autocompleteCards, listCardKeywords, searchCards } from './card-service.js';
+import { listCardKeywords } from './card-filter-vocab.js';
+import { autocompleteCards, searchCards } from './card-service.js';
 import {
   cleanCardFixture,
   EXPECTED_NEWEST_IMAGE,
