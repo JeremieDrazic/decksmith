@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@decksmith/web-ui';
+import { SheetStack, SheetStackRoot, Text } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
@@ -61,7 +61,7 @@ export function CardFilterControls({
   // group (aria-describedby), not left as mere adjacent text.
   const identityHelpId = useId();
 
-  return (
+  const controls = (
     <div className="grid gap-5">
       <div>
         <Text as="p" size="sm" weight="medium" className="mb-2">
@@ -108,9 +108,12 @@ export function CardFilterControls({
         />
       </div>
       <div>
-        <Text as="p" id={formatLabelId} size="sm" weight="medium" className="mb-2">
-          {t('cardBrowser.format')}
-        </Text>
+        {/* On mobile the picker is a self-labelling SheetStackRow, so the heading would double it. */}
+        {wide ? (
+          <Text as="p" id={formatLabelId} size="sm" weight="medium" className="mb-2">
+            {t('cardBrowser.format')}
+          </Text>
+        ) : null}
         <CardFormatPicker
           format={filters.format}
           onFormatChange={(next) => onFiltersChange({ ...filters, format: next })}
@@ -176,5 +179,16 @@ export function CardFilterControls({
         />
       </div>
     </div>
+  );
+
+  // On mobile, a selector too large for an inline toggle group (format, …) opens a sub-page that
+  // replaces the sheet's content rather than stacking a popover over it (#208); the SheetStack owns
+  // that navigation. On wide viewports the controls render as-is, with their popovers.
+  return wide ? (
+    controls
+  ) : (
+    <SheetStack>
+      <SheetStackRoot>{controls}</SheetStackRoot>
+    </SheetStack>
   );
 }

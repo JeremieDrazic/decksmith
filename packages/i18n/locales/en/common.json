@@ -49,6 +49,7 @@
     "colorsWithCount_one": "Colours, {{count}} selected",
     "colorsWithCount_other": "Colours, {{count}} selected",
     "closeFilters": "Close filters",
+    "backToFilters": "Back to filters",
     "colorsLabel": "Colours",
     "colorsHelp": "Matches any selected color.",
     "colors": {
