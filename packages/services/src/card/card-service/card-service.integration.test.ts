@@ -193,13 +193,16 @@ describe('searchCards — filters', () => {
 });
 
 describe('listCardKeywords', () => {
-  it('includes the fixture keywords, distinct and alphabetically ordered', async () => {
+  it('keeps a keyword at the card-count floor and drops one below it', async () => {
     const all = await listCardKeywords();
 
-    // Global list (the real sync's keywords too), so assert on our made-up tokens only: both
-    // present, each once, and in A→Z order relative to each other (KEYWORDS.a before .b).
-    const ours = all.filter((kw) => kw === KEYWORDS.a || kw === KEYWORDS.b);
-    expect(ours).toEqual([KEYWORDS.a, KEYWORDS.b]);
+    // `kept` is on five fixture cards (at the floor) → present exactly once. `dropped` is on four
+    // (below the floor) → filtered out. Together they pin the threshold at exactly five. The
+    // OR/AND search keywords sit on two cards each, so they are below the floor and absent too.
+    expect(all.filter((kw) => kw === KEYWORDS.kept)).toEqual([KEYWORDS.kept]);
+    expect(all).not.toContain(KEYWORDS.dropped);
+    expect(all).not.toContain(KEYWORDS.a);
+    expect(all).not.toContain(KEYWORDS.b);
   });
 });
 

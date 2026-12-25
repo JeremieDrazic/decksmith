@@ -25,11 +25,20 @@ export const TOKEN = {
 } as const;
 
 /**
- * Made-up keyword values the keyword-filter fixture cards carry — not real MTG keywords, so
- * `listCardKeywords` can be asserted to contain exactly these (and in order) even against a
- * database that also holds the real Scryfall vocabulary.
+ * Made-up keyword values the keyword fixtures carry — none a real MTG keyword, so assertions hold
+ * even against a database that also holds the real Scryfall vocabulary.
+ *
+ * - `a` / `b` drive the search OR/AND tests (each on two cards).
+ * - `kept` / `dropped` drive the `listCardKeywords` frequency-threshold test: `kept` sits on five
+ *   cards (at the floor, so it stays) and `dropped` on four of them (below the floor, so it is
+ *   filtered out), pinning the cutoff at exactly {@link listCardKeywords}'s minimum.
  */
-export const KEYWORDS = { a: 'Zqkwflying', b: 'Zqkwtrample' } as const;
+export const KEYWORDS = {
+  a: 'Zqkwflying',
+  b: 'Zqkwtrample',
+  kept: 'Zqkwkept',
+  dropped: 'Zqkwdropped',
+} as const;
 
 const NEW_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-new.png';
 const OLD_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-old.png';
@@ -137,6 +146,36 @@ const CARDS: CardSeed[] = [
   { oracleId: 'itest-kw-a', name: 'Zqkwname Alpha', cmc: 2, keywords: [KEYWORDS.a] },
   { oracleId: 'itest-kw-b', name: 'Zqkwname Beta', cmc: 2, keywords: [KEYWORDS.b] },
   { oracleId: 'itest-kw-none', name: 'Zqkwname None', cmc: 2, keywords: [] },
+
+  // Keyword vocabulary threshold: `listCardKeywords` keeps a keyword only when it appears on at
+  // least its minimum number of cards. `kept` is on all five of these, so it stays; `dropped` is
+  // on four of them, so it falls below the floor and is filtered out — pinning the cutoff exactly.
+  // A distinct name token ('vocabqz') keeps them clear of the OR/AND search assertions above.
+  {
+    oracleId: 'itest-kwv-1',
+    name: 'Vocabqz One',
+    cmc: 1,
+    keywords: [KEYWORDS.kept, KEYWORDS.dropped],
+  },
+  {
+    oracleId: 'itest-kwv-2',
+    name: 'Vocabqz Two',
+    cmc: 1,
+    keywords: [KEYWORDS.kept, KEYWORDS.dropped],
+  },
+  {
+    oracleId: 'itest-kwv-3',
+    name: 'Vocabqz Three',
+    cmc: 1,
+    keywords: [KEYWORDS.kept, KEYWORDS.dropped],
+  },
+  {
+    oracleId: 'itest-kwv-4',
+    name: 'Vocabqz Four',
+    cmc: 1,
+    keywords: [KEYWORDS.kept, KEYWORDS.dropped],
+  },
+  { oracleId: 'itest-kwv-5', name: 'Vocabqz Five', cmc: 1, keywords: [KEYWORDS.kept] },
 ];
 
 /** Every oracle ID this fixture owns — the exact set cleanup removes. */
