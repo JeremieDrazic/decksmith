@@ -40,6 +40,26 @@ type CardSeed = {
   keywords: string[];
 };
 
+// Filler cards that carry the journey's tested keywords (Flying/Haste/Trample) on enough cards to
+// clear the production vocabulary floor: `listCardKeywords` only surfaces a keyword that appears on
+// at least MIN_CARDS_FOR_KEYWORD cards (5, added in #231), so without these the keyword picker would
+// never offer Flying/Haste and the filter step could not run. Their names avoid the `Zqtest` token,
+// so they never match the journey's search and every filtered result count stays unchanged.
+const KEYWORD_FLOOR_FILLERS: CardSeed[] = Array.from({ length: 5 }, (_, index) => ({
+  oracleId: `0e2e0000-0000-4000-8000-00000001000${String(index)}`,
+  name: `Zqfiller Keyworder ${String(index + 1)}`,
+  colors: [],
+  rarity: 'common',
+  eur: '0.10',
+  cmc: 1,
+  legalities: { commander: 'legal' },
+  set: { code: 'zqf', name: 'Zqfiller Set' },
+  finishes: ['nonfoil'],
+  typeLine: 'Creature',
+  oracleText: 'Filler card for keyword-vocabulary coverage.',
+  keywords: ['Flying', 'Haste', 'Trample'],
+}));
+
 // Fixed, valid UUIDs: the API response schema validates `oracleId` as a UUID (real cards
 // have one), so made-up string ids would fail serialization. These are stable so cleanup
 // can target them exactly.
@@ -86,6 +106,7 @@ const CARDS: CardSeed[] = [
     oracleText: 'Search your library for a land card.',
     keywords: ['Trample'],
   },
+  ...KEYWORD_FLOOR_FILLERS,
 ];
 
 /** Every oracle ID this fixture owns — the exact set cleanup removes. */
