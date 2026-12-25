@@ -1,4 +1,5 @@
 import { CONTROL_HEIGHT } from './sizing/control-height';
+import { CONTROL_TEXT } from './sizing/control-text';
 
 /** Shared visual contract for text, selection and numeric field boundaries. */
 export const FIELD_CONTROL = {
@@ -15,8 +16,8 @@ export const FIELD_CONTROL = {
     '[&:has([aria-invalid=true])]:border-error! [&:has([aria-invalid=true])]:ring-2! [&:has([aria-invalid=true])]:ring-error/20!',
   ],
   sizes: {
-    sm: [CONTROL_HEIGHT.sm, 'text-xs [&_svg:not([class*="size-"])]:size-3'],
-    md: [CONTROL_HEIGHT.md, 'text-sm [&_svg:not([class*="size-"])]:size-4'],
-    lg: [CONTROL_HEIGHT.lg, 'text-sm [&_svg:not([class*="size-"])]:size-5'],
+    sm: [CONTROL_HEIGHT.sm, CONTROL_TEXT.sm],
+    md: [CONTROL_HEIGHT.md, CONTROL_TEXT.md],
+    lg: [CONTROL_HEIGHT.lg, CONTROL_TEXT.lg],
   },
 } as const;
