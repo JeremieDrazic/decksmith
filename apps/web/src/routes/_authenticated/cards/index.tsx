@@ -331,9 +331,12 @@ function CardsPage() {
             // background refetch is not placeholder, so it stays fully live.
             aria-busy={isPlaceholderData || undefined}
             inert={isPlaceholderData}
-            className={
-              isPlaceholderData ? 'opacity-60 transition-opacity duration-fast' : undefined
-            }
+            // Keep `transition-opacity` on both edges. Applying it only while dimmed meant the
+            // class — transition included — was removed in the same commit the fresh data landed,
+            // so opacity jumped 60→100 with no animation: a visible flick on a fast query (most
+            // reset/filter changes). Leaving the transition mounted lets the return to full
+            // opacity animate too, so the dim eases in and out instead of snapping.
+            className={`transition-opacity duration-fast${isPlaceholderData ? ' opacity-60' : ''}`}
           >
             <CardResults results={data.data} wide={wide} />
             <CardsPagination
