@@ -1,7 +1,9 @@
 import { Combobox } from '@base-ui/react/combobox';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { useRef } from 'react';
+import { useContext } from 'react';
 import { FIELD_CONTROL } from '../../lib/field-control';
+import { POPUP_ANIMATION } from '../../lib/floating/animations';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { CONTROL_MIN_HEIGHT } from '../../lib/sizing/control-min-height';
 import { CONTROL_TEXT } from '../../lib/sizing/control-text';
 import { cn } from '../../lib/cn';
@@ -94,13 +96,13 @@ export function SearchableMultiSelect({
   invalid,
   describedBy,
 }: SearchableMultiSelectProps) {
-  const host = useRef<HTMLDivElement>(null);
+  const inModal = useContext(ModalLayerContext);
   const scale = MULTI_SCALE[controlSize];
   const selected = values
     .map((value) => options.find((option) => option.value === value))
     .filter((option): option is SearchOption => option !== undefined);
   return (
-    <div ref={host} className="min-w-0">
+    <div className="min-w-0">
       <Combobox.Root<SearchOption, true>
         multiple
         modal={false}
@@ -185,12 +187,22 @@ export function SearchableMultiSelect({
             <ChevronDown className="size-4" aria-hidden="true" />
           </Combobox.Trigger>
         </div>
-        <Combobox.Portal container={host}>
+        {/* Float the list through a portal (not in-flow) so it overlays the controls instead of
+            pushing them down, and flips above the field when there is no room below — e.g. when the
+            field sits at the bottom of the filter drawer. `z-modal` inside a Drawer/Dialog layer,
+            `z-dropdown` otherwise, matching Popover. */}
+        <Combobox.Portal>
           <Combobox.Positioner
-            className="relative! inset-auto! w-full! transform-none!"
-            sideOffset={0}
+            className={inModal ? 'z-modal' : 'z-dropdown'}
+            sideOffset={4}
+            align="start"
           >
-            <Combobox.Popup className="mt-1 rounded-interactive bg-surface p-1">
+            <Combobox.Popup
+              className={cn(
+                'min-w-[var(--anchor-width)] rounded-interactive bg-surface-raised p-1 shadow-popover',
+                POPUP_ANIMATION
+              )}
+            >
               <Combobox.Empty className="px-2 text-sm text-text-muted">
                 {emptyMessage}
               </Combobox.Empty>

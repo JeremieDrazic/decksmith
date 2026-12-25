@@ -92,6 +92,9 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      // The list popup portals to the document body (it floats, not in-flow), so option queries go
+      // through `body`; the field's own controls (input, chips) stay in the story canvas.
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Editions' });
     const after = canvas.getByRole('button', { name: 'After field' });
     // Opens on click, closes without selecting, and returns focus to the next control.
@@ -102,7 +105,7 @@ export const Playground: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     // Pointer selects a first edition; the popup stays open for more (multiselect).
     await userEvent.click(input);
-    await userEvent.click(canvas.getByRole('option', { name: 'Commander Masters' }));
+    await userEvent.click(body.getByRole('option', { name: 'Commander Masters' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['cmm']);
     await expect(canvas.getByRole('button', { name: 'Remove Commander Masters' })).toBeVisible();
     // Keyboard filters and adds a second edition.
@@ -138,10 +141,11 @@ export const EmptyOptions: Story = {
   args: { options: [] },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Editions' });
     await userEvent.click(input);
-    await expect(canvas.getByRole('status', { name: '' })).toHaveTextContent(/No matches/);
-    await expect(canvas.queryAllByRole('option')).toHaveLength(0);
+    await expect(body.getByRole('status', { name: '' })).toHaveTextContent(/No matches/);
+    await expect(body.queryAllByRole('option')).toHaveLength(0);
     // With nothing to highlight, confirming selects nothing, then Escape closes.
     await userEvent.keyboard('{Enter}{Escape}');
     await expect(args.onChange).not.toHaveBeenCalledWith(
@@ -154,10 +158,11 @@ export const Disabled: Story = {
   args: { disabled: true, values: ['fdn'] },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Editions' });
     await expect(input).toBeDisabled();
     await userEvent.click(input);
-    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
+    await expect(body.queryByRole('listbox')).not.toBeInTheDocument();
     await expect(args.onChange).not.toHaveBeenCalled();
   },
 };
