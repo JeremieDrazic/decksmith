@@ -241,3 +241,41 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
 });
+
+// On a phone, a selector too large for an inline toggle group (format) opens a sub-page that replaces
+// the filter sheet's content instead of a popover stacked over it (#208). This drives that path end to
+// end: open the Filters sheet, tap the Format row, pick a format in the sub-page, and read the
+// narrowed results. The viewport is set narrow so the hydrated page measures the mobile shape.
+test('filter by format on a phone through the sheet sub-page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/login');
+  await signIn(page);
+
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+
+  // Open the Filters sheet, retrying until React has hydrated the mobile shape — the Format row only
+  // exists once `wide` has been corrected to the measured (narrow) viewport.
+  const formatRow = page.getByRole('button', { name: /^Format/ });
+  await expect(async () => {
+    if (!(await formatRow.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(formatRow).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 30_000 });
+
+  // The row opens the sub-page; picking a format selects it and returns to the filters.
+  await formatRow.click();
+  await page.getByRole('button', { name: 'Modern' }).click();
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  // Wait for the sheet to close before asserting the single result status — while it is open the
+  // drawer renders its own live count (and the pickers their live regions), so several would match.
+  await expect(formatRow).toBeHidden();
+
+  // Only Emberwing is modern-legal in the fixture, and the choice is reflected in the URL.
+  await expect(page).toHaveURL(/format=modern/);
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
+});

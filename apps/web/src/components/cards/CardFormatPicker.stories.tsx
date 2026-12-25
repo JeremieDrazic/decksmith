@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import type { Format } from '@decksmith/schema/primitives/enums';
+import { SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 
 import '../../i18n';
 import { CardFormatPicker } from './CardFormatPicker';
@@ -11,6 +12,17 @@ import { CardFormatPicker } from './CardFormatPicker';
 function Controlled({ wide = true, initial }: { wide?: boolean; initial?: Format }) {
   const [format, setFormat] = useState<Format | undefined>(initial);
   return <CardFormatPicker format={format} onFormatChange={setFormat} wide={wide} />;
+}
+
+/** Mobile host: the picker's row + sub-page need a `SheetStack`, as the filter drawer provides. */
+function MobileControlled({ initial }: { initial?: Format }) {
+  return (
+    <SheetStack>
+      <SheetStackRoot>
+        <Controlled wide={false} initial={initial} />
+      </SheetStackRoot>
+    </SheetStack>
+  );
 }
 
 const meta = {
@@ -38,10 +50,27 @@ export const Empty: Story = { render: () => <Controlled /> };
 /** A format selected. */
 export const Selected: Story = { render: () => <Controlled initial="modern" /> };
 
-/** Narrow viewports: the same Select, sized up for the touch target. */
+/**
+ * Narrow viewports: a row that opens a full-sheet sub-page (no popover stacked over the sheet).
+ * Picking a format selects it and returns; pointer and keyboard both drive it.
+ */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
-  render: () => <Controlled wide={false} />,
+  render: () => <MobileControlled />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // The row opens the sub-page and focus moves to Back.
+    await userEvent.click(canvas.getByRole('button', { name: /Format/ }));
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
+    );
+
+    // Picking a format selects it and returns; the row now shows the selection.
+    await userEvent.click(canvas.getByRole('button', { name: 'Modern' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /Modern/ })).toBeInTheDocument());
+    await expect(canvas.queryByRole('button', { name: 'Back to filters' })).toBeNull();
+  },
 };
 
 export const Interaction: Story = {
