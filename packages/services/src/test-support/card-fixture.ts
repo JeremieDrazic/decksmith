@@ -20,7 +20,16 @@ export const TOKEN = {
   image: 'brindlebeast',
   /** In the names used for trigram autocomplete. */
   autocomplete: 'snurfle',
+  /** In the name of the keyword-filter cards, to isolate the keyword OR/AND assertions. */
+  keyword: 'zqkwname',
 } as const;
+
+/**
+ * Made-up keyword values the keyword-filter fixture cards carry — not real MTG keywords, so
+ * `listCardKeywords` can be asserted to contain exactly these (and in order) even against a
+ * database that also holds the real Scryfall vocabulary.
+ */
+export const KEYWORDS = { a: 'Zqkwflying', b: 'Zqkwtrample' } as const;
 
 const NEW_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-new.png';
 const OLD_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-old.png';
@@ -35,6 +44,7 @@ type CardSeed = {
   rarities?: string[];
   sets?: string[];
   finishes?: string[];
+  keywords?: string[];
   legalities?: Record<string, string>;
   firstReleasedAt?: Date;
 };
@@ -120,6 +130,13 @@ const CARDS: CardSeed[] = [
   { oracleId: 'itest-ac-1', name: 'Snurfle Alpha', cmc: 2 },
   { oracleId: 'itest-ac-2', name: 'Mega Snurfle', cmc: 3 },
   { oracleId: 'itest-ac-3', name: 'Snurfle', cmc: 1 },
+
+  // Keyword filter: four cards sharing the name token, with different keyword arrays — one with
+  // both made-up keywords, one with each, one with none — to prove OR (overlap) vs AND (contains).
+  { oracleId: 'itest-kw-both', name: 'Zqkwname Both', cmc: 2, keywords: [KEYWORDS.a, KEYWORDS.b] },
+  { oracleId: 'itest-kw-a', name: 'Zqkwname Alpha', cmc: 2, keywords: [KEYWORDS.a] },
+  { oracleId: 'itest-kw-b', name: 'Zqkwname Beta', cmc: 2, keywords: [KEYWORDS.b] },
+  { oracleId: 'itest-kw-none', name: 'Zqkwname None', cmc: 2, keywords: [] },
 ];
 
 /** Every oracle ID this fixture owns — the exact set cleanup removes. */
@@ -201,7 +218,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       cmc: c.cmc,
       colors: c.colors ?? [],
       colorIdentity: c.colors ?? [],
-      keywords: [],
+      keywords: c.keywords ?? [],
       producedMana: [],
       layout: 'normal',
       legalities: c.legalities ?? {},

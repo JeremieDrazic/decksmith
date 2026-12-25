@@ -1,5 +1,6 @@
 import type { CardAutocompleteResponse } from '@decksmith/schema/card/autocomplete';
 import type { CardPrint, CardPrintSort, CardWithPrints } from '@decksmith/schema/card/card-print';
+import type { CardKeywordsResponse } from '@decksmith/schema/card/keywords';
 import type { CardSearchQuery, CardSearchResponse } from '@decksmith/schema/card/search';
 import type { CardSetsResponse } from '@decksmith/schema/card/sets';
 import { toQueryString } from '@decksmith/utils';
@@ -62,5 +63,14 @@ export function createCardsModule(fetcher: Fetcher) {
      */
     getSets: (): Promise<CardSetsResponse> =>
       fetcher({ method: 'GET', path: '/api/v1/cards/sets' }),
+
+    /**
+     * List the distinct keyword abilities cards carry (for the keyword filter). A flat,
+     * alphabetical list of raw Scryfall keyword values; no pagination.
+     *
+     * @returns Every distinct keyword, A→Z.
+     */
+    getKeywords: (): Promise<CardKeywordsResponse> =>
+      fetcher({ method: 'GET', path: '/api/v1/cards/keywords' }),
   };
 }

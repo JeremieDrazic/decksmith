@@ -7,6 +7,7 @@ import {
   CardPrintsQuerySchema,
   CardWithPrintsSchema,
 } from '@decksmith/schema/card/card-print';
+import { CardKeywordsResponseSchema } from '@decksmith/schema/card/keywords';
 import { CardSearchQuerySchema, CardSearchResponseSchema } from '@decksmith/schema/card/search';
 import { CardSetsResponseSchema } from '@decksmith/schema/card/sets';
 import { UuidSchema } from '@decksmith/schema/primitives/common';
@@ -15,6 +16,7 @@ import {
   autocompleteCards,
   getCardPrints,
   getCardWithPrints,
+  listCardKeywords,
   listCardSets,
   searchCards,
 } from '@decksmith/services';
@@ -31,11 +33,11 @@ import {
 const OracleIdParamsSchema = z.object({ oracleId: UuidSchema });
 
 /**
- * Cache header for the sets list: it only changes when the daily Scryfall sync
- * runs, and it is a full-table aggregate, so a public one-hour cache spares the DB
- * repeated scans on this public, unauthenticated endpoint.
+ * Cache header for the reference-list endpoints (sets, keywords): they only change
+ * when the daily Scryfall sync runs, and each is a full-table aggregate, so a public
+ * one-hour cache spares the DB repeated scans on these public, unauthenticated endpoints.
  */
-const SETS_CACHE_CONTROL = 'public, max-age=3600';
+const REFERENCE_LIST_CACHE_CONTROL = 'public, max-age=3600';
 
 /**
  * Card domain routes — read-only, public (MTG reference data, not user-owned).
@@ -89,7 +91,21 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
       // The service value already matches the DTO shape (code + name, no dates or
       // Json to narrow), so there is nothing to map — the response schema validates.
       const sets = await listCardSets();
-      return reply.header('cache-control', SETS_CACHE_CONTROL).send(sets);
+      return reply.header('cache-control', REFERENCE_LIST_CACHE_CONTROL).send(sets);
+    }
+  );
+
+  app.get(
+    '/keywords',
+    {
+      schema: {
+        response: { 200: CardKeywordsResponseSchema },
+      },
+    },
+    async (_request, reply) => {
+      // A flat list of the distinct keyword values — nothing to map.
+      const keywords = await listCardKeywords();
+      return reply.header('cache-control', REFERENCE_LIST_CACHE_CONTROL).send(keywords);
     }
   );
 

@@ -1,7 +1,12 @@
 import { Prisma, type PrismaCardPrint, prisma } from '@decksmith/db';
 import { LegalityStatusSchema } from '@decksmith/schema/card/card';
 import type { CardPrintSort } from '@decksmith/schema/card/card-print';
-import { type CardSearchQuery, type CardSort, CardSortSchema } from '@decksmith/schema/card/search';
+import {
+  type CardSearchQuery,
+  type CardSort,
+  CardSortSchema,
+  KeywordsOpSchema,
+} from '@decksmith/schema/card/search';
 import { CARD_NOT_FOUND } from '@decksmith/schema/errors/codes';
 import { makeContainsPattern } from '@decksmith/utils';
 
@@ -219,6 +224,17 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
       Prisma.sql`lower(oracle_text) LIKE ${makeContainsPattern(params.oracle.toLowerCase())}`
     );
   }
+  if (params.keywords?.length) {
+    // Exact-case array match against the aggregated `keywords` — the values come from the
+    // `/cards/keywords` vocabulary (the DB's own distinct values), so no case folding is needed,
+    // which keeps both operators on the `cards_keywords_idx` GIN index. `and` = contains all
+    // (`@>`), `or` = overlaps any (`&&`).
+    conditions.push(
+      params.keywordsOp === KeywordsOpSchema.enum.and
+        ? Prisma.sql`keywords @> ${params.keywords}::text[]`
+        : Prisma.sql`keywords && ${params.keywords}::text[]`
+    );
+  }
 
   return conditions.length > 0
     ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`
@@ -378,4 +394,32 @@ export async function listCardSets(): Promise<CardSetRecord[]> {
     }))
     .sort(compareSetsNewestFirst)
     .map(({ code, name }) => ({ code, name: name ?? code.toUpperCase() }));
+}
+
+/** A keyword row as selected from the DB — one unnested keyword value. */
+type KeywordRow = { keyword: string };
+
+/**
+ * Lists the distinct keyword abilities that appear on cards, alphabetically, for the keyword
+ * browse filter.
+ *
+ * Unnests the aggregated `cards.keywords` arrays into distinct values, so the vocabulary is
+ * exactly what the data holds (no hand-kept catalog to drift). The values are the raw English
+ * Scryfall keywords — the `/cards` keyword filter sends them back verbatim, so case is preserved
+ * (localisation is the separate epic). `nullif(trim(keyword), '')` drops any blank entry.
+ *
+ * Ordered by the raw value: Scryfall keywords are title-case, so this is alphabetical in practice
+ * (and `DISTINCT` rules out an `ORDER BY lower(...)` not in the select list).
+ *
+ * @returns Every distinct keyword, A→Z.
+ */
+export async function listCardKeywords(): Promise<string[]> {
+  const rows = await prisma.$queryRaw<KeywordRow[]>`
+    SELECT DISTINCT keyword
+    FROM cards, unnest(keywords) AS keyword
+    WHERE nullif(trim(keyword), '') IS NOT NULL
+    ORDER BY keyword
+  `;
+
+  return rows.map((row) => row.keyword);
 }

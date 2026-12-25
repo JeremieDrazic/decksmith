@@ -123,3 +123,15 @@ describe('cards.getSets', () => {
     expect(result[0]).toEqual({ code: 'm11', name: 'Magic 2011' });
   });
 });
+
+describe('cards.getKeywords', () => {
+  it('fetches the keywords list and returns the flat array', async () => {
+    server.use(
+      http.get(`${BASE_URL}/api/v1/cards/keywords`, () => HttpResponse.json(['Flying', 'Trample']))
+    );
+
+    const result = await cards.getKeywords();
+
+    expect(result).toEqual(['Flying', 'Trample']);
+  });
+});

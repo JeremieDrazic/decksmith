@@ -68,6 +68,11 @@
       "import": "./dist/card/sets/sets.js",
       "types": "./dist/card/sets/sets.d.ts"
     },
+    "./card/keywords": {
+      "source": "./src/card/keywords/keywords.ts",
+      "import": "./dist/card/keywords/keywords.js",
+      "types": "./dist/card/keywords/keywords.d.ts"
+    },
     "./user/user": {
       "source": "./src/user/user.ts",
       "import": "./dist/user/user.js",

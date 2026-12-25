@@ -8,6 +8,7 @@ import {
   autocompleteCards,
   getCardPrints,
   getCardWithPrints,
+  listCardKeywords,
   listCardSets,
   resolveSort,
   searchCards,
@@ -205,6 +206,31 @@ describe('searchCards', () => {
     expect(result.rows).toEqual(rows);
     expect(result.total).toBe(128);
   });
+
+  it('combines keywords with `&&` (overlap) by default (OR)', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ count: 0n }] as never);
+
+    await searchCards({ page: 1, limit: 20, keywords: ['Flying', 'Trample'], keywordsOp: 'or' });
+
+    // The data query is the first $queryRaw call; the built WHERE is serialized into it.
+    const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    expect(dataQuery).toContain('keywords && ');
+    expect(dataQuery).not.toContain('keywords @> ');
+  });
+
+  it('combines keywords with `@>` (contains all) when keywordsOp is AND', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ count: 0n }] as never);
+
+    await searchCards({ page: 1, limit: 20, keywords: ['Flying', 'Trample'], keywordsOp: 'and' });
+
+    const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    expect(dataQuery).toContain('keywords @> ');
+    expect(dataQuery).not.toContain('keywords && ');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -254,6 +280,31 @@ describe('listCardSets', () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
 
     const result = await listCardSets();
+
+    expect(result).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// listCardKeywords
+// ---------------------------------------------------------------------------
+
+describe('listCardKeywords', () => {
+  it('maps the unnested rows to a flat list of keyword values', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { keyword: 'Flying' },
+      { keyword: 'Trample' },
+    ] as never);
+
+    const result = await listCardKeywords();
+
+    expect(result).toEqual(['Flying', 'Trample']);
+  });
+
+  it('returns an empty list when no card has keywords', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
+
+    const result = await listCardKeywords();
 
     expect(result).toEqual([]);
   });

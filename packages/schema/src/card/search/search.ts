@@ -53,6 +53,13 @@ export const CardSortSchema = z.enum(['relevance', 'name', 'cmc', 'released']);
 export type CardSort = z.infer<typeof CardSortSchema>;
 
 /**
+ * How multiple keyword filters combine: `or` keeps cards with any of the selected keywords,
+ * `and` keeps only cards that have all of them. The default is `or` (the broader result).
+ */
+export const KeywordsOpSchema = z.enum(['or', 'and']);
+export type KeywordsOp = z.infer<typeof KeywordsOpSchema>;
+
+/**
  * Validated query params for card search.
  *
  * `query` is optional — omitting it browses all cards (useful once filters land).
@@ -107,6 +114,22 @@ export const CardSearchQuerySchema = z
      * than free oracle text (oracle text is English-only — Scryfall `default_cards`).
      */
     oracle: z.string().trim().min(1).max(80).optional(),
+
+    /**
+     * Keyword-ability filter, e.g. ?keywords=flying,trample. Matches against the card's
+     * aggregated `keywords` (an English Scryfall vocabulary — localised later, see the
+     * localization epic). Combined per `keywordsOp`. Capped (12 terms, 40 chars each) — free
+     * values on a public endpoint, so the count and length are bounded against abuse.
+     */
+    keywords: makeCsvSchema(z.string().trim().min(1).max(40), 12).optional(),
+
+    /**
+     * How multiple `keywords` combine: `and` keeps cards with all of them; anything else — the
+     * default when absent — keeps cards with any (`or`). Ignored when `keywords` is absent or has a
+     * single value. Optional (not `.default`) so callers building the query need not set it; the
+     * service reads absent as `or`.
+     */
+    keywordsOp: KeywordsOpSchema.optional(),
 
     /** Sort order. Optional — the service resolves the default (see CardSortSchema). */
     sort: CardSortSchema.optional(),
