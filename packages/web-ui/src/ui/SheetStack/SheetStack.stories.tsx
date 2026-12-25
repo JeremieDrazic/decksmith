@@ -1,28 +1,12 @@
-import { ChevronRight } from 'lucide-react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '../Button/Button';
-import { SheetStack, SheetStackPage, SheetStackRoot, useSheetStack } from './SheetStack';
+import { SheetStack, SheetStackPage, SheetStackRoot } from './SheetStack';
+import { SheetStackRow } from './SheetStackRow';
 
-function FilterRow({ label, value, pageId }: { label: string; value: string; pageId: string }) {
-  const { push } = useSheetStack();
-  return (
-    <Button
-      variant="ghost"
-      className="w-full justify-between"
-      endIcon={<ChevronRight />}
-      onClick={() => {
-        push(pageId);
-      }}
-    >
-      <span>{label}</span>
-      <span className="text-text-muted">{value}</span>
-    </Button>
-  );
-}
-
+/** A sub-page's option list. */
 function OptionList({ options }: { options: string[] }) {
   return (
     <div className="flex flex-col gap-1">
@@ -35,22 +19,26 @@ function OptionList({ options }: { options: string[] }) {
   );
 }
 
+/**
+ * A sheet-sized frame with two rows over the root, each colocated with the page it opens — the page
+ * portals out of the root, so declaring it next to its row still renders it once the root is hidden.
+ */
 function Demo() {
   return (
     <div className="w-80 rounded-surface border border-border-subtle bg-surface p-4">
       <SheetStack>
         <SheetStackRoot>
           <div className="flex flex-col gap-2">
-            <FilterRow label="Rarity" value="Any" pageId="rarity" />
-            <FilterRow label="Format" value="Standard" pageId="format" />
+            <SheetStackRow label="Rarity" value="Any" pageId="rarity" />
+            <SheetStackPage id="rarity" title="Rarity" backLabel="Back to filters">
+              <OptionList options={['Common', 'Uncommon', 'Rare', 'Mythic']} />
+            </SheetStackPage>
+            <SheetStackRow label="Format" value="Standard" pageId="format" />
+            <SheetStackPage id="format" title="Format" backLabel="Back to filters">
+              <OptionList options={['Standard', 'Modern', 'Commander', 'Legacy']} />
+            </SheetStackPage>
           </div>
         </SheetStackRoot>
-        <SheetStackPage id="rarity" title="Rarity" backLabel="Back to filters">
-          <OptionList options={['Common', 'Uncommon', 'Rare', 'Mythic']} />
-        </SheetStackPage>
-        <SheetStackPage id="format" title="Format" backLabel="Back to filters">
-          <OptionList options={['Standard', 'Modern', 'Commander', 'Legacy']} />
-        </SheetStackPage>
       </SheetStack>
     </div>
   );
