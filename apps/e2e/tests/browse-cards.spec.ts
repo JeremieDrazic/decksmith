@@ -279,3 +279,42 @@ test('filter by format on a phone through the sheet sub-page', async ({ page }) 
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
 });
+
+// A searchable multi-select (edition) opens the same kind of sub-page on a phone, but with an inline
+// search field over a checkable list rather than a floating popup — the user ticks several and taps
+// Back. This drives that: open the Edition row, search, tick two sets, and read the two cards they
+// keep (the sets are ORed, so not Set A's Emberwing).
+test('filter by edition on a phone through the sheet sub-page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/login');
+  await signIn(page);
+
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+
+  // Open the Filters sheet, retrying until React has hydrated the mobile shape.
+  const editionRow = page.getByRole('button', { name: /^Edition/ });
+  await expect(async () => {
+    if (!(await editionRow.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(editionRow).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 30_000 });
+
+  // The row opens the sub-page; the search field narrows the list, then tick two editions.
+  await editionRow.click();
+  const search = page.getByRole('searchbox', { name: 'Search editions' });
+  await search.fill('Zqtest Set B');
+  await page.getByRole('checkbox', { name: 'Zqtest Set B' }).click();
+  await search.fill('Zqtest Set C');
+  await page.getByRole('checkbox', { name: 'Zqtest Set C' }).click();
+  // Back returns to the filters, then close the sheet to leave only the page's result status.
+  await page.getByRole('button', { name: 'Back to filters' }).click();
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(editionRow).toBeHidden();
+
+  await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
+  await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
+  await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('2 cards');
+});

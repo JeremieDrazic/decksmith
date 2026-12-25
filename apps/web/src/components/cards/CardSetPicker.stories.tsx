@@ -1,6 +1,7 @@
+import { SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import '../../i18n';
 import { CardSetPicker } from './CardSetPicker';
@@ -42,10 +43,43 @@ export const Empty: Story = { render: () => <Controlled /> };
 /** Several editions selected, each a removable chip. */
 export const Selected: Story = { render: () => <Controlled initial={['fdn', 'cmm']} /> };
 
-/** Narrow viewports: the same combobox, sized up for the touch target. */
+/** Narrow viewports live inside the filter sheet's stack, so the picker needs a SheetStack host. */
+function MobileControlled({ initial = [] }: { initial?: string[] }) {
+  return (
+    <SheetStack>
+      <SheetStackRoot>
+        <Controlled wide={false} initial={initial} />
+      </SheetStackRoot>
+    </SheetStack>
+  );
+}
+
+/**
+ * Narrow viewports: the edition row opens a sub-page with a searchable checklist instead of a popup
+ * over the sheet. Ticking an edition (pointer) updates the row's count on return; the search field
+ * narrows the list.
+ */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
-  render: () => <Controlled wide={false} initial={['fdn']} />,
+  render: () => <MobileControlled />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // The row announces its label and current value, and opens the sub-page (focus to Back).
+    await userEvent.click(canvas.getByRole('button', { name: 'Edition All editions' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
+    );
+
+    // The search field narrows the checklist, then tick the remaining edition.
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search editions' }), 'Commander');
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Commander Masters' }));
+    await expect(canvas.getByRole('checkbox', { name: 'Commander Masters' })).toBeChecked();
+
+    // Back returns to the filters; the row now reports the selection count.
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));
+    await expect(canvas.getByRole('button', { name: 'Edition 1 selected' })).toBeInTheDocument();
+  },
 };
 
 /**
