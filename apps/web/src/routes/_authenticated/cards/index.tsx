@@ -4,13 +4,24 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { cardSearchQueryOptions, useCardSearch, useCardSets } from '@decksmith/query';
-import { CardSortSchema, type CardSearchQuery, type CardSort } from '@decksmith/schema/card/search';
+import {
+  cardSearchQueryOptions,
+  useCardKeywords,
+  useCardSearch,
+  useCardSets,
+} from '@decksmith/query';
+import {
+  CardSortSchema,
+  KeywordsOpSchema,
+  type CardSearchQuery,
+  type CardSort,
+} from '@decksmith/schema/card/search';
 import { ColorSchema, FormatSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
 import type { CardFilters } from '../../../components/cards/card-filters.types';
+import { filtersToSearchPatch } from '../../../components/cards/filters-to-search-patch/filters-to-search-patch';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
@@ -51,6 +62,10 @@ const cardsSearchSchema = z.object({
   cardType: z.array(z.string().trim().min(1)).optional(),
   /** Oracle-text query, e.g. `?oracle=draw a card` — one free-text substring (not a list). */
   oracle: z.string().trim().min(1).optional(),
+  /** Keyword-ability filter, e.g. `?keywords=Flying,Trample` (array in the URL, CSV'd). */
+  keywords: z.array(z.string().trim().min(1)).optional(),
+  /** How keywords combine: `and` = all. Absent reads as any (OR); only kept with 2+ keywords. */
+  keywordsOp: KeywordsOpSchema.optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -71,12 +86,15 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
 
 /**
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
- * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
+ * so a partly-malformed URL keeps its valid parts; three normalisations then keep the
  * URL, the UI and the API query in agreement:
- * - rarity and finish are single-select in the UI, so at most one `rarities` /
- *   `finishes` value is kept (set/edition is multi-select, so its array passes whole);
- * - `sort=relevance` without a query cannot rank anything, so it is dropped (the
- *   service then applies its newest-first default), matching `resolveCardSort`.
+ * - rarity and finish are single-select in the UI, so at most one `rarities` / `finishes`
+ *   value is kept (set/edition and keywords are multi-select, so their arrays pass whole,
+ *   deduped);
+ * - a `keywordsOp` with fewer than two keywords is meaningless, so it is dropped (matching
+ *   `filtersToSearchPatch`, which never writes one);
+ * - `sort=relevance` without a query cannot rank anything, so it is dropped (the service
+ *   then applies its newest-first default), matching `resolveCardSort`.
  */
 function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   const shape = cardsSearchSchema.shape;
@@ -85,6 +103,9 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   // Multi-select edition: dedupe a hand-edited `?sets=fdn&sets=fdn` so a repeated code
   // cannot render two same-key chips or inflate the active-filter count.
   const sets = parseField(shape.sets, search['sets']);
+  // Same dedupe for the multi-select keyword filter.
+  const rawKeywords = parseField(shape.keywords, search['keywords']);
+  const keywords = rawKeywords ? [...new Set(rawKeywords)] : undefined;
   return {
     q,
     colors: parseField(shape.colors, search['colors']),
@@ -97,6 +118,11 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     finishes: parseField(shape.finishes, search['finishes'])?.slice(0, 1),
     cardType: parseField(shape.cardType, search['cardType']),
     oracle: parseField(shape.oracle, search['oracle']),
+    keywords,
+    keywordsOp:
+      keywords && keywords.length >= 2
+        ? parseField(shape.keywordsOp, search['keywordsOp'])
+        : undefined,
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -116,11 +142,16 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     finishes: search.finishes,
     cardType: search.cardType,
     oracle: search.oracle,
+    keywords: search.keywords,
+    keywordsOp: search.keywordsOp,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
   };
 }
+
+/** The UI's empty filter state — a Reset maps it through `filtersToSearchPatch`. */
+const EMPTY_FILTERS: CardFilters = { colors: [], identity: [], rarity: '', sets: [] };
 
 const routeApi = getRouteApi('/_authenticated/cards/');
 
@@ -135,6 +166,8 @@ function CardsPage() {
   // The set list for the edition filter — server data, fetched once and cached here
   // rather than drilled as a hook into the filter composers (which stay presentational).
   const { data: sets = [] } = useCardSets();
+  // The keyword vocabulary for the keyword filter — likewise server data fetched once here.
+  const { data: keywords = [] } = useCardKeywords();
 
   // Focus target for keyboard users after a page change or a reset: without it focus
   // stays on the (now-unmounted or far-below) control that triggered the change.
@@ -178,6 +211,8 @@ function CardsPage() {
     finish: search.finishes?.[0],
     cardType: search.cardType,
     oracle: search.oracle,
+    keywords: search.keywords,
+    keywordsOp: search.keywordsOp,
   };
   const hasQuery = search.q !== undefined;
 
@@ -187,31 +222,12 @@ function CardsPage() {
       search: (prev) => ({ ...prev, q: query === '' ? undefined : query, page: 1 }),
     });
   };
-  // One setter for the whole filter object: a new filter dimension maps its own URL param
-  // here, never a new prop threaded through the component tree (ADR-0018 § State Management).
-  // It writes the UI's complete filter state. Rarity is single-select in the UI, so a
-  // hand-edited multi-value `rarities` URL — which the picker already shows as its first
-  // entry only — collapses to that visible selection on the next change (by design: the
-  // URL is kept in step with what the user sees, not with a value the UI cannot represent).
+  // One setter for the whole filter object: `filtersToSearchPatch` maps the UI's complete
+  // filter state back onto the URL params (ADR-0018 § State Management — a new dimension maps
+  // itself there, never a new prop threaded through the tree). Any criterion change returns to
+  // page 1.
   const setFilters = (next: CardFilters): void => {
-    void navigate({
-      search: (prev) => ({
-        ...prev,
-        colors: next.colors.length > 0 ? next.colors : undefined,
-        identity: next.identity.length > 0 ? next.identity : undefined,
-        rarities: next.rarity === '' ? undefined : [next.rarity],
-        cmcMin: next.cmcMin,
-        cmcMax: next.cmcMax,
-        format: next.format,
-        sets: next.sets.length > 0 ? next.sets : undefined,
-        finishes: next.finish === undefined ? undefined : [next.finish],
-        cardType: next.cardType && next.cardType.length > 0 ? next.cardType : undefined,
-        // Oracle is a single free-text string; CardOracleField already commits undefined when
-        // it is cleared, so it maps straight through (no empty string reaches the URL).
-        oracle: next.oracle,
-        page: 1,
-      }),
-    });
+    void navigate({ search: (prev) => ({ ...prev, ...filtersToSearchPatch(next), page: 1 }) });
   };
   const setSort = (sort: CardSort): void => {
     void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
@@ -220,22 +236,11 @@ function CardsPage() {
     void navigate({ search: (prev) => ({ ...prev, page }) });
     focusResults();
   };
+  // Reset = mapping the empty filter state through the same patch, so one function owns the
+  // filter → URL mapping (no second list of params to keep in step).
   const resetFilters = (): void => {
     void navigate({
-      search: (prev) => ({
-        ...prev,
-        colors: undefined,
-        identity: undefined,
-        rarities: undefined,
-        cmcMin: undefined,
-        cmcMax: undefined,
-        format: undefined,
-        sets: undefined,
-        finishes: undefined,
-        cardType: undefined,
-        oracle: undefined,
-        page: 1,
-      }),
+      search: (prev) => ({ ...prev, ...filtersToSearchPatch(EMPTY_FILTERS), page: 1 }),
     });
   };
   const clearAll = (): void => {
@@ -292,6 +297,7 @@ function CardsPage() {
           onEmptied={focusResultsAfterClear}
           resultCount={data?.total ?? 0}
           sets={sets}
+          keywords={keywords}
           wide={wide}
         />
 

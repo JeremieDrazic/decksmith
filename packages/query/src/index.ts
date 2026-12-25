@@ -15,3 +15,4 @@ export {
 } from './hooks/use-card-search/card-search-query-options.js';
 export { useAutocomplete, autocompleteKeys } from './hooks/use-autocomplete/use-autocomplete.js';
 export { useCardSets, cardSetsKeys } from './hooks/use-card-sets/use-card-sets.js';
+export { useCardKeywords, cardKeywordsKeys } from './hooks/use-card-keywords/use-card-keywords.js';

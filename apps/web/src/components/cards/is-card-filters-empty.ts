@@ -9,8 +9,8 @@ import type { CardFilters } from './card-filters.types';
  *
  * Purely structural: it mirrors the component's own emptiness test (no labels, no `t`), so
  * the two can never drift. Rarity and finish use `''` / `undefined` for "none"; the
- * always-rendered multi-selects (`colors`, `identity`, `sets`) use `[]`; `cardType` is an
- * optional array; a mana-value filter is any defined bound.
+ * always-rendered multi-selects (`colors`, `identity`, `sets`) use `[]`; `cardType` and
+ * `keywords` are optional arrays; a mana-value filter is any defined bound.
  *
  * @param filters - The UI filter state.
  * @returns `true` when every dimension is at its empty value.
@@ -26,6 +26,7 @@ export function isCardFiltersEmpty(filters: CardFilters): boolean {
     filters.cmcMax === undefined &&
     filters.format === undefined &&
     filters.sets.length === 0 &&
-    filters.finish === undefined
+    filters.finish === undefined &&
+    (filters.keywords?.length ?? 0) === 0
   );
 }

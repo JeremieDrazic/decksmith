@@ -111,7 +111,6 @@
       "table": "Tableau",
       "compact": "Grille compacte"
     },
-    "results": "Résultats de recherche",
     "columns": {
       "name": "Nom",
       "mana": "Coût",
@@ -248,7 +247,8 @@
       "power": "Force",
       "toughness": "Endurance",
       "loyalty": "Loyauté",
-      "defense": "Défense"
+      "defense": "Défense",
+      "keyword": "Mot-clé"
     },
     "anyEdition": "Toutes les éditions",
     "removeEdition": "Retirer {{edition}}",
@@ -295,7 +295,11 @@
     "printReference": "Référence",
     "illustrator": "Illustration",
     "invalidPriceRange": "Le prix minimum doit être inférieur ou égal au prix maximum.",
-    "searchMobilePlaceholder": "Rechercher une carte…"
+    "searchMobilePlaceholder": "Rechercher une carte…",
+    "anyKeyword": "Tous les mots-clés",
+    "keywordMatch": "Correspondance des mots-clés",
+    "keywordMatchAny": "Au moins un",
+    "keywordMatchAll": "Tous"
   },
   "actions": {
     "close": "Fermer"

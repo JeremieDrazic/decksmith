@@ -1,3 +1,4 @@
+import type { KeywordsOp } from '@decksmith/schema/card/search';
 import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
 
 /**
@@ -59,4 +60,14 @@ export type CardFilters = {
    * only at the route boundary, like {@link CardFilters.rarity}.
    */
   finish?: string;
+  /**
+   * Keyword abilities (Flying, Trample…) a card must carry. Multi-select; absent/empty =
+   * no keyword filter. Values are the raw English Scryfall vocabulary (localised later).
+   */
+  keywords?: string[];
+  /**
+   * How the selected {@link CardFilters.keywords} combine: `and` (all) or otherwise `or`
+   * (any). `undefined` reads as `or`; only meaningful with two or more keywords.
+   */
+  keywordsOp?: KeywordsOp;
 };

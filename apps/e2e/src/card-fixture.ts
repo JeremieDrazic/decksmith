@@ -32,6 +32,12 @@ type CardSeed = {
   typeLine: string;
   /** Distinct oracle text per card so the oracle-text filter narrows deterministically. */
   oracleText: string;
+  /**
+   * Keyword abilities per card so the keyword filter proves OR (any) vs AND (all): only
+   * Emberwing carries both, so `Flying` alone keeps two cards and `Flying`+`Haste` under
+   * AND keeps just Emberwing.
+   */
+  keywords: string[];
 };
 
 // Fixed, valid UUIDs: the API response schema validates `oracleId` as a UUID (real cards
@@ -50,6 +56,7 @@ const CARDS: CardSeed[] = [
     finishes: ['nonfoil', 'foil'],
     typeLine: 'Legendary Creature — Phoenix',
     oracleText: 'Flying. When Zqtest Emberwing enters, it deals 2 damage.',
+    keywords: ['Flying', 'Haste'],
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000002',
@@ -63,6 +70,7 @@ const CARDS: CardSeed[] = [
     finishes: ['nonfoil'],
     typeLine: 'Creature — Merfolk Wizard',
     oracleText: 'Draw a card, then discard a card.',
+    keywords: ['Flying'],
   },
   {
     oracleId: '0e2e0000-0000-4000-8000-000000000003',
@@ -76,6 +84,7 @@ const CARDS: CardSeed[] = [
     finishes: ['etched'],
     typeLine: 'Sorcery',
     oracleText: 'Search your library for a land card.',
+    keywords: ['Trample'],
   },
 ];
 
@@ -101,7 +110,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       cmc: card.cmc,
       colors: card.colors,
       colorIdentity: card.colors,
-      keywords: [],
+      keywords: card.keywords,
       producedMana: [],
       layout: 'normal',
       legalities: card.legalities,

@@ -10,6 +10,7 @@ import { CardColorToggles } from './CardColorToggles';
 import { CardFinishPicker } from './CardFinishPicker';
 import { CardIdentityToggles } from './CardIdentityToggles';
 import { CardFormatPicker } from './CardFormatPicker';
+import { CardKeywordPicker } from './CardKeywordPicker';
 import { CardManaValueFilter } from './CardManaValueFilter';
 import { CardOracleField } from './CardOracleField';
 import { CardRarityPicker } from './CardRarityPicker';
@@ -23,14 +24,15 @@ import { CardTermsField } from './CardTermsField';
  * two groups are also used on their own on wide viewports — the colours in a popover,
  * the rarity inline — so they live in {@link CardColorToggles} and {@link CardRarityPicker};
  * this panel only composes them, plus the colour-identity, mana-value, format,
- * set/edition, finish, card-type and oracle-text filters. The remaining advanced criteria
- * (power/toughness/loyalty stats, price) are later slices.
+ * set/edition, finish, card-type, oracle-text and keyword filters. The remaining advanced
+ * criteria (power/toughness/loyalty stats, price) are later slices.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
  * @param filters - The active filter state (colours, rarity, …).
  * @param onFiltersChange - Called with the next filter state.
  * @param sets - The set list for the edition picker (server data the route fetches).
+ * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the rarity control never flashes the mobile shape on a desktop reload.
  */
@@ -38,11 +40,13 @@ export function CardFilterControls({
   filters,
   onFiltersChange,
   sets,
+  keywords,
   wide,
 }: {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
   sets: CardSet[];
+  keywords: string[];
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
@@ -52,6 +56,7 @@ export function CardFilterControls({
   const rarityLabelId = useId();
   const formatLabelId = useId();
   const editionFieldId = useId();
+  const keywordFieldId = useId();
   // The identity help carries the colourless-exclusivity rule, so it is wired to the
   // group (aria-describedby), not left as mere adjacent text.
   const identityHelpId = useId();
@@ -150,6 +155,26 @@ export function CardFilterControls({
         }
         wide={wide}
       />
+      <div>
+        {/* SearchableMultiSelect names its own input via the `label` prop (aria-label), so this
+            heading is the visible counterpart; no htmlFor/labelId is threaded. */}
+        <Text as="p" size="sm" weight="medium" className="mb-2">
+          {t('cardBrowser.criteria.keyword')}
+        </Text>
+        <CardKeywordPicker
+          value={filters.keywords ?? []}
+          op={filters.keywordsOp}
+          keywords={keywords}
+          // `filtersToSearchPatch` canonicalises the operator at the URL boundary (dropped
+          // below two keywords, `or` never written), so the handlers just set their value.
+          onChange={(next) =>
+            onFiltersChange({ ...filters, keywords: next.length > 0 ? next : undefined })
+          }
+          onOpChange={(next) => onFiltersChange({ ...filters, keywordsOp: next })}
+          wide={wide}
+          id={keywordFieldId}
+        />
+      </div>
     </div>
   );
 }

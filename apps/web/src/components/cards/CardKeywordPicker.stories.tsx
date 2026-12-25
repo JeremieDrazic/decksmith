@@ -1,0 +1,159 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import type { KeywordsOp } from '@decksmith/schema/card/search';
+
+import '../../i18n';
+import { CardKeywordPicker } from './CardKeywordPicker';
+
+const KEYWORDS = ['Flying', 'Trample', 'Haste', 'Deathtouch', 'Lifelink'];
+
+/** Stateful host so the combobox and operator reflect the selection, as on the real page. */
+function Controlled({
+  wide = true,
+  initial = [],
+  initialOp,
+}: {
+  wide?: boolean;
+  initial?: string[];
+  initialOp?: KeywordsOp;
+}) {
+  const [value, setValue] = useState<string[]>(initial);
+  const [op, setOp] = useState<KeywordsOp | undefined>(initialOp);
+  return (
+    <CardKeywordPicker
+      id="keyword"
+      value={value}
+      op={op}
+      keywords={KEYWORDS}
+      onChange={setValue}
+      onOpChange={setOp}
+      wide={wide}
+    />
+  );
+}
+
+const meta = {
+  title: 'Components/Cards/CardKeywordPicker',
+  component: CardKeywordPicker,
+  parameters: { layout: 'padded', controls: { disable: true } },
+  args: {
+    id: 'keyword',
+    value: [],
+    op: undefined,
+    keywords: KEYWORDS,
+    onChange: fn(),
+    onOpChange: fn(),
+    wide: true,
+  },
+  decorators: [
+    (Story) => (
+      <div className="max-w-xs">
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta<typeof CardKeywordPicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = { render: () => <Controlled /> };
+
+/** No keyword selected — the combobox shows the "Any keyword" placeholder, no operator. */
+export const Empty: Story = { render: () => <Controlled /> };
+
+/** One keyword: a removable chip, but the any/all operator stays hidden (it is meaningless). */
+export const SingleSelected: Story = {
+  render: () => <Controlled initial={['Flying']} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Remove Flying' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();
+  },
+};
+
+/** Two or more keywords: the any/all operator appears, defaulting to "Any" (OR). */
+export const MultipleSelected: Story = {
+  render: () => <Controlled initial={['Flying', 'Trample']} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('toolbar', { name: 'Match keywords' });
+    await expect(within(group).getByRole('button', { name: 'Any' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  },
+};
+
+/** Narrow viewports: the same combobox and operator, sized up for the touch target. */
+export const Mobile: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => <Controlled wide={false} initial={['Flying', 'Trample']} />,
+};
+
+/**
+ * A keyword is selected (e.g. from the URL) before the list has loaded. The chip still
+ * shows the value rather than dropping the selection silently.
+ */
+export const SelectedBeforeListLoads: Story = {
+  args: { value: ['Flying'], keywords: [] },
+  render: (args) => <CardKeywordPicker {...args} />,
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'Remove Flying' })
+    ).toBeInTheDocument();
+  },
+};
+
+export const Interaction: Story = {
+  render: function Render(args) {
+    const [value, setValue] = useState<string[]>([]);
+    const [op, setOp] = useState<KeywordsOp>();
+    return (
+      <CardKeywordPicker
+        id="keyword"
+        wide
+        keywords={KEYWORDS}
+        value={value}
+        op={op}
+        onChange={(next) => {
+          args.onChange(next);
+          setValue(next);
+        }}
+        onOpChange={(next) => {
+          args.onOpChange(next);
+          setOp(next);
+        }}
+      />
+    );
+  },
+  // Picking a keyword commits it (pointer), the popup stays open, typeahead narrows and the
+  // keyboard adds a second; the operator then appears and toggles to "All" (AND); removing a
+  // chip drops just that keyword and, back at one, hides the operator again.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Keyword' });
+
+    await userEvent.click(input);
+    await userEvent.click(canvas.getByRole('option', { name: 'Flying' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(['Flying']);
+    // One keyword: no operator yet.
+    await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();
+
+    await userEvent.type(input, 'Trample');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith(['Flying', 'Trample']);
+
+    // Operator now present; switch to "All" (AND) by keyboard.
+    const allToggle = canvas.getByRole('button', { name: 'All' });
+    await userEvent.click(allToggle);
+    await expect(args.onOpChange).toHaveBeenLastCalledWith('and');
+    await expect(allToggle).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Flying' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(['Trample']);
+    await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();
+  },
+};
