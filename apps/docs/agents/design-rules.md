@@ -18,6 +18,12 @@
   target (WCAG 2.5.8); `sm`/`md` (desktop, pointer) use a smaller one that fits the shorter row.
   Change a component's height at the DS level (the component, `lib/sizing`, a shared helper), never
   as a local patch on one screen.
+- **One `size` is one text size too.** A control's text size (and the size of inline icons without
+  an explicit `size-*`) comes from the shared `CONTROL_TEXT` in `lib/sizing` — directly, or through
+  `FIELD_CONTROL.sizes`, which composes it. Never hardcode a `text-xs`/`text-sm` literal on a
+  trigger, input or chip: that is how `SearchableMultiSelect` drifted one size larger than every
+  other control in the filter panel (its own `text-sm` vs `FIELD_CONTROL`'s `text-xs` at `sm`).
+  `sm → text-xs`, `md`/`lg → text-sm`; change the mapping in `CONTROL_TEXT`, never per component.
 - Before building UI, read [DESIGN.md](../design/DESIGN.md) and flag conflicts with current tokens.
   Follow [ADR-0015](../adr/0015-design-system-architecture.md) for screen review and
   [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for component

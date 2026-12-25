@@ -133,3 +133,18 @@ inputs.
 cross-package sources. Use the actual imported test API's options and require the TypeScript check
 as well as interaction tests. The concrete incident and cache boundary are recorded in frontend
 pitfalls; no TypeScript rule was relaxed.
+
+### Inconsistency — a control's text size hardcoded instead of shared (2026-12)
+
+**What happened:** `SearchableMultiSelect` hardcoded `text-sm` for every size in its own per-size
+scale map, while `Select`, `SearchableSelect`, `InputGroup` and `NumberField` take their text size
+from `FIELD_CONTROL.sizes` (`sm → text-xs`). In the `/cards` filter panel — one `size` for every
+control — the two multi-selects (Edition, Keyword) read a size larger than every neighbouring
+Select. Jérémie caught it by eye in the drawer.
+
+**The rule it became:** a control's text size (and the size of inline icons without an explicit
+`size-*`) comes from the shared `CONTROL_TEXT` in `lib/sizing`, which `FIELD_CONTROL` composes —
+never a `text-*` literal on a trigger, input or chip. Recorded in `design-rules.md` ("one `size` is
+one text size too"). No machine rule: a className literal cannot be linted (the same reason
+`var(--…)` stays prose), so it lives as that rule plus this entry and the shared `CONTROL_TEXT`
+source.
