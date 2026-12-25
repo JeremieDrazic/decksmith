@@ -301,6 +301,7 @@
     "invalidPriceRange": "Minimum price must be less than or equal to maximum price.",
     "searchMobilePlaceholder": "Search cards…",
     "anyKeyword": "Any keyword",
+    "searchKeywords": "Search keywords",
     "keywordMatch": "Match keywords",
     "keywordMatchAny": "Any",
     "keywordMatchAll": "All"

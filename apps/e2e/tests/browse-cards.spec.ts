@@ -318,3 +318,44 @@ test('filter by edition on a phone through the sheet sub-page', async ({ page })
   await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('2 cards');
 });
+
+// Keyword is a searchable multi-select *and* an any/all operator; on a phone both live in the sub-page
+// (checklist + inline toggle, no popup). This ticks Flying + Haste and switches the operator to All, so
+// only Emberwing — which carries both — remains, proving the checklist and the operator end to end.
+test('filter by keyword on a phone through the sheet sub-page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/login');
+  await signIn(page);
+
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+
+  const keywordRow = page.getByRole('button', { name: /^Keyword/ });
+  await expect(async () => {
+    if (!(await keywordRow.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(keywordRow).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 30_000 });
+
+  // The row opens the sub-page; search and tick two keywords, then switch the operator to All (AND).
+  await keywordRow.click();
+  const search = page.getByRole('searchbox', { name: 'Search keywords' });
+  await search.fill('Flying');
+  await page.getByRole('checkbox', { name: 'Flying' }).click();
+  await search.fill('Haste');
+  await page.getByRole('checkbox', { name: 'Haste' }).click();
+  await page
+    .getByRole('toolbar', { name: 'Match keywords' })
+    .getByRole('button', { name: 'All' })
+    .click();
+  await page.getByRole('button', { name: 'Back to filters' }).click();
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(keywordRow).toBeHidden();
+
+  // Only Emberwing carries both Flying and Haste.
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
+});
