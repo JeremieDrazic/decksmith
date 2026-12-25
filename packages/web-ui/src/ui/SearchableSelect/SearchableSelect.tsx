@@ -99,7 +99,7 @@ export function SearchableSelect({
           >
             <Combobox.Popup
               className={cn(
-                'min-w-[var(--anchor-width)] rounded-interactive bg-surface-raised p-1 shadow-popover',
+                'min-w-[var(--anchor-width)] rounded-surface bg-surface-raised p-1 shadow-popover',
                 POPUP_ANIMATION
               )}
             >
