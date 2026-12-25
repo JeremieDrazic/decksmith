@@ -19,6 +19,7 @@ const mockClient = {
     getCard: vi.fn(),
     getCardPrints: vi.fn(),
     getSets: vi.fn(),
+    getKeywords: vi.fn(),
   },
   users: {
     getUser: vi.fn(),

@@ -1,7 +1,12 @@
 import { Prisma, type PrismaCardPrint, prisma } from '@decksmith/db';
 import { LegalityStatusSchema } from '@decksmith/schema/card/card';
 import type { CardPrintSort } from '@decksmith/schema/card/card-print';
-import { type CardSearchQuery, type CardSort, CardSortSchema } from '@decksmith/schema/card/search';
+import {
+  type CardSearchQuery,
+  type CardSort,
+  CardSortSchema,
+  KeywordsOpSchema,
+} from '@decksmith/schema/card/search';
 import { CARD_NOT_FOUND } from '@decksmith/schema/errors/codes';
 import { makeContainsPattern } from '@decksmith/utils';
 
@@ -219,6 +224,17 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
       Prisma.sql`lower(oracle_text) LIKE ${makeContainsPattern(params.oracle.toLowerCase())}`
     );
   }
+  if (params.keywords?.length) {
+    // Exact-case array match against the aggregated `keywords` — the values come from the
+    // `/cards/keywords` vocabulary (the DB's own distinct values), so no case folding is needed,
+    // which keeps both operators on the `cards_keywords_idx` GIN index. `and` = contains all
+    // (`@>`), `or` = overlaps any (`&&`).
+    conditions.push(
+      params.keywordsOp === KeywordsOpSchema.enum.and
+        ? Prisma.sql`keywords @> ${params.keywords}::text[]`
+        : Prisma.sql`keywords && ${params.keywords}::text[]`
+    );
+  }
 
   return conditions.length > 0
     ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`
@@ -324,58 +340,4 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
   ]);
 
   return { rows, total: Number(count) };
-}
-
-/**
- * One MTG set cards have been printed in — the value {@link listCardSets} returns.
- */
-export type CardSetRecord = { code: string; name: string };
-
-/** A grouped set before its display name and order are resolved. */
-type SetGroup = { code: string; name: string | null; releasedAt: Date | null };
-
-/**
- * Orders sets newest-first by most recent release, undated sets last, ties broken
- * by code — a stable, deterministic order for the filter list. Done in JS (the list
- * is a few hundred rows) rather than in the grouped query, whose aggregate `orderBy`
- * cannot express "nulls last" portably.
- */
-function compareSetsNewestFirst(a: SetGroup, b: SetGroup): number {
-  const aTime = a.releasedAt?.getTime();
-  const bTime = b.releasedAt?.getTime();
-  if (aTime !== bTime) {
-    if (aTime === undefined) return 1;
-    if (bTime === undefined) return -1;
-    return bTime - aTime;
-  }
-  // Plain ASCII comparison, not localeCompare: set codes are lowercase ASCII, so a
-  // locale-independent order is fully deterministic across environments.
-  if (a.code === b.code) return 0;
-  return a.code < b.code ? -1 : 1;
-}
-
-/**
- * Lists the distinct sets cards have been printed in, newest-first, for the
- * set/edition browse filter.
- *
- * Grouped by set code (the value the `?sets=` filter sends); the display name is
- * the set's recorded name, falling back to the uppercased code when the sync has
- * not stored one, so every entry has a label.
- *
- * @returns The distinct sets, newest release first (undated last)
- */
-export async function listCardSets(): Promise<CardSetRecord[]> {
-  const groups = await prisma.cardPrint.groupBy({
-    by: ['setCode'],
-    _max: { setName: true, releasedAt: true },
-  });
-
-  return groups
-    .map((group): SetGroup => ({
-      code: group.setCode,
-      name: group._max.setName,
-      releasedAt: group._max.releasedAt,
-    }))
-    .sort(compareSetsNewestFirst)
-    .map(({ code, name }) => ({ code, name: name ?? code.toUpperCase() }));
 }

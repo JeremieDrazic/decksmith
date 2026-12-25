@@ -13,11 +13,13 @@ import { prisma } from '@decksmith/db';
 import type { CardSearchQuery } from '@decksmith/schema/card/search';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { listCardKeywords } from './card-filter-vocab.js';
 import { autocompleteCards, searchCards } from './card-service.js';
 import {
   cleanCardFixture,
   EXPECTED_NEWEST_IMAGE,
   EXPECTED_NEWEST_PRINT,
+  KEYWORDS,
   seedCardFixture,
   TOKEN,
 } from '../../test-support/card-fixture.js';
@@ -165,6 +167,39 @@ describe('searchCards — filters', () => {
       'itest-fil-r',
       'itest-fil-rg',
     ]);
+  });
+
+  it('filters by keyword — OR (overlap, default) keeps cards with any of them', async () => {
+    const either = await searchCards(
+      search({ query: TOKEN.keyword, keywords: [KEYWORDS.a, KEYWORDS.b], keywordsOp: 'or' })
+    );
+    expect(either.rows.map((r) => r.oracle_id).sort()).toEqual([
+      'itest-kw-a',
+      'itest-kw-b',
+      'itest-kw-both',
+    ]);
+
+    // A single keyword narrows to the cards carrying it (and never the none card).
+    const one = await searchCards(search({ query: TOKEN.keyword, keywords: [KEYWORDS.a] }));
+    expect(one.rows.map((r) => r.oracle_id).sort()).toEqual(['itest-kw-a', 'itest-kw-both']);
+  });
+
+  it('filters by keyword — AND (contains all) keeps only cards with every keyword', async () => {
+    const both = await searchCards(
+      search({ query: TOKEN.keyword, keywords: [KEYWORDS.a, KEYWORDS.b], keywordsOp: 'and' })
+    );
+    expect(both.rows.map((r) => r.oracle_id)).toEqual(['itest-kw-both']);
+  });
+});
+
+describe('listCardKeywords', () => {
+  it('includes the fixture keywords, distinct and alphabetically ordered', async () => {
+    const all = await listCardKeywords();
+
+    // Global list (the real sync's keywords too), so assert on our made-up tokens only: both
+    // present, each once, and in A→Z order relative to each other (KEYWORDS.a before .b).
+    const ours = all.filter((kw) => kw === KEYWORDS.a || kw === KEYWORDS.b);
+    expect(ours).toEqual([KEYWORDS.a, KEYWORDS.b]);
   });
 });
 

@@ -274,3 +274,18 @@ describe('GET /api/v1/cards/sets', () => {
     expect(res.json()).toEqual([]);
   });
 });
+
+describe('GET /api/v1/cards/keywords', () => {
+  it('returns 200 with the flat keyword list and a cache header', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { keyword: 'Flying' },
+      { keyword: 'Trample' },
+    ] as never);
+
+    const res = await asGuest(getApp(), 'GET', '/api/v1/cards/keywords');
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=3600');
+    expect(res.json()).toEqual(['Flying', 'Trample']);
+  });
+});

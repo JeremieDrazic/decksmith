@@ -43,6 +43,7 @@ const localClient: ApiClient = {
     getCard: unavailable,
     getCardPrints: unavailable,
     getSets: unavailable,
+    getKeywords: unavailable,
   },
   users: {
     getUser: unavailable,

@@ -123,6 +123,7 @@ model Card {
   @@index([colors], type: Gin)
   @@index([rarities], type: Gin)
   @@index([sets], type: Gin)
+  @@index([keywords], type: Gin)
   @@map("cards")
 }
 

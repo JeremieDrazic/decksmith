@@ -96,6 +96,35 @@ describe('CardSearchQuerySchema', () => {
     expect(CardSearchQuerySchema.safeParse({ format: 'pauperz' }).success).toBe(false);
   });
 
+  it('parses comma-separated keywords, keeping case (the DB vocabulary is exact-case)', () => {
+    expect(CardSearchQuerySchema.parse({ keywords: 'Flying , Trample' }).keywords).toEqual([
+      'Flying',
+      'Trample',
+    ]);
+    expect(CardSearchQuerySchema.parse({}).keywords).toBeUndefined();
+  });
+
+  it('caps keyword term length and count (public free-text filter)', () => {
+    expect(CardSearchQuerySchema.safeParse({ keywords: 'x'.repeat(41) }).success).toBe(false);
+    expect(
+      CardSearchQuerySchema.safeParse({
+        keywords: Array.from({ length: 13 }, (_, i) => i).join(','),
+      }).success
+    ).toBe(false);
+    expect(
+      CardSearchQuerySchema.safeParse({
+        keywords: Array.from({ length: 12 }, (_, i) => i).join(','),
+      }).success
+    ).toBe(true);
+  });
+
+  it('leaves keywordsOp absent by default (service reads it as "or") and rejects an unknown op', () => {
+    expect(CardSearchQuerySchema.parse({}).keywordsOp).toBeUndefined();
+    expect(CardSearchQuerySchema.parse({ keywordsOp: 'and' }).keywordsOp).toBe('and');
+    expect(CardSearchQuerySchema.parse({ keywordsOp: 'or' }).keywordsOp).toBe('or');
+    expect(CardSearchQuerySchema.safeParse({ keywordsOp: 'xor' }).success).toBe(false);
+  });
+
   it('accepts an inclusive cmc range, including equal bounds (exact cmc)', () => {
     expect(CardSearchQuerySchema.parse({ cmcMin: '3', cmcMax: '3' }).cmcMin).toBe(3);
     expect(CardSearchQuerySchema.safeParse({ cmcMin: '2', cmcMax: '5' }).success).toBe(true);
