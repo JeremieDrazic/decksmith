@@ -134,10 +134,13 @@ export const Interaction: Story = {
   // chip drops just that keyword and, back at one, hides the operator again.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    // The list popup floats in a portal on the document body, so options are queried there; the
+    // field, chips and operator toolbar stay in the story canvas.
+    const body = within(document.body);
     const input = canvas.getByRole('combobox', { name: 'Keyword' });
 
     await userEvent.click(input);
-    await userEvent.click(canvas.getByRole('option', { name: 'Flying' }));
+    await userEvent.click(body.getByRole('option', { name: 'Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying']);
     // One keyword: no operator yet.
     await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();

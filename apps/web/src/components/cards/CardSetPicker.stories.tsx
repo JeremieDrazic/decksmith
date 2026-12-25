@@ -83,14 +83,17 @@ export const Interaction: Story = {
   // the keyboard adds a second; each chip's remove button drops just that edition.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    // The list popup floats in a portal on the document body, so options are queried there; the
+    // field and its chips stay in the story canvas.
+    const body = within(document.body);
     const input = canvas.getByRole('combobox', { name: 'Edition' });
 
     await userEvent.click(input);
-    await userEvent.click(canvas.getByRole('option', { name: 'Foundations' }));
+    await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
 
     await userEvent.type(input, 'Commander');
-    await expect(canvas.getAllByRole('option')).toHaveLength(1);
+    await expect(body.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn', 'cmm']);
 
