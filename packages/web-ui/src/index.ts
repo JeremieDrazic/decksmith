@@ -34,7 +34,13 @@ export type { ToggleGroupProps, ToggleGroupItemProps } from './ui/ToggleGroup';
 export { Separator } from './ui/Separator';
 export type { SeparatorProps } from './ui/Separator';
 
-export { SheetStack, SheetStackRoot, SheetStackPage, useSheetStack } from './ui/SheetStack';
+export {
+  SheetStack,
+  SheetStackRoot,
+  SheetStackPage,
+  SheetStackRow,
+  useSheetStack,
+} from './ui/SheetStack';
 
 export { Textarea } from './ui/Textarea';
 export type { TextareaProps } from './ui/Textarea';

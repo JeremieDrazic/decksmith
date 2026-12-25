@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 import { cn } from '../../lib/cn';
 import { Text } from '../../typography/Text/Text';
@@ -26,6 +27,9 @@ type SheetStackContextValue = {
   push: (id: string) => void;
   /** Return to the previous page. A no-op at the root. */
   back: () => void;
+  /** The container each {@link SheetStackPage} portals into, so a page can be declared next to the
+   *  control that opens it yet render outside the root (which hides when a page is active). */
+  pagesEl: HTMLDivElement | null;
 };
 
 const SheetStackContext = createContext<SheetStackContextValue | null>(null);
@@ -49,7 +53,10 @@ export function useSheetStack(): SheetStackContextValue {
  * direction for phones (#208). All pages stay mounted (hidden when inactive) so each keeps its own
  * state and scroll position. Presentational and i18n-free: the caller owns ids, titles and labels.
  *
- * @param children - A {@link SheetStackRoot} and one {@link SheetStackPage} per sub-view.
+ * Each {@link SheetStackPage} portals out of the root, so a page can be declared right next to the
+ * control that opens it (inside {@link SheetStackRoot}) and still render once the root is hidden.
+ *
+ * @param children - A {@link SheetStackRoot} (with its rows and their colocated pages).
  * @param className - Extra classes for the stack container.
  */
 export function SheetStack({ children, className }: { children: ReactNode; className?: string }) {
@@ -58,6 +65,8 @@ export function SheetStack({ children, className }: { children: ReactNode; class
   const returnFocus = useRef<Record<string, HTMLElement | null>>({});
   const pendingReturn = useRef<HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  // State, not a ref: pages portal here, so a re-render is needed once the target element exists.
+  const [pagesEl, setPagesEl] = useState<HTMLDivElement | null>(null);
   const activeId = stack.at(-1) ?? ROOT_ID;
 
   const push = useCallback((id: string) => {
@@ -79,12 +88,13 @@ export function SheetStack({ children, className }: { children: ReactNode; class
 
   useSheetStackFocus({ activeId, rootId: ROOT_ID, rootRef: containerRef, pendingReturn });
 
-  const value = useMemo(() => ({ activeId, push, back }), [activeId, push, back]);
+  const value = useMemo(() => ({ activeId, push, back, pagesEl }), [activeId, push, back, pagesEl]);
 
   return (
     <SheetStackContext.Provider value={value}>
       <div ref={containerRef} className={cn('relative', className)}>
         {children}
+        <div ref={setPagesEl} />
       </div>
     </SheetStackContext.Provider>
   );
@@ -121,7 +131,7 @@ export function SheetStackPage({
   backLabel: string;
   children: ReactNode;
 }) {
-  const { activeId, back } = useSheetStack();
+  const { activeId, back, pagesEl } = useSheetStack();
   const active = activeId === id;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
@@ -130,7 +140,10 @@ export function SheetStackPage({
       back();
     }
   };
-  return (
+  if (pagesEl === null) {
+    return null;
+  }
+  return createPortal(
     <div data-sheet-stack-active={active ? '' : undefined} hidden={!active} onKeyDown={onKeyDown}>
       <div className="mb-3 flex items-center gap-2">
         <IconButton
@@ -147,6 +160,7 @@ export function SheetStackPage({
         </Text>
       </div>
       {children}
-    </div>
+    </div>,
+    pagesEl
   );
 }
