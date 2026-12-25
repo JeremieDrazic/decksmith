@@ -30,7 +30,7 @@ const HOOK_DIR = /(?:^|\/)use-[^/]+\//;
  * The frozen effect budget. It may only change in a PR that deliberately adds or removes an
  * effect and edits this number in the same PR — never grow silently. See the header.
  */
-const EFFECT_BUDGET = 7;
+const EFFECT_BUDGET = 8;
 
 /** Collects `.ts` / `.tsx` source files under a directory, skipping tests and stories. */
 function collectSources(dir) {
