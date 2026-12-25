@@ -1,7 +1,9 @@
 import { Combobox } from '@base-ui/react/combobox';
 import { Check, ChevronDown } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { FIELD_CONTROL } from '../../lib/field-control';
+import { POPUP_ANIMATION } from '../../lib/floating/animations';
+import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { cn } from '../../lib/cn';
 
 export type SearchOption = { value: string; label: string; icon?: ReactNode };
@@ -38,10 +40,10 @@ export function SearchableSelect({
   invalid,
   describedBy,
 }: SearchableSelectProps) {
-  const host = useRef<HTMLDivElement>(null);
+  const inModal = useContext(ModalLayerContext);
   const selected = options.find((option) => option.value === value) ?? null;
   return (
-    <div ref={host} className="min-w-0">
+    <div className="min-w-0">
       <Combobox.Root<SearchOption>
         modal={false}
         disabled={disabled}
@@ -89,12 +91,18 @@ export function SearchableSelect({
             <ChevronDown className="size-4" aria-hidden="true" />
           </Combobox.Trigger>
         </Combobox.InputGroup>
-        <Combobox.Portal container={host}>
+        <Combobox.Portal>
           <Combobox.Positioner
-            className="relative! inset-auto! w-full! transform-none!"
-            sideOffset={0}
+            className={inModal ? 'z-modal' : 'z-dropdown'}
+            sideOffset={4}
+            align="start"
           >
-            <Combobox.Popup className="mt-1 rounded-interactive bg-surface p-1">
+            <Combobox.Popup
+              className={cn(
+                'min-w-[var(--anchor-width)] rounded-interactive bg-surface-raised p-1 shadow-popover',
+                POPUP_ANIMATION
+              )}
+            >
               <Combobox.Empty className="px-2 text-sm text-text-muted">
                 {emptyMessage}
               </Combobox.Empty>

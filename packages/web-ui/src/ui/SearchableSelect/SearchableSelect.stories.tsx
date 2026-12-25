@@ -97,12 +97,15 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      // The list popup portals to the document body (it floats, not in-flow), so option and
+      // live-region queries go through the body, not the canvas.
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     const after = canvas.getByRole('button', { name: 'After field' });
     await expect(input).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(input);
     await expect(input).toHaveAttribute('aria-expanded', 'true');
-    const live = canvas.getByRole('status', { name: '' });
+    const live = body.getByRole('status', { name: '' });
     await expect(live).toHaveAttribute('aria-live', 'polite');
     await expect(getComputedStyle(live).display).not.toBe('none');
     await userEvent.click(after);
@@ -110,7 +113,7 @@ export const Playground: Story = {
     await expect(after).toHaveFocus();
     await expect(args.onChange).not.toHaveBeenCalled();
     await userEvent.click(input);
-    await userEvent.click(canvas.getByRole('option', { name: 'Commander Masters' }));
+    await userEvent.click(body.getByRole('option', { name: 'Commander Masters' }));
     await expect(args.onChange).toHaveBeenLastCalledWith('cmm');
     await expect(input).toHaveValue('Commander Masters');
     await expect(input).toHaveAttribute('aria-expanded', 'false');
@@ -118,7 +121,7 @@ export const Playground: Story = {
     await userEvent.click(input);
     await userEvent.clear(input);
     await userEvent.type(input, 'fdn');
-    await expect(canvas.getAllByRole('option')).toHaveLength(1);
+    await expect(body.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith('fdn');
     await expect(input).toHaveValue('Foundations');
@@ -128,6 +131,7 @@ export const Playground: Story = {
 export const SearchByCode: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     canvas.getByRole('button', { name: 'Before field' }).focus();
     await userEvent.tab();
@@ -138,7 +142,7 @@ export const SearchByCode: Story = {
     await expect(args.onChange).toHaveBeenCalledTimes(1);
     await userEvent.clear(input);
     await userEvent.type(input, 'xyz');
-    await expect(canvas.getByRole('status', { name: '' })).toHaveTextContent(/No matches/);
+    await expect(body.getByRole('status', { name: '' })).toHaveTextContent(/No matches/);
     await userEvent.keyboard('{Enter}{Escape}');
     await waitFor(() => expect(input).toHaveValue('Foundations'));
     await expect(input).toHaveFocus();
@@ -149,6 +153,7 @@ export const Selected: Story = {
   args: { value: 'fdn' },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     await expect(input).toHaveValue('Foundations');
     input.focus();
@@ -159,7 +164,7 @@ export const Selected: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await userEvent.click(input);
     await userEvent.clear(input);
-    await userEvent.click(canvas.getByRole('option', { name: 'All editions' }));
+    await userEvent.click(body.getByRole('option', { name: 'All editions' }));
     await expect(args.onChange).toHaveBeenCalledWith('');
     await expect(input).toHaveValue('');
     await expect(canvas.getByRole('status', { name: 'Selected edition' })).toHaveTextContent(
@@ -171,10 +176,11 @@ export const Disabled: Story = {
   args: { disabled: true, value: 'fdn' },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     await expect(input).toBeDisabled();
     await userEvent.click(input);
-    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
+    await expect(body.queryByRole('listbox')).not.toBeInTheDocument();
     canvas.getByRole('button', { name: 'Before field' }).focus();
     await userEvent.tab();
     await expect(canvas.getByRole('button', { name: 'After field' })).toHaveFocus();
@@ -201,10 +207,11 @@ export const EmptyOptions: Story = {
   args: { options: [] },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     await userEvent.click(input);
-    await expect(canvas.getByRole('status', { name: '' })).toHaveTextContent(/No matches/);
-    await expect(canvas.queryAllByRole('option')).toHaveLength(0);
+    await expect(body.getByRole('status', { name: '' })).toHaveTextContent(/No matches/);
+    await expect(body.queryAllByRole('option')).toHaveLength(0);
     await userEvent.keyboard('{ArrowDown}{Enter}{Escape}');
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(input).toHaveFocus();
@@ -214,10 +221,11 @@ export const LongContent: Story = {
   args: { value: 'long', options: [{ value: 'long', label: LONG_LABEL }] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement),
+      body = within(document.body),
       input = canvas.getByRole('combobox', { name: 'Edition' });
     await expect(input).toHaveValue(LONG_LABEL);
     await userEvent.click(input);
-    const option = canvas.getByRole('option', { name: LONG_LABEL });
+    const option = body.getByRole('option', { name: LONG_LABEL });
     await expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth + 1);
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth + 1);
     await userEvent.keyboard('{Escape}');

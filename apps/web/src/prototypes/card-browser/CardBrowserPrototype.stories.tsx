@@ -984,7 +984,9 @@ export const EditionSearch: Story = {
     await userEvent.click(input);
     await userEvent.clear(input);
     await userEvent.type(input, 'found');
-    const option = await dialog.findByRole('option', { name: 'Foundations' });
+    // The edition list now portals to the document body (it floats, not in-flow), so the
+    // option is outside the Filtres dialog subtree.
+    const option = await within(document.body).findByRole('option', { name: 'Foundations' });
     await expect(option.querySelector('img')).toHaveAttribute('src', '/prototype-sets/fdn.svg');
   },
 };
