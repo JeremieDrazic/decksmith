@@ -64,6 +64,16 @@ function keywordTermsLabel(t: TFunction, terms: string[]): string | null {
 }
 
 /**
+ * Drops one keyword from the filter state. The now-possibly-meaningless any/all operator is
+ * left as-is here; `filtersToSearchPatch` is the single place that canonicalises it (dropped
+ * below two keywords) when this maps back to the URL.
+ */
+function withoutKeyword(filters: CardFilters, keyword: string): CardFilters {
+  const next = (filters.keywords ?? []).filter((value) => value !== keyword);
+  return { ...filters, keywords: next.length > 0 ? next : undefined };
+}
+
+/**
  * Removable chips for the active colour and rarity filters, mirroring the reference
  * (`BrowserActiveFilters`). Renders nothing when no filter is active.
  *
@@ -155,7 +165,8 @@ export function ActiveFilterChips({
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
           filters.sets.length +
-          (finishLabel ? 1 : 0),
+          (finishLabel ? 1 : 0) +
+          (filters.keywords?.length ?? 0),
       })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
     >
@@ -262,6 +273,20 @@ export function ActiveFilterChips({
           {finishLabel}
         </Tag>
       )}
+      {/* One chip per selected keyword (raw English value, e.g. "Flying"); the any/all
+          operator lives in the picker. Each dismiss removes just its own keyword, and
+          clearing the last one also drops the now-meaningless operator. */}
+      {(filters.keywords ?? []).map((keyword) => (
+        <Tag
+          key={keyword}
+          tone="accent"
+          onDismiss={() => removeFilter(withoutKeyword(filters, keyword))}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: keyword })}
+          className={CHIP_CLASS}
+        >
+          {keyword}
+        </Tag>
+      ))}
       <Button
         variant="ghost"
         size="sm"

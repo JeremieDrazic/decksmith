@@ -223,6 +223,30 @@ export const WithOracle: Story = {
   },
 };
 
+export const WithKeywords: Story = {
+  args: {
+    filters: { colors: [], identity: [], rarity: '', keywords: ['Flying', 'Trample'], sets: [] },
+  },
+  // Each keyword is its own chip (raw English value) and counts toward the group; removing
+  // one drops just that keyword, leaving the rest.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '2 active filters' })).toBeInTheDocument();
+    await expect(canvas.getByText('Flying')).toBeInTheDocument();
+    await expect(canvas.getByText('Trample')).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Flying filter' }));
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({
+      colors: [],
+      identity: [],
+      rarity: '',
+      keywords: ['Trample'],
+      keywordsOp: undefined,
+      sets: [],
+    });
+  },
+};
+
 export const FocusAfterRemoval: Story = {
   // A stateful host so a dismiss actually unmounts the chip — the real WCAG 2.4.3 case:
   // when the button disappears, focus must land on the group, not the document body.

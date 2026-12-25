@@ -191,4 +191,53 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
+
+  // Keyword is a multi-select over the vocabulary the sync records (served by /cards/keywords),
+  // with an any/all operator once two are chosen. Emberwing carries Flying + Haste, Tideseer only
+  // Flying, Grovecaller only Trample. Choosing Flying + Haste keeps the two Flying cards (OR, the
+  // default); switching the operator to All narrows to Emberwing alone (AND). Driven through the UI
+  // to prove the picker → URL → API path.
+  await page.goto('/cards?q=Zqtest');
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+  const keyword = page.getByRole('combobox', { name: 'Keyword' });
+  await expect(async () => {
+    if (!(await keyword.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(keyword).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await keyword.click();
+  await keyword.pressSequentially('Flying');
+  await page.getByRole('option', { name: 'Flying' }).click();
+  // The popup stays open for more (multi-select); add a second keyword.
+  await keyword.fill('');
+  await keyword.pressSequentially('Haste');
+  await page.getByRole('option', { name: 'Haste' }).click();
+  // Two keywords selected: OR by default — the two cards carrying Flying.
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(keyword).toBeHidden();
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('2 cards');
+
+  // Reopen and switch the operator to All (AND): only Emberwing carries both Flying and Haste.
+  await expect(async () => {
+    if (!(await keyword.isVisible())) {
+      await page.getByRole('button', { name: 'Filters' }).click();
+    }
+    await expect(keyword).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  // Scope to the keyword operator group — the Finish picker in the same drawer also has an
+  // "All" toggle, so a bare "All" is ambiguous.
+  await page
+    .getByRole('toolbar', { name: 'Match keywords' })
+    .getByRole('button', { name: 'All' })
+    .click();
+  await page.getByRole('button', { name: /^Show \d+ card/ }).click();
+  await expect(keyword).toBeHidden();
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 card');
 });

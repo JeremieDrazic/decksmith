@@ -11,6 +11,8 @@ const SETS = [
   { code: 'cmm', name: 'Commander Masters' },
 ];
 
+const KEYWORDS = ['Flying', 'Trample', 'Haste'];
+
 /** Stateful host so the toggles and the rarity picker reflect the selection. */
 function Controlled({ wide = true }: { wide?: boolean }) {
   const [filters, setFilters] = useState<CardFilters>({
@@ -20,7 +22,13 @@ function Controlled({ wide = true }: { wide?: boolean }) {
     sets: [],
   });
   return (
-    <CardFilterControls filters={filters} onFiltersChange={setFilters} sets={SETS} wide={wide} />
+    <CardFilterControls
+      filters={filters}
+      onFiltersChange={setFilters}
+      sets={SETS}
+      keywords={KEYWORDS}
+      wide={wide}
+    />
   );
 }
 
@@ -32,6 +40,7 @@ const meta = {
     filters: { colors: [], identity: [], rarity: '', sets: [] },
     onFiltersChange: () => {},
     sets: SETS,
+    keywords: KEYWORDS,
     wide: true,
   },
   decorators: [

@@ -11,6 +11,8 @@ const SETS = [
   { code: 'cmm', name: 'Commander Masters' },
 ];
 
+const KEYWORDS = ['Flying', 'Trample', 'Haste'];
+
 /** Stateful host so search, colours and rarity drive the field as on the real page. */
 function Controlled({ wide = true }: { wide?: boolean }) {
   const [query, setQuery] = useState('');
@@ -30,6 +32,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
       onEmptied={() => {}}
       resultCount={128}
       sets={SETS}
+      keywords={KEYWORDS}
       wide={wide}
     />
   );
@@ -48,6 +51,7 @@ const meta = {
     onEmptied: () => {},
     resultCount: 0,
     sets: SETS,
+    keywords: KEYWORDS,
     wide: true,
   },
   decorators: [

@@ -33,6 +33,7 @@ import { CardFilterControls } from './CardFilterControls';
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current filters produce.
  * @param sets - The set list for the edition picker (server data the route fetches).
+ * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the trigger and drawer side never flash the mobile shape on a desktop reload.
  */
@@ -42,6 +43,7 @@ export function CardFilterDrawer({
   onReset,
   resultCount,
   sets,
+  keywords,
   wide,
 }: {
   filters: CardFilters;
@@ -49,6 +51,7 @@ export function CardFilterDrawer({
   onReset: () => void;
   resultCount: number;
   sets: CardSet[];
+  keywords: string[];
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
@@ -62,7 +65,8 @@ export function CardFilterDrawer({
     (hasManaFilter ? 1 : 0) +
     (filters.format === undefined ? 0 : 1) +
     filters.sets.length +
-    (filters.finish === undefined ? 0 : 1);
+    (filters.finish === undefined ? 0 : 1) +
+    (filters.keywords?.length ?? 0);
   // Resetting unmounts the Reset button (active count hits zero); move focus to the
   // always-present confirm button so it never falls to the document body (WCAG 2.4.3).
   const showResultsRef = useRef<HTMLButtonElement>(null);
@@ -120,6 +124,7 @@ export function CardFilterDrawer({
             filters={filters}
             onFiltersChange={onFiltersChange}
             sets={sets}
+            keywords={keywords}
             wide={wide}
           />
         </DrawerBody>

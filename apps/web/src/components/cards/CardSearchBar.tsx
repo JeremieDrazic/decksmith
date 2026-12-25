@@ -38,6 +38,7 @@ import { CardSearchField } from './CardSearchField';
  *   chip group; the route moves focus to the results region so it never falls to the body.
  * @param resultCount - The number of results the current criteria produce.
  * @param sets - The set list for the edition picker (server data the route fetches).
+ * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the bar never flashes the mobile shape on a desktop reload.
  */
@@ -50,6 +51,7 @@ export function CardSearchBar({
   onEmptied,
   resultCount,
   sets,
+  keywords,
   wide,
 }: {
   query: string;
@@ -60,6 +62,7 @@ export function CardSearchBar({
   onEmptied: () => void;
   resultCount: number;
   sets: CardSet[];
+  keywords: string[];
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
@@ -72,6 +75,7 @@ export function CardSearchBar({
       onReset={onReset}
       resultCount={resultCount}
       sets={sets}
+      keywords={keywords}
       wide={wide}
     />
   );

@@ -13,6 +13,8 @@ const SETS = [
   { code: 'cmm', name: 'Commander Masters' },
 ];
 
+const KEYWORDS = ['Flying', 'Trample', 'Haste'];
+
 /** Stateful host so the drawer's filters toggle live, as on the real page. */
 function Controlled({
   initialColors = [],
@@ -41,6 +43,7 @@ function Controlled({
       onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
       resultCount={128}
       sets={SETS}
+      keywords={KEYWORDS}
       wide={wide}
     />
   );
@@ -56,6 +59,7 @@ const meta = {
     onReset: () => {},
     resultCount: 0,
     sets: SETS,
+    keywords: KEYWORDS,
     wide: true,
   },
 } satisfies Meta<typeof CardFilterDrawer>;

@@ -111,7 +111,6 @@
       "table": "Table",
       "compact": "Compact grid"
     },
-    "results": "Search results",
     "columns": {
       "name": "Name",
       "mana": "Cost",
@@ -248,7 +247,8 @@
       "power": "Power",
       "toughness": "Toughness",
       "loyalty": "Loyalty",
-      "defense": "Defense"
+      "defense": "Defense",
+      "keyword": "Keyword"
     },
     "anyEdition": "All editions",
     "removeEdition": "Remove {{edition}}",
@@ -295,7 +295,11 @@
     "printReference": "Reference",
     "illustrator": "Illustration",
     "invalidPriceRange": "Minimum price must be less than or equal to maximum price.",
-    "searchMobilePlaceholder": "Search cards…"
+    "searchMobilePlaceholder": "Search cards…",
+    "anyKeyword": "Any keyword",
+    "keywordMatch": "Match keywords",
+    "keywordMatchAny": "Any",
+    "keywordMatchAll": "All"
   },
   "actions": {
     "close": "Close"
