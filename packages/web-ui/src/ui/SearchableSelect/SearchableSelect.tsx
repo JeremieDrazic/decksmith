@@ -1,6 +1,6 @@
 import { Combobox } from '@base-ui/react/combobox';
 import { Check, ChevronDown } from 'lucide-react';
-import { useContext, type ReactNode } from 'react';
+import { useContext, useRef, type ReactNode } from 'react';
 import { FIELD_CONTROL } from '../../lib/field-control';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
 import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
@@ -41,6 +41,10 @@ export function SearchableSelect({
   describedBy,
 }: SearchableSelectProps) {
   const inModal = useContext(ModalLayerContext);
+  // Anchor the list to the whole bordered field. Base UI's Combobox positions against its input by
+  // default, so --anchor-width would be the input's width (narrower than the field) and the popup
+  // would open at a fraction of the trigger width. Select anchors to its full trigger; match that.
+  const fieldRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value) ?? null;
   return (
     <div className="min-w-0">
@@ -66,6 +70,7 @@ export function SearchableSelect({
         }}
       >
         <Combobox.InputGroup
+          ref={fieldRef}
           className={cn(
             FIELD_CONTROL.base,
             FIELD_CONTROL.sizes[controlSize],
@@ -93,6 +98,7 @@ export function SearchableSelect({
         </Combobox.InputGroup>
         <Combobox.Portal>
           <Combobox.Positioner
+            anchor={fieldRef}
             className={inModal ? 'z-modal' : 'z-dropdown'}
             sideOffset={4}
             align="start"
