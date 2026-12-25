@@ -228,7 +228,12 @@ test('browse, search and filter cards', async ({ page }) => {
     }
     await expect(keyword).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  // Scope to the keyword operator group — the Finish picker in the same drawer also has an
+  // "All" toggle, so a bare "All" is ambiguous.
+  await page
+    .getByRole('toolbar', { name: 'Match keywords' })
+    .getByRole('button', { name: 'All' })
+    .click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(keyword).toBeHidden();
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
