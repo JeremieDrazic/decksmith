@@ -301,6 +301,7 @@
     "invalidPriceRange": "Le prix minimum doit être inférieur ou égal au prix maximum.",
     "searchMobilePlaceholder": "Rechercher une carte…",
     "anyKeyword": "Tous les mots-clés",
+    "searchKeywords": "Rechercher un mot-clé",
     "keywordMatch": "Correspondance des mots-clés",
     "keywordMatchAny": "Au moins un",
     "keywordMatchAll": "Tous"

@@ -2,28 +2,73 @@ import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
 import {
+  SearchableChecklist,
   SearchableMultiSelect,
+  type SearchOption,
+  SheetStackPage,
+  SheetStackRow,
   ToggleGroup,
   ToggleGroupItem,
-  type SearchOption,
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
 
+const KEYWORD_PAGE_ID = 'keyword';
+
+/** The any/all operator, shared by the wide combobox and the mobile sub-page (shown once two or
+ *  more keywords are selected). */
+function KeywordOpToggle({
+  op,
+  onOpChange,
+  wide,
+}: {
+  op: KeywordsOp | undefined;
+  onOpChange: (op: KeywordsOp) => void;
+  wide: boolean;
+}) {
+  const { t } = useTranslation('common');
+  const resolvedOp = op ?? KeywordsOpSchema.enum.or;
+  return (
+    <ToggleGroup
+      value={[resolvedOp]}
+      onValueChange={(values) => {
+        // Single-select, but Base UI lets the pressed item un-press (values → []). Treat it like a
+        // radio: ignore the empty case so a choice is always kept (and pressing the pressed button is
+        // a no-op, not a silent flip to the other operator).
+        const next = values.at(0);
+        if (next === undefined) {
+          return;
+        }
+        onOpChange(next === KeywordsOpSchema.enum.and ? next : KeywordsOpSchema.enum.or);
+      }}
+      aria-label={t('cardBrowser.keywordMatch')}
+      variant="secondary"
+      spacing={2}
+      size={filterControlSize(wide)}
+      touch
+    >
+      <ToggleGroupItem value={KeywordsOpSchema.enum.or}>
+        {t('cardBrowser.keywordMatchAny')}
+      </ToggleGroupItem>
+      <ToggleGroupItem value={KeywordsOpSchema.enum.and}>
+        {t('cardBrowser.keywordMatchAll')}
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+
 /**
- * Multi-select keyword-ability filter: a searchable combobox over the keyword vocabulary
- * (Flying, Trample…, hundreds of entries, so a plain dropdown would not do), each chosen
- * keyword kept as a removable chip, plus an any/all operator shown once two or more are
- * selected. A card matches when it carries any (OR) or all (AND) of the chosen keywords.
+ * Multi-select keyword-ability filter, plus an any/all operator once two or more are selected (a card
+ * matches when it carries any (OR) or all (AND) of them). On wide viewports it is a searchable
+ * combobox with removable chips; on a narrow viewport a popup must not stack over the filter sheet
+ * (#208), so it is a {@link SheetStackRow} opening a sub-page with a {@link SearchableChecklist} and
+ * the same operator toggle.
  *
- * Presentational: the keyword list (server data) is fetched once by the route via
- * `useCardKeywords` and passed in, rather than fetched here — so this control and the
- * composers that render it stay provider-free and Storybook-testable. A keyword may be
- * selected (from the URL) before the list has loaded, or name an unknown value; so a
- * selected value not in the list gets a synthetic option, keeping the chip labelled rather
- * than dropping it. The values are the raw English Scryfall keywords (localisation is the
- * separate epic); the operator labels are translated. The caller owns the URL and resets
- * page to 1 on change.
+ * Presentational: the keyword list (server data) is fetched once by the route and passed in, so this
+ * control stays provider-free and Storybook-testable. A selected value absent from the list (read
+ * from the URL before it loads, or unknown) gets a synthetic option so the chip/row stays labelled.
+ * The values are the raw English Scryfall keywords (localisation is the separate epic); the operator
+ * labels are translated. The caller owns the URL and resets page to 1 on change.
  *
  * @param value - Selected keywords (empty for no keyword filter).
  * @param op - How the keywords combine (`and` = all); `undefined` reads as `or` (any).
@@ -31,7 +76,7 @@ import { filterControlSize } from './filter-control-size';
  * @param onChange - Called with the next list of keywords.
  * @param onOpChange - Called with the next operator.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
- * @param id - Input id, paired with the caller's visible "Keyword" label.
+ * @param id - Input id, paired with the caller's visible "Keyword" label (wide viewport only).
  */
 export function CardKeywordPicker({
   value,
@@ -53,15 +98,50 @@ export function CardKeywordPicker({
   const { t } = useTranslation('common');
 
   const options: SearchOption[] = keywords.map((keyword) => ({ value: keyword, label: keyword }));
-  // Keep a selected keyword visible as a labelled chip when it is not in the list yet (e.g.
-  // read from the URL before the list has loaded) or names a value the list lacks.
+  // Keep a selected keyword visible as a labelled option when it is not in the list yet (e.g. read
+  // from the URL before the list has loaded) or names a value the list lacks.
   for (const keyword of value) {
     if (!keywords.includes(keyword)) {
       options.push({ value: keyword, label: keyword });
     }
   }
 
-  const resolvedOp = op ?? KeywordsOpSchema.enum.or;
+  const opToggle =
+    value.length >= 2 ? <KeywordOpToggle op={op} onOpChange={onOpChange} wide={wide} /> : null;
+
+  if (!wide) {
+    return (
+      <>
+        <SheetStackRow
+          label={t('cardBrowser.criteria.keyword')}
+          value={
+            value.length > 0
+              ? t('cardBrowser.selectedCount', { count: value.length })
+              : t('cardBrowser.anyKeyword')
+          }
+          pageId={KEYWORD_PAGE_ID}
+        />
+        <SheetStackPage
+          id={KEYWORD_PAGE_ID}
+          title={t('cardBrowser.criteria.keyword')}
+          backLabel={t('cardBrowser.backToFilters')}
+        >
+          <div className="grid gap-2">
+            <SearchableChecklist
+              options={options}
+              values={value}
+              onChange={onChange}
+              controlSize={filterControlSize(wide)}
+              searchLabel={t('cardBrowser.searchKeywords')}
+              searchPlaceholder={t('cardBrowser.searchKeywords')}
+              emptyMessage={t('cardBrowser.noMatchingOption')}
+            />
+            {opToggle}
+          </div>
+        </SheetStackPage>
+      </>
+    );
+  }
 
   return (
     <div className="grid gap-2">
@@ -76,33 +156,7 @@ export function CardKeywordPicker({
         removeLabel={(keyword) => t('cardBrowser.removeKeyword', { keyword })}
         onChange={onChange}
       />
-      {value.length >= 2 ? (
-        <ToggleGroup
-          value={[resolvedOp]}
-          onValueChange={(values) => {
-            // Single-select, but Base UI lets the pressed item un-press (values → []). Treat
-            // it like a radio: ignore the empty case so a choice is always kept (and pressing
-            // the pressed button is a no-op, not a silent flip to the other operator).
-            const next = values.at(0);
-            if (next === undefined) {
-              return;
-            }
-            onOpChange(next === KeywordsOpSchema.enum.and ? next : KeywordsOpSchema.enum.or);
-          }}
-          aria-label={t('cardBrowser.keywordMatch')}
-          variant="secondary"
-          spacing={2}
-          size={filterControlSize(wide)}
-          touch
-        >
-          <ToggleGroupItem value={KeywordsOpSchema.enum.or}>
-            {t('cardBrowser.keywordMatchAny')}
-          </ToggleGroupItem>
-          <ToggleGroupItem value={KeywordsOpSchema.enum.and}>
-            {t('cardBrowser.keywordMatchAll')}
-          </ToggleGroupItem>
-        </ToggleGroup>
-      ) : null}
+      {opToggle}
     </div>
   );
 }

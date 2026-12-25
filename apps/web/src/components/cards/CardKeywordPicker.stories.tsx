@@ -1,6 +1,7 @@
+import { SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import type { KeywordsOp } from '@decksmith/schema/card/search';
 
@@ -87,10 +88,47 @@ export const MultipleSelected: Story = {
   },
 };
 
-/** Narrow viewports: the same combobox and operator, sized up for the touch target. */
+/** Narrow viewports live inside the filter sheet's stack, so the picker needs a SheetStack host. */
+function MobileControlled({ initial = [] }: { initial?: string[] }) {
+  return (
+    <SheetStack>
+      <SheetStackRoot>
+        <Controlled wide={false} initial={initial} />
+      </SheetStackRoot>
+    </SheetStack>
+  );
+}
+
+/**
+ * Narrow viewports: the keyword row opens a sub-page with the searchable checklist and, once two are
+ * selected, the any/all operator — all inline, no popup over the sheet. Switching the operator and
+ * returning keeps the selection; the row reports the count.
+ */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
-  render: () => <Controlled wide={false} initial={['Flying', 'Trample']} />,
+  render: () => <MobileControlled initial={['Flying', 'Trample']} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // The row reports the count and opens the sub-page (focus to Back).
+    await userEvent.click(canvas.getByRole('button', { name: 'Keyword 2 selected' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
+    );
+
+    // Both are checked in the list, and the operator is present (two selected) — switch it to All.
+    await expect(canvas.getByRole('checkbox', { name: 'Flying' })).toBeChecked();
+    const operator = canvas.getByRole('toolbar', { name: 'Match keywords' });
+    await userEvent.click(within(operator).getByRole('button', { name: 'All' }));
+    await expect(within(operator).getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    // Back returns to the filters; the row still reports both selections.
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));
+    await expect(canvas.getByRole('button', { name: 'Keyword 2 selected' })).toBeInTheDocument();
+  },
 };
 
 /**
