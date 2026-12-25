@@ -3,6 +3,7 @@ import { Check, ChevronDown, X } from 'lucide-react';
 import { useRef } from 'react';
 import { FIELD_CONTROL } from '../../lib/field-control';
 import { CONTROL_MIN_HEIGHT } from '../../lib/sizing/control-min-height';
+import { CONTROL_TEXT } from '../../lib/sizing/control-text';
 import { cn } from '../../lib/cn';
 import type { SearchOption } from '../SearchableSelect/SearchableSelect';
 
@@ -17,11 +18,14 @@ import type { SearchOption } from '../SearchableSelect/SearchableSelect';
  * The remove target follows the size: `lg` (mobile, touch) keeps the 24px WCAG 2.5.8 target;
  * `sm`/`md` (desktop, pointer) use a smaller target that fits the shorter row. See
  * design-rules.md.
+ *
+ * Text size is NOT here — it comes from the shared {@link CONTROL_TEXT} (the same source
+ * {@link FIELD_CONTROL} uses), so this control reads at exactly the size of a plain Select on
+ * the same row instead of drifting a size larger.
  */
 const MULTI_SCALE = {
   // sm: chip/input 24 + 4 (py-0.5) + 2 (border) = 30 ≤ 32 floor.
   sm: {
-    text: 'text-sm [&_svg:not([class*="size-"])]:size-4',
     pad: 'py-0.5',
     input: 'h-6',
     chip: 'h-6',
@@ -30,7 +34,6 @@ const MULTI_SCALE = {
   },
   // md: 28 + 4 + 2 = 34 ≤ 36 floor.
   md: {
-    text: 'text-sm [&_svg:not([class*="size-"])]:size-4',
     pad: 'py-0.5',
     input: 'h-7',
     chip: 'h-7',
@@ -39,7 +42,6 @@ const MULTI_SCALE = {
   },
   // lg: 32 + 8 (py-1) + 2 = 42 ≤ 44 floor; 24px remove for touch.
   lg: {
-    text: 'text-sm [&_svg:not([class*="size-"])]:size-5',
     pad: 'py-1',
     input: 'h-8',
     chip: 'h-8',
@@ -124,7 +126,7 @@ export function SearchableMultiSelect({
           className={cn(
             FIELD_CONTROL.base,
             CONTROL_MIN_HEIGHT[controlSize],
-            scale.text,
+            CONTROL_TEXT[controlSize],
             scale.pad,
             // Border-box: the tallest child + this vertical padding + the 1px border must stay under
             // the CONTROL_MIN_HEIGHT floor (see MULTI_SCALE), so one row sits at its DS height.
