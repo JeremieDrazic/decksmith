@@ -41,6 +41,11 @@ export function CardImage({
   }
 
   return (
+    // `bg-surface-raised` fills the (aspect-reserved) box while the image loads, matching the
+    // "no image" fallback. When the result set changes — a reset or a filter — the tiles get new
+    // keys, so brand-new `<img>`s mount with an uncached `src`; without a background they would be
+    // transparent gaps until each decoded, blanking the grid for a frame. The card crop matches
+    // this box's aspect exactly, so the background is hidden once the image has loaded.
     <img
       src={imageUrl}
       alt=""
@@ -48,7 +53,7 @@ export function CardImage({
       height={680}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
-      className={`aspect-[488/680] w-full object-contain ${className}`}
+      className={`aspect-[488/680] w-full bg-surface-raised object-contain ${className}`}
     />
   );
 }
