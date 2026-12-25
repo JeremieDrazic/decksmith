@@ -24,6 +24,13 @@
   trigger, input or chip: that is how `SearchableMultiSelect` drifted one size larger than every
   other control in the filter panel (its own `text-sm` vs `FIELD_CONTROL`'s `text-xs` at `sm`).
   `sm → text-xs`, `md`/`lg → text-sm`; change the mapping in `CONTROL_TEXT`, never per component.
+- **Floating panels are one visual family.** A floating popup surface (the `Popup`/content of a
+  `Select`, `SearchableSelect`, `SearchableMultiSelect`, `DropdownMenu`, `ContextMenu`, `Popover`…)
+  uses `rounded-surface` + `bg-surface-raised` + `shadow-popover`, never `rounded-interactive` (that
+  radius is for the interactive **items** inside it, not the container). The two `Searchable*` had
+  drifted to `rounded-interactive` on the container and read a size tighter than every other
+  floating panel; keep the container on `rounded-surface` so a selector list matches a menu and a
+  popover. Tooltips are the deliberate exception (their own smaller inset surface).
 - Before building UI, read [DESIGN.md](../design/DESIGN.md) and flag conflicts with current tokens.
   Follow [ADR-0015](../adr/0015-design-system-architecture.md) for screen review and
   [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for component
