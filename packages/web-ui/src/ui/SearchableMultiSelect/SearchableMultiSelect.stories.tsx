@@ -173,9 +173,10 @@ export const Small: Story = {
     // On-scale height guard (real Chromium): a chip seats in a single 32px row (the DS `sm`
     // height) instead of drifting the control taller — the exact regression this scale fixes.
     // (When chips wrap to more rows the control grows on purpose; this asserts the single-row
-    // floor.)
-    const row = input.parentElement;
-    await expect(row?.offsetHeight).toBe(32);
+    // floor.) The field is the input's grandparent: input → chips wrap → the bordered field that
+    // carries the DS min-height (the chevron trigger sits beside the chips wrap, not inside it).
+    const field = input.parentElement?.parentElement;
+    await expect(field?.offsetHeight).toBe(32);
     const remove = canvas.getByRole('button', { name: 'Remove Foundations' });
     await userEvent.click(remove);
     await expect(args.onChange).toHaveBeenLastCalledWith([]);

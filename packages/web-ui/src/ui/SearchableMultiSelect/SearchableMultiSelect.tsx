@@ -115,55 +115,65 @@ export function SearchableMultiSelect({
         }
         onValueChange={(next) => onChange(next.map((option) => option.value))}
       >
-        <Combobox.Chips
+        {/* Outer bordered field. The chevron trigger lives OUTSIDE the wrapping chip area so it can
+            never wrap onto a near-empty row of its own — as a flex sibling of the chips, the flex-1
+            input grew into row 1's free space and pushed the trigger off, leaving a lonely chevron
+            and a tall void. Chips + input wrap inside their own flex-1 box; the trigger stays pinned
+            and vertically centred. */}
+        <div
           className={cn(
             FIELD_CONTROL.base,
             CONTROL_MIN_HEIGHT[controlSize],
             scale.text,
             scale.pad,
-            // The row is border-box: the tallest child + this vertical padding + the 1px border
-            // must stay under the CONTROL_MIN_HEIGHT floor (see MULTI_SCALE), so the control sits
-            // at its DS height instead of drifting off-scale.
-            'flex w-full flex-wrap items-center gap-1 px-2'
+            // Border-box: the tallest child + this vertical padding + the 1px border must stay under
+            // the CONTROL_MIN_HEIGHT floor (see MULTI_SCALE), so one row sits at its DS height.
+            'flex w-full items-center gap-1 px-2'
           )}
-          aria-label={label}
         >
-          {selected.map((option) => (
-            <Combobox.Chip
-              key={option.value}
-              // Fixed height per size (not content-sized): a content-sized chip would be driven
-              // by the text line-height and drift the row off-scale by a pixel. The height sits
-              // under the row floor (border-box), so one row matches a plain control.
-              className={cn(
-                'flex items-center gap-1 rounded-badge border border-border bg-surface-raised pl-2 pr-0.5',
-                scale.chip
-              )}
-            >
-              {option.icon}
-              <span className="max-w-40 truncate">{option.label}</span>
-              <Combobox.ChipRemove
-                aria-label={removeLabel(option.label)}
+          <Combobox.Chips
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-1"
+            aria-label={label}
+          >
+            {selected.map((option) => (
+              <Combobox.Chip
+                key={option.value}
+                // Fixed height per size (not content-sized): a content-sized chip would be driven
+                // by the text line-height and drift the row off-scale by a pixel. The height sits
+                // under the row floor (border-box), so one row matches a plain control.
                 className={cn(
-                  'grid shrink-0 place-items-center rounded-badge text-text-muted hover:text-text focus-visible:ring-2 focus-visible:ring-border-focus',
-                  scale.remove
+                  'flex items-center gap-1 rounded-badge border border-border bg-surface-raised pl-2 pr-0.5',
+                  scale.chip
                 )}
               >
-                <X className="size-3" aria-hidden="true" />
-              </Combobox.ChipRemove>
-            </Combobox.Chip>
-          ))}
-          <Combobox.Input
-            id={id}
-            aria-label={label}
-            aria-invalid={invalid ? true : undefined}
-            aria-describedby={describedBy}
-            placeholder={selected.length === 0 ? placeholder : undefined}
-            onFocus={(event) => event.currentTarget.select()}
-            className={cn(
-              'min-w-24 flex-1 bg-transparent text-inherit placeholder:text-text-muted outline-none',
-              scale.input
-            )}
-          />
+                {option.icon}
+                <span className="max-w-40 truncate">{option.label}</span>
+                <Combobox.ChipRemove
+                  aria-label={removeLabel(option.label)}
+                  className={cn(
+                    'grid shrink-0 place-items-center rounded-badge text-text-muted hover:text-text focus-visible:ring-2 focus-visible:ring-border-focus',
+                    scale.remove
+                  )}
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </Combobox.ChipRemove>
+              </Combobox.Chip>
+            ))}
+            <Combobox.Input
+              id={id}
+              aria-label={label}
+              aria-invalid={invalid ? true : undefined}
+              aria-describedby={describedBy}
+              placeholder={selected.length === 0 ? placeholder : undefined}
+              onFocus={(event) => event.currentTarget.select()}
+              className={cn(
+                // A small min-width lets the input tuck in after the last chip; it still grows to
+                // fill the rest of the row, but no longer claims a wide slot that forces a wrap.
+                'min-w-16 flex-1 bg-transparent text-inherit placeholder:text-text-muted outline-none',
+                scale.input
+              )}
+            />
+          </Combobox.Chips>
           <Combobox.Trigger
             aria-label={label}
             tabIndex={-1}
@@ -172,7 +182,7 @@ export function SearchableMultiSelect({
           >
             <ChevronDown className="size-4" aria-hidden="true" />
           </Combobox.Trigger>
-        </Combobox.Chips>
+        </div>
         <Combobox.Portal container={host}>
           <Combobox.Positioner
             className="relative! inset-auto! w-full! transform-none!"
