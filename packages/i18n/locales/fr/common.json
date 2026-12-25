@@ -252,6 +252,9 @@
       "keyword": "Mot-clé"
     },
     "anyEdition": "Toutes les éditions",
+    "searchEditions": "Rechercher une édition",
+    "selectedCount_one": "{{count}} sélectionnée",
+    "selectedCount_other": "{{count}} sélectionnées",
     "removeEdition": "Retirer {{edition}}",
     "sortBy": "Critère de tri",
     "sortDirection": "Sens du tri",

@@ -122,11 +122,14 @@ export function CardFilterControls({
         />
       </div>
       <div>
-        {/* SearchableSelect names its own input via the `label` prop (aria-label), so this
-            heading is the visible counterpart; no htmlFor/labelId is threaded. */}
-        <Text as="p" size="sm" weight="medium" className="mb-2">
-          {t('cardBrowser.criteria.edition')}
-        </Text>
+        {/* On wide viewports SearchableMultiSelect names its own input via `label` (aria-label), so
+            this heading is the visible counterpart; on mobile the picker is a self-labelling
+            SheetStackRow, so the heading would double it. */}
+        {wide ? (
+          <Text as="p" size="sm" weight="medium" className="mb-2">
+            {t('cardBrowser.criteria.edition')}
+          </Text>
+        ) : null}
         <CardSetPicker
           value={filters.sets}
           onChange={(next) => onFiltersChange({ ...filters, sets: next })}

@@ -1,30 +1,36 @@
 import { useTranslation } from 'react-i18next';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
-import { SearchableMultiSelect, type SearchOption } from '@decksmith/web-ui';
+import {
+  SearchableChecklist,
+  SearchableMultiSelect,
+  type SearchOption,
+  SheetStackPage,
+  SheetStackRow,
+} from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
 
+const EDITION_PAGE_ID = 'edition';
+
 /**
- * Multi-select set/edition filter: a searchable combobox over the full set list
- * (hundreds of entries, so a plain dropdown would not do), each chosen edition kept as a
- * removable chip. Sets are filtered client-side by name and code; a card matches when it
- * was printed in any of the chosen editions (the API ORs them).
+ * Multi-select set/edition filter. On wide viewports it is a searchable combobox over the full set
+ * list (hundreds of entries, so a plain dropdown would not do), each chosen edition kept as a
+ * removable chip. On a narrow viewport a popup must not stack over the filter sheet (#208), so it is
+ * a {@link SheetStackRow} opening a sub-page with a {@link SearchableChecklist} (the same search, a
+ * checkable list instead of a floating popup) — the user ticks several editions and taps Back.
  *
- * Presentational: the set list (server data) is fetched once by the route via
- * `useCardSets` and passed in, rather than fetched here — so this control and the
- * composers that render it stay provider-free and Storybook-testable. A set may be
- * selected (from the URL) before the list has loaded, or name an unknown code; so a
- * selected code that is not in the list gets a synthetic option showing the code,
- * keeping the chip labelled rather than dropping it. The caller owns the URL and resets
- * page to 1 on change. The set-symbol icon the design shows is deferred — it needs a
- * production source for per-set symbols, which the sync does not yet store.
+ * Sets are filtered client-side by name and code; a card matches when it was printed in any of the
+ * chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
+ * the route and passed in, so this control stays provider-free and Storybook-testable. A selected
+ * code absent from the list (read from the URL before it loads, or unknown) gets a synthetic option
+ * so the chip/row stays labelled. The caller owns the URL and resets page to 1 on change.
  *
  * @param value - Selected set codes (empty for all editions).
  * @param onChange - Called with the next list of set codes.
  * @param sets - The available sets ({ code, name }); empty while the list loads.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
- * @param id - Input id, paired with the caller's visible "Edition" label.
+ * @param id - Input id, paired with the caller's visible "Edition" label (wide viewport only).
  */
 export function CardSetPicker({
   value,
@@ -45,12 +51,43 @@ export function CardSetPicker({
     value: cardSet.code,
     label: cardSet.name,
   }));
-  // Keep a selected code visible as a labelled chip when it is not in the list yet (e.g.
-  // read from the URL before the list has loaded) or names a code the list lacks.
+  // Keep a selected code visible as a labelled option when it is not in the list yet (e.g. read from
+  // the URL before the list has loaded) or names a code the list lacks.
   for (const code of value) {
     if (!sets.some((cardSet) => cardSet.code === code)) {
       options.push({ value: code, label: code.toUpperCase() });
     }
+  }
+
+  if (!wide) {
+    return (
+      <>
+        <SheetStackRow
+          label={t('cardBrowser.criteria.edition')}
+          value={
+            value.length > 0
+              ? t('cardBrowser.selectedCount', { count: value.length })
+              : t('cardBrowser.anyEdition')
+          }
+          pageId={EDITION_PAGE_ID}
+        />
+        <SheetStackPage
+          id={EDITION_PAGE_ID}
+          title={t('cardBrowser.criteria.edition')}
+          backLabel={t('cardBrowser.backToFilters')}
+        >
+          <SearchableChecklist
+            options={options}
+            values={value}
+            onChange={onChange}
+            controlSize={filterControlSize(wide)}
+            searchLabel={t('cardBrowser.searchEditions')}
+            searchPlaceholder={t('cardBrowser.searchEditions')}
+            emptyMessage={t('cardBrowser.noMatchingOption')}
+          />
+        </SheetStackPage>
+      </>
+    );
   }
 
   return (

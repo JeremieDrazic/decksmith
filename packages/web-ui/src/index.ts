@@ -423,3 +423,4 @@ export {
   SearchableMultiSelect,
   type SearchableMultiSelectProps,
 } from './ui/SearchableMultiSelect/SearchableMultiSelect';
+export { SearchableChecklist, type SearchableChecklistProps } from './ui/SearchableChecklist';
