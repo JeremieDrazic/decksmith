@@ -253,6 +253,7 @@
     },
     "anyEdition": "All editions",
     "searchEditions": "Search editions",
+    "searchFormats": "Search formats",
     "selectedCount_one": "{{count}} selected",
     "selectedCount_other": "{{count}} selected",
     "removeEdition": "Remove {{edition}}",

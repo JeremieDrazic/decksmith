@@ -72,6 +72,7 @@ function Comparison({ size, state, surface }: Props) {
       key="combobox"
       id={ids[2] ?? ''}
       label="Combobox"
+      searchLabel="Search formats"
       value={choice}
       onChange={setChoice}
       controlSize={size}
@@ -144,12 +145,9 @@ export const Playground: Story = {
     const select = canvas.getByRole('combobox', { name: 'Select' });
     const combo = canvas.getByRole('combobox', { name: 'Combobox' });
     const number = canvas.getByRole('textbox', { name: 'Number' });
-    const boxes = [
-      input,
-      select,
-      combo.closest('[data-slot=combobox-input-group]') ?? combo.parentElement,
-      number.parentElement,
-    ].filter((node) => node !== null) as HTMLElement[];
+    const boxes = [input, select, combo, number.parentElement].filter(
+      (node): node is HTMLElement => node !== null
+    );
     const styles = boxes.map((node) => getComputedStyle(node));
     await expect(new Set(boxes.map((node) => node.getBoundingClientRect().height)).size).toBe(1);
     await expect(new Set(styles.map((style) => style.backgroundColor)).size).toBe(1);
@@ -159,11 +157,13 @@ export const Playground: Story = {
     await expect(getComputedStyle(option).borderRadius).toBe(getComputedStyle(select).borderRadius);
     await userEvent.click(option);
     await expect(select).toHaveTextContent('Modern');
+    // The combobox trigger is a button; its search lives at the top of the popup.
     await userEvent.click(combo);
-    await userEvent.clear(combo);
-    await userEvent.type(combo, 'comm');
-    await userEvent.keyboard('{ArrowDown}{Enter}');
-    await expect(combo).toHaveValue('Commander');
+    await waitFor(() =>
+      expect(within(document.body).getByRole('combobox', { name: 'Search formats' })).toHaveFocus()
+    );
+    await userEvent.keyboard('comm{ArrowDown}{Enter}');
+    await expect(combo).toHaveTextContent('Commander');
   },
 };
 export const Small: Story = { ...Playground, args: { size: 'sm' } };
@@ -186,7 +186,7 @@ export const Invalid: Story = {
     ] as const) {
       const field = canvas.getByRole(role, { name });
       field.focus();
-      const box = name === 'Select' ? field : field.parentElement;
+      const box = name === 'Select' || name === 'Combobox' ? field : field.parentElement;
       if (!box) throw new Error('Missing composite field');
       await waitFor(async () => {
         await expect(getComputedStyle(box).borderColor).toBe(errorBorder);

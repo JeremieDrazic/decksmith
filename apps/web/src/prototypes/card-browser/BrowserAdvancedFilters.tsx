@@ -74,6 +74,9 @@ export function BrowserAdvancedFilters({
                 controlSize={wide ? 'sm' : 'lg'}
                 id={id}
                 label={t(`cardBrowser.criteria.${key}`)}
+                searchLabel={t(
+                  key === 'edition' ? 'cardBrowser.searchEditions' : 'cardBrowser.searchFormats'
+                )}
                 emptyMessage={t('cardBrowser.noMatchingOption')}
                 value={criteria[key] ?? ''}
                 options={[
