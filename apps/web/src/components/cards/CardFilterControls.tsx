@@ -54,7 +54,7 @@ export function CardFilterControls({
   // Associate each visible heading with its Select so the accessible name is "<label>,
   // <value>" without an sr-only duplicate of the heading.
   const rarityLabelId = useId();
-  const formatLabelId = useId();
+  const formatFieldId = useId();
   const editionFieldId = useId();
   const keywordFieldId = useId();
   // The identity help carries the colourless-exclusivity rule, so it is wired to the
@@ -108,9 +108,11 @@ export function CardFilterControls({
         />
       </div>
       <div>
-        {/* On mobile the picker is a self-labelling SheetStackRow, so the heading would double it. */}
+        {/* On wide viewports SearchableSelect names its own trigger via `label` (aria-label), so
+            this heading is the visible counterpart; on mobile the picker is a self-labelling
+            SheetStackRow, so the heading would double it. */}
         {wide ? (
-          <Text as="p" id={formatLabelId} size="sm" weight="medium" className="mb-2">
+          <Text as="p" size="sm" weight="medium" className="mb-2">
             {t('cardBrowser.format')}
           </Text>
         ) : null}
@@ -118,7 +120,7 @@ export function CardFilterControls({
           format={filters.format}
           onFormatChange={(next) => onFiltersChange({ ...filters, format: next })}
           wide={wide}
-          labelId={formatLabelId}
+          id={formatFieldId}
         />
       </div>
       <div>

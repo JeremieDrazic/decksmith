@@ -1,17 +1,13 @@
-import { useId } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FormatSchema, type Format } from '@decksmith/schema/primitives/enums';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  SearchableSelect,
+  type SearchableSelectProps,
+  type SearchOption,
   SheetStackPage,
   SheetStackRow,
-  ToggleGroup,
-  ToggleGroupItem,
   useSheetStack,
 } from '@decksmith/web-ui';
 
@@ -22,52 +18,37 @@ import { filterControlSize } from './filter-control-size';
 const FORMAT_PAGE_ID = 'format';
 
 /**
- * The format sub-page's option list: a vertical single-select group where picking a format selects
- * it and returns to the filters. Lives inside the {@link SheetStackPage}, so it may call
+ * The format sub-page's content: the same searchable list, rendered inline, where picking a format
+ * selects it and returns to the filters. Lives inside the {@link SheetStackPage}, so it may call
  * {@link useSheetStack} (the top-level picker must not — on desktop there is no `SheetStack`).
+ *
+ * The stack keeps its pages mounted, so a pick also remounts the list: the next visit starts from an
+ * empty search showing every format, not the stale query that only matched the one just picked.
  */
-function FormatOptions({
-  format,
-  onFormatChange,
-}: {
-  format: Format | undefined;
-  onFormatChange: (format: Format | undefined) => void;
-}) {
-  const { t } = useTranslation('common');
+function InlineFormatList(props: SearchableSelectProps) {
   const { back } = useSheetStack();
+  const [visit, setVisit] = useState(0);
   return (
-    <ToggleGroup
-      value={[format ?? ALL_FILTER_VALUE]}
-      onValueChange={(values) => {
-        const value = values.at(0);
-        onFormatChange(
-          value === ALL_FILTER_VALUE || value === undefined ? undefined : (value as Format)
-        );
+    <SearchableSelect
+      key={visit}
+      {...props}
+      inline
+      onChange={(value) => {
+        props.onChange(value);
+        setVisit((count) => count + 1);
         back();
       }}
-      aria-label={t('cardBrowser.format')}
-      orientation="vertical"
-      variant="secondary"
-      spacing={2}
-      touch
-      className="w-full"
-    >
-      <ToggleGroupItem value={ALL_FILTER_VALUE}>{t('cardBrowser.anyFormat')}</ToggleGroupItem>
-      {FormatSchema.options.map((option) => (
-        <ToggleGroupItem key={option} value={option}>
-          {t(`cardBrowser.formats.${option}`)}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    />
   );
 }
 
 /**
- * Single-select format-legality filter. On wide viewports a `Select`; on narrow ones (where a
- * popover must not stack over the filter sheet, and eleven formats are too many for an inline toggle
- * group) a {@link SheetStackRow} that opens a {@link SheetStackPage} — a full-sheet list where
- * picking a format selects it and returns. An explicit "All formats" option clears it. Both shapes
- * carry the current value in their accessible name, so a screen reader announces the selection.
+ * Single-select format-legality filter, on the search-location rule (design-rules.md): eleven formats
+ * are a closed long list, so the search only helps find one. On wide viewports a
+ * {@link SearchableSelect} (a button-like trigger, the search at the top of its popup); on narrow
+ * ones, where a popup must not stack over the filter sheet, a {@link SheetStackRow} that opens a
+ * {@link SheetStackPage} rendering the same list inline — picking a format selects it and returns.
+ * An explicit "All formats" option clears it.
  *
  * On narrow viewports it must sit inside a `SheetStack` (the filter drawer provides one).
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
@@ -76,36 +57,53 @@ function FormatOptions({
  * @param onFormatChange - Called with the next format (undefined clears it).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so the
  *   control's shape never flashes the mobile form on a desktop reload.
+ * @param id - Control id: the trigger, paired with the caller's visible "Format" heading (wide), or
+ *   the sub-page's search field (narrow).
  * @param className - Optional wrapper class.
- * @param labelId - Id of an existing visible "Format" label to name the Select with (the full
- *   panel passes its heading). Without it the Select names itself via an sr-only label. Ignored on
- *   narrow viewports, where the row names itself.
  */
 export function CardFormatPicker({
   format,
   onFormatChange,
   wide,
+  id,
   className,
-  labelId,
 }: {
   format: Format | undefined;
   onFormatChange: (format: Format | undefined) => void;
   wide: boolean;
+  id: string;
   className?: string;
-  labelId?: string;
 }) {
   const { t } = useTranslation('common');
-  const fallbackLabelId = useId();
-  const valueId = useId();
+
+  const options: SearchOption[] = [
+    { value: ALL_FILTER_VALUE, label: t('cardBrowser.anyFormat') },
+    ...FormatSchema.options.map((option) => ({
+      value: option,
+      label: t(`cardBrowser.formats.${option}`),
+    })),
+  ];
+  const select: SearchableSelectProps = {
+    id,
+    label: t('cardBrowser.format'),
+    value: format ?? ALL_FILTER_VALUE,
+    options,
+    searchLabel: t('cardBrowser.searchFormats'),
+    searchPlaceholder: t('cardBrowser.searchFormats'),
+    emptyMessage: t('cardBrowser.noMatchingOption'),
+    controlSize: filterControlSize(wide),
+    onChange: (value) =>
+      onFormatChange(value === ALL_FILTER_VALUE ? undefined : FormatSchema.parse(value)),
+  };
 
   if (!wide) {
-    const valueLabel =
-      format === undefined ? t('cardBrowser.anyFormat') : t(`cardBrowser.formats.${format}`);
     return (
       <>
         <SheetStackRow
           label={t('cardBrowser.format')}
-          value={valueLabel}
+          value={
+            format === undefined ? t('cardBrowser.anyFormat') : t(`cardBrowser.formats.${format}`)
+          }
           pageId={FORMAT_PAGE_ID}
           className={className}
         />
@@ -114,7 +112,7 @@ export function CardFormatPicker({
           title={t('cardBrowser.format')}
           backLabel={t('cardBrowser.backToFilters')}
         >
-          <FormatOptions format={format} onFormatChange={onFormatChange} />
+          <InlineFormatList {...select} />
         </SheetStackPage>
       </>
     );
@@ -122,36 +120,7 @@ export function CardFormatPicker({
 
   return (
     <div className={className}>
-      {labelId === undefined ? (
-        <span id={fallbackLabelId} className="sr-only">
-          {t('cardBrowser.format')}
-        </span>
-      ) : null}
-      <Select
-        value={format ?? ''}
-        onValueChange={(value) => onFormatChange(value ? (value as Format) : undefined)}
-      >
-        <SelectTrigger
-          aria-labelledby={`${labelId ?? fallbackLabelId} ${valueId}`}
-          controlSize={filterControlSize(wide)}
-        >
-          <SelectValue>
-            <span id={valueId}>
-              {format === undefined
-                ? t('cardBrowser.anyFormat')
-                : t(`cardBrowser.formats.${format}`)}
-            </span>
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="">{t('cardBrowser.anyFormat')}</SelectItem>
-          {FormatSchema.options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {t(`cardBrowser.formats.${option}`)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <SearchableSelect {...select} />
     </div>
   );
 }
