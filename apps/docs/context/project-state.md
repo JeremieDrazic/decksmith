@@ -1,6 +1,6 @@
 # Project State
 
-_Updated: 2026-12-27 (selector rework on the search-location rule started — #246). Earlier:
+_Updated: 2026-12-27 (selector rework on the search-location rule — #246 merged, #247 open). Earlier:
 2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged as
 **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components' `play`
 functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged as PR
@@ -163,8 +163,9 @@ order, one small PR each; each ships its journey test on the infrastructure from
    #209, Oracle #210, keyword #227/#228), sort, pagination, ready/skeleton/empty/error, responsive
    with mobile sheet sub-pages (#241–#245), each with its journey step. **In progress:** the
    selector rework on the search-location rule (`design-rules.md`; #207/#208) — #246
-   `SearchableSelect` (search inside the popup, `inline` for sheet sub-pages), then
-   `SearchableMultiSelect`, edition/keyword/format on the rule, Storybook Patterns. Remaining: stats
+   `SearchableSelect` (search inside the popup, `inline` for sheet sub-pages), #247
+   `SearchableMultiSelect` on the same model, then edition/keyword/format on the rule, Storybook
+   Patterns. Remaining: stats
    filters (UI decision), price (Phase 8), card detail (#174). Short retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
@@ -187,10 +188,11 @@ source-map E2E validation.
 
 ## Open PRs
 
-- **#246** `feat/searchable-select-search-in-popup` — `SearchableSelect` rebuilt on the
-  search-location rule: button-like trigger + search at the top of a portalled popup, type-to-open,
-  `inline` mode for mobile sheet sub-pages; rule in `design-rules.md`. `large-pr` (833 lines, a
-  component rewrite + its stories; justified in the PR). Awaiting review.
+- **#247** `feat/searchable-multi-select-search-in-popup` — `SearchableMultiSelect` on the
+  search-location rule (summary trigger, search + checklist in the popup that stays open, `inline`
+  mode), shared parts extracted to `packages/web-ui/src/lib/searchable/`, the edition/keyword
+  pickers on the new API. `large-pr` (justified in the PR). Awaiting review. (#246
+  `SearchableSelect` merged.)
 - Recently merged: the `/cards` filters (#205–#228), mobile sheet sub-pages (#241–#245), SSR wiring
   (#171), ADR-0035 (#144), card-browser reference (#163). `#143` "Guardrails" complete (#156–#169).
 

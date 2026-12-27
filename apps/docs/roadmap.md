@@ -20,8 +20,8 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
    (#210), keyword (#227/#228) — one control density (#214/#218), a non-blocking loader (#219) and
    mobile sheet sub-pages (#241–#245), each with its journey step. In progress: the selector rework
    on the search-location rule (#207/#208) — `SearchableSelect` with its search inside the popup +
-   an `inline` mode for sheet sub-pages (#246), then `SearchableMultiSelect`, edition/keyword/format
-   on the rule, and the Storybook Patterns "Floating surfaces" / "Searchable selection". Remaining:
+   an `inline` mode for sheet sub-pages (#246), `SearchableMultiSelect` on the same model + shared
+   `lib/searchable` parts (#247), then edition/keyword/format on the rule, and the Storybook Patterns "Floating surfaces" / "Searchable selection". Remaining:
    stats filters (needs a UI decision), price (Phase 8), card detail (#174). _Journey test: browse,
    search and filter cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped
    inventory & decks, add-to-deck.
