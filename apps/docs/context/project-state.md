@@ -1,6 +1,6 @@
 # Project State
 
-_Updated: 2026-12-27 (selector rework on the search-location rule — #246/#247 merged, #248 open).
+_Updated: 2026-12-27 (selector rework on the search-location rule — #246–#248 merged, #249 open).
 Earlier: 2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
 as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components'
 `play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged
@@ -153,12 +153,6 @@ full-dataset filtering and user-scoped inventory/deck data.
 
 ## Next Up
 
-Visual side exploration:
-[background implementation handoff](../design/background-implementation.md). Jérémie accepted three
-static variants (violet, gold, mana), including light-mode mana adjustments. The accepted reference
-and its assets are versioned on `feat/arcane-background`; production integration remains separate
-work and does not change milestone sequencing.
-
 **Milestone "Build a deck"** (roadmap top, #142) is the current focus — and the first work done in
 **product learning mode** (agents implement everywhere, Jérémie decides & reviews; #141). Steps in
 order, one small PR each; each ships its journey test on the infrastructure from #143:
@@ -170,9 +164,9 @@ order, one small PR each; each ships its journey test on the infrastructure from
    with mobile sheet sub-pages (#241–#245), each with its journey step. **In progress:** the
    selector rework on the search-location rule (`design-rules.md`; #207/#208) — #246
    `SearchableSelect` (search inside the popup, `inline` for sheet sub-pages), #247
-   `SearchableMultiSelect` on the same model, #248 edition/keyword sub-pages on `inline`, then
-   format on the rule, Storybook Patterns. Remaining: stats filters (UI decision), price (Phase 8),
-   card detail (#174). Short retrospective before step 2.
+   `SearchableMultiSelect` on the same model, #248 edition/keyword sub-pages on `inline`, #249
+   format on the rule, then Storybook Patterns. Remaining: stats filters (UI decision), price (Phase
+   8), card detail (#174). Short retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
    Importing a Decklist.
@@ -194,9 +188,9 @@ source-map E2E validation.
 
 ## Open PRs
 
-- **#248** `feat/searchable-mobile-sub-pages-inline` — the edition/keyword sheet sub-pages render
-  `SearchableMultiSelect inline`; `SearchableChecklist` deleted; the inline search field's rest
-  border fixed. Awaiting review. (#246 `SearchableSelect`, #247 `SearchableMultiSelect` merged.)
+- **#249** `feat/format-filter-on-search-rule` — format on the search-location rule:
+  `SearchableSelect` popup on desktop, the same list inline in the phone sub-page. Awaiting review.
+  (#246 `SearchableSelect`, #247 `SearchableMultiSelect`, #248 inline sub-pages merged.)
 - Recently merged: the `/cards` filters (#205–#228), mobile sheet sub-pages (#241–#245), SSR wiring
   (#171), ADR-0035 (#144), card-browser reference (#163). `#143` "Guardrails" complete (#156–#169).
 
