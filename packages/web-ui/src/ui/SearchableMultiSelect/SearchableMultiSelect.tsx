@@ -3,6 +3,8 @@ import { Check, ChevronDown, X } from 'lucide-react';
 import { useContext, useRef } from 'react';
 import { FIELD_CONTROL } from '../../lib/field-control';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
+import { LIST_MAX_HEIGHT } from '../../lib/floating/list-max-height';
+import { OPTION_HIGHLIGHT } from '../../lib/floating/option-highlight';
 import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { CONTROL_MIN_HEIGHT } from '../../lib/sizing/control-min-height';
 import { CONTROL_TEXT } from '../../lib/sizing/control-text';
@@ -212,12 +214,15 @@ export function SearchableMultiSelect({
               <Combobox.Empty className="px-2 text-sm text-text-muted">
                 {emptyMessage}
               </Combobox.Empty>
-              <Combobox.List className="max-h-48 overflow-y-auto overscroll-contain">
+              <Combobox.List className={cn(LIST_MAX_HEIGHT, 'overflow-y-auto overscroll-contain')}>
                 {(option: SearchOption) => (
                   <Combobox.Item
                     key={option.value}
                     value={option}
-                    className="flex min-h-11 items-center gap-2 rounded-interactive px-2 text-sm data-[highlighted]:bg-surface-hover md:min-h-8"
+                    className={cn(
+                      'relative flex min-h-11 items-center gap-2 rounded-interactive px-2 text-sm data-[highlighted]:bg-surface-hover md:min-h-8',
+                      OPTION_HIGHLIGHT
+                    )}
                   >
                     {option.icon}
                     <span className="min-w-0 flex-1 break-words">{option.label}</span>

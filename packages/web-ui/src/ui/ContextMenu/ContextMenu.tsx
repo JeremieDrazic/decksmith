@@ -5,6 +5,7 @@ import { ContextMenu as ContextMenuPrimitive } from '@base-ui/react/context-menu
 
 import { cn } from '../../lib/cn';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
+import { OPTION_HIGHLIGHT } from '../../lib/floating/option-highlight';
 
 // ─── ContextMenu (Root) ──────────────────────────────────────────────────────
 
@@ -115,6 +116,7 @@ const ITEM_BASE = [
   'rounded-interactive px-2 py-1.5 text-sm text-text outline-none',
   'transition-colors duration-fast ease-out',
   'data-[highlighted]:bg-accent-subtle data-[highlighted]:text-text',
+  ...OPTION_HIGHLIGHT,
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled',
 ] as const;
 

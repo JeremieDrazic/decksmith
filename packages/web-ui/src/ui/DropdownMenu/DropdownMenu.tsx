@@ -7,6 +7,7 @@ import { useArmedState } from '../../hooks/use-armed-state/use-armed-state';
 import { cn } from '../../lib/cn';
 import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
+import { OPTION_HIGHLIGHT } from '../../lib/floating/option-highlight';
 
 // ─── DropdownMenu (Root) ─────────────────────────────────────────────────────
 
@@ -135,6 +136,7 @@ const ITEM_BASE = [
   'rounded-interactive px-2 py-1.5 text-sm text-text outline-none',
   'transition-colors duration-fast ease-out',
   'data-[highlighted]:bg-accent-subtle data-[highlighted]:text-text',
+  ...OPTION_HIGHLIGHT,
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled',
 ] as const;
 

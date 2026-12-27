@@ -980,12 +980,14 @@ export const EditionSearch: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Filtres' }));
     const dialog = within(await within(document.body).findByRole('dialog', { name: 'Filtres' }));
     await userEvent.click(dialog.getByRole('button', { name: 'Plus de critères' }));
-    const input = dialog.getByRole('combobox', { name: 'Édition' });
-    await userEvent.click(input);
-    await userEvent.clear(input);
-    await userEvent.type(input, 'found');
-    // The edition list now portals to the document body (it floats, not in-flow), so the
-    // option is outside the Filtres dialog subtree.
+    await userEvent.click(dialog.getByRole('combobox', { name: 'Édition' }));
+    // The edition popup portals to the document body (it floats, not in-flow), so its search
+    // field and options are outside the Filtres dialog subtree.
+    const search = await within(document.body).findByRole('combobox', {
+      name: 'Rechercher une édition',
+    });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.keyboard('found');
     const option = await within(document.body).findByRole('option', { name: 'Foundations' });
     await expect(option.querySelector('img')).toHaveAttribute('src', '/prototype-sets/fdn.svg');
   },

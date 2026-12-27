@@ -20,9 +20,12 @@ export const Playground: Story = {
     await userEvent.click(trigger);
     const edition = await canvas.findByRole('combobox', { name: 'Édition' });
     await userEvent.click(edition);
-    await userEvent.clear(edition);
-    await userEvent.type(edition, 'FDN');
-    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() =>
+      expect(
+        within(document.body).getByRole('combobox', { name: 'Rechercher une édition' })
+      ).toHaveFocus()
+    );
+    await userEvent.keyboard('FDN{ArrowDown}{Enter}');
     await expect(canvas.getByLabelText('Local criteria')).toHaveTextContent('"edition":"fdn"');
     trigger.focus();
     await userEvent.keyboard('{Enter}');

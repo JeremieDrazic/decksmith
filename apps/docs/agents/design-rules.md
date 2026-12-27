@@ -31,6 +31,18 @@
   drifted to `rounded-interactive` on the container and read a size tighter than every other
   floating panel; keep the container on `rounded-surface` so a selector list matches a menu and a
   popover. Tooltips are the deliberate exception (their own smaller inset surface).
+- **Where a selector's search lives** follows one question: is the typed text the value itself, or
+  only a way to find a value in a closed list? **Entry** (free text, creatable values, autocomplete:
+  the main search, Oracle text, card type) → an editable field; the search is in the trigger. **A
+  closed long list** (more than ~10 options: edition, format, keyword) → a button-like trigger
+  showing the value, and the search at the top of the popup (`SearchableSelect`,
+  `SearchableMultiSelect`); abandoning a search keeps the committed value, and a multi-choice popup
+  stays open while ticking, summarising on its trigger with the chips in the active-filters area.
+  **A closed short list** (~10 or fewer: rarity, finish, mana operator) → a plain `Select` on
+  desktop, inline toggles on mobile; no search. On mobile, a long list's "popup" is a sheet sub-page
+  rendering the same component `inline` (search on top, list below, Back) — never a popover, and a
+  desktop popup never swaps its own content for a sub-page. Typing a printable key on a focused
+  trigger opens the popup with that key searched, never committing on its own.
 - Before building UI, read [DESIGN.md](../design/DESIGN.md) and flag conflicts with current tokens.
   Follow [ADR-0015](../adr/0015-design-system-architecture.md) for screen review and
   [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for component

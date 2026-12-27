@@ -5,11 +5,48 @@ import * as Stories from './SearchableSelect.stories';
 
 # SearchableSelect
 
-A controlled, local, single-choice field for finding an option by its label or key. Use it for
-edition or format choices inside a scrollable form. The option list expands inside the field's host;
-it is not a portalled menu or a remote autocomplete.
+A controlled, local, single choice over a closed list too long to scan at a glance: edition, format.
+Closed, a button-like trigger shows the committed choice. Opened, a portalled popup puts a search
+field above the options; the search only helps find a value and is never committed itself.
 
 <Canvas of={Stories.Playground} />
+
+## When to use it
+
+The rule is: **is the typed text the value itself, or only a way to find a value in a closed list?**
+
+<table>
+  <thead>
+    <tr>
+      <th>Case</th>
+      <th>Control</th>
+      <th>Where the search lives</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Entry: free text, creatable values, autocomplete (main search, Oracle text, card type)
+      </td>
+      <td>Editable field (Input, InputGroup, KeywordFilterField…)</td>
+      <td>In the trigger: the field is the value</td>
+    </tr>
+    <tr>
+      <td>Closed long list, more than ~10 options (edition, format, keyword)</td>
+      <td>SearchableSelect (single) or SearchableMultiSelect (several)</td>
+      <td>At the top of the popup; abandoning a search keeps the committed value</td>
+    </tr>
+    <tr>
+      <td>Closed short list, ~10 options or fewer (rarity, finish, mana operator)</td>
+      <td>Select on desktop, inline toggles on mobile</td>
+      <td>No search</td>
+    </tr>
+  </tbody>
+</table>
+
+On mobile, the "popup" of a long list is a sheet sub-page: the parent row shows the label and value,
+the sub-page renders this component with `inline` (search at the top, the list below) and a Back
+action. Mobile uses no popovers.
 
 ## Anatomy
 
@@ -23,44 +60,58 @@ it is not a portalled menu or a remote autocomplete.
   <tbody>
     <tr>
       <td>Visible label</td>
-      <td>Supplied by the caller and associated with the input ID.</td>
+      <td>Supplied by the caller (Field/FieldLabel) and associated with the trigger ID.</td>
     </tr>
     <tr>
-      <td>Field boundary</td>
-      <td>Shared FIELD_CONTROL surface, size, border and focus/error ring.</td>
+      <td>Trigger</td>
+      <td>
+        Button with the combobox role and the shared FIELD_CONTROL boundary: committed option (icon
+        + label, truncated) and a chevron that turns while open.
+      </td>
     </tr>
     <tr>
-      <td>Input</td>
-      <td>Named combobox containing the draft search or committed option label.</td>
+      <td>Popup</td>
+      <td>
+        Floating panel family (rounded-surface, surface-raised, shadow-popover), portalled to the
+        body, a dialog named by `label`; at least as wide as the trigger, kept inside the viewport;
+        its list scrolls past the shared LIST_MAX_HEIGHT (about seven rows), like Select and
+        SearchableMultiSelect. Inside a Dialog/Drawer it rises to the modal layer.
+      </td>
     </tr>
     <tr>
-      <td>Disclosure</td>
-      <td>Pointer target for opening choices; keyboard users enter through the input.</td>
+      <td>Search field</td>
+      <td>
+        Same size as the trigger, named by `searchLabel`, inside a 4px gutter so its focus ring is
+        never clipped by the popup edge.
+      </td>
     </tr>
     <tr>
       <td>Option list</td>
-      <td>Local matches, selected check and caller-supplied empty message.</td>
+      <td>
+        Local matches with the selected check, plus the always-mounted empty live region. The
+        highlighted option carries the shared OPTION_HIGHLIGHT cue (a border-focus bar), its only
+        focus indicator while DOM focus stays in the search field.
+      </td>
     </tr>
     <tr>
       <td>Help/error</td>
-      <td>Supplied by the caller and linked with describedBy.</td>
+      <td>Supplied by the caller and linked to the trigger with describedBy.</td>
     </tr>
   </tbody>
 </table>
-The canvas renders the actual component. The default does not insert a mobile popover. Inside a
-mobile sheet, its list expands in the sheet's scroll body.
 
 ## API
 
 <ArgTypes of={Stories} />
 
 SearchOption has value, label and an optional decorative React icon. Keep keys unique. Pass an
-empty-string option for “All editions” or an equivalent unfiltered choice. The controlled value must
-be empty or identify an available option. Typing filters locally; onChange reports committed
-selections, including the empty choice.
+empty-string option for “All editions” or an equivalent unfiltered choice: it is an explicit,
+committable option. The controlled value must be empty or identify an available option. Search
+filters locally by label and key; onChange reports committed selections only, never a draft.
 
 The caller supplies options, translations, validation and remote loading/error handling. This
-component has no remote-search, pagination, multiple-selection or per-option disabled API.
+component has no remote-search, pagination, multiple-selection or per-option disabled API; several
+values are SearchableMultiSelect.
 
 ## States and density
 
@@ -71,24 +122,40 @@ component has no remote-search, pagination, multiple-selection or per-option dis
 <Canvas of={Stories.EmptyOptions} />
 <Canvas of={Stories.LongContent} />
 
-Small is 32px, medium 36px and large 44px. Medium is the default. Use small controls in desktop
-toolbars and large controls for mobile touch input. The caller selects controlSize; responsive
-option targets remain at least 44px on mobile.
+Small is 32px, medium 36px and large 44px; the popup's search field and option rows follow the same
+size. Medium is the default. A filter panel passes one `controlSize` to all its controls: small on
+desktop, large on mobile touch.
 
 ## Keyboard and focus
 
-- Tab enters the named input; the disclosure icon is outside the tab order.
-- Type a label or key, use ArrowDown/ArrowUp to navigate, and Enter to commit.
-- Escape closes the list, restores the committed label and keeps input focus.
-- A draft or empty match does not call onChange. Clearing an existing choice requires selecting the
-  explicit empty option.
-- Disabled fields are skipped by Tab and cannot select an option.
-- Escape, Tab or an outside pointer action dismisses the option list. The input owns combobox focus;
-  Base UI manages its virtual-focus accessibility tree while choices are open. A surrounding Drawer
-  or Dialog owns the outer modal workflow.
-- Keep the empty-results live region mounted, including when it has no text.
+- Tab reaches the trigger. Enter, Space, ArrowDown or a click opens the popup and moves focus into
+  the search field.
+- Typing a printable character on the trigger opens the popup with that character already searched
+  (type-to-open). It never commits a value by itself, unlike a native select's typeahead.
+- In the search field: type to narrow, ArrowDown/ArrowUp to move the highlight
+  (aria-activedescendant), Enter to commit. Committing closes the popup and returns focus to the
+  trigger.
+- Escape, Tab or an outside press dismisses without committing; Escape returns focus to the trigger.
+  Reopening starts from an empty search with the committed option marked selected.
+- A search with no match announces the empty message; Enter there commits nothing.
+- Disabled triggers are skipped by Tab and do not open.
 
-<Canvas of={Stories.SearchByCode} />
+<Canvas of={Stories.Keyboard} />
+
+## Inline mode
+
+`inline` renders the search field and the list in place, without trigger or popup, for a surface
+that already is the opened state: a mobile sheet sub-page. The list sits on the surface tone inside
+the raised sheet, so its options read as one delineated group. Selecting commits immediately and the
+list stays; the sub-page's Back action returns to the parent row. The `id` goes to the search field,
+whose name starts with `label` (the visible choice name, for voice control) followed by
+`searchLabel`; the list is named by `label`.
+
+<Canvas of={Stories.Inline} />
+<Canvas of={Stories.MobileInline} />
+
+## Responsive and theme
+
 <Canvas of={Stories.Mobile} />
 <Canvas of={Stories.Light} />
 
@@ -103,8 +170,8 @@ option targets remain at least 44px on mobile.
   </thead>
   <tbody>
     <tr>
-      <td>Reuse the shared field size and surface contract.</td>
-      <td>Adding another border or focus ring around this control.</td>
+      <td>Use it for closed lists of more than ~10 options.</td>
+      <td>Adding a search to a short list, or using it for free-text entry.</td>
     </tr>
     <tr>
       <td>Keep labels visible and link help or errors with describedBy.</td>
@@ -115,15 +182,16 @@ option targets remain at least 44px on mobile.
       <td>Conveying the edition or selection only through a glyph.</td>
     </tr>
     <tr>
+      <td>Use `inline` in a mobile sheet sub-page.</td>
+      <td>Opening a popover on mobile, or a desktop popup that swaps its own content.</td>
+    </tr>
+    <tr>
       <td>Fetch options through the caller&#x27;s typed data/query layer.</td>
       <td>Adding backend requests or domain filtering inside web-ui.</td>
     </tr>
-    <tr>
-      <td>Use an appropriate existing menu for commands.</td>
-      <td>Treating this bounded selector as a universal combobox.</td>
-    </tr>
   </tbody>
 </table>
+
 ## Related
 
 [Form control guide](?path=/docs/patterns-form-control-guide--docs) ·
