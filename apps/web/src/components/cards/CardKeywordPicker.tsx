@@ -60,9 +60,10 @@ function KeywordOpToggle({
 /**
  * Multi-select keyword-ability filter, plus an any/all operator once two or more are selected (a card
  * matches when it carries any (OR) or all (AND) of them). On wide viewports it is a searchable
- * combobox with removable chips; on a narrow viewport a popup must not stack over the filter sheet
- * (#208), so it is a {@link SheetStackRow} opening a sub-page with a {@link SearchableChecklist} and
- * the same operator toggle.
+ * combobox whose trigger summarises the selection (each keyword's chip lives in the active-filters
+ * area); on a narrow viewport a popup must not stack over the filter sheet (#208), so it is a
+ * {@link SheetStackRow} opening a sub-page with a {@link SearchableChecklist} and the same operator
+ * toggle.
  *
  * Presentational: the keyword list (server data) is fetched once by the route and passed in, so this
  * control stays provider-free and Storybook-testable. A selected value absent from the list (read
@@ -153,7 +154,8 @@ export function CardKeywordPicker({
         placeholder={t('cardBrowser.anyKeyword')}
         values={value}
         options={options}
-        removeLabel={(keyword) => t('cardBrowser.removeKeyword', { keyword })}
+        searchLabel={t('cardBrowser.searchKeywords')}
+        summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
         onChange={onChange}
       />
       {opToggle}

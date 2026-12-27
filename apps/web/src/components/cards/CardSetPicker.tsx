@@ -15,10 +15,11 @@ const EDITION_PAGE_ID = 'edition';
 
 /**
  * Multi-select set/edition filter. On wide viewports it is a searchable combobox over the full set
- * list (hundreds of entries, so a plain dropdown would not do), each chosen edition kept as a
- * removable chip. On a narrow viewport a popup must not stack over the filter sheet (#208), so it is
- * a {@link SheetStackRow} opening a sub-page with a {@link SearchableChecklist} (the same search, a
- * checkable list instead of a floating popup) — the user ticks several editions and taps Back.
+ * list (hundreds of entries, so a plain dropdown would not do): the trigger summarises the
+ * selection, and each chosen edition is a removable chip in the active-filters area. On a narrow
+ * viewport a popup must not stack over the filter sheet (#208), so it is a {@link SheetStackRow}
+ * opening a sub-page with a {@link SearchableChecklist} (the same search, a checkable list instead
+ * of a floating popup) — the user ticks several editions and taps Back.
  *
  * Sets are filtered client-side by name and code; a card matches when it was printed in any of the
  * chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
@@ -99,7 +100,8 @@ export function CardSetPicker({
       placeholder={t('cardBrowser.anyEdition')}
       values={value}
       options={options}
-      removeLabel={(edition) => t('cardBrowser.removeEdition', { edition })}
+      searchLabel={t('cardBrowser.searchEditions')}
+      summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
       onChange={onChange}
     />
   );

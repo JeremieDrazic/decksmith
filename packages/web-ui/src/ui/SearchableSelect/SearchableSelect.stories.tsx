@@ -145,7 +145,9 @@ export const Playground: Story = {
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
     await expect(trigger).toHaveTextContent('All editions');
-    await expect(trigger).toHaveAccessibleDescription('Search by name or edition code.');
+    await expect(trigger).toHaveAccessibleDescription(
+      'All editions Search by name or edition code.'
+    );
 
     // Opening moves focus into the search field at the top of a dialog named by the choice.
     await openByPointer(trigger);
@@ -274,7 +276,7 @@ export const Invalid: Story = {
   play: async ({ canvasElement, args }) => {
     const trigger = getTrigger(canvasElement);
     await expect(trigger).toHaveAttribute('aria-invalid', 'true');
-    await expect(trigger).toHaveAccessibleDescription('Choose an available edition.');
+    await expect(trigger).toHaveAccessibleDescription('Foundations Choose an available edition.');
     await openByPointer(trigger);
     await userEvent.keyboard('cmm');
     await userEvent.keyboard('{ArrowDown}{Enter}');
