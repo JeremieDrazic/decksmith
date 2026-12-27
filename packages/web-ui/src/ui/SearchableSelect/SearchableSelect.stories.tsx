@@ -348,7 +348,8 @@ export const Inline: Story = {
   args: { inline: true },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
-      search = canvas.getByRole('combobox', { name: 'Search editions' });
+      // The visible choice name leads the search field's name where no trigger carries it.
+      search = canvas.getByRole('combobox', { name: 'Edition Search editions' });
     // In place: no trigger and no popup; the list is always shown under its search field.
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
     await expect(body.queryByRole('dialog')).not.toBeInTheDocument();

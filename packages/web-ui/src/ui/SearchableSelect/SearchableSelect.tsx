@@ -13,6 +13,8 @@ import {
 import { cn } from '../../lib/cn';
 import { FIELD_CONTROL } from '../../lib/field-control';
 import { POPUP_ANIMATION } from '../../lib/floating/animations';
+import { LIST_MAX_HEIGHT } from '../../lib/floating/list-max-height';
+import { OPTION_HIGHLIGHT } from '../../lib/floating/option-highlight';
 import { ModalLayerContext } from '../../lib/floating/modal-layer-context';
 import { CONTROL_MIN_HEIGHT } from '../../lib/sizing/control-min-height';
 import { CONTROL_TEXT } from '../../lib/sizing/control-text';
@@ -73,9 +75,15 @@ function SearchField({
   placeholder,
   controlSize,
   onFocus,
+  choiceLabel,
 }: {
   id?: string;
   label: string;
+  /**
+   * The visible name of the choice, prefixed to the search field's name where no trigger carries
+   * it (inline mode), so the name contains the visible label (WCAG 2.5.3, voice control).
+   */
+  choiceLabel?: string;
   placeholder?: string;
   controlSize: ControlSize;
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
@@ -83,6 +91,7 @@ function SearchField({
   // An explicit labelledby: inside a Field, Base UI would otherwise label this input with the
   // field's own label, giving the search the same name as the choice it searches.
   const labelId = useId();
+  const choiceLabelId = useId();
   return (
     <div
       className={cn(
@@ -91,13 +100,18 @@ function SearchField({
         'flex items-center gap-2 px-3'
       )}
     >
+      {choiceLabel ? (
+        <span id={choiceLabelId} className="sr-only">
+          {choiceLabel}
+        </span>
+      ) : null}
       <span id={labelId} className="sr-only">
         {label}
       </span>
       <Search aria-hidden="true" className="shrink-0 text-text-muted" />
       <Combobox.Input
         id={id}
-        aria-labelledby={labelId}
+        aria-labelledby={choiceLabel ? `${choiceLabelId} ${labelId}` : labelId}
         placeholder={placeholder}
         onFocus={onFocus}
         className="h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-text-muted"
@@ -137,10 +151,11 @@ function OptionList({
             key={option.value}
             value={option}
             className={cn(
-              'flex cursor-default items-center gap-2 rounded-interactive px-2 text-text outline-none select-none',
+              'relative flex cursor-default items-center gap-2 rounded-interactive px-2 text-text outline-none select-none',
               CONTROL_MIN_HEIGHT[controlSize],
               CONTROL_TEXT[controlSize],
-              'data-[highlighted]:bg-surface-hover data-[selected]:text-accent-text'
+              'data-[highlighted]:bg-surface-hover data-[selected]:text-accent-text',
+              OPTION_HIGHLIGHT
             )}
           >
             {option.icon}
@@ -211,6 +226,7 @@ export function SearchableSelect({
           <SearchField
             id={id}
             label={searchLabel}
+            choiceLabel={label}
             placeholder={searchPlaceholder}
             controlSize={controlSize}
           />
@@ -299,7 +315,8 @@ export function SearchableSelect({
             <Combobox.Popup
               aria-label={label}
               className={cn(
-                'flex max-h-[min(24rem,var(--available-height))] max-w-[var(--available-width)] min-w-[max(var(--anchor-width),16rem)] flex-col',
+                // Base UI's positioner variables: never past the viewport, never narrower than the trigger.
+                'flex max-h-[var(--available-height)] max-w-[var(--available-width)] min-w-[var(--anchor-width)] flex-col',
                 'rounded-surface bg-surface-raised p-1 shadow-popover outline-none',
                 POPUP_ANIMATION
               )}
@@ -320,7 +337,7 @@ export function SearchableSelect({
               <OptionList
                 emptyMessage={emptyMessage}
                 controlSize={controlSize}
-                className="min-h-0 flex-1 p-1"
+                className={cn(LIST_MAX_HEIGHT, 'min-h-0 flex-1 p-1')}
               />
             </Combobox.Popup>
           </Combobox.Positioner>

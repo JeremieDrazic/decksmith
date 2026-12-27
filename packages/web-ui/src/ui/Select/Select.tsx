@@ -4,6 +4,8 @@ import * as React from 'react';
 
 import { cn } from '../../lib/cn';
 import { BACKDROP_ANIMATION, POPUP_ANIMATION } from '../../lib/floating/animations';
+import { LIST_MAX_HEIGHT } from '../../lib/floating/list-max-height';
+import { OPTION_HIGHLIGHT } from '../../lib/floating/option-highlight';
 import { FIELD_CONTROL } from '../../lib/field-control';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
 import { Separator } from '../Separator/Separator';
@@ -146,7 +148,7 @@ export function SelectList({ className, ...props }: SelectListProps) {
   return (
     <SelectPrimitive.List
       data-slot="select-list"
-      className={cn('max-h-[280px] overflow-y-auto p-1', className)}
+      className={cn(LIST_MAX_HEIGHT, 'overflow-y-auto p-1', className)}
       {...props}
     />
   );
@@ -244,6 +246,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
         `relative flex ${CONTROL_HEIGHT.md} cursor-default select-none items-center gap-2`,
         'rounded-interactive px-2.5 pr-8 text-sm text-text outline-none',
         'data-[highlighted]:bg-surface-hover',
+        OPTION_HIGHLIGHT,
         'data-[selected]:text-accent-text',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled',
         className

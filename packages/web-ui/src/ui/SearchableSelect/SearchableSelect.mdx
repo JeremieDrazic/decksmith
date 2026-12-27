@@ -73,8 +73,9 @@ action. Mobile uses no popovers.
       <td>Popup</td>
       <td>
         Floating panel family (rounded-surface, surface-raised, shadow-popover), portalled to the
-        body, a dialog named by `label`; at least as wide as the trigger and 16rem, kept inside the
-        viewport. Inside a Dialog/Drawer it rises to the modal layer.
+        body, a dialog named by `label`; at least as wide as the trigger, kept inside the viewport;
+        its list scrolls past the shared LIST_MAX_HEIGHT (about seven rows), like Select and
+        SearchableMultiSelect. Inside a Dialog/Drawer it rises to the modal layer.
       </td>
     </tr>
     <tr>
@@ -86,7 +87,11 @@ action. Mobile uses no popovers.
     </tr>
     <tr>
       <td>Option list</td>
-      <td>Local matches with the selected check, plus the always-mounted empty live region.</td>
+      <td>
+        Local matches with the selected check, plus the always-mounted empty live region. The
+        highlighted option carries the shared OPTION_HIGHLIGHT cue (a border-focus bar), its only
+        focus indicator while DOM focus stays in the search field.
+      </td>
     </tr>
     <tr>
       <td>Help/error</td>
@@ -143,7 +148,8 @@ desktop, large on mobile touch.
 that already is the opened state: a mobile sheet sub-page. The list sits on the surface tone inside
 the raised sheet, so its options read as one delineated group. Selecting commits immediately and the
 list stays; the sub-page's Back action returns to the parent row. The `id` goes to the search field,
-and the list is named by `label`.
+whose name starts with `label` (the visible choice name, for voice control) followed by
+`searchLabel`; the list is named by `label`.
 
 <Canvas of={Stories.Inline} />
 <Canvas of={Stories.MobileInline} />
