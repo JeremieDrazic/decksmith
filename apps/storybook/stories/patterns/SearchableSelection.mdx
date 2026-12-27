@@ -1,0 +1,90 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Single from '../../../../packages/web-ui/src/ui/SearchableSelect/SearchableSelect.stories';
+import * as Multi from '../../../../packages/web-ui/src/ui/SearchableMultiSelect/SearchableMultiSelect.stories';
+
+<Meta title="Patterns/Searchable selection" />
+
+# Searchable selection
+
+Where does the search field go: in the trigger, or at the top of the popup? Ask one question. **Is
+the typed text the value itself, or only a way to find a value in a closed list?**
+
+<table>
+  <thead>
+    <tr>
+      <th>The typed text…</th>
+      <th>Control</th>
+      <th>Examples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>is the value (free text, creatable values, autocomplete)</td>
+      <td>An editable field: the search is in the trigger</td>
+      <td>Main search, Oracle text, card type</td>
+    </tr>
+    <tr>
+      <td>finds a value in a closed long list (more than ~10)</td>
+      <td>A button-like trigger showing the value, the search at the top of the popup</td>
+      <td>Edition, format, keyword</td>
+    </tr>
+    <tr>
+      <td>— (a closed short list, ~10 or fewer)</td>
+      <td>A plain Select on desktop, inline toggles on mobile; no search</td>
+      <td>Rarity, finish, mana operator</td>
+    </tr>
+  </tbody>
+</table>
+
+The rule lives in `apps/docs/agents/design-rules.md`; this page shows it working.
+
+## One choice
+
+`SearchableSelect`. The trigger shows the committed choice. Opening moves focus into the search;
+typing filters, Enter commits and closes. Abandoning a search (Escape, Tab, an outside press) keeps
+the committed choice. Typing a printable key on the focused trigger opens the popup with that key
+already searched, and never commits on its own.
+
+<Canvas of={Single.Playground} meta={Single} />
+
+## Several choices
+
+`SearchableMultiSelect`. The trigger summarises the selection ("All editions", the one option, or "2
+selected"); it never grows. The popup stays open while ticking and keeps the search, so several
+matches can be picked from one search. Removable chips of the selection live in the screen's
+active-filters area, not in the control.
+
+<Canvas of={Multi.Playground} meta={Multi} />
+
+## On a phone: the same component, inline
+
+A popup must not stack over the filter sheet. The long list opens a sheet sub-page that renders the
+**same component** with `inline`: the search on top, the list below, Back to return. A desktop popup
+never swaps its own content for a sub-page.
+
+<Canvas of={Multi.MobileInline} meta={Multi} />
+
+- **One choice** (format): picking selects and returns to the filters.
+  [Format picker on a phone](?path=/story/components-cards-cardformatpicker--mobile)
+- **Several choices** (edition, keyword): tick, then Back; the sheet row reports the count.
+  [Edition picker on a phone](?path=/story/components-cards-cardsetpicker--mobile) ·
+  [Keyword picker on a phone](?path=/story/components-cards-cardkeywordpicker--mobile)
+
+## What the screen owns
+
+- The options, translated labels, and a synthetic option for a selected key the list lacks (a code
+  read from the URL before the list loads), so it stays labelled.
+- The visible heading. The trigger names itself with `label`; keep the two identical.
+- The active-filter chips and the page reset on change.
+
+## Accessibility built in
+
+- The trigger is a `combobox` button opening a `dialog` named after the choice. Its shown value
+  starts its accessible description, so a screen reader hears "Edition, combobox, Foundations".
+- The search has its own name ("Search editions"); inline, it starts with the choice ("Edition
+  Search editions") so the visible title is part of it.
+- An empty search result is announced through a live region that is always mounted.
+
+[SearchableSelect guide](?path=/docs/components-ui-searchableselect--docs) ·
+[SearchableMultiSelect guide](?path=/docs/components-ui-searchablemultiselect--docs) ·
+[Floating surfaces](?path=/docs/patterns-floating-surfaces--docs)
