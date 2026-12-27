@@ -1,10 +1,10 @@
 # Project State
 
-_Updated: 2026-12-27 (selector rework on the search-location rule — #246 merged, #247 open). Earlier:
-2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged as
-**#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components' `play`
-functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged as PR
-#159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
+_Updated: 2026-12-27 (selector rework on the search-location rule — #246 merged, #247 open).
+Earlier: 2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
+as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components'
+`play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged
+as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
 **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery (no
 file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
 also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
@@ -165,8 +165,8 @@ order, one small PR each; each ships its journey test on the infrastructure from
    selector rework on the search-location rule (`design-rules.md`; #207/#208) — #246
    `SearchableSelect` (search inside the popup, `inline` for sheet sub-pages), #247
    `SearchableMultiSelect` on the same model, then edition/keyword/format on the rule, Storybook
-   Patterns. Remaining: stats
-   filters (UI decision), price (Phase 8), card detail (#174). Short retrospective before step 2.
+   Patterns. Remaining: stats filters (UI decision), price (Phase 8), card detail (#174). Short
+   retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
    Importing a Decklist.
