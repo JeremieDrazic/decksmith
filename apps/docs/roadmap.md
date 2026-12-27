@@ -14,13 +14,17 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
 1. 🔄 **`/cards` browse page** — search, filters (colours, rarities) and sort in the URL, gallery
    grid, pagination over the whole result set, with ready/skeleton/empty/error states. Treated as
    the trial run of product learning mode (reviewed closely, short retrospective before step 2).
-   Route scaffold (#138) + SSR foundation (#171) exist; the production browse UI is implemented
-   (ported from the reviewed Storybook reference #163) and wired to the SSR loader +
-   `useCardSearch`, with the displayed-print projection (rarity/edition/EUR price) added to
-   `CardSearchResult`. _Journey test: browse, search and filter cards._ (Phase 4) The reviewed
-   Storybook design and [implementation handoff](./design/card-browser-implementation.md) provide
-   the visual reference. Deferred to later slices: card detail + editions, advanced search /
-   directional sort, user-scoped inventory & decks, the add-to-deck flow.
+   Shipped: the production browse UI (ported from the reviewed Storybook reference #163) on the SSR
+   loader + `useCardSearch`, URL-driven filters with active chips — colours / identity / rarity /
+   mana value, format, edition multi-select (#212), finish (#205), card type (#209), Oracle text
+   (#210), keyword (#227/#228) — one control density (#214/#218), a non-blocking loader (#219) and
+   mobile sheet sub-pages (#241–#245), each with its journey step. In progress: the selector rework
+   on the search-location rule (#207/#208) — `SearchableSelect` with its search inside the popup +
+   an `inline` mode for sheet sub-pages (#246), then `SearchableMultiSelect`, edition/keyword/format
+   on the rule, and the Storybook Patterns "Floating surfaces" / "Searchable selection". Remaining:
+   stats filters (needs a UI decision), price (Phase 8), card detail (#174). _Journey test: browse,
+   search and filter cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped
+   inventory & decks, add-to-deck.
 2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
    deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
    "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)

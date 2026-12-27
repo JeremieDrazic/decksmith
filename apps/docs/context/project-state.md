@@ -1,9 +1,10 @@
 # Project State
 
-_Updated: 2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged
-as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components'
-`play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged
-as PR #159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
+_Updated: 2026-12-27 (selector rework on the search-location rule started — #246). Earlier:
+2026-12-22 (#143 §5 "references + story standard": PR 5a merged as **#162**, PR 5b merged as
+**#164**; PR 5c for `docs/story-play-overlay` — the overlay / field / responsive components' `play`
+functions, completing §5; §3 "effects" merged as PR #161; §2 "generic guardrail tools" merged as PR
+#159; §1 walls merged as PR #158). Shifted to **product learning mode** (#141, PR #145 →
 **v1.14.0**): agents implement in every zone, Jérémie decides & reviews, whole-PR delivery (no
 file-by-file). Agent rules now live once under `apps/docs/agents/`, with `AGENTS.md` (by-action,
 also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced the roadmap around a
@@ -13,8 +14,9 @@ router context) is now **Active and merged**: the card-browser design reference 
 import wall (**#163**), the ADR (**#144**) and the SSR wiring (**#171** — one `QueryClient` per
 request, the shared `cardSearchQueryOptions` factory, loader + hook pattern). Codex has handed off
 the reviewed card-browser reference; **Claude Code now owns the production implementation**. Current
-work: the **"Build a deck"** milestone — step 1, the production `/cards` browse page, is in progress
-(this PR). This file describes the **current** state only; per-session history lives in
+work: the **"Build a deck"** milestone — step 1, the production `/cards` browse page: filters,
+states and mobile sheet sub-pages shipped; the selector/floating rework (#207/#208, #246) is in
+progress. This file describes the **current** state only; per-session history lives in
 `decisions-log.md`, the merged PRs, and git — see also `retrospectives/`._
 
 ---
@@ -156,10 +158,14 @@ full-dataset filtering and user-scoped inventory/deck data.
 order, one small PR each; each ships its journey test on the infrastructure from #143:
 
 1. **`/cards` browse page** — the trial run. Route scaffold (#138) + SSR foundation (#171) exist;
-   the production browse UI (search + colour/rarity filters + sort in the URL, gallery grid,
-   pagination over the whole result set, ready/skeleton/empty/error states, responsive, + the browse
-   journey) is in progress (Claude Code, this PR). Ported from the reviewed Storybook reference
-   (#163). Reviewed closely + a short retrospective before step 2.
+   the production browse UI is shipped (ported from the reviewed reference #163): URL-driven filters
+   with chips (colours/identity/rarity/mana value, format, edition #212, finish #205, card type
+   #209, Oracle #210, keyword #227/#228), sort, pagination, ready/skeleton/empty/error, responsive
+   with mobile sheet sub-pages (#241–#245), each with its journey step. **In progress:** the
+   selector rework on the search-location rule (`design-rules.md`; #207/#208) — #246
+   `SearchableSelect` (search inside the popup, `inline` for sheet sub-pages), then
+   `SearchableMultiSelect`, edition/keyword/format on the rule, Storybook Patterns. Remaining: stats
+   filters (UI decision), price (Phase 8), card detail (#174). Short retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
    Importing a Decklist.
@@ -181,12 +187,12 @@ source-map E2E validation.
 
 ## Open PRs
 
-- **`feat/cards-browse-page`** — the production `/cards` browse page (milestone step 1): the
-  displayed-print projection on `CardSearchResult` (schema + `searchCards` + mapper + integration
-  test), the browse UI and its colocated stories under `apps/web/src/components/cards/`, the route
-  wired to the SSR loader + `useCardSearch`, and the browse journey in `apps/e2e`. Awaiting review.
-- Recently merged: **#144** (ADR-0035) + **#171** (SSR wiring — `QueryClient` in router context) +
-  **#163** (card-browser reference). `#143` "Guardrails" complete (#156–#169).
+- **#246** `feat/searchable-select-search-in-popup` — `SearchableSelect` rebuilt on the
+  search-location rule: button-like trigger + search at the top of a portalled popup, type-to-open,
+  `inline` mode for mobile sheet sub-pages; rule in `design-rules.md`. `large-pr` (833 lines, a
+  component rewrite + its stories; justified in the PR). Awaiting review.
+- Recently merged: the `/cards` filters (#205–#228), mobile sheet sub-pages (#241–#245), SSR wiring
+  (#171), ADR-0035 (#144), card-browser reference (#163). `#143` "Guardrails" complete (#156–#169).
 
 ---
 
