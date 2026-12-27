@@ -151,6 +151,10 @@ export const Playground: Story = {
     await openByPointer(trigger);
     await expect(body.getByRole('dialog', { name: 'Edition' })).toBeInTheDocument();
     await expect(body.getAllByRole('option')).toHaveLength(3);
+    // The empty-results live region stays rendered while empty, so its first message is announced.
+    const live = body.getByRole('status', { name: '' });
+    await expect(live).toHaveAttribute('aria-live', 'polite');
+    await expect(getComputedStyle(live).display).not.toBe('none');
 
     // Escape dismisses without committing and returns focus to the trigger.
     await userEvent.keyboard('{Escape}');
@@ -206,8 +210,9 @@ export const Keyboard: Story = {
 
     // Type-to-open: printable keys on the trigger open the list with them searched, and never
     // commit on their own (the native typeahead of a select would).
-    await userEvent.keyboard('comm');
-    await waitFor(() => expect(getSearch()).toHaveValue('comm'));
+    // A space typed before focus reaches the search field belongs to the draft, not to the trigger.
+    await userEvent.keyboard('commander m');
+    await waitFor(() => expect(getSearch()).toHaveValue('commander m'));
     await expect(body.getAllByRole('option')).toHaveLength(1);
     await expect(args.onChange).toHaveBeenCalledTimes(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');

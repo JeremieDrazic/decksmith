@@ -122,7 +122,9 @@ function OptionList({
   return (
     <>
       <Combobox.Empty
-        className={cn('px-2 text-text-muted empty:hidden', CONTROL_TEXT[controlSize])}
+        // Never display:none: a live region removed from rendering while empty may miss its first
+        // announcement. Empty, it has no content and no padding, so it takes no space.
+        className={cn('px-2 text-text-muted empty:p-0', CONTROL_TEXT[controlSize])}
       >
         {emptyMessage}
       </Combobox.Empty>
@@ -229,13 +231,17 @@ export function SearchableSelect({
   // commit the first matching option without opening; a search draft must never commit a value.
   const typeToOpen = (event: BaseUIEvent<KeyboardEvent<HTMLButtonElement>>) => {
     // Focus reaches the search field one render after opening, so the next keystrokes of a fast
-    // typist still land here: keep appending them, and don't let Enter toggle the popup shut.
-    if (open && event.key === 'Enter') {
+    // typist still land here: keep appending them (a space included), let Backspace edit them, and
+    // don't let Enter or Space toggle the popup shut.
+    if (open && (event.key === 'Enter' || event.key === 'Backspace')) {
       event.preventBaseUIHandler();
       event.preventDefault();
+      if (event.key === 'Backspace') pendingDraft.current = pendingDraft.current.slice(0, -1);
       return;
     }
-    if (event.key.length !== 1 || event.key === ' ') return;
+    // Closed, Space opens the popup like a native select. Keys without a printable value (and the
+    // `Unidentified` keys of some mobile IMEs) keep Base UI's default handling.
+    if (event.key.length !== 1 || (event.key === ' ' && !open)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventBaseUIHandler();
     event.preventDefault();
@@ -260,6 +266,8 @@ export function SearchableSelect({
       >
         <Combobox.Trigger
           id={id}
+          // Names the trigger outside a Field; inside one, the Field label's labelledby wins.
+          aria-label={label}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy}
           onKeyDown={typeToOpen}
