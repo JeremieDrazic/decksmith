@@ -100,7 +100,7 @@ function MobileControlled({ initial = [] }: { initial?: string[] }) {
 }
 
 /**
- * Narrow viewports: the keyword row opens a sub-page with the searchable checklist and, once two are
+ * Narrow viewports: the keyword row opens a sub-page rendering the picker inline and, once two are
  * selected, the any/all operator — all inline, no popup over the sheet. Switching the operator and
  * returning keeps the selection; the row reports the count.
  */
@@ -117,7 +117,10 @@ export const Mobile: Story = {
     );
 
     // Both are checked in the list, and the operator is present (two selected) — switch it to All.
-    await expect(canvas.getByRole('checkbox', { name: 'Flying' })).toBeChecked();
+    await expect(canvas.getByRole('option', { name: 'Flying' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
     const operator = canvas.getByRole('toolbar', { name: 'Match keywords' });
     await userEvent.click(within(operator).getByRole('button', { name: 'All' }));
     await expect(within(operator).getByRole('button', { name: 'All' })).toHaveAttribute(

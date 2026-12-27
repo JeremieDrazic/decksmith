@@ -285,7 +285,7 @@ test('filter by format on a phone through the sheet sub-page', async ({ page }) 
 });
 
 // A searchable multi-select (edition) opens the same kind of sub-page on a phone, but with an inline
-// search field over a checkable list rather than a floating popup — the user ticks several and taps
+// search field over a checklist (the same picker, inline) rather than a floating popup — the user ticks several and taps
 // Back. This drives that: open the Edition row, search, tick two sets, and read the two cards they
 // keep (the sets are ORed, so not Set A's Emberwing).
 test('filter by edition on a phone through the sheet sub-page', async ({ page }) => {
@@ -307,11 +307,11 @@ test('filter by edition on a phone through the sheet sub-page', async ({ page })
 
   // The row opens the sub-page; the search field narrows the list, then tick two editions.
   await editionRow.click();
-  const search = page.getByRole('searchbox', { name: 'Search editions' });
+  const search = page.getByRole('combobox', { name: 'Edition Search editions' });
   await search.fill('Zqtest Set B');
-  await page.getByRole('checkbox', { name: 'Zqtest Set B' }).click();
+  await page.getByRole('option', { name: 'Zqtest Set B' }).click();
   await search.fill('Zqtest Set C');
-  await page.getByRole('checkbox', { name: 'Zqtest Set C' }).click();
+  await page.getByRole('option', { name: 'Zqtest Set C' }).click();
   // Back returns to the filters, then close the sheet to leave only the page's result status.
   await page.getByRole('button', { name: 'Back to filters' }).click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
@@ -344,11 +344,11 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
 
   // The row opens the sub-page; search and tick two keywords, then switch the operator to All (AND).
   await keywordRow.click();
-  const search = page.getByRole('searchbox', { name: 'Search keywords' });
+  const search = page.getByRole('combobox', { name: 'Keyword Search keywords' });
   await search.fill('Flying');
-  await page.getByRole('checkbox', { name: 'Flying' }).click();
+  await page.getByRole('option', { name: 'Flying' }).click();
   await search.fill('Haste');
-  await page.getByRole('checkbox', { name: 'Haste' }).click();
+  await page.getByRole('option', { name: 'Haste' }).click();
   await page
     .getByRole('toolbar', { name: 'Match keywords' })
     .getByRole('button', { name: 'All' })

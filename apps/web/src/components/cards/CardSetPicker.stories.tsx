@@ -40,7 +40,7 @@ export const Playground: Story = { render: () => <Controlled /> };
 /** No set selected — the combobox is empty and shows the "Any edition" placeholder. */
 export const Empty: Story = { render: () => <Controlled /> };
 
-/** Several editions selected, each a removable chip. */
+/** Several editions selected: the trigger summarises them (chips live in the active filters). */
 export const Selected: Story = { render: () => <Controlled initial={['fdn', 'cmm']} /> };
 
 /** Narrow viewports live inside the filter sheet's stack, so the picker needs a SheetStack host. */
@@ -55,8 +55,8 @@ function MobileControlled({ initial = [] }: { initial?: string[] }) {
 }
 
 /**
- * Narrow viewports: the edition row opens a sub-page with a searchable checklist instead of a popup
- * over the sheet. Ticking an edition (pointer) updates the row's count on return; the search field
+ * Narrow viewports: the edition row opens a sub-page rendering the picker inline (search on top,
+ * checklist below) instead of a popup over the sheet. Ticking an edition (pointer) updates the row's count on return; the search field
  * narrows the list.
  */
 export const Mobile: Story = {
@@ -72,9 +72,15 @@ export const Mobile: Story = {
     );
 
     // The search field narrows the checklist, then tick the remaining edition.
-    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search editions' }), 'Commander');
-    await userEvent.click(canvas.getByRole('checkbox', { name: 'Commander Masters' }));
-    await expect(canvas.getByRole('checkbox', { name: 'Commander Masters' })).toBeChecked();
+    await userEvent.type(
+      canvas.getByRole('combobox', { name: 'Edition Search editions' }),
+      'Commander'
+    );
+    await userEvent.click(canvas.getByRole('option', { name: 'Commander Masters' }));
+    await expect(canvas.getByRole('option', { name: 'Commander Masters' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
 
     // Back returns to the filters; the row now reports the selection count.
     await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));

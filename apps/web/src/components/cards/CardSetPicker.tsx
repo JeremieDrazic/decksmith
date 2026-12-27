@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 import {
-  SearchableChecklist,
   SearchableMultiSelect,
   type SearchOption,
   SheetStackPage,
@@ -18,8 +17,8 @@ const EDITION_PAGE_ID = 'edition';
  * list (hundreds of entries, so a plain dropdown would not do): the trigger summarises the
  * selection, and each chosen edition is a removable chip in the active-filters area. On a narrow
  * viewport a popup must not stack over the filter sheet (#208), so it is a {@link SheetStackRow}
- * opening a sub-page with a {@link SearchableChecklist} (the same search, a checkable list instead
- * of a floating popup) — the user ticks several editions and taps Back.
+ * opening a sub-page that renders the same control `inline` (the search on top, the checklist below,
+ * no floating popup) — the user ticks several editions and taps Back.
  *
  * Sets are filtered client-side by name and code; a card matches when it was printed in any of the
  * chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
@@ -31,7 +30,8 @@ const EDITION_PAGE_ID = 'edition';
  * @param onChange - Called with the next list of set codes.
  * @param sets - The available sets ({ code, name }); empty while the list loads.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
- * @param id - Input id, paired with the caller's visible "Edition" label (wide viewport only).
+ * @param id - Control id: the trigger, paired with the caller's visible "Edition" label (wide), or
+ *   the sub-page's search field (narrow).
  */
 export function CardSetPicker({
   value,
@@ -77,14 +77,19 @@ export function CardSetPicker({
           title={t('cardBrowser.criteria.edition')}
           backLabel={t('cardBrowser.backToFilters')}
         >
-          <SearchableChecklist
-            options={options}
-            values={value}
-            onChange={onChange}
+          <SearchableMultiSelect
+            id={id}
+            inline
+            label={t('cardBrowser.criteria.edition')}
             controlSize={filterControlSize(wide)}
+            emptyMessage={t('cardBrowser.noMatchingOption')}
+            placeholder={t('cardBrowser.anyEdition')}
+            values={value}
+            options={options}
             searchLabel={t('cardBrowser.searchEditions')}
             searchPlaceholder={t('cardBrowser.searchEditions')}
-            emptyMessage={t('cardBrowser.noMatchingOption')}
+            summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
+            onChange={onChange}
           />
         </SheetStackPage>
       </>

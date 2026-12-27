@@ -39,4 +39,13 @@ describe('SearchField', () => {
     );
     expect(view.getByRole('combobox', { name: 'Search editions' })).toBeTruthy();
   });
+
+  it('does not show the open-combobox border at rest, while keeping the focus border', () => {
+    const view = renderField();
+    const box = view.getByRole('combobox', { name: 'Search editions' }).parentElement;
+    expect(box?.className).toContain(
+      '[&:has(input[aria-expanded=true]:not(:focus-visible))]:border-border-interactive'
+    );
+    expect(box?.className).toContain('[&:has(input:focus-visible)]:border-border-focus');
+  });
 });

@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
 import {
-  SearchableChecklist,
   SearchableMultiSelect,
   type SearchOption,
   SheetStackPage,
@@ -62,8 +61,8 @@ function KeywordOpToggle({
  * matches when it carries any (OR) or all (AND) of them). On wide viewports it is a searchable
  * combobox whose trigger summarises the selection (each keyword's chip lives in the active-filters
  * area); on a narrow viewport a popup must not stack over the filter sheet (#208), so it is a
- * {@link SheetStackRow} opening a sub-page with a {@link SearchableChecklist} and the same operator
- * toggle.
+ * {@link SheetStackRow} opening a sub-page that renders the same control `inline` (search on top,
+ * checklist below) with the same operator toggle.
  *
  * Presentational: the keyword list (server data) is fetched once by the route and passed in, so this
  * control stays provider-free and Storybook-testable. A selected value absent from the list (read
@@ -77,7 +76,8 @@ function KeywordOpToggle({
  * @param onChange - Called with the next list of keywords.
  * @param onOpChange - Called with the next operator.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
- * @param id - Input id, paired with the caller's visible "Keyword" label (wide viewport only).
+ * @param id - Control id: the trigger, paired with the caller's visible "Keyword" label (wide), or
+ *   the sub-page's search field (narrow).
  */
 export function CardKeywordPicker({
   value,
@@ -128,14 +128,19 @@ export function CardKeywordPicker({
           backLabel={t('cardBrowser.backToFilters')}
         >
           <div className="grid gap-2">
-            <SearchableChecklist
-              options={options}
-              values={value}
-              onChange={onChange}
+            <SearchableMultiSelect
+              id={id}
+              inline
+              label={t('cardBrowser.criteria.keyword')}
               controlSize={filterControlSize(wide)}
+              emptyMessage={t('cardBrowser.noMatchingOption')}
+              placeholder={t('cardBrowser.anyKeyword')}
+              values={value}
+              options={options}
               searchLabel={t('cardBrowser.searchKeywords')}
               searchPlaceholder={t('cardBrowser.searchKeywords')}
-              emptyMessage={t('cardBrowser.noMatchingOption')}
+              summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
+              onChange={onChange}
             />
             {opToggle}
           </div>
