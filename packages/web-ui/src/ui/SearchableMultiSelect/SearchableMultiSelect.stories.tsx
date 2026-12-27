@@ -142,7 +142,9 @@ export const Playground: Story = {
     await expect(trigger.tagName).toBe('BUTTON');
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await expect(trigger).toHaveTextContent('All editions');
-    await expect(trigger).toHaveAccessibleDescription('Search by name or edition code.');
+    await expect(trigger).toHaveAccessibleDescription(
+      'All editions Search by name or edition code.'
+    );
 
     // Ticking keeps the popup open; the trigger summary follows the selection.
     await openByPointer(trigger);
@@ -245,7 +247,7 @@ export const Invalid: Story = {
   play: async ({ canvasElement }) => {
     const trigger = getTrigger(canvasElement);
     await expect(trigger).toHaveAttribute('aria-invalid', 'true');
-    await expect(trigger).toHaveAccessibleDescription('Choose available editions.');
+    await expect(trigger).toHaveAccessibleDescription('Foundations Choose available editions.');
   },
 };
 

@@ -1,6 +1,6 @@
 import { Combobox } from '@base-ui/react/combobox';
 import { ChevronDown } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { FIELD_CONTROL } from '../../field-control';
 
@@ -12,13 +12,17 @@ type SearchableTriggerProps = {
   invalid?: boolean;
   describedBy?: string;
   onKeyDown?: ComponentProps<typeof Combobox.Trigger>['onKeyDown'];
-  /** What the closed trigger shows: the committed choice or a summary of the selection. */
+  /** What the closed trigger shows (the committed choice or a summary of the selection). */
   children: ReactNode;
 };
 
 /**
  * The button-like trigger of a searchable selector whose search lives in its popup: a field-sized
  * box showing the value, and a chevron that turns while the popup is open.
+ *
+ * The name is the choice (`label`, or the Field label), which a combobox does not take from its
+ * content, so the shown value is the start of the accessible description: a screen reader hears
+ * "Edition, combobox, Foundations" rather than the name alone.
  */
 export function SearchableTrigger({
   id,
@@ -29,12 +33,13 @@ export function SearchableTrigger({
   onKeyDown,
   children,
 }: SearchableTriggerProps) {
+  const valueId = useId();
   return (
     <Combobox.Trigger
       id={id}
       aria-label={label}
       aria-invalid={invalid ? true : undefined}
-      aria-describedby={describedBy}
+      aria-describedby={describedBy ? `${valueId} ${describedBy}` : valueId}
       onKeyDown={onKeyDown}
       className={cn(
         FIELD_CONTROL.base,
@@ -42,7 +47,9 @@ export function SearchableTrigger({
         'group flex w-full items-center gap-2 px-3 text-left'
       )}
     >
-      {children}
+      <span id={valueId} className="flex min-w-0 flex-1 items-center gap-2">
+        {children}
+      </span>
       <Combobox.Icon className="shrink-0 text-text-muted transition-transform duration-fast group-data-[popup-open]:rotate-180">
         <ChevronDown aria-hidden="true" />
       </Combobox.Icon>

@@ -33,11 +33,15 @@ describe('SearchableTrigger', () => {
     const view = renderTrigger({ invalid: true, describedBy: 'edition-help' });
     const trigger = view.getByRole('combobox', { name: 'Edition' });
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
-    expect(trigger.getAttribute('aria-describedby')).toBe('edition-help');
+    // The shown value comes first, then the caller's help.
+    expect(trigger.getAttribute('aria-describedby')?.split(' ')).toHaveLength(2);
+    expect(trigger.getAttribute('aria-describedby')?.endsWith(' edition-help')).toBe(true);
   });
 
-  it('leaves aria-invalid off when valid', () => {
+  it('leaves aria-invalid off when valid, and is still described by its value', () => {
     const trigger = renderTrigger().getByRole('combobox', { name: 'Edition' });
     expect(trigger.hasAttribute('aria-invalid')).toBe(false);
+    const valueId = trigger.getAttribute('aria-describedby') ?? '';
+    expect(document.querySelector(`[id="${valueId}"]`)?.textContent).toBe('All editions');
   });
 });

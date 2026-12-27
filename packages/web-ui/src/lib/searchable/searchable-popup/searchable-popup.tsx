@@ -62,6 +62,7 @@ export function SearchablePopup({
             />
           </div>
           <OptionList
+            label={label}
             emptyMessage={emptyMessage}
             controlSize={controlSize}
             multiple={multiple}

@@ -100,20 +100,18 @@ export function SearchableMultiSelect({
           describedBy={describedBy}
           onKeyDown={typeToOpen.onTriggerKeyDown}
         >
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            {selected.length === 1 && only ? only.icon : null}
-            <span
-              className={cn(
-                'min-w-0 flex-1 truncate',
-                selected.length > 0 ? null : 'text-text-muted'
-              )}
-            >
-              {selected.length === 0
-                ? placeholder
-                : selected.length === 1 && only
-                  ? only.label
-                  : summaryLabel(selected.length)}
-            </span>
+          {selected.length === 1 && only ? only.icon : null}
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate',
+              selected.length > 0 ? null : 'text-text-muted'
+            )}
+          >
+            {selected.length === 0
+              ? placeholder
+              : selected.length === 1 && only
+                ? only.label
+                : summaryLabel(selected.length)}
           </span>
         </SearchableTrigger>
         <SearchablePopup {...list} onSearchFocus={typeToOpen.onSearchFocus} />

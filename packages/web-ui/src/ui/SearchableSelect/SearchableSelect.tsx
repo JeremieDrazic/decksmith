@@ -94,10 +94,10 @@ export function SearchableSelect({
         >
           <Combobox.Value>
             {(option: SearchOption | null) => (
-              <span className="flex min-w-0 flex-1 items-center gap-2">
+              <>
                 {option?.icon}
                 <span className="min-w-0 flex-1 truncate">{option?.label}</span>
-              </span>
+              </>
             )}
           </Combobox.Value>
         </SearchableTrigger>
