@@ -39,7 +39,10 @@ export function SearchField({
       className={cn(
         FIELD_CONTROL.base,
         FIELD_CONTROL.sizes[controlSize],
-        'flex items-center gap-2 px-3'
+        'flex items-center gap-2 px-3',
+        // This search input is always "expanded" (its list is open around it), so the field's
+        // open-combobox border would read as focus even at rest; only real focus marks it.
+        '[&:has(input[aria-expanded=true]:not(:focus-visible))]:border-border-interactive'
       )}
     >
       {choiceLabel ? (

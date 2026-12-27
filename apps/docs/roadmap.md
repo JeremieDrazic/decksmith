@@ -21,11 +21,11 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
    mobile sheet sub-pages (#241–#245), each with its journey step. In progress: the selector rework
    on the search-location rule (#207/#208) — `SearchableSelect` with its search inside the popup +
    an `inline` mode for sheet sub-pages (#246), `SearchableMultiSelect` on the same model + shared
-   `lib/searchable` parts (#247), then edition/keyword/format on the rule, and the Storybook
-   Patterns "Floating surfaces" / "Searchable selection". Remaining: stats filters (needs a UI
-   decision), price (Phase 8), card detail (#174). _Journey test: browse, search and filter cards._
-   (Phase 4) Deferred: advanced search / directional sort, user-scoped inventory & decks,
-   add-to-deck.
+   `lib/searchable` parts (#247), edition/keyword sub-pages on `inline` (#248), then format on the
+   rule, and the Storybook Patterns "Floating surfaces" / "Searchable selection". Remaining: stats
+   filters (needs a UI decision), price (Phase 8), card detail (#174). _Journey test: browse, search
+   and filter cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped inventory
+   & decks, add-to-deck.
 2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
    deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
    "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)
