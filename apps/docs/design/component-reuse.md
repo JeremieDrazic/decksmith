@@ -22,6 +22,8 @@ readable without the dev server. Inspect the referenced stories and public expor
 | Collection indicators | Original/proxy counts, deck access and legality disclosure              | Quantity scope, user data and status semantics  |
 | Responsive sheets     | Command menus, form bodies, grip dismissal and focus return             | Actions, titles and modal workflow              |
 | Result states         | Ready/loading geometry, empty recovery, errors and independent requests | Operation state and retry                       |
+| Floating surfaces     | One popup container, shared highlight and list height, modal layering   | Trigger placement and what the popup holds      |
+| Searchable selection  | Where the search lives, single/multi choice, inline mobile sub-pages    | Options, labels, active-filter chips            |
 
 Card identity, printing metadata, edition comparison, zoom, rulings and return navigation are
 described in the [card browser handoff](./card-browser-implementation.md) and its screen stories.
@@ -29,9 +31,9 @@ They remain card-specific app compositions. Personal tag groups, full query synt
 journey are future designs, not additional approved patterns.
 
 Primitives, reviewed compositions and experiments have different scope. Use ADR-0019's maturity
-criteria. SearchableSelect's documented local option-list contract does not establish an async or
-universal combobox. Smoke comparison stories are experimental; static mana-tinted surfaces are the
-reviewed card-result default.
+criteria. The searchable selectors' documented local option-list contract does not establish an
+async or universal combobox. Smoke comparison stories are experimental; static mana-tinted surfaces
+are the reviewed card-result default.
 
 ## Copy into the screen note
 

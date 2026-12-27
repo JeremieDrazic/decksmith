@@ -1,0 +1,60 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Select from '../../../../packages/web-ui/src/ui/Select/Select.stories';
+import * as Searchable from '../../../../packages/web-ui/src/ui/SearchableSelect/SearchableSelect.stories';
+import * as Menu from '../../../../packages/web-ui/src/ui/DropdownMenu/DropdownMenu.stories';
+import * as Popover from '../../../../packages/web-ui/src/ui/Popover/Popover.stories';
+import * as Tooltip from '../../../../packages/web-ui/src/ui/Tooltip/Tooltip.stories';
+
+<Meta title="Patterns/Floating surfaces" />
+
+# Floating surfaces
+
+A floating surface opens above the page from a trigger: a select list, a searchable list, a menu, a
+popover. They are one visual family, so opening any of them should feel like the same thing. Open
+each example below and compare the container, the highlighted row and the spacing.
+
+## One container
+
+Every floating panel uses `rounded-surface`, `bg-surface-raised` and `shadow-popover`. The
+interactive **items** inside use `rounded-interactive`; the container never does. The two searchable
+selectors had drifted to the item radius and read a size tighter than a menu (`design-rules.md`).
+
+<Canvas of={Select.Playground} meta={Select} />
+
+<Canvas of={Searchable.Playground} meta={Searchable} />
+
+<Canvas of={Menu.WithIcons} meta={Menu} />
+
+<Canvas of={Popover.WithForm} meta={Popover} />
+
+## One highlight, one list height
+
+- **Highlighted row:** the shared `OPTION_HIGHLIGHT` adds a `border-focus` bar on the row's leading
+  edge on top of `bg-surface-hover`. The hover tone alone is too faint to find the keyboard position
+  (about 1.2:1); the bar meets the 3:1 of a focus indicator. Select, the searchable selectors,
+  DropdownMenu and ContextMenu share it (`lib/floating/option-highlight.ts`). Items need `relative`
+  for the bar.
+- **List height:** a scrolling option list stops at `LIST_MAX_HEIGHT` (about seven rows,
+  `lib/floating/list-max-height.ts`). The popup itself is also capped by the space Base UI measures
+  around the trigger, so it never leaves the viewport.
+
+## Layer and placement
+
+- A floating surface rises to `z-dropdown`; inside a Dialog or Drawer it rises to the modal layer
+  through `ModalLayerContext`, so a select inside a sheet opens above the sheet.
+  [DropdownMenu inside a dialog](?path=/story/components-ui-dropdownmenu--inside-dialog) and
+  [Popover inside a drawer](?path=/story/components-ui-popover--inside-drawer) show it.
+- On a phone, **never stack a popup over the filter sheet**. A long list opens a sheet sub-page
+  instead, rendering the same component `inline`; see
+  [Searchable selection](?path=/docs/patterns-searchable-selection--docs). A short list becomes
+  inline toggles.
+
+## The exception: tooltips
+
+Tooltips keep their own smaller, solid-accent inset surface. They label a control, they never hold a
+choice, so they are deliberately not part of this family.
+
+<Canvas of={Tooltip.Default} meta={Tooltip} />
+
+[Search and filters](?path=/docs/patterns-search-and-filters--docs) ·
+[Responsive sheets](?path=/docs/patterns-responsive-sheets--docs)
