@@ -11,7 +11,7 @@ import { CardFormatPicker } from './CardFormatPicker';
 /** Stateful host so the picker reflects the selection, as on the real page. */
 function Controlled({ wide = true, initial }: { wide?: boolean; initial?: Format }) {
   const [format, setFormat] = useState<Format | undefined>(initial);
-  return <CardFormatPicker format={format} onFormatChange={setFormat} wide={wide} />;
+  return <CardFormatPicker id="format" format={format} onFormatChange={setFormat} wide={wide} />;
 }
 
 /** Mobile host: the picker's row + sub-page need a `SheetStack`, as the filter drawer provides. */
@@ -29,7 +29,7 @@ const meta = {
   title: 'Components/Cards/CardFormatPicker',
   component: CardFormatPicker,
   parameters: { layout: 'padded', controls: { disable: true } },
-  args: { format: undefined, onFormatChange: fn(), wide: true },
+  args: { id: 'format', format: undefined, onFormatChange: fn(), wide: true },
   decorators: [
     (Story) => (
       <div className="max-w-xs">
@@ -51,8 +51,9 @@ export const Empty: Story = { render: () => <Controlled /> };
 export const Selected: Story = { render: () => <Controlled initial="modern" /> };
 
 /**
- * Narrow viewports: a row that opens a full-sheet sub-page (no popover stacked over the sheet).
- * Picking a format selects it and returns; pointer and keyboard both drive it.
+ * Narrow viewports: a row that opens a full-sheet sub-page (no popover stacked over the sheet)
+ * rendering the same searchable list inline. The search narrows it; picking a format selects it and
+ * returns.
  */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
@@ -66,10 +67,17 @@ export const Mobile: Story = {
       expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
     );
 
-    // Picking a format selects it and returns; the row now shows the selection.
-    await userEvent.click(canvas.getByRole('button', { name: 'Modern' }));
+    // The search narrows the list; picking a format selects it and returns, showing the selection.
+    await userEvent.type(canvas.getByRole('combobox', { name: 'Format Search formats' }), 'mod');
+    await expect(canvas.getAllByRole('option')).toHaveLength(1);
+    await userEvent.click(canvas.getByRole('option', { name: 'Modern' }));
     await waitFor(() => expect(canvas.getByRole('button', { name: /Modern/ })).toBeInTheDocument());
     await expect(canvas.queryByRole('button', { name: 'Back to filters' })).toBeNull();
+
+    // Reopening starts from an empty search with every format listed again.
+    await userEvent.click(canvas.getByRole('button', { name: /Modern/ }));
+    await expect(canvas.getByRole('combobox', { name: 'Format Search formats' })).toHaveValue('');
+    await expect(canvas.getByRole('option', { name: 'Standard' })).toBeInTheDocument();
   },
 };
 
@@ -79,6 +87,7 @@ export const Interaction: Story = {
     const [format, setFormat] = useState<Format | undefined>();
     return (
       <CardFormatPicker
+        id="format"
         wide
         format={format}
         onFormatChange={(next) => {
@@ -88,13 +97,14 @@ export const Interaction: Story = {
       />
     );
   },
-  // The trigger names itself "Format" + the current value; picking a format commits it and
-  // "All formats" clears it (pointer), and it opens/closes by keyboard with focus returning.
+  // The trigger names itself "Format" and shows the value; its popup search narrows the list;
+  // picking a format commits it and "All formats" clears it (pointer); it opens/closes by keyboard
+  // with focus returning.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
 
-    const trigger = canvas.getByRole('combobox', { name: /format/i });
+    const trigger = canvas.getByRole('combobox', { name: 'Format' });
     await expect(trigger).toHaveTextContent('All formats');
 
     // Keyboard first, from the closed initial state: the trigger opens on Enter and closes on
@@ -111,6 +121,9 @@ export const Interaction: Story = {
     // Pointer: picking a format commits it. Wait for the popup to fully close before
     // reopening (Base UI runs an open/close transition).
     await userEvent.click(trigger);
+    const search = await body.findByRole('combobox', { name: 'Search formats' });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.type(search, 'mod');
     await userEvent.click(await body.findByRole('option', { name: 'Modern' }));
     await expect(args.onFormatChange).toHaveBeenLastCalledWith('modern');
     await waitFor(() => expect(trigger).toHaveTextContent('Modern'));
