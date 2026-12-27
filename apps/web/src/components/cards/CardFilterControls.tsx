@@ -122,7 +122,7 @@ export function CardFilterControls({
         />
       </div>
       <div>
-        {/* On wide viewports SearchableMultiSelect names its own input via `label` (aria-label), so
+        {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
             this heading is the visible counterpart; on mobile the picker is a self-labelling
             SheetStackRow, so the heading would double it. */}
         {wide ? (
@@ -162,7 +162,7 @@ export function CardFilterControls({
         wide={wide}
       />
       <div>
-        {/* On wide viewports SearchableMultiSelect names its own input via `label` (aria-label), so
+        {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
             this heading is the visible counterpart; on mobile the picker is a self-labelling
             SheetStackRow, so the heading would double it. */}
         {wide ? (

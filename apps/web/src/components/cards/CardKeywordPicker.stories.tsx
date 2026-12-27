@@ -65,12 +65,12 @@ export const Playground: Story = { render: () => <Controlled /> };
 /** No keyword selected — the combobox shows the "Any keyword" placeholder, no operator. */
 export const Empty: Story = { render: () => <Controlled /> };
 
-/** One keyword: a removable chip, but the any/all operator stays hidden (it is meaningless). */
+/** One keyword: the trigger names it, but the any/all operator stays hidden (it is meaningless). */
 export const SingleSelected: Story = {
   render: () => <Controlled initial={['Flying']} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Remove Flying' })).toBeInTheDocument();
+    await expect(canvas.getByRole('combobox', { name: 'Keyword' })).toHaveTextContent('Flying');
     await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();
   },
 };
@@ -132,7 +132,7 @@ export const Mobile: Story = {
 };
 
 /**
- * A keyword is selected (e.g. from the URL) before the list has loaded. The chip still
+ * A keyword is selected (e.g. from the URL) before the list has loaded. The trigger still
  * shows the value rather than dropping the selection silently.
  */
 export const SelectedBeforeListLoads: Story = {
@@ -140,8 +140,8 @@ export const SelectedBeforeListLoads: Story = {
   render: (args) => <CardKeywordPicker {...args} />,
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole('button', { name: 'Remove Flying' })
-    ).toBeInTheDocument();
+      within(canvasElement).getByRole('combobox', { name: 'Keyword' })
+    ).toHaveTextContent('Flying');
   },
 };
 
@@ -167,33 +167,36 @@ export const Interaction: Story = {
       />
     );
   },
-  // Picking a keyword commits it (pointer), the popup stays open, typeahead narrows and the
-  // keyboard adds a second; the operator then appears and toggles to "All" (AND); removing a
-  // chip drops just that keyword and, back at one, hides the operator again.
+  // Picking a keyword commits it (pointer) and the popup stays open; its search narrows and the
+  // keyboard adds a second; the operator then appears and toggles to "All" (AND); unticking drops
+  // just that keyword and, back at one, hides the operator again.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    // The list popup floats in a portal on the document body, so options are queried there; the
-    // field, chips and operator toolbar stay in the story canvas.
+    // The popup floats in a portal on the document body, so its search and options are queried
+    // there; the trigger and the operator toolbar stay in the story canvas.
     const body = within(document.body);
-    const input = canvas.getByRole('combobox', { name: 'Keyword' });
+    const trigger = canvas.getByRole('combobox', { name: 'Keyword' });
 
-    await userEvent.click(input);
+    await userEvent.click(trigger);
+    const search = await body.findByRole('combobox', { name: 'Search keywords' });
+    await waitFor(() => expect(search).toHaveFocus());
     await userEvent.click(body.getByRole('option', { name: 'Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying']);
     // One keyword: no operator yet.
     await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();
 
-    await userEvent.type(input, 'Trample');
+    await userEvent.type(search, 'Trample');
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying', 'Trample']);
 
-    // Operator now present; switch to "All" (AND) by keyboard.
+    // Operator now present (outside the popup, so pressing it closes the popup); switch to "All".
     const allToggle = canvas.getByRole('button', { name: 'All' });
     await userEvent.click(allToggle);
     await expect(args.onOpChange).toHaveBeenLastCalledWith('and');
     await expect(allToggle).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Flying' }));
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole('option', { name: 'Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Trample']);
     await expect(canvas.queryByRole('toolbar', { name: 'Match keywords' })).not.toBeInTheDocument();
   },

@@ -1,0 +1,62 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './SearchableMultiSelect.stories';
+
+<Meta of={Stories} />
+
+# SearchableMultiSelect
+
+A controlled, local, multiple choice over a closed list too long to scan at a glance: editions,
+keywords. It is the several-values sibling of
+[SearchableSelect](?path=/docs/components-ui-searchableselect--docs) and follows the same rule: the
+search only helps find values in a closed list, so it lives at the top of the popup, never in the
+trigger.
+
+<Canvas of={Stories.Playground} />
+
+## Model
+
+- **Trigger:** a button with the combobox role that summarises the selection: the `placeholder` when
+  empty ("All editions"), the option itself when one is chosen, `summaryLabel(count)` beyond ("2
+  selected"). It never grows: one `controlSize` is one height.
+- **Popup:** the shared searchable popup (floating panel family, portalled, modal layer inside a
+  Dialog/Drawer) with the search field on top and a checklist below. Ticking an option toggles it
+  and **keeps the popup open and the search intact**, so several matches can be picked from one
+  search. Escape, Tab or an outside press closes it; the selection is already applied.
+- **Chips:** removable chips of the selection belong to the caller's active-filters area, not to
+  this control.
+- **Inline:** `inline` renders the search and the checklist in place, for a mobile sheet sub-page.
+  The search field's name starts with `label`, then `searchLabel`.
+
+## API
+
+<ArgTypes of={Stories} />
+
+The caller owns the options, the selected keys (in selection order), translations and validation. A
+selected key with no matching option is dropped from the summary; give it a synthetic option to keep
+it labelled.
+
+## States, density and keyboard
+
+<Canvas of={Stories.Keyboard} />
+<Canvas of={Stories.Selected} />
+<Canvas of={Stories.Sizes} />
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.EmptyOptions} />
+
+Keyboard is the same as SearchableSelect: Enter, Space, ArrowDown or a printable key (type-to-open)
+on the trigger opens the popup with focus in the search; arrows move the highlight (marked by the
+shared border-focus bar); Enter toggles the highlighted option; Escape closes and returns focus.
+
+## Inline, responsive and theme
+
+<Canvas of={Stories.Inline} />
+<Canvas of={Stories.MobileInline} />
+<Canvas of={Stories.Mobile} />
+<Canvas of={Stories.Light} />
+
+## Related
+
+[SearchableSelect](?path=/docs/components-ui-searchableselect--docs) ·
+[Search and filters](?path=/docs/patterns-search-and-filters--docs) ·
+[Responsive sheets](?path=/docs/patterns-responsive-sheets--docs)

@@ -83,7 +83,7 @@ export const Mobile: Story = {
 };
 
 /**
- * A set is selected (e.g. from the URL) before the list has loaded. The chip still shows
+ * A set is selected (e.g. from the URL) before the list has loaded. The trigger still shows
  * the code rather than dropping the selection silently.
  */
 export const SelectedBeforeListLoads: Story = {
@@ -91,8 +91,8 @@ export const SelectedBeforeListLoads: Story = {
   render: (args) => <CardSetPicker {...args} />,
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole('button', { name: 'Remove FDN' })
-    ).toBeInTheDocument();
+      within(canvasElement).getByRole('combobox', { name: 'Edition' })
+    ).toHaveTextContent('FDN');
   },
 };
 
@@ -113,28 +113,32 @@ export const Interaction: Story = {
       />
     );
   },
-  // Picking a set commits its code (pointer), the popup stays open, typeahead narrows and
-  // the keyboard adds a second; each chip's remove button drops just that edition.
+  // Picking a set commits its code (pointer) and the popup stays open; its search narrows and the
+  // keyboard adds a second; ticking again drops just that edition. The trigger summarises.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    // The list popup floats in a portal on the document body, so options are queried there; the
-    // field and its chips stay in the story canvas.
+    // The popup floats in a portal on the document body, so its search and options are queried
+    // there; the trigger stays in the story canvas.
     const body = within(document.body);
-    const input = canvas.getByRole('combobox', { name: 'Edition' });
+    const trigger = canvas.getByRole('combobox', { name: 'Edition' });
 
-    await userEvent.click(input);
+    await userEvent.click(trigger);
+    const search = await body.findByRole('combobox', { name: 'Search editions' });
+    await waitFor(() => expect(search).toHaveFocus());
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
 
-    await userEvent.type(input, 'Commander');
+    await userEvent.type(search, 'Commander');
     await expect(body.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn', 'cmm']);
+    await expect(trigger).toHaveTextContent('2 selected');
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Foundations' }));
+    await userEvent.clear(search);
+    await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['cmm']);
-    await expect(
-      canvas.queryByRole('button', { name: 'Remove Foundations' })
-    ).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(trigger).toHaveTextContent('Commander Masters');
   },
 };

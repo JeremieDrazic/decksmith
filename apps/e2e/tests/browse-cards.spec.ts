@@ -82,7 +82,8 @@ test('browse, search and filter cards', async ({ page }) => {
   // sets are ORed), proving the multi-select — not Set A's Emberwing.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
-  const edition = page.getByRole('combobox', { name: 'Edition' });
+  // Exact: the popup's "Search editions" field is also a combobox.
+  const edition = page.getByRole('combobox', { name: 'Edition', exact: true });
   // Open the Filters drawer, retrying until React has hydrated the trigger (the same
   // post-navigation hydration guard the search uses); the visibility check keeps a
   // retry from toggling an already-open drawer shut.
@@ -92,12 +93,14 @@ test('browse, search and filter cards', async ({ page }) => {
     }
     await expect(edition).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
+  // The trigger opens a popup whose search field sits on top of the edition checklist.
   await edition.click();
-  await edition.pressSequentially('Zqtest Set B');
+  const editionSearch = page.getByRole('combobox', { name: 'Search editions' });
+  await editionSearch.pressSequentially('Zqtest Set B');
   await page.getByRole('option', { name: 'Zqtest Set B' }).click();
   // The popup stays open for more (multi-select); add a second edition.
-  await edition.fill('');
-  await edition.pressSequentially('Zqtest Set C');
+  await editionSearch.fill('');
+  await editionSearch.pressSequentially('Zqtest Set C');
   await page.getByRole('option', { name: 'Zqtest Set C' }).click();
   // Close the drawer so it and the combobox's live regions unmount, leaving only the
   // page's result status (otherwise several role="status" elements match).
@@ -199,7 +202,7 @@ test('browse, search and filter cards', async ({ page }) => {
   // to prove the picker → URL → API path.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
-  const keyword = page.getByRole('combobox', { name: 'Keyword' });
+  const keyword = page.getByRole('combobox', { name: 'Keyword', exact: true });
   await expect(async () => {
     if (!(await keyword.isVisible())) {
       await page.getByRole('button', { name: 'Filters' }).click();
@@ -207,11 +210,12 @@ test('browse, search and filter cards', async ({ page }) => {
     await expect(keyword).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
   await keyword.click();
-  await keyword.pressSequentially('Flying');
+  const keywordSearch = page.getByRole('combobox', { name: 'Search keywords' });
+  await keywordSearch.pressSequentially('Flying');
   await page.getByRole('option', { name: 'Flying' }).click();
   // The popup stays open for more (multi-select); add a second keyword.
-  await keyword.fill('');
-  await keyword.pressSequentially('Haste');
+  await keywordSearch.fill('');
+  await keywordSearch.pressSequentially('Haste');
   await page.getByRole('option', { name: 'Haste' }).click();
   // Two keywords selected: OR by default — the two cards carrying Flying.
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
