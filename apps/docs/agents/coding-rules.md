@@ -3,7 +3,7 @@
 | Rule                        | Detail                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------- |
 | Base UI, not Radix          | `@base-ui/react` ([ADR-0018](../adr/0018-frontend-library-stack.md))                  |
-| No `var(--…)` in components | Tailwind classes only                                                                 |
+| No `var(--…)` in components | Tailwind classes only. One exception, see [below](#base-ui-positioner-variables)      |
 | Conditional rendering       | `x ? <El /> : null`, never `x && <El />`                                              |
 | One export per file         | No `shared.ts`, no barrel of utils                                                    |
 | Type-only file              | `<concept>.types.ts`, never `types.ts`                                                |
@@ -18,6 +18,16 @@ keeps what no tool can see. `type`, not `interface` left this table in #143 §3 
 `@typescript-eslint/consistent-type-definitions`. Conditional rendering and `var(--…)` stay: oxlint
 has no rule for either (there is no `jsx-no-leaked-render`, and no rule can read a className
 string).
+
+## Base UI positioner variables
+
+The `var(--…)` rule keeps components on the design tokens. Base UI's positioner sets a few CSS
+variables at runtime that no token can replace, because they measure the page: `--available-height`,
+`--available-width`, `--anchor-width` and `--transform-origin`. They are allowed, as arbitrary
+Tailwind values (`max-h-[var(--available-height)]`), **only in the floating components of
+`packages/web-ui`** (popups, menus, popovers). Never in an app, and never for anything a token
+covers. A named constant would not help: it would hold the same string somewhere else and hide the
+use instead of removing it. Decided 2026-12-29.
 
 ## Effects
 
