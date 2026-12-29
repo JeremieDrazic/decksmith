@@ -29,11 +29,16 @@ function Demo() {
       <SheetStack rootTitle="Filters">
         <SheetStackRoot>
           <div className="flex flex-col gap-2">
-            <SheetStackRow label="Rarity" value="Any" pageId="rarity" />
+            <SheetStackRow label="Rarity" placeholder="Any" pageId="rarity" />
             <SheetStackPage id="rarity" title="Rarity" backLabel="Back to filters">
               <OptionList options={['Common', 'Uncommon', 'Rare', 'Mythic']} />
             </SheetStackPage>
-            <SheetStackRow label="Format" value="Standard" pageId="format" />
+            <SheetStackRow
+              label="Format"
+              placeholder="Any format"
+              value="Standard"
+              pageId="format"
+            />
             <SheetStackPage id="format" title="Format" backLabel="Back to filters">
               <OptionList options={['Standard', 'Modern', 'Commander', 'Legacy']} />
             </SheetStackPage>

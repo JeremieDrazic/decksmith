@@ -101,9 +101,8 @@ export function CardFormatPicker({
       <>
         <SheetStackRow
           label={t('cardBrowser.format')}
-          value={
-            format === undefined ? t('cardBrowser.anyFormat') : t(`cardBrowser.formats.${format}`)
-          }
+          placeholder={t('cardBrowser.anyFormat')}
+          value={format === undefined ? undefined : t(`cardBrowser.formats.${format}`)}
           pageId={FORMAT_PAGE_ID}
           className={className}
         />

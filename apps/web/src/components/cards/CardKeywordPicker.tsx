@@ -219,11 +219,13 @@ export function CardKeywordPicker({
       <div ref={fieldRef} className="grid gap-1.5">
         <SheetStackRow
           label={t('cardBrowser.criteria.keyword')}
-          value={
-            value.length > 0
-              ? t('cardBrowser.selectedCount', { count: value.length })
-              : t('cardBrowser.anyKeyword')
-          }
+          placeholder={t('cardBrowser.anyKeyword')}
+          chips={value.map((keyword) => ({ value: keyword, label: keyword }))}
+          onRemove={(keyword) => {
+            onChange(value.filter((item) => item !== keyword));
+            setAnnouncement(t('cardBrowser.termRemoved', { term: keyword }));
+          }}
+          removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
           pageId={KEYWORD_PAGE_ID}
         />
         {suggestions}

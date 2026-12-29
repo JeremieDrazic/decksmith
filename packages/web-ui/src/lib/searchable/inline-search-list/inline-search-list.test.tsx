@@ -58,7 +58,7 @@ describe('InlineSearchList', () => {
     const view = render(
       <SheetStack rootTitle="Filters">
         <SheetStackRoot>
-          <SheetStackRow label="Edition" value="Any" pageId="edition" />
+          <SheetStackRow label="Edition" placeholder="Any" pageId="edition" />
           <SheetStackPage id="edition" title="Edition" backLabel="Back">
             <Combobox.Root items={OPTIONS} inline open>
               <InlineSearchList

@@ -254,8 +254,6 @@
     "anyEdition": "All editions",
     "searchEditions": "Search editions",
     "searchFormats": "Search formats",
-    "selectedCount_one": "{{count}} selected",
-    "selectedCount_other": "{{count}} selected",
     "removeEdition": "Remove {{edition}}",
     "sortBy": "Sort by",
     "sortDirection": "Sort direction",
