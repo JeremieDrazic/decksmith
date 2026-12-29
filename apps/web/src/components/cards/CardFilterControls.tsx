@@ -1,21 +1,26 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FieldLegend, FieldSet, SheetStack, SheetStackRoot, Text } from '@decksmith/web-ui';
+import { SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
+import type { CardFilterCriterion } from './card-filter-criterion.types';
 import type { CardFilters } from './card-filters.types';
-import { CardColorToggles } from './CardColorToggles';
-import { CardFinishPicker } from './CardFinishPicker';
-import { CardIdentityToggles } from './CardIdentityToggles';
-import { CardFormatPicker } from './CardFormatPicker';
-import { CardKeywordPicker } from './CardKeywordPicker';
-import { CardManaValueFilter } from './CardManaValueFilter';
-import { CardOracleField } from './CardOracleField';
-import { CardRarityPicker } from './CardRarityPicker';
-import { CardSetPicker } from './CardSetPicker';
-import { CardTermsField } from './CardTermsField';
+import { CardFilterControl } from './CardFilterControl';
+
+/** The panel's criteria, in display order. */
+const CRITERIA: CardFilterCriterion[] = [
+  'color',
+  'identity',
+  'mana',
+  'rarity',
+  'format',
+  'edition',
+  'finish',
+  'cardType',
+  'oracle',
+  'keyword',
+];
 
 /**
  * The full filter panel for the browse page (the "Filters" drawer body), mirroring the
@@ -50,118 +55,19 @@ export function CardFilterControls({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const { colors, identity, rarities } = filters;
-  // Associate each visible heading with its Select so the accessible name is "<label>,
-  // <value>" without an sr-only duplicate of the heading.
-  const rarityLabelId = useId();
-  const formatFieldId = useId();
-  const editionFieldId = useId();
-  const keywordFieldId = useId();
-  // The identity help carries the colourless-exclusivity rule, so it is wired to the
-  // group (aria-describedby), not left as mere adjacent text.
-  const identityHelpId = useId();
-
   const controls = (
     <div className="grid gap-5">
-      <FieldSet>
-        <FieldLegend>{t('cardBrowser.colorsLabel')}</FieldLegend>
-        <Text as="p" size="xs" tone="muted" className="leading-snug">
-          {t('cardBrowser.colorsHelp')}
-        </Text>
-        <CardColorToggles
-          colors={colors}
-          onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
-        />
-      </FieldSet>
-      <FieldSet>
-        <FieldLegend>{t('cardBrowser.criteria.identity')}</FieldLegend>
-        <Text as="p" id={identityHelpId} size="xs" tone="muted" className="leading-snug">
-          {t('cardBrowser.identityHelp')}
-        </Text>
-        <CardIdentityToggles
-          identity={identity}
-          onIdentityChange={(next) => onFiltersChange({ ...filters, identity: next })}
-          describedBy={identityHelpId}
-        />
-      </FieldSet>
-      <CardManaValueFilter
-        cmcMin={filters.cmcMin}
-        cmcMax={filters.cmcMax}
-        onChange={(range) =>
-          onFiltersChange({ ...filters, cmcMin: range.cmcMin, cmcMax: range.cmcMax })
-        }
-        wide={wide}
-      />
-      <FieldSet>
-        <FieldLegend id={rarityLabelId}>{t('cardBrowser.rarity')}</FieldLegend>
-        <CardRarityPicker
-          rarities={rarities}
-          onRaritiesChange={(next) => onFiltersChange({ ...filters, rarities: next })}
-          wide={wide}
-          labelId={rarityLabelId}
-        />
-      </FieldSet>
-      <FieldSet>
-        {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
-            this heading is the visible counterpart; on mobile the picker is a self-labelling
-            SheetStackRow, so the heading would double it. */}
-        {wide ? <FieldLegend>{t('cardBrowser.format')}</FieldLegend> : null}
-        <CardFormatPicker
-          formats={filters.formats ?? []}
-          onFormatsChange={(next) => onFiltersChange({ ...filters, formats: next })}
-          wide={wide}
-          id={formatFieldId}
-        />
-      </FieldSet>
-      <FieldSet>
-        {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
-            this heading is the visible counterpart; on mobile the picker is a self-labelling
-            SheetStackRow, so the heading would double it. */}
-        {wide ? <FieldLegend>{t('cardBrowser.criteria.edition')}</FieldLegend> : null}
-        <CardSetPicker
-          value={filters.sets}
-          onChange={(next) => onFiltersChange({ ...filters, sets: next })}
+      {CRITERIA.map((criterion) => (
+        <CardFilterControl
+          key={criterion}
+          criterion={criterion}
+          filters={filters}
+          onFiltersChange={onFiltersChange}
           sets={sets}
-          wide={wide}
-          id={editionFieldId}
-        />
-      </FieldSet>
-      <FieldSet>
-        <FieldLegend>{t('cardBrowser.criteria.finish')}</FieldLegend>
-        <CardFinishPicker
-          finishes={filters.finishes ?? []}
-          onFinishesChange={(next) => onFiltersChange({ ...filters, finishes: next })}
+          keywords={keywords}
           wide={wide}
         />
-      </FieldSet>
-      <CardTermsField
-        kind="cardType"
-        terms={filters.cardType ?? []}
-        onTermsChange={(next) => onFiltersChange({ ...filters, cardType: next })}
-        op={filters.cardTypeOp}
-        onOpChange={(next) => onFiltersChange({ ...filters, cardTypeOp: next })}
-        wide={wide}
-      />
-      <CardOracleField
-        oracle={filters.oracle}
-        onOracleChange={(next) =>
-          onFiltersChange({ ...filters, oracle: next === '' ? undefined : next })
-        }
-        wide={wide}
-      />
-      <CardKeywordPicker
-        value={filters.keywords ?? []}
-        op={filters.keywordsOp}
-        keywords={keywords}
-        // `filtersToSearchPatch` canonicalises the operator at the URL boundary (dropped
-        // below two keywords, `or` never written), so the handlers just set their value.
-        onChange={(next) =>
-          onFiltersChange({ ...filters, keywords: next.length > 0 ? next : undefined })
-        }
-        onOpChange={(next) => onFiltersChange({ ...filters, keywordsOp: next })}
-        wide={wide}
-        id={keywordFieldId}
-      />
+      ))}
     </div>
   );
 
