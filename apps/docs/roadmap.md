@@ -22,10 +22,13 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
    search-location rule (#207/#208) — `SearchableSelect` with its search inside the popup + an
    `inline` mode for sheet sub-pages (#246), `SearchableMultiSelect` on the same model + shared
    `lib/searchable` parts (#247), edition/keyword sub-pages on `inline` (#248), format on the rule
-   (#249), and the Storybook Patterns "Floating surfaces" / "Searchable selection" (#250).
-   Remaining: stats filters (needs a UI decision), price (Phase 8), card detail (#174). _Journey
-   test: browse, search and filter cards._ (Phase 4) Deferred: advanced search / directional sort,
-   user-scoped inventory & decks, add-to-deck.
+   (#249), and the Storybook Patterns "Floating surfaces" / "Searchable selection" (#250); then
+   picker v2 (#251–#258): trailing checks instead of checkboxes, a shared `SegmentedControl`, the
+   selection as chips in the multi-select trigger, a popup header + suggested group, and the keyword
+   picker with its any/all operator in the popup and the evergreen keywords first. Remaining: stats
+   filters (needs a UI decision), price (Phase 8), card detail (#174). _Journey test: browse, search
+   and filter cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped inventory
+   & decks, add-to-deck.
 2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
    deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
    "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)

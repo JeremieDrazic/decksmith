@@ -49,12 +49,26 @@ already searched, and never commits on its own.
 
 ## Several choices
 
-`SearchableMultiSelect`. The trigger summarises the selection ("All editions", the one option, or "2
-selected"); it never grows. The popup stays open while ticking and keeps the search, so several
-matches can be picked from one search. Removable chips of the selection live in the screen's
-active-filters area, not in the control.
+`SearchableMultiSelect`. The trigger shows the placeholder ("All editions"), then one removable chip
+per selected option: two, then a decorative "+N", on a single row, so one size stays one height. The
+popup stays open while picking and keeps the search, so several matches can be picked from one
+search. A selected option shows a trailing check, as in a single choice; its icon stays leading. The
+screen may list the selection again in its active-filters area (`/cards` does).
 
 <Canvas of={Multi.Playground} meta={Multi} />
+
+### A richer popup: header and suggestions
+
+- **Header** (`header`): controls acting on the whole choice sit above the search, in the popup and
+  inline. The keyword any/all operator is a `SegmentedControl` there: always shown, disabled with a
+  hint below two keywords, so nothing moves when the second one is picked.
+- **Suggestions** (`suggested`): some options lead the list under their own heading, then every
+  other option. The keyword picker lists the evergreen keywords first (a curated list, not the most
+  frequent). Searching filters inside both groups.
+
+<Canvas of={Multi.WithHeader} meta={Multi} />
+
+[Keyword picker](?path=/story/components-cards-cardkeywordpicker--evergreen)
 
 ## On a phone: the same component, inline
 
@@ -75,12 +89,17 @@ never swaps its own content for a sub-page.
 - The options, translated labels, and a synthetic option for a selected key the list lacks (a code
   read from the URL before the list loads), so it stays labelled.
 - The visible heading. The trigger names itself with `label`; keep the two identical.
-- The active-filter chips and the page reset on change.
+- The active-filter chips, the header controls and their state, the suggested values, and the page
+  reset on change.
 
 ## Accessibility built in
 
 - The trigger is a `combobox` button opening a `dialog` named after the choice. Its shown value
-  starts its accessible description, so a screen reader hears "Edition, combobox, Foundations".
+  starts its accessible description, so a screen reader hears "Edition, combobox, Foundations"; with
+  several, every label is listed, "+N" included.
+- A button cannot contain buttons: in a multi choice, the trigger is stretched transparently over
+  the field and the chips sit above it as siblings. Tab goes from the trigger to each chip's remove
+  button, and removing a chip returns focus to the trigger.
 - The search has its own name ("Search editions"); inline, it starts with the choice ("Edition
   Search editions") so the visible title is part of it.
 - An empty search result is announced through a live region that is always mounted.
