@@ -110,6 +110,7 @@ export function CardKeywordPicker({
     <>
       <SuggestionChips
         label={t('cardBrowser.keywordSuggestions', { field: t('cardBrowser.criteria.keyword') })}
+        size={filterControlSize(wide)}
         options={EVERGREEN_KEYWORDS.filter((keyword) => !value.includes(keyword)).map(
           (keyword) => ({ value: keyword, label: keyword })
         )}

@@ -126,7 +126,6 @@ export function CardTermsField({
         {terms.map((item) => (
           <Chip
             key={item}
-            tone="accent"
             size={controlSize}
             onRemove={() => removeTerm(item)}
             removeLabel={t('cardBrowser.removeKeyword', { keyword: label(item) })}
@@ -172,6 +171,7 @@ export function CardTermsField({
           .filter((term) => !hasTerm(terms, term))
           .map((term) => ({ value: term, label: label(term) }))}
         onPick={commit}
+        size={controlSize}
       />
     </Field>
   );

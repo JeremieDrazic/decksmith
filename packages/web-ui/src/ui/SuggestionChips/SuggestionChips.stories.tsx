@@ -14,7 +14,7 @@ const meta = {
   title: 'Components/UI/SuggestionChips',
   component: SuggestionChips,
   parameters: { layout: 'padded' },
-  args: { label: 'Suggestions · Keyword', options: OPTIONS, onPick: fn() },
+  args: { label: 'Suggestions · Keyword', options: OPTIONS, onPick: fn(), size: 'sm' },
 } satisfies Meta<typeof SuggestionChips>;
 
 export default meta;
@@ -44,6 +44,7 @@ function PickingHost() {
         options={OPTIONS.filter((option) => !picked.includes(option.value))}
         onPick={(value) => setPicked([...picked, value])}
         onEmptied={() => field.current?.focus()}
+        size="sm"
       />
     </div>
   );
@@ -75,8 +76,37 @@ export const Empty: Story = {
   },
 };
 
-/** Phone width: each chip is a 44px touch target. */
+/** The field's size: 32 / 36 / 44px. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div className="grid gap-3">
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <SuggestionChips
+          {...args}
+          key={size}
+          size={size}
+          label={`Suggestions ${size}`}
+          options={[{ value: size, label: `Flying ${size}` }]}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [size, height] of [
+      ['sm', 32],
+      ['md', 36],
+      ['lg', 44],
+    ] as const) {
+      const chip = canvas.getByRole('button', { name: `Flying ${size}` });
+      await expect(chip.getBoundingClientRect().height).toBe(height);
+    }
+  },
+};
+
+/** Phone width: the field is `lg`, so each chip is a 44px touch target. */
 export const Mobile: Story = {
+  args: { size: 'lg' },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: async ({ canvasElement }) => {
     const chip = within(canvasElement).getByRole('button', { name: 'Flying' });

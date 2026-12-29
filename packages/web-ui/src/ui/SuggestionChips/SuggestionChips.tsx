@@ -1,3 +1,4 @@
+import { Text } from '../../typography/Text/Text';
 import { Button } from '../Button';
 
 export type SuggestionChipOption = {
@@ -17,22 +18,28 @@ export type SuggestionChipsProps = {
    * field. Without it, focus would fall to the page (WCAG 2.4.3).
    */
   onEmptied?: () => void;
+  /**
+   * The size of the field the suggestions sit under: 32 / 36 / 44px at sm / md / lg, with the
+   * field's text. Pass the field's own size, so the row matches it (`lg` on a phone).
+   */
+  size: 'sm' | 'md' | 'lg';
 };
 
 /**
  * One-click suggestions under a filter field: each chip adds its value, then leaves the row
  * (the caller filters out what is already chosen) and hands focus to its neighbour, or to
- * `onEmptied` when it was the last one. Touch-sized (44px) on phones, compact from
- * `md`. Renders nothing when no suggestion is left, so an empty group is never announced.
+ * `onEmptied` when it was the last one. Sized like the field above it (`size`). Renders nothing
+ * when no suggestion is left, so an empty group is never announced.
  *
  * @example
  * <SuggestionChips
  *   label="Suggestions · Keyword"
  *   options={[{ value: 'Flying', label: 'Flying' }]}
+ *   size="sm"
  *   onPick={(value) => add(value)}
  * />
  */
-export function SuggestionChips({ label, options, onPick, onEmptied }: SuggestionChipsProps) {
+export function SuggestionChips({ label, options, onPick, onEmptied, size }: SuggestionChipsProps) {
   if (options.length === 0) {
     return null;
   }
@@ -41,14 +48,15 @@ export function SuggestionChips({ label, options, onPick, onEmptied }: Suggestio
       role="group"
       aria-label={label}
       data-slot="suggestion-chips"
-      className="flex flex-wrap gap-1"
+      className="flex flex-wrap gap-2"
     >
       {options.map((option) => (
         <Button
           key={option.value}
-          size="sm"
+          // The reviewed #229 exploration: a ghost button at the field's size, on the surface.
+          size={size}
           variant="ghost"
-          className="h-7 min-h-11 rounded-badge bg-surface px-2 text-sm md:h-7 md:min-h-7 md:text-xs"
+          className="max-w-full min-w-0 bg-surface"
           onClick={(event) => {
             // The picked chip leaves the row and unmounts: hand focus to its neighbour first, so a
             // keyboard user keeps their place and can go on picking.
@@ -62,7 +70,13 @@ export function SuggestionChips({ label, options, onPick, onEmptied }: Suggestio
             onPick(option.value);
           }}
         >
-          {option.label}
+          <Text
+            size={size === 'sm' ? 'xs' : 'sm'}
+            className="min-w-0 truncate"
+            title={option.label}
+          >
+            {option.label}
+          </Text>
         </Button>
       ))}
     </div>
