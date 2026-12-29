@@ -326,13 +326,17 @@ export const Sizes: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    for (const [size, height] of [
-      ['sm', 32],
-      ['md', 36],
-      ['lg', 44],
+    for (const [size, height, chevron] of [
+      ['sm', 32, 16],
+      ['md', 36, 16],
+      ['lg', 44, 20],
     ] as const) {
       const trigger = getTrigger(canvasElement, `Edition ${size}`);
       await expect(trigger.getBoundingClientRect().height).toBe(height);
+      // The chevron follows the inline-icon scale, like every other selector's (Select's too).
+      await expect(trigger.querySelector('svg:last-of-type')?.getBoundingClientRect().width).toBe(
+        chevron
+      );
       // One size is one height: the search field in the popup matches its trigger.
       await openByPointer(trigger);
       const field = getSearch().parentElement;

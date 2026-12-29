@@ -8,6 +8,7 @@ import { LIST_MAX_HEIGHT } from '../../lib/floating/list-max-height';
 import { OPTION_HIGHLIGHT } from '../../lib/floating/option-highlight';
 import { FIELD_CONTROL } from '../../lib/field-control';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
+import { ICON_INLINE } from '../../lib/sizing/icon-inline';
 import { Separator } from '../Separator/Separator';
 
 // ─── Select (Root) ────────────────────────────────────────────────────────────
@@ -38,25 +39,29 @@ export function Select<Value = string, Multiple extends boolean = false>(
 
 // ─── SelectIcon ───────────────────────────────────────────────────────────────
 
-export type SelectIconProps = SelectPrimitive.Icon.Props;
+export type SelectIconProps = SelectPrimitive.Icon.Props & {
+  /** The trigger's size: the chevron follows the inline-icon scale (16px at sm/md, 20px at lg). */
+  controlSize?: keyof typeof FIELD_CONTROL.sizes;
+};
 
 /**
  * Chevron icon rendered inside SelectTrigger. Rotates when popup is open.
  * Rendered automatically by SelectTrigger — only use this explicitly when
  * building a custom trigger layout.
  */
-export function SelectIcon({ className, children, ...props }: SelectIconProps) {
+export function SelectIcon({ className, children, controlSize = 'md', ...props }: SelectIconProps) {
   return (
     <SelectPrimitive.Icon
       data-slot="select-icon"
       className={cn(
         'shrink-0 text-text-muted',
+        ICON_INLINE[controlSize],
         'transition-transform duration-fast data-[popup-open]:rotate-180',
         className
       )}
       {...props}
     >
-      {children ?? <ChevronDown className="size-4" aria-hidden={true} />}
+      {children ?? <ChevronDown aria-hidden={true} />}
     </SelectPrimitive.Icon>
   );
 }
@@ -109,7 +114,7 @@ export function SelectTrigger({
       {...props}
     >
       {children}
-      {showIcon && <SelectIcon />}
+      {showIcon ? <SelectIcon controlSize={controlSize} /> : null}
     </SelectPrimitive.Trigger>
   );
 }

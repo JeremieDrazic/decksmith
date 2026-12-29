@@ -3,6 +3,7 @@ import { ChevronDown, X } from 'lucide-react';
 import { useId, useRef, type ComponentProps } from 'react';
 import { cn } from '../../cn';
 import { FIELD_CONTROL } from '../../field-control';
+import { ICON_INLINE } from '../../sizing/icon-inline';
 import type { SearchOption } from '../search-option.types';
 
 /** Chips shown before the rest collapse into "+N": one row, so one size stays one height. */
@@ -138,10 +139,15 @@ export function ChipsTrigger({
           </span>
         ) : null}
       </div>
-      <ChevronDown
+      <span
         aria-hidden="true"
-        className="pointer-events-none relative shrink-0 text-text-muted transition-transform duration-fast group-has-[[data-popup-open]]:rotate-180"
-      />
+        className={cn(
+          'pointer-events-none relative flex shrink-0 text-text-muted transition-transform duration-fast group-has-[[data-popup-open]]:rotate-180',
+          ICON_INLINE[controlSize]
+        )}
+      >
+        <ChevronDown />
+      </span>
     </div>
   );
 }
