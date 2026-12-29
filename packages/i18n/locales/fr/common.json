@@ -180,6 +180,8 @@
     "cultivateRuling": "Si vous ne trouvez qu’une seule carte de terrain de base, elle arrive sur le champ de bataille engagée.",
     "rulingSource": "Précisions sur Scryfall",
     "removeFilter": "Retirer le filtre {{filter}}",
+    "editFilter": "Modifier le filtre {{filter}}",
+    "editFilterTitle": "Modifier le filtre {{criterion}}",
     "allEditions": "Voir les éditions",
     "editions": "Éditions",
     "editionsFor": "Éditions de {{name}}",
@@ -198,6 +200,8 @@
     "decreaseMana": "Diminuer la valeur de mana",
     "increaseMana": "Augmenter la valeur de mana",
     "manaComparison": "Mana {{operator}} {{value}}",
+    "manaCondition": "{{operator}} {{value}}",
+    "filterCriterion": "{{criterion}} :",
     "openCardInfo": "Lire les informations de {{name}}",
     "viewDecks_one": "Voir le deck",
     "viewDecks_other": "Voir les {{count}} decks",
@@ -249,7 +253,9 @@
       "toughness": "Endurance",
       "loyalty": "Loyauté",
       "defense": "Défense",
-      "keyword": "Mot-clé"
+      "keyword": "Mot-clé",
+      "color": "Couleur",
+      "rarity": "Rareté"
     },
     "anyEdition": "Toutes les éditions",
     "searchEditions": "Rechercher une édition",

@@ -45,9 +45,16 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('2 cards');
   await expect(page).toHaveURL(/rarities=.*uncommon.*rare/);
-  // Each rarity is its own chip; removing both brings the three cards back.
-  await page.getByRole('button', { name: 'Remove Rare filter' }).click();
-  await page.getByRole('button', { name: 'Remove Uncommon filter' }).click();
+  // Each rarity is its own `Criterion: Value` chip. It opens its own editor (the panel's rarity
+  // control) anchored to it, and closing it brings focus back to the chip.
+  const rareChip = page.getByRole('button', { name: 'Edit Rarity: Rare', exact: true });
+  await rareChip.click();
+  await expect(page.getByRole('dialog', { name: 'Edit Rarity' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(rareChip).toBeFocused();
+  // Its cross removes only that rarity; removing both brings the three cards back.
+  await page.getByRole('button', { name: 'Remove Rarity: Rare filter' }).click();
+  await page.getByRole('button', { name: 'Remove Rarity: Uncommon filter' }).click();
   await expect(page.getByRole('status')).toHaveText('3 cards');
 
   // Filtering by red narrows to the single red card. On desktop the colours live in a
@@ -132,7 +139,7 @@ test('browse, search and filter cards', async ({ page }) => {
   // Emberwing the only foil one, so Etched + Foil keeps those two, Tideseer (nonfoil) drops.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
-  // Exact, so this matches only the toggle, not the "Remove Etched filter" chip button
+  // Exact, so this matches only the toggle, not the "Remove Finish: Etched filter" chip button
   // that appears once a finish is selected.
   const etched = page.getByRole('button', { name: 'Etched', exact: true });
   await expect(async () => {
@@ -155,7 +162,7 @@ test('browse, search and filter cards', async ({ page }) => {
   // and green cards are not).
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
-  // Exact, so it matches only the toggle, not the "Remove Color identity · Red filter" chip.
+  // Exact, so it matches only the toggle, not the "Remove Color identity: Red filter" chip.
   const identityRed = page.getByRole('button', { name: 'Identity · Red', exact: true });
   await expect(async () => {
     if (!(await identityRed.isVisible())) {

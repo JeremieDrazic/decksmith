@@ -139,6 +139,9 @@ export function CardSearchBar({
             onFiltersChange={onFiltersChange}
             onReset={onReset}
             onEmptied={onEmptied}
+            sets={sets}
+            keywords={keywords}
+            wide={wide}
           />
         ) : null}
       </InputGroup>

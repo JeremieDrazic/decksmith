@@ -22,8 +22,8 @@ export type FilterChipProps = {
    */
   icon?: React.ReactNode;
   /**
-   * A leading MTG symbol that keeps its own size (a mana pip: `ManaSymbol` at `sm` in a `sm` chip,
-   * `md` otherwise). Not resized like `icon`, which would stretch the pip.
+   * A leading MTG symbol that keeps its own size (a mana pip: `ManaSymbol` at `xs` in a `sm` chip,
+   * `sm` otherwise). Not resized like `icon`, which would stretch the pip.
    */
   symbol?: React.ReactNode;
   /** The control size of the bar the chip sits in: 32 / 36 / 44px. */
@@ -99,7 +99,8 @@ export function FilterChip({
       className="min-w-0 flex-1 justify-start bg-accent-subtle [&_[data-slot=button-content]]:max-w-full [&_[data-slot=button-content]]:min-w-0"
     >
       {symbol ? (
-        <span aria-hidden="true" className="shrink-0">
+        // A flex box, so the symbol centres on the text instead of sitting on its baseline.
+        <span aria-hidden="true" className="flex shrink-0 items-center">
           {symbol}
         </span>
       ) : null}
@@ -113,7 +114,9 @@ export function FilterChip({
     </Button>
   );
   return (
-    <ButtonGroup data-slot="filter-chip" className="max-w-full">
+    // No group of its own: both buttons already say the criterion and the value, and the caller
+    // names the row ("Active filters"); an unnamed group per chip would only add noise.
+    <ButtonGroup data-slot="filter-chip" role="none" className="max-w-full">
       {sheet ? (
         <Drawer side="bottom">
           <DrawerTrigger render={main} />

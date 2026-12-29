@@ -14,14 +14,15 @@ const SETS = [
 const KEYWORDS = ['Flying', 'Trample', 'Haste'];
 
 /** Stateful host so search, colours and rarity drive the field as on the real page. */
-function Controlled({ wide = true }: { wide?: boolean }) {
+function Controlled({
+  wide = true,
+  initial = { colors: [], identity: [], rarities: [], sets: [] },
+}: {
+  wide?: boolean;
+  initial?: CardFilters;
+}) {
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<CardFilters>({
-    colors: [],
-    identity: [],
-    rarities: [],
-    sets: [],
-  });
+  const [filters, setFilters] = useState<CardFilters>(initial);
   return (
     <CardSearchBar
       query={query}
@@ -68,6 +69,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = { render: () => <Controlled /> };
 
+/** Active filters as chips under the search row, aligned with it. */
+export const WithActiveFilters: Story = {
+  render: () => (
+    <Controlled
+      initial={{
+        colors: ['R'],
+        identity: [],
+        rarities: ['rare'],
+        sets: [],
+        cardType: ['Ephemeral'],
+        keywords: ['Trample'],
+      }}
+    />
+  ),
+};
+
 export const Mobile: Story = {
   render: () => <Controlled wide={false} />,
   parameters: { viewport: { defaultViewport: 'mobile1' } },
@@ -95,7 +112,7 @@ export const Interaction: Story = {
     await userEvent.click(await body.findByRole('button', { name: 'White' }));
 
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: 'Remove White filter' })).toBeInTheDocument()
+      expect(canvas.getByRole('button', { name: 'Remove Color: White filter' })).toBeInTheDocument()
     );
     // The colours trigger now carries the selection in its accessible name.
     await expect(canvas.getByRole('button', { name: /colours, 1 selected/i })).toBeInTheDocument();
