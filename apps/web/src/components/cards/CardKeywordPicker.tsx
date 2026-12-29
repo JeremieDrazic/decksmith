@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
@@ -8,6 +8,7 @@ import {
   type SearchOption,
   SheetStackPage,
   SheetStackRow,
+  SuggestionChips,
   Text,
 } from '@decksmith/web-ui';
 
@@ -31,13 +32,13 @@ const EVERGREEN_KEYWORDS = [
   'First strike',
 ];
 
-/** Combining needs two keywords: below that the operator is disabled, and says why. */
+/** Combining needs two keywords: below that the operator is kept, but has nothing to act on yet. */
 const MIN_KEYWORDS_TO_COMBINE = 2;
 
 /**
- * The any/all operator, in the picker's popup header (wide) or at the top of the sub-page
- * (narrow). Always shown, so nothing moves when the second keyword is picked; disabled below two,
- * with a hint that names the reason.
+ * The any/all operator, titled, full width at the top of the picker: in the popup header (wide) or
+ * at the top of the sub-page (narrow). It can be set at any time, even before a keyword is picked;
+ * it acts from the second keyword on, which a hint says while fewer are selected.
  */
 function KeywordOpControl({
   op,
@@ -51,13 +52,17 @@ function KeywordOpControl({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
+  const titleId = useId();
   const hintId = useId();
-  const disabled = count < MIN_KEYWORDS_TO_COMBINE;
+  const pending = count < MIN_KEYWORDS_TO_COMBINE;
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-1.5">
+      <Text as="p" id={titleId} size="xs" weight="medium" tone="muted">
+        {t('cardBrowser.keywordMatch')}
+      </Text>
       <SegmentedControl
-        aria-label={t('cardBrowser.keywordMatch')}
-        aria-describedby={disabled ? hintId : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={pending ? hintId : undefined}
         size={filterControlSize(wide)}
         value={op ?? KeywordsOpSchema.enum.or}
         options={[
@@ -65,10 +70,10 @@ function KeywordOpControl({
           { value: KeywordsOpSchema.enum.and, label: t('cardBrowser.keywordMatchAll') },
         ]}
         onValueChange={onOpChange}
-        disabled={disabled}
+        className="w-full"
       />
-      {disabled ? (
-        <Text id={hintId} size="xs" tone="muted">
+      {pending ? (
+        <Text as="p" id={hintId} size="xs" tone="muted">
           {t('cardBrowser.keywordMatchHint')}
         </Text>
       ) : null}
@@ -79,7 +84,7 @@ function KeywordOpControl({
 /**
  * Multi-select keyword-ability filter. A card matches when it carries any (OR) or all (AND) of the
  * selected keywords. The any/all operator lives in the picker's header, above the search, and the
- * evergreen keywords lead the list. On wide viewports it is a searchable combobox whose trigger
+ * evergreen keywords are one-click chips under the field. On wide viewports it is a searchable combobox whose trigger
  * shows the keywords as chips (each one is also in the active-filters area). On a narrow viewport a
  * popup must not stack over the filter sheet (#208), so it is a {@link SheetStackRow} opening a
  * sub-page that renders the same control `inline`, with the same header and suggestions.
@@ -117,6 +122,8 @@ export function CardKeywordPicker({
   id: string;
 }) {
   const { t } = useTranslation('common');
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const [announcement, setAnnouncement] = useState('');
 
   const options: SearchOption[] = keywords.map((keyword) => ({ value: keyword, label: keyword }));
   // Keep a selected keyword visible as a labelled option when it is not in the list yet (e.g. read
@@ -143,29 +150,59 @@ export function CardKeywordPicker({
       removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
       onChange={onChange}
       header={<KeywordOpControl op={op} count={value.length} onOpChange={onOpChange} wide={wide} />}
-      suggested={{
-        label: t('cardBrowser.keywordsEvergreen'),
-        values: EVERGREEN_KEYWORDS,
-        restLabel: t('cardBrowser.keywordsAll'),
-      }}
     />
   );
 
+  // The evergreen keywords as one-click chips under the field, as the card-type suggestions; a
+  // picked one leaves the row (focus moves to its neighbour) and the pick is announced.
+  const suggestions = (
+    <>
+      <SuggestionChips
+        label={t('cardBrowser.keywordSuggestions', { field: t('cardBrowser.criteria.keyword') })}
+        options={EVERGREEN_KEYWORDS.filter((keyword) => !value.includes(keyword)).map(
+          (keyword) => ({ value: keyword, label: keyword })
+        )}
+        onPick={(keyword) => {
+          onChange([...value, keyword]);
+          setAnnouncement(t('cardBrowser.termAdded', { term: keyword }));
+        }}
+        // Last chip picked: back to the field — the trigger (wide) or the sheet row (narrow).
+        onEmptied={() =>
+          (
+            fieldRef.current?.querySelector<HTMLElement>('[role="combobox"]') ??
+            fieldRef.current?.querySelector<HTMLElement>('button')
+          )?.focus()
+        }
+      />
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
+    </>
+  );
+
   if (wide) {
-    return picker;
+    return (
+      <div ref={fieldRef} className="grid gap-1.5">
+        {picker}
+        {suggestions}
+      </div>
+    );
   }
 
   return (
     <>
-      <SheetStackRow
-        label={t('cardBrowser.criteria.keyword')}
-        value={
-          value.length > 0
-            ? t('cardBrowser.selectedCount', { count: value.length })
-            : t('cardBrowser.anyKeyword')
-        }
-        pageId={KEYWORD_PAGE_ID}
-      />
+      <div ref={fieldRef} className="grid gap-1.5">
+        <SheetStackRow
+          label={t('cardBrowser.criteria.keyword')}
+          value={
+            value.length > 0
+              ? t('cardBrowser.selectedCount', { count: value.length })
+              : t('cardBrowser.anyKeyword')
+          }
+          pageId={KEYWORD_PAGE_ID}
+        />
+        {suggestions}
+      </div>
       <SheetStackPage
         id={KEYWORD_PAGE_ID}
         title={t('cardBrowser.criteria.keyword')}

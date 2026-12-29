@@ -30,10 +30,9 @@ type FilterSearchPatch = {
  * - single-select dimensions (rarity, finish) become their one-element arrays, `undefined`
  *   when cleared;
  * - the always-present multi-selects drop to `undefined` when empty so they leave the URL;
- * - the keyword operator is written **only** as `and` and **only** with two or more keywords
- *   — `or` is the default (absent), and an operator is meaningless below two keywords. This
- *   is the one guard against a stale `keywordsOp` lingering in the URL (a chip removal or a
- *   hand-edited link), so neither the chips nor the picker need to repeat it.
+ * - the keyword operator is written **only** as `and` — `or` is the default (absent). It is kept
+ *   with fewer than two keywords: the user may set it before picking, and it acts from the
+ *   second keyword on (the server ignores it without keywords).
  *
  * @param next - The UI's complete filter state.
  * @returns The filter params to spread into the route's search (page is set by the caller).
@@ -55,8 +54,6 @@ export function filtersToSearchPatch(next: CardFilters): FilterSearchPatch {
     oracle: next.oracle,
     keywords,
     keywordsOp:
-      keywords && keywords.length >= 2 && next.keywordsOp === KeywordsOpSchema.enum.and
-        ? KeywordsOpSchema.enum.and
-        : undefined,
+      next.keywordsOp === KeywordsOpSchema.enum.and ? KeywordsOpSchema.enum.and : undefined,
   };
 }

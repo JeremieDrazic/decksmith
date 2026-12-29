@@ -306,9 +306,7 @@
     "keywordMatch": "Match keywords",
     "keywordMatchAny": "Any",
     "keywordMatchAll": "All",
-    "keywordMatchHint": "Pick two or more keywords to combine them.",
-    "keywordsEvergreen": "Evergreen",
-    "keywordsAll": "All keywords"
+    "keywordMatchHint": "Applies once two or more keywords are selected."
   },
   "actions": {
     "close": "Close"

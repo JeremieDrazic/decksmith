@@ -64,9 +64,8 @@ function keywordTermsLabel(t: TFunction, terms: string[]): string | null {
 }
 
 /**
- * Drops one keyword from the filter state. The now-possibly-meaningless any/all operator is
- * left as-is here; `filtersToSearchPatch` is the single place that canonicalises it (dropped
- * below two keywords) when this maps back to the URL.
+ * Drops one keyword from the filter state. The any/all operator stays: it is the user's choice,
+ * and acts again once two keywords are selected.
  */
 function withoutKeyword(filters: CardFilters, keyword: string): CardFilters {
   const next = (filters.keywords ?? []).filter((value) => value !== keyword);
@@ -274,8 +273,8 @@ export function ActiveFilterChips({
         </Tag>
       )}
       {/* One chip per selected keyword (raw English value, e.g. "Flying"); the any/all
-          operator lives in the picker. Each dismiss removes just its own keyword, and
-          clearing the last one also drops the now-meaningless operator. */}
+          operator lives in the picker. Each dismiss removes just its own keyword; the operator
+          stays, as the user's choice. */}
       {(filters.keywords ?? []).map((keyword) => (
         <Tag
           key={keyword}

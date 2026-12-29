@@ -64,7 +64,7 @@ const cardsSearchSchema = z.object({
   oracle: z.string().trim().min(1).optional(),
   /** Keyword-ability filter, e.g. `?keywords=Flying,Trample` (array in the URL, CSV'd). */
   keywords: z.array(z.string().trim().min(1)).optional(),
-  /** How keywords combine: `and` = all. Absent reads as any (OR); only kept with 2+ keywords. */
+  /** How keywords combine: `and` = all. Absent reads as any (OR); kept even below two keywords. */
   keywordsOp: KeywordsOpSchema.optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
@@ -86,13 +86,11 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
 
 /**
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
- * so a partly-malformed URL keeps its valid parts; three normalisations then keep the
+ * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
  * URL, the UI and the API query in agreement:
  * - rarity and finish are single-select in the UI, so at most one `rarities` / `finishes`
  *   value is kept (set/edition and keywords are multi-select, so their arrays pass whole,
  *   deduped);
- * - a `keywordsOp` with fewer than two keywords is meaningless, so it is dropped (matching
- *   `filtersToSearchPatch`, which never writes one);
  * - `sort=relevance` without a query cannot rank anything, so it is dropped (the service
  *   then applies its newest-first default), matching `resolveCardSort`.
  */
@@ -119,10 +117,8 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     cardType: parseField(shape.cardType, search['cardType']),
     oracle: parseField(shape.oracle, search['oracle']),
     keywords,
-    keywordsOp:
-      keywords && keywords.length >= 2
-        ? parseField(shape.keywordsOp, search['keywordsOp'])
-        : undefined,
+    // Kept with any number of keywords: it can be set before picking, and acts from the second.
+    keywordsOp: parseField(shape.keywordsOp, search['keywordsOp']),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
