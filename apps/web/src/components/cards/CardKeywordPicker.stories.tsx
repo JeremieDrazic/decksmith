@@ -116,6 +116,10 @@ export const OperatorBeforePicking: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const operator = canvas.getByRole('toolbar', { name: 'Keyword match' });
+    // "Any | All" alone says nothing; the description names what they choose between.
+    await expect(operator).toHaveAccessibleDescription(
+      'Matches cards with any or all of the selected keywords.'
+    );
     // In the label row, before the field: the popup keeps only the search and the list.
     await expect(
       operator.compareDocumentPosition(canvas.getByRole('combobox', { name: 'Keyword' })) &

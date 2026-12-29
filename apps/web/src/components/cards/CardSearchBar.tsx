@@ -66,7 +66,7 @@ export function CardSearchBar({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const { colors, rarity } = filters;
+  const { colors, rarities } = filters;
 
   const drawer = (
     <CardFilterDrawer
@@ -121,8 +121,8 @@ export function CardSearchBar({
                 </PopoverContent>
               </Popover>
               <CardRarityPicker
-                rarity={rarity}
-                onRarityChange={(next) => onFiltersChange({ ...filters, rarity: next })}
+                rarities={rarities}
+                onRaritiesChange={(next) => onFiltersChange({ ...filters, rarities: next })}
                 wide={wide}
                 className="w-44"
               />

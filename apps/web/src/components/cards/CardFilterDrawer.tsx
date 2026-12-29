@@ -61,7 +61,7 @@ export function CardFilterDrawer({
     (filters.identity.length > 0 ? 1 : 0) +
     (filters.cardType && filters.cardType.length > 0 ? 1 : 0) +
     (filters.oracle ? 1 : 0) +
-    (filters.rarity === '' ? 0 : 1) +
+    filters.rarities.length +
     (hasManaFilter ? 1 : 0) +
     (filters.format === undefined ? 0 : 1) +
     filters.sets.length +

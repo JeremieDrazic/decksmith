@@ -11,7 +11,7 @@ const meta = {
   component: ActiveFilterChips,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    filters: { colors: ['U', 'R'], identity: [], rarity: 'mythic', sets: [] },
+    filters: { colors: ['U', 'R'], identity: [], rarities: ['mythic'], sets: [] },
     onFiltersChange: fn(),
     onReset: fn(),
     onEmptied: fn(),
@@ -24,11 +24,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const ColoursOnly: Story = {
-  args: { filters: { colors: ['U', 'R'], identity: [], rarity: '', sets: [] } },
+  args: { filters: { colors: ['U', 'R'], identity: [], rarities: [], sets: [] } },
 };
 
 export const Empty: Story = {
-  args: { filters: { colors: [], identity: [], rarity: '', sets: [] } },
+  args: { filters: { colors: [], identity: [], rarities: [], sets: [] } },
   // No active filter → the whole group is absent (nothing to dismiss or label).
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('group')).toBeNull();
@@ -50,7 +50,7 @@ export const Interaction: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: ['R'],
       identity: [],
-      rarity: 'mythic',
+      rarities: ['mythic'],
       sets: [],
     });
 
@@ -58,7 +58,7 @@ export const Interaction: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: ['U', 'R'],
       identity: [],
-      rarity: '',
+      rarities: [],
       sets: [],
     });
 
@@ -68,7 +68,7 @@ export const Interaction: Story = {
 };
 
 export const WithIdentity: Story = {
-  args: { filters: { colors: [], identity: ['R', 'G'], rarity: '', sets: [] } },
+  args: { filters: { colors: [], identity: ['R', 'G'], rarities: [], sets: [] } },
   // Colour identity shows one chip ("Color identity · Red, Green"), counts as a single
   // filter (not one per colour), and its dismiss clears the whole identity.
   play: async ({ args, canvasElement }) => {
@@ -82,14 +82,14 @@ export const WithIdentity: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       sets: [],
     });
   },
 };
 
 export const WithManaValue: Story = {
-  args: { filters: { colors: [], identity: [], rarity: '', cmcMin: 4, sets: [] } },
+  args: { filters: { colors: [], identity: [], rarities: [], cmcMin: 4, sets: [] } },
   // A mana-value filter shows its own "Mana ≥ 4" chip, counts toward the group label, and
   // its dismiss clears both bounds.
   play: async ({ args, canvasElement }) => {
@@ -101,7 +101,7 @@ export const WithManaValue: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       cmcMin: undefined,
       cmcMax: undefined,
       sets: [],
@@ -110,7 +110,7 @@ export const WithManaValue: Story = {
 };
 
 export const WithFormat: Story = {
-  args: { filters: { colors: [], identity: [], rarity: '', format: 'commander', sets: [] } },
+  args: { filters: { colors: [], identity: [], rarities: [], format: 'commander', sets: [] } },
   // A format filter shows its own "Commander" chip, counts toward the group label, and its
   // dismiss clears the format.
   play: async ({ args, canvasElement }) => {
@@ -122,7 +122,7 @@ export const WithFormat: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       format: undefined,
       sets: [],
     });
@@ -130,7 +130,7 @@ export const WithFormat: Story = {
 };
 
 export const WithSets: Story = {
-  args: { filters: { colors: [], identity: [], rarity: '', sets: ['fdn', 'cmm'] } },
+  args: { filters: { colors: [], identity: [], rarities: [], sets: ['fdn', 'cmm'] } },
   // Each selected edition is its own chip (uppercased code); both count toward the group
   // label, and a dismiss removes just that one, leaving the other.
   play: async ({ args, canvasElement }) => {
@@ -143,14 +143,14 @@ export const WithSets: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       sets: ['cmm'],
     });
   },
 };
 
 export const WithFinish: Story = {
-  args: { filters: { colors: [], identity: [], rarity: '', finish: 'foil', sets: [] } },
+  args: { filters: { colors: [], identity: [], rarities: [], finish: 'foil', sets: [] } },
   // A finish filter shows its translated label (not a code), counts toward the group
   // label, and its dismiss clears the finish.
   play: async ({ args, canvasElement }) => {
@@ -162,7 +162,7 @@ export const WithFinish: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       finish: undefined,
       sets: [],
     });
@@ -174,7 +174,7 @@ export const WithCardType: Story = {
     filters: {
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       cardType: ['Creature', 'Legendary'],
       sets: [],
     },
@@ -192,7 +192,7 @@ export const WithCardType: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       cardType: [],
       sets: [],
     });
@@ -201,7 +201,7 @@ export const WithCardType: Story = {
 
 export const WithOracle: Story = {
   args: {
-    filters: { colors: [], identity: [], rarity: '', oracle: 'draw a card', sets: [] },
+    filters: { colors: [], identity: [], rarities: [], oracle: 'draw a card', sets: [] },
   },
   // Oracle text is one free-text substring: one chip showing it verbatim, counting as a
   // single filter, and its dismiss clears it.
@@ -216,7 +216,7 @@ export const WithOracle: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       oracle: undefined,
       sets: [],
     });
@@ -225,7 +225,7 @@ export const WithOracle: Story = {
 
 export const WithKeywords: Story = {
   args: {
-    filters: { colors: [], identity: [], rarity: '', keywords: ['Flying', 'Trample'], sets: [] },
+    filters: { colors: [], identity: [], rarities: [], keywords: ['Flying', 'Trample'], sets: [] },
   },
   // Each keyword is its own chip (raw English value) and counts toward the group; removing
   // one drops just that keyword, leaving the rest.
@@ -239,7 +239,7 @@ export const WithKeywords: Story = {
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
-      rarity: '',
+      rarities: [],
       keywords: ['Trample'],
       keywordsOp: undefined,
       sets: [],
@@ -254,14 +254,14 @@ export const FocusAfterRemoval: Story = {
     const [filters, setFilters] = useState<CardFilters>({
       colors: ['U', 'R'],
       identity: [],
-      rarity: 'mythic',
+      rarities: ['mythic'],
       sets: [],
     });
     return (
       <ActiveFilterChips
         filters={filters}
         onFiltersChange={setFilters}
-        onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
+        onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
         onEmptied={args.onEmptied}
       />
     );
@@ -298,7 +298,7 @@ export const FocusAfterRemoval: Story = {
 function ClearingHost({ initial }: { initial: CardFilters }) {
   const resultsRef = useRef<HTMLElement>(null);
   const [filters, setFilters] = useState<CardFilters>(initial);
-  const empty: CardFilters = { colors: [], identity: [], rarity: '', sets: [] };
+  const empty: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
   return (
     <>
       <ActiveFilterChips
@@ -316,7 +316,9 @@ export const FocusAfterClearingLast: Story = {
   // Removing the *last* chip unmounts the whole group, so focus can no longer rest on it.
   // The component calls onEmptied, which the route points at the results region; focus must
   // land there, never on document.body (WCAG 2.4.3).
-  render: () => <ClearingHost initial={{ colors: [], identity: [], rarity: 'mythic', sets: [] }} />,
+  render: () => (
+    <ClearingHost initial={{ colors: [], identity: [], rarities: ['mythic'], sets: [] }} />
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Mythic filter' }));
@@ -330,7 +332,7 @@ export const FocusAfterClearingLast: Story = {
 export const FocusAfterReset: Story = {
   // Reset clears every filter at once — same unmount, same focus move to the results region.
   render: () => (
-    <ClearingHost initial={{ colors: ['U', 'R'], identity: [], rarity: 'mythic', sets: [] }} />
+    <ClearingHost initial={{ colors: ['U', 'R'], identity: [], rarities: ['mythic'], sets: [] }} />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

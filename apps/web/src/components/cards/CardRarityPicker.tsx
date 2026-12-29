@@ -13,20 +13,20 @@ import {
   ToggleGroupItem,
 } from '@decksmith/web-ui';
 
-import { ALL_FILTER_VALUE } from './all-filter-value';
 import { filterControlSize } from './filter-control-size';
 
 /**
- * Single-select rarity filter: a `Select` on wide viewports, a toggle group with an
- * explicit "all" option on narrow ones (where a wider touch target beats a dropdown).
- * The Select's accessible name combines the "Rarity" label with the current value, so a
- * screen reader announces the selection (an `aria-label` would override the value). The
- * toggle group names itself "Rarity" and conveys the value through the pressed option.
+ * Multiple-choice rarity filter: cards at any of the chosen rarities (OR; nothing chosen = every
+ * rarity, so there is no "All" item). A multiple `Select` on wide viewports, a multiple toggle group
+ * on narrow ones (where a wider touch target beats a dropdown). The Select's accessible name
+ * combines the "Rarity" label with the current value, so a screen reader announces the selection
+ * (an `aria-label` would override the value). The toggle group names itself "Rarity" and conveys
+ * the value through its pressed items.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
- * @param rarity - Selected rarity, or '' for all.
- * @param onRarityChange - Called with the next rarity ('' clears it).
+ * @param rarities - Selected rarities; empty for every rarity.
+ * @param onRaritiesChange - Called with the next rarities, in the schema's order.
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the control never flashes the mobile shape on a desktop reload.
  * @param className - Optional wrapper class (e.g. a fixed width for the inline control).
@@ -35,14 +35,14 @@ import { filterControlSize } from './filter-control-size';
  *   label, so the inline control still announces "Rarity".
  */
 export function CardRarityPicker({
-  rarity,
-  onRarityChange,
+  rarities,
+  onRaritiesChange,
   wide,
   className,
   labelId,
 }: {
-  rarity: Rarity | '';
-  onRarityChange: (rarity: Rarity | '') => void;
+  rarities: Rarity[];
+  onRaritiesChange: (rarities: Rarity[]) => void;
   wide: boolean;
   className?: string;
   labelId?: string;
@@ -50,25 +50,24 @@ export function CardRarityPicker({
   const { t } = useTranslation('common');
   const fallbackLabelId = useId();
   const valueId = useId();
+  // Keep the schema's order (common → bonus) whatever the picking order, so the URL and the
+  // chips read the same for the same choice.
+  const change = (values: unknown[]) =>
+    onRaritiesChange(RaritySchema.options.filter((option) => values.includes(option)));
 
   if (!wide) {
     return (
       <div className={className}>
         <ToggleGroup
-          value={[rarity || ALL_FILTER_VALUE]}
-          onValueChange={(values) => {
-            const value = values.at(0);
-            onRarityChange(
-              value === ALL_FILTER_VALUE || value === undefined ? '' : (value as Rarity)
-            );
-          }}
+          multiple
+          value={rarities}
+          onValueChange={change}
           aria-label={t('cardBrowser.rarity')}
           variant="secondary"
           spacing={2}
           touch
           className="flex-wrap"
         >
-          <ToggleGroupItem value={ALL_FILTER_VALUE}>{t('cardBrowser.allRarities')}</ToggleGroupItem>
           {RaritySchema.options.map((option) => (
             <ToggleGroupItem key={option} value={option} className="gap-1.5">
               <RarityBadge rarity={option} size="sm" aria-hidden="true" />
@@ -87,27 +86,20 @@ export function CardRarityPicker({
           {t('cardBrowser.rarity')}
         </span>
       ) : null}
-      <Select
-        value={rarity}
-        onValueChange={(value) => onRarityChange((value as Rarity | null) ?? '')}
-      >
+      <Select multiple value={rarities} onValueChange={(values) => change(values ?? [])}>
         <SelectTrigger
           aria-labelledby={`${labelId ?? fallbackLabelId} ${valueId}`}
           controlSize={filterControlSize(wide)}
         >
           <SelectValue>
-            <span id={valueId} className="inline-flex items-center gap-2">
-              {rarity === '' ? null : (
-                <span aria-hidden="true">
-                  <RarityBadge rarity={rarity} size="sm" className="size-2.5" />
-                </span>
-              )}
-              {rarity === '' ? t('cardBrowser.allRarities') : t(`cardBrowser.rarities.${rarity}`)}
+            <span id={valueId} className="truncate">
+              {rarities.length === 0
+                ? t('cardBrowser.allRarities')
+                : rarities.map((rarity) => t(`cardBrowser.rarities.${rarity}`)).join(', ')}
             </span>
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">{t('cardBrowser.allRarities')}</SelectItem>
           {RaritySchema.options.map((option) => (
             <SelectItem key={option} value={option}>
               <span className="inline-flex items-center gap-2">

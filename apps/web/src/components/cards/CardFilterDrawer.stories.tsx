@@ -30,7 +30,7 @@ function Controlled({
   const [filters, setFilters] = useState<CardFilters>({
     colors: initialColors,
     identity: [],
-    rarity: '',
+    rarities: [],
     sets: [],
     cmcMin: initialCmc,
     cmcMax: initialCmc,
@@ -40,7 +40,7 @@ function Controlled({
     <CardFilterDrawer
       filters={filters}
       onFiltersChange={setFilters}
-      onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
+      onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
       resultCount={128}
       sets={SETS}
       keywords={KEYWORDS}
@@ -54,7 +54,7 @@ const meta = {
   component: CardFilterDrawer,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    filters: { colors: [], identity: [], rarity: '', sets: [] },
+    filters: { colors: [], identity: [], rarities: [], sets: [] },
     onFiltersChange: () => {},
     onReset: () => {},
     resultCount: 0,

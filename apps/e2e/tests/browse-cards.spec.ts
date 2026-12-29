@@ -34,6 +34,22 @@ test('browse, search and filter cards', async ({ page }) => {
   // is unit-tested in card-results-status.test.ts). Three matches on a single page.
   await expect(page.getByRole('status')).toHaveText('3 cards');
 
+  // Rarity is a multiple choice combined with OR: Rare + Uncommon keeps two cards, and the list
+  // stays open while picking.
+  await page.getByRole('combobox', { name: /^Rarity/ }).click();
+  await page.getByRole('option', { name: 'Rare' }).click();
+  await page.getByRole('option', { name: 'Uncommon' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Tideseer')).toBeVisible();
+  await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('2 cards');
+  await expect(page).toHaveURL(/rarities=.*uncommon.*rare/);
+  // Each rarity is its own chip; removing both brings the three cards back.
+  await page.getByRole('button', { name: 'Remove Rare filter' }).click();
+  await page.getByRole('button', { name: 'Remove Uncommon filter' }).click();
+  await expect(page.getByRole('status')).toHaveText('3 cards');
+
   // Filtering by red narrows to the single red card. On desktop the colours live in a
   // popover opened from the "Colours" button; close it afterwards so it doesn't overlay.
   await page.getByRole('button', { name: 'Colours' }).click();

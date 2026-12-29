@@ -9,15 +9,15 @@ import { CardRarityPicker } from './CardRarityPicker';
 
 /** Stateful host so the picker reflects the current selection. */
 function Controlled({ wide = true }: { wide?: boolean }) {
-  const [rarity, setRarity] = useState<Rarity | ''>('');
-  return <CardRarityPicker rarity={rarity} onRarityChange={setRarity} wide={wide} />;
+  const [rarities, setRarities] = useState<Rarity[]>([]);
+  return <CardRarityPicker rarities={rarities} onRaritiesChange={setRarities} wide={wide} />;
 }
 
 const meta = {
   title: 'Components/Cards/CardRarityPicker',
   component: CardRarityPicker,
   parameters: { layout: 'padded', controls: { disable: true } },
-  args: { rarity: '', onRarityChange: () => {}, wide: true },
+  args: { rarities: [], onRaritiesChange: () => {}, wide: true },
   decorators: [
     (Story) => (
       <div className="max-w-sm">
@@ -30,10 +30,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Wide viewports: a single-select `Select`. */
+/** Wide viewports: a multiple `Select` (cards at any of the chosen rarities). */
 export const Playground: Story = { render: () => <Controlled /> };
 
-/** Narrow viewports: a toggle group with an explicit "all" option. */
+/** Narrow viewports: a multiple toggle group; nothing pressed means every rarity. */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => <Controlled wide={false} />,
@@ -41,9 +41,9 @@ export const Mobile: Story = {
 
 export const Interaction: Story = {
   render: () => <Controlled />,
-  // On wide viewports the rarity commits a single value by pointer. The value is part of
-  // the combobox's accessible name (label + value) — an aria-label would hide it — so a
-  // screen reader announces the current selection, not just "Rarity".
+  // On wide viewports several rarities can be picked, by pointer and keyboard, and the list
+  // stays open. The value is part of the combobox's accessible name (label + value), so a screen
+  // reader announces the selection, kept in the schema's order whatever the picking order.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
@@ -53,24 +53,37 @@ export const Interaction: Story = {
 
     await userEvent.click(trigger);
     await userEvent.click(await body.findByRole('option', { name: 'Mythic' }));
-    await waitFor(() => expect(trigger).toHaveAccessibleName(/rarity.*mythic/i));
+    await userEvent.click(body.getByRole('option', { name: 'Rare' }));
+    await waitFor(() => expect(trigger).toHaveAccessibleName(/rarity.*rare, mythic/i));
+    await expect(body.getByRole('option', { name: 'Rare' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    // Picking a chosen one again removes it.
+    await userEvent.click(body.getByRole('option', { name: 'Mythic' }));
+    await waitFor(() => expect(trigger).toHaveAccessibleName(/rarity.*rare$/i));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 
 export const MobileInteraction: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => <Controlled wide={false} />,
-  // On narrow viewports a rarity toggles by pointer and by keyboard; `aria-pressed`
-  // follows, and selecting one deselects the others (single-select).
+  // On narrow viewports rarities toggle by pointer and by keyboard; `aria-pressed` follows and
+  // several stay pressed together. There is no "All" item: nothing pressed means every rarity.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-
-    const all = canvas.getByRole('button', { name: 'All rarities' });
-    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.queryByRole('button', { name: 'All rarities' })).toBeNull();
 
     const mythic = canvas.getByRole('button', { name: 'Mythic' });
+    const rare = canvas.getByRole('button', { name: 'Rare' });
     await userEvent.click(mythic);
+    rare.focus();
+    await userEvent.keyboard(' ');
     await expect(mythic).toHaveAttribute('aria-pressed', 'true');
-    await expect(all).toHaveAttribute('aria-pressed', 'false');
+    await expect(rare).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(mythic);
+    await expect(mythic).toHaveAttribute('aria-pressed', 'false');
   },
 };

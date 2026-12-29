@@ -18,7 +18,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
   const [filters, setFilters] = useState<CardFilters>({
     colors: [],
     identity: [],
-    rarity: '',
+    rarities: [],
     sets: [],
   });
   return (
@@ -37,7 +37,7 @@ const meta = {
   component: CardFilterControls,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
-    filters: { colors: [], identity: [], rarity: '', sets: [] },
+    filters: { colors: [], identity: [], rarities: [], sets: [] },
     onFiltersChange: () => {},
     sets: SETS,
     keywords: KEYWORDS,
@@ -81,7 +81,7 @@ export const Interaction: Story = {
     await userEvent.keyboard(' ');
     await expect(red).toHaveAttribute('aria-pressed', 'true');
 
-    // Rarity is a single-select Select on wide viewports (the Storybook browser default).
+    // Rarity is a multiple Select on wide viewports (the Storybook browser default).
     // The panel's visible "Rarity" heading names the combobox, and the value joins it, so
     // the accessible name carries the selection.
     const rarity = canvas.getByRole('combobox', { name: /rarity/i });

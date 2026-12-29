@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
@@ -49,14 +49,20 @@ function KeywordOpControl({
   onOpChange: (op: KeywordsOp) => void;
 }) {
   const { t } = useTranslation('common');
+  const descriptionId = useId();
   return (
     <div className="w-40 shrink-0">
+      {/* The label row shows only "Any | All"; this says what they choose between. */}
+      <span id={descriptionId} className="sr-only">
+        {t('cardBrowser.keywordMatchDescription')}
+      </span>
       <ToggleGroup
         fill
         variant="secondary"
         spacing={0}
         size="xs"
         aria-label={t('cardBrowser.keywordMatch')}
+        aria-describedby={descriptionId}
         value={[op ?? KeywordsOpSchema.enum.or]}
         onValueChange={(values) => {
           const next = KeywordsOpSchema.safeParse(values.at(0));

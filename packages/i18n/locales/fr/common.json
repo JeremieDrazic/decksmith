@@ -302,6 +302,7 @@
     "anyKeyword": "Tous les mots-clés",
     "searchKeywords": "Rechercher un mot-clé",
     "keywordMatch": "Correspondance des mots-clés",
+    "keywordMatchDescription": "Cartes ayant l’un ou tous les mots-clés choisis.",
     "keywordMatchAny": "Au moins un",
     "keywordMatchAll": "Tous"
   },

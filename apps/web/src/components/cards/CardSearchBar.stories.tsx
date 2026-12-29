@@ -19,7 +19,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
   const [filters, setFilters] = useState<CardFilters>({
     colors: [],
     identity: [],
-    rarity: '',
+    rarities: [],
     sets: [],
   });
   return (
@@ -28,7 +28,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
       onSearch={setQuery}
       filters={filters}
       onFiltersChange={setFilters}
-      onReset={() => setFilters({ colors: [], identity: [], rarity: '', sets: [] })}
+      onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
       onEmptied={() => {}}
       resultCount={128}
       sets={SETS}
@@ -45,7 +45,7 @@ const meta = {
   args: {
     query: '',
     onSearch: () => {},
-    filters: { colors: [], identity: [], rarity: '', sets: [] },
+    filters: { colors: [], identity: [], rarities: [], sets: [] },
     onFiltersChange: () => {},
     onReset: () => {},
     onEmptied: () => {},

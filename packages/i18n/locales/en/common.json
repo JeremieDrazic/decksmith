@@ -302,6 +302,7 @@
     "anyKeyword": "Any keyword",
     "searchKeywords": "Search keywords",
     "keywordMatch": "Keyword match",
+    "keywordMatchDescription": "Matches cards with any or all of the selected keywords.",
     "keywordMatchAny": "Any",
     "keywordMatchAll": "All"
   },

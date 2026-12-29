@@ -4,7 +4,7 @@ import type { CardFilters } from './card-filters.types';
 import { isCardFiltersEmpty } from './is-card-filters-empty';
 
 /** A fully-cleared filter state (every dimension at its empty value). */
-const EMPTY: CardFilters = { colors: [], identity: [], rarity: '', sets: [] };
+const EMPTY: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
 
 describe('isCardFiltersEmpty', () => {
   it('is true when every dimension is at its empty value', () => {
@@ -32,7 +32,7 @@ describe('isCardFiltersEmpty', () => {
   });
 
   it('is false for any single active optional dimension', () => {
-    expect(isCardFiltersEmpty({ ...EMPTY, rarity: 'mythic' })).toBe(false);
+    expect(isCardFiltersEmpty({ ...EMPTY, rarities: ['mythic'] })).toBe(false);
     expect(isCardFiltersEmpty({ ...EMPTY, cardType: ['Creature'] })).toBe(false);
     expect(isCardFiltersEmpty({ ...EMPTY, oracle: 'draw a card' })).toBe(false);
     // Only `undefined`/`''` count as "no oracle filter" — whitespace is active, matching the

@@ -4,7 +4,7 @@ import type { CardFilters } from '../card-filters.types';
 import { filtersToSearchPatch } from './filters-to-search-patch';
 
 /** The UI's empty filter state (what a Reset maps). */
-const EMPTY: CardFilters = { colors: [], identity: [], rarity: '', sets: [] };
+const EMPTY: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
 
 describe('filtersToSearchPatch', () => {
   it('maps an empty filter state to all-undefined (a reset clears every param)', () => {
@@ -25,7 +25,7 @@ describe('filtersToSearchPatch', () => {
   });
 
   it('wraps the single-select rarity and finish as one-element arrays', () => {
-    const patch = filtersToSearchPatch({ ...EMPTY, rarity: 'mythic', finish: 'foil' });
+    const patch = filtersToSearchPatch({ ...EMPTY, rarities: ['mythic'], finish: 'foil' });
     expect(patch.rarities).toEqual(['mythic']);
     expect(patch.finishes).toEqual(['foil']);
   });
