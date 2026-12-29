@@ -11,7 +11,6 @@ type InlineSearchListProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  multiple?: boolean;
 };
 
 /**
@@ -26,7 +25,6 @@ export function InlineSearchList({
   searchPlaceholder,
   emptyMessage,
   controlSize,
-  multiple,
 }: InlineSearchListProps) {
   return (
     <div className="grid min-w-0 gap-2 pt-1">
@@ -42,7 +40,6 @@ export function InlineSearchList({
         label={label}
         emptyMessage={emptyMessage}
         controlSize={controlSize}
-        multiple={multiple}
         className="rounded-surface bg-surface p-1"
       />
     </div>

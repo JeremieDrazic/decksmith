@@ -15,7 +15,6 @@ type SearchablePopupProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  multiple?: boolean;
   onSearchFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 };
 
@@ -31,7 +30,6 @@ export function SearchablePopup({
   searchPlaceholder,
   emptyMessage,
   controlSize,
-  multiple,
   onSearchFocus,
 }: SearchablePopupProps) {
   const inModal = useContext(ModalLayerContext);
@@ -65,7 +63,6 @@ export function SearchablePopup({
             label={label}
             emptyMessage={emptyMessage}
             controlSize={controlSize}
-            multiple={multiple}
             className={cn(LIST_MAX_HEIGHT, 'min-h-0 flex-1 p-1')}
           />
         </Combobox.Popup>

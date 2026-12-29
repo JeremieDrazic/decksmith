@@ -62,7 +62,7 @@ function KeywordOpToggle({
  * combobox whose trigger summarises the selection (each keyword's chip lives in the active-filters
  * area); on a narrow viewport a popup must not stack over the filter sheet (#208), so it is a
  * {@link SheetStackRow} opening a sub-page that renders the same control `inline` (search on top,
- * checklist below) with the same operator toggle.
+ * list below) with the same operator toggle.
  *
  * Presentational: the keyword list (server data) is fetched once by the route and passed in, so this
  * control stays provider-free and Storybook-testable. A selected value absent from the list (read

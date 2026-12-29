@@ -19,12 +19,14 @@ trigger.
   empty ("All editions"), the option itself when one is chosen, `summaryLabel(count)` beyond ("2
   selected"). It never grows: one `controlSize` is one height.
 - **Popup:** the shared searchable popup (floating panel family, portalled, modal layer inside a
-  Dialog/Drawer) with the search field on top and a checklist below. Ticking an option toggles it
-  and **keeps the popup open and the search intact**, so several matches can be picked from one
-  search. Escape, Tab or an outside press closes it; the selection is already applied.
+  Dialog/Drawer) with the search field on top and the option list below. A selected option shows a
+  check at its trailing edge, as in `SearchableSelect`; an option's icon stays leading. Picking an
+  option toggles it and **keeps the popup open and the search intact**, so several matches can be
+  picked from one search. Escape, Tab or an outside press closes it; the selection is already
+  applied.
 - **Chips:** removable chips of the selection belong to the caller's active-filters area, not to
   this control.
-- **Inline:** `inline` renders the search and the checklist in place, for a mobile sheet sub-page.
+- **Inline:** `inline` renders the search and the option list in place, for a mobile sheet sub-page.
   The search field's name starts with `label`, then `searchLabel`.
 
 ## API
