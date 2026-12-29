@@ -1,5 +1,5 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { useContext, type FocusEvent } from 'react';
+import { useContext, type FocusEvent, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import type { FIELD_CONTROL } from '../../field-control';
 import { POPUP_ANIMATION } from '../../floating/animations';
@@ -15,6 +15,8 @@ type SearchablePopupProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
+  /** Controls above the search, such as a match operator; they act on the whole choice. */
+  header?: ReactNode;
   onSearchFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 };
 
@@ -30,6 +32,7 @@ export function SearchablePopup({
   searchPlaceholder,
   emptyMessage,
   controlSize,
+  header,
   onSearchFocus,
 }: SearchablePopupProps) {
   const inModal = useContext(ModalLayerContext);
@@ -51,7 +54,8 @@ export function SearchablePopup({
           )}
         >
           {/* Inner gutter: the search field's focus ring stays visible at the popup edge. */}
-          <div className="p-1">
+          <div className="grid gap-2 p-1">
+            {header}
             <SearchField
               label={searchLabel}
               placeholder={searchPlaceholder}

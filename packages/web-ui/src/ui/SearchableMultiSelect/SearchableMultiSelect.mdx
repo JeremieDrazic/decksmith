@@ -28,6 +28,11 @@ trigger.
   option toggles it and **keeps the popup open and the search intact**, so several matches can be
   picked from one search. Escape, Tab or an outside press closes it; the selection is already
   applied.
+- **Header:** `header` renders controls above the search, in the popup and in `inline`, acting on
+  the whole choice: an any/all `SegmentedControl`, for instance. The caller owns its state and
+  labelling; it is reachable with Shift+Tab from the search and keeps the popup open.
+- **Suggested:** `suggested` lists some options first, under their own heading, then every other
+  option under `restLabel`. Searching filters inside both groups and hides an emptied one.
 - **Active filters:** a caller may also list the selection in its active-filters area; the `/cards`
   page does.
 - **Inline:** `inline` renders the search and the option list in place, for a mobile sheet sub-page.
