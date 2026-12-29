@@ -2,12 +2,12 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  Button,
   CONTROL_MIN_HEIGHT,
   Field,
   FieldLabel,
   InputGroup,
   InputGroupInput,
+  SuggestionChips,
   Tag,
 } from '@decksmith/web-ui';
 
@@ -175,27 +175,13 @@ export function CardTermsField({
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
-      <div
-        role="group"
-        aria-label={t('cardBrowser.keywordSuggestions', {
-          field: t(`cardBrowser.criteria.${kind}`),
-        })}
-        className="flex flex-wrap gap-1"
-      >
-        {SUGGESTIONS[kind]
+      <SuggestionChips
+        label={t('cardBrowser.keywordSuggestions', { field: t(`cardBrowser.criteria.${kind}`) })}
+        options={SUGGESTIONS[kind]
           .filter((term) => !hasTerm(terms, term))
-          .map((term) => (
-            <Button
-              key={term}
-              size="sm"
-              variant="ghost"
-              className="h-7 min-h-11 rounded-badge bg-surface px-2 text-sm md:h-7 md:min-h-7 md:text-xs"
-              onClick={() => commit(term)}
-            >
-              {label(term)}
-            </Button>
-          ))}
-      </div>
+          .map((term) => ({ value: term, label: label(term) }))}
+        onPick={commit}
+      />
     </Field>
   );
 }

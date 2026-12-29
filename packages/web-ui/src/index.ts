@@ -104,6 +104,8 @@ export { Radio, RadioGroup } from './ui/Radio';
 export type { RadioProps, RadioGroupProps } from './ui/Radio';
 export { SegmentedControl } from './ui/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './ui/SegmentedControl';
+export { SuggestionChips } from './ui/SuggestionChips';
+export type { SuggestionChipOption, SuggestionChipsProps } from './ui/SuggestionChips';
 
 export { Switch } from './ui/Switch';
 export type { SwitchProps } from './ui/Switch';
