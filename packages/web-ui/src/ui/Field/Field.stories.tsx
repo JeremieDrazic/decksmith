@@ -272,3 +272,29 @@ export const Group: Story = {
     </FieldGroup>
   ),
 };
+
+/**
+ * A visually hidden child (a keyboard hint, a status) keeps its 1px box: stretching it to the field
+ * width let its unwrapped text overflow and scroll the mobile filter sheet sideways.
+ */
+export const ScreenReaderOnlyChild: Story = {
+  render: () => (
+    <Field className="w-60">
+      <FieldLabel htmlFor="card-type">Card type</FieldLabel>
+      <Input id="card-type" aria-describedby="card-type-hint" />
+      <span id="card-type-hint" className="sr-only">
+        Press Enter to add a term, Backspace on an empty field to remove the last one.
+      </span>
+    </Field>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Card type' });
+    await expect(input).toHaveAccessibleDescription(
+      'Press Enter to add a term, Backspace on an empty field to remove the last one.'
+    );
+    // The sr-only box stays 1px wide instead of its full unwrapped text width.
+    const hint = canvasElement.querySelector('#card-type-hint');
+    await expect(hint?.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  },
+};

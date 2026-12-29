@@ -44,7 +44,7 @@ const fieldVariants = cva(
   {
     variants: {
       orientation: {
-        vertical: 'flex-col *:w-full [&>.sr-only]:w-auto',
+        vertical: 'flex-col *:not-[.sr-only]:w-full',
         horizontal:
           'flex-row items-center *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:items-start',
       },
