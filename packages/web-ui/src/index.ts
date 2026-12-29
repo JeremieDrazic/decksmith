@@ -202,6 +202,7 @@ export {
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
+  DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from './ui/Drawer';
@@ -212,6 +213,7 @@ export type {
   DrawerContentProps,
   DrawerDescriptionProps,
   DrawerFooterProps,
+  DrawerHeaderProps,
   DrawerProps,
   DrawerSide,
   DrawerTitleProps,

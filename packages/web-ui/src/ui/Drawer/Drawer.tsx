@@ -15,6 +15,7 @@ import type {
   DrawerContentProps,
   DrawerDescriptionProps,
   DrawerFooterProps,
+  DrawerHeaderProps,
   DrawerProps,
   DrawerSide,
   DrawerTitleProps,
@@ -28,6 +29,7 @@ export type {
   DrawerContentProps,
   DrawerDescriptionProps,
   DrawerFooterProps,
+  DrawerHeaderProps,
   DrawerProps,
   DrawerSide,
   DrawerTitleProps,
@@ -250,6 +252,37 @@ export function DrawerDescription({ className, ...props }: DrawerDescriptionProp
   );
 }
 
+// ─── DrawerHeader ─────────────────────────────────────────────────────────────
+
+/**
+ * A compact title bar across the top of the drawer: the title and its row of actions (a close
+ * button), 12px above and below, a hairline under it. It replaces the panel's own top padding, so
+ * the bar sits flush and the scrolling body starts right under it. Under a bottom sheet's grip it
+ * keeps no top padding of its own. While a SheetStack sub-page is shown, the sub-page's breadcrumb
+ * header takes its place.
+ *
+ * @example
+ * <DrawerHeader>
+ *   <DrawerTitle>Filters</DrawerTitle>
+ *   <DrawerClose render={<IconButton icon={<X />} aria-label="Close" size="sm" />} />
+ * </DrawerHeader>
+ */
+export function DrawerHeader({ className, ...props }: DrawerHeaderProps) {
+  return (
+    <div
+      data-slot="drawer-header"
+      className={cn(
+        '-mx-6 -mt-6 flex items-center justify-between gap-3 border-b border-border-subtle px-6 py-3',
+        '*:data-[slot=drawer-title]:mb-0',
+        '[[data-slot=drawer-handle]~&]:mt-0 [[data-slot=drawer-handle]~&]:pt-0',
+        '[[data-slot=drawer-content]:has([data-sheet-stack-page][data-sheet-stack-active])_&]:hidden',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
 // ─── DrawerClose ──────────────────────────────────────────────────────────────
 
 /**
@@ -279,6 +312,8 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
         // (an `sr-only` text, a toggle's indicator), so they scroll with it. Otherwise they
         // resolve against the drawer content and stretch it into a second scrollbar.
         'relative min-h-0 flex-1 overflow-y-auto overscroll-contain -mx-2 px-2 py-1',
+        // Between bars, the content keeps a breath from each hairline.
+        '[[data-slot=drawer-header]~&]:pt-3 has-[+[data-slot=drawer-footer][data-variant=bar]]:pb-3',
         // A shown SheetStack sub-page fills the body as a column, so only its list scrolls.
         'has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex-col',
         className
@@ -293,6 +328,8 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
 /**
  * Action row at the bottom of the drawer. Lays out buttons right-aligned with
  * a gap. Typically contains a `DrawerClose` (cancel) and a primary action.
+ * `variant="bar"` makes it a compact full-width bar flush with the panel's bottom (12px above and
+ * below, a hairline above, the device's safe area kept), for a panel whose body scrolls.
  *
  * @example
  * <DrawerFooter>
@@ -300,11 +337,18 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
  *   <Button>Add to deck</Button>
  * </DrawerFooter>
  */
-export function DrawerFooter({ className, ...props }: DrawerFooterProps) {
+export function DrawerFooter({ className, variant = 'inline', ...props }: DrawerFooterProps) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn('mt-6 flex flex-wrap justify-end gap-2', className)}
+      data-variant={variant}
+      className={cn(
+        'flex flex-wrap justify-end gap-2',
+        variant === 'bar'
+          ? '-mx-6 -mb-6 items-center border-t border-border-subtle px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+          : 'mt-6',
+        className
+      )}
       {...props}
     />
   );
