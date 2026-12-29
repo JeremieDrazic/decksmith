@@ -11,13 +11,11 @@ const meta = {
   parameters: { layout: 'padded', controls: { disable: true } },
   args: {
     children: 'Creature',
-    tone: 'default',
     size: 'md',
     onRemove: fn(),
     removeLabel: 'Remove Creature',
   },
   argTypes: {
-    tone: { control: 'select', options: ['default', 'accent'] },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
   },
 } satisfies Meta<typeof Chip>;
@@ -57,17 +55,9 @@ export const Sizes: Story = {
   },
 };
 
-export const Tones: Story = {
-  render: (args) => (
-    <div className="flex items-center gap-3">
-      <Chip {...args} tone="default" removeLabel="Remove Foundations" icon={<BookOpen />}>
-        Foundations
-      </Chip>
-      <Chip {...args} tone="accent">
-        Creature
-      </Chip>
-    </div>
-  ),
+/** A leading icon (an edition symbol, a mana pip) sits before the value. */
+export const WithIcon: Story = {
+  args: { children: 'Foundations', removeLabel: 'Remove Foundations', icon: <BookOpen /> },
 };
 
 /** Pointer and keyboard both remove the value; the button is named after it. */

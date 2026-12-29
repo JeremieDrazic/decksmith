@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { X } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../../lib/cn';
@@ -10,13 +9,12 @@ const chipVariants = cva(
   [
     'inline-flex min-w-0 max-w-full shrink items-center gap-1 pl-2',
     'rounded-badge border whitespace-nowrap leading-none font-body',
+    // One look for every value chip, whatever the field (the reviewed #229 exploration): an accent
+    // pill, the value in the body text colour, the cross in accent.
+    'border-accent-border bg-accent-subtle text-text font-normal',
   ],
   {
     variants: {
-      tone: {
-        default: 'border-border bg-surface-raised text-text',
-        accent: 'border-accent-border bg-accent-subtle text-accent-text',
-      },
       // The size of the field the chip sits in: it takes the field's text, and a height that
       // keeps one row of chips at the field's height (see FIELD_CHIP).
       size: {
@@ -25,7 +23,7 @@ const chipVariants = cva(
         lg: [FIELD_CHIP.lg.chip, CONTROL_TEXT.lg],
       },
     },
-    defaultVariants: { tone: 'default', size: 'md' },
+    defaultVariants: { size: 'md' },
   }
 );
 
@@ -52,13 +50,12 @@ export type ChipProps = Omit<React.ComponentProps<'span'>, 'children'> &
  * target is 24px at every size (WCAG 2.5.8).
  *
  * @example
- * <Chip size="sm" tone="accent" onRemove={() => remove('Creature')} removeLabel="Remove Creature">
+ * <Chip size="sm" onRemove={() => remove('Creature')} removeLabel="Remove Creature">
  *   Creature
  * </Chip>
  */
 export function Chip({
   className,
-  tone,
   size,
   icon,
   onRemove,
@@ -68,7 +65,7 @@ export function Chip({
   ...props
 }: ChipProps) {
   return (
-    <span data-slot="chip" className={cn(chipVariants({ tone, size }), className)} {...props}>
+    <span data-slot="chip" className={cn(chipVariants({ size }), className)} {...props}>
       {icon}
       <span className="min-w-0 truncate">{children}</span>
       <button
@@ -80,14 +77,22 @@ export function Chip({
           // `pointer-events-auto`: a chip may sit over a click-through layer (a multiple choice's
           // trigger); only the remove button catches presses.
           'pointer-events-auto grid size-6 shrink-0 cursor-pointer place-items-center rounded-badge',
-          'text-text-muted hover:text-text',
+          'text-accent-text opacity-60 hover:opacity-100',
           // Inset: the field's chip row clips anything drawn outside the 24px target.
           // `outline-hidden` keeps an outline forced-colors mode paints, where the ring is dropped.
           'outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus',
           'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-disabled'
         )}
       >
-        <X className="size-3" aria-hidden="true" />
+        {/* The cross glyph of the reviewed exploration (the Tag's): 12px, a 1.5 stroke. */}
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="size-3">
+          <path
+            d="M2 2l8 8M10 2l-8 8"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
       </button>
     </span>
   );

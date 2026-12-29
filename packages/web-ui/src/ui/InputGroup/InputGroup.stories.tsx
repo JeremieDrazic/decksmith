@@ -222,7 +222,7 @@ export const Growable: Story = {
     <div className="w-80 space-y-4">
       {(['sm', 'md', 'lg'] as const).map((controlSize) => (
         <InputGroup key={controlSize} controlSize={controlSize} growable>
-          <Chip tone="accent" size={controlSize} onRemove={noop} removeLabel="Remove Creature">
+          <Chip size={controlSize} onRemove={noop} removeLabel="Remove Creature">
             Creature
           </Chip>
           <InputGroupInput controlSize={controlSize} aria-label={`Card type ${controlSize}`} />
@@ -230,7 +230,7 @@ export const Growable: Story = {
       ))}
       <InputGroup controlSize="sm" growable>
         {['Legendary', 'Creature', 'Artifact', 'Enchantment', 'Planeswalker'].map((term) => (
-          <Chip key={term} tone="accent" size="sm" onRemove={noop} removeLabel={`Remove ${term}`}>
+          <Chip key={term} size="sm" onRemove={noop} removeLabel={`Remove ${term}`}>
             {term}
           </Chip>
         ))}

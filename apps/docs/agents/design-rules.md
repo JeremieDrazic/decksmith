@@ -11,7 +11,9 @@
     value inside a field (`Chip`, sized by the field: 24/28/32px), a **filter chip** is one active
     filter above the results (`Criterion: Value`, 32/36/44px), a **suggestion** is a value offered
     under a field and added in one click (`SuggestionChips`);
-  - a **label** is only a field's text (`FieldLabel`), never a pill.
+  - a **label** is only a field's text (`FieldLabel`), never a pill. Each role has its component; a
+    call site never restyles one into another (a `Tag` with a `className` is not a value chip).
+    Storybook **Patterns / Tags and chips** shows the four.
 - Control height comes from one `size` and the shared scale (`CONTROL_HEIGHT` / `CONTROL_MIN_HEIGHT`
   in `lib/sizing`), never an invented value. The scale is 24/32/36/44 = `xs`/`sm`/`md`/`lg`; never
   land a control on an off-scale height (no `38px`). One size is one height: a chip-bearing control
