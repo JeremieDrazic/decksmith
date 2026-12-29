@@ -65,8 +65,10 @@ export const Mobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The row announces its label and current value, and opens the sub-page (focus to Back).
-    await userEvent.click(canvas.getByRole('button', { name: 'Edition All editions' }));
+    // The field is named by its label, described by its value, and opens the sub-page.
+    const field = canvas.getByRole('button', { name: 'Edition' });
+    await expect(field).toHaveAccessibleDescription('All editions');
+    await userEvent.click(field);
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
     );
@@ -82,9 +84,11 @@ export const Mobile: Story = {
       'true'
     );
 
-    // Back returns to the filters; the row now reports the selection count.
+    // Back returns to the filters; the field now shows the edition as a chip.
     await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));
-    await expect(canvas.getByRole('button', { name: 'Edition 1 selected' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Edition' })).toHaveAccessibleDescription(
+      'Commander Masters'
+    );
   },
 };
 

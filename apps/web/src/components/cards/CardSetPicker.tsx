@@ -65,11 +65,13 @@ export function CardSetPicker({
       <>
         <SheetStackRow
           label={t('cardBrowser.criteria.edition')}
-          value={
-            value.length > 0
-              ? t('cardBrowser.selectedCount', { count: value.length })
-              : t('cardBrowser.anyEdition')
-          }
+          placeholder={t('cardBrowser.anyEdition')}
+          chips={value.map(
+            (code) =>
+              options.find((option) => option.value === code) ?? { value: code, label: code }
+          )}
+          onRemove={(code) => onChange(value.filter((item) => item !== code))}
+          removeLabel={(label) => t('cardBrowser.removeEdition', { edition: label })}
           pageId={EDITION_PAGE_ID}
         />
         <SheetStackPage

@@ -162,7 +162,7 @@ function MobileControlled({ initial = [] }: { initial?: string[] }) {
 /**
  * Narrow viewports: the keyword row opens a sub-page rendering the picker inline, with the any/all
  * operator above the search — all inline, no popup over the sheet. Switching the operator and
- * returning keeps the selection; the row reports the count.
+ * returning keeps the selection, shown as removable chips in the field.
  */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
@@ -170,8 +170,10 @@ export const Mobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The row reports the count and opens the sub-page (focus to Back).
-    await userEvent.click(canvas.getByRole('button', { name: 'Keyword 2 selected' }));
+    // The field shows the selection as chips and opens the sub-page (focus to Back).
+    const field = canvas.getByRole('button', { name: 'Keyword' });
+    await expect(field).toHaveAccessibleDescription('Flying, Trample');
+    await userEvent.click(field);
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
     );
@@ -193,9 +195,12 @@ export const Mobile: Story = {
       'true'
     );
 
-    // Back returns to the filters; the row still reports both selections.
+    // Back returns to the filters; the field still shows both, each removable from there.
     await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));
-    await expect(canvas.getByRole('button', { name: 'Keyword 2 selected' })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Trample' }));
+    await expect(canvas.getByRole('button', { name: 'Keyword' })).toHaveAccessibleDescription(
+      'Flying'
+    );
   },
 };
 

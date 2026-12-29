@@ -74,8 +74,9 @@ screen may list the selection again in its active-filters area (`/cards` does).
 ## On a phone: the same component, inline
 
 A popup must not stack over the filter sheet. The long list opens a sheet sub-page that renders the
-**same component** with `inline`: the search on top, the list below, Back to return. A desktop popup
-never swaps its own content for a sub-page.
+**same component** with `inline`: the search on top, the list below, Back to return. It opens from a
+labelled field (`SheetStackRow`) showing the selection, as removable chips that wrap for a multiple
+choice, like the card-type field. A desktop popup never swaps its own content for a sub-page.
 
 <Canvas of={Multi.MobileInline} meta={Multi} />
 

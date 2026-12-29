@@ -60,7 +60,8 @@ function TagDismissButton({ onClick, label }: { onClick: () => void; label: stri
         'shrink-0 rounded-full -mr-0.5',
         'opacity-60 hover:opacity-100',
         'transition-opacity duration-fast',
-        'outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
+        // `outline-hidden` keeps an outline forced-colors mode paints, where the ring (a shadow) is dropped.
+        'outline-none focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-border-focus',
         '[&>svg]:size-3'
       )}
     >

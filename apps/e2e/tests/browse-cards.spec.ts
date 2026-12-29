@@ -361,7 +361,7 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
   await suggestions.getByRole('button', { name: 'Flying' }).click();
   await suggestions.getByRole('button', { name: 'Haste' }).click();
   await expect(suggestions.getByRole('button', { name: 'Flying' })).toHaveCount(0);
-  await expect(keywordRow).toHaveAccessibleName('Keyword 2 selected');
+  await expect(keywordRow).toHaveAccessibleDescription('Flying, Haste');
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(keywordRow).toBeHidden();
 

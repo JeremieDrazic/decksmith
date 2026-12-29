@@ -62,7 +62,7 @@ export const Mobile: Story = {
     const canvas = within(canvasElement);
 
     // The row opens the sub-page and focus moves to Back.
-    await userEvent.click(canvas.getByRole('button', { name: /Format/ }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
     );
@@ -71,11 +71,13 @@ export const Mobile: Story = {
     await userEvent.type(canvas.getByRole('combobox', { name: 'Format Search formats' }), 'mod');
     await expect(canvas.getAllByRole('option')).toHaveLength(1);
     await userEvent.click(canvas.getByRole('option', { name: 'Modern' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: /Modern/ })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Format' })).toHaveAccessibleDescription('Modern')
+    );
     await expect(canvas.queryByRole('button', { name: 'Back to filters' })).toBeNull();
 
     // Reopening starts from an empty search with every format listed again.
-    await userEvent.click(canvas.getByRole('button', { name: /Modern/ }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
     await expect(canvas.getByRole('combobox', { name: 'Format Search formats' })).toHaveValue('');
     await expect(canvas.getByRole('option', { name: 'Standard' })).toBeInTheDocument();
   },
