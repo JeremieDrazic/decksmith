@@ -1,27 +1,15 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useId, useRef, type ComponentProps } from 'react';
 import { cn } from '../../cn';
 import { FIELD_CONTROL } from '../../field-control';
+import { FIELD_CHIP } from '../../sizing/field-chip';
 import { ICON_INLINE } from '../../sizing/icon-inline';
+import { Chip } from '../../../ui/Chip/Chip';
 import type { SearchOption } from '../search-option.types';
 
 /** Chips shown before the rest collapse into "+N": one row, so one size stays one height. */
 const MAX_VISIBLE_CHIPS = 2;
-
-/**
- * Per-size chip scale. The chips adapt down to the control, never the reverse: chip height +
- * vertical padding + border stays under the control's height (border-box). Every remove target is
- * 24px (WCAG 2.5.8): the box underneath is a target too, so the spacing exception cannot apply.
- */
-const CHIP_SCALE = {
-  // sm: 24 + 4 (py-0.5) + 2 (border) = 30 ≤ 32.
-  sm: { pad: 'py-0.5', chip: 'h-6', remove: 'size-6' },
-  // md: 28 + 4 + 2 = 34 ≤ 36.
-  md: { pad: 'py-0.5', chip: 'h-7', remove: 'size-6' },
-  // lg: 32 + 8 (py-1) + 2 = 42 ≤ 44.
-  lg: { pad: 'py-1', chip: 'h-8', remove: 'size-6' },
-} as const;
 
 type ChipsTriggerProps = {
   id: string;
@@ -68,7 +56,6 @@ export function ChipsTrigger({
 }: ChipsTriggerProps) {
   const valueId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const scale = CHIP_SCALE[controlSize];
   const visible = selected.slice(0, MAX_VISIBLE_CHIPS);
   const hiddenCount = selected.length - visible.length;
 
@@ -77,7 +64,7 @@ export function ChipsTrigger({
       className={cn(
         FIELD_CONTROL.base,
         FIELD_CONTROL.sizes[controlSize],
-        scale.pad,
+        FIELD_CHIP[controlSize].pad,
         'group relative flex w-full items-center gap-2 pr-3',
         selected.length > 0 ? 'pl-1' : 'pl-3',
         // The trigger is a child here, so the open and disabled looks are read from it.
@@ -106,32 +93,20 @@ export function ChipsTrigger({
           <span className="min-w-0 truncate text-text-muted">{placeholder}</span>
         ) : null}
         {visible.map((option) => (
-          <span
+          <Chip
             key={option.value}
-            className={cn(
-              'flex min-w-0 shrink items-center gap-1 rounded-badge border border-border bg-surface-raised pl-2 pr-0.5',
-              scale.chip
-            )}
+            size={controlSize}
+            icon={option.icon}
+            removeLabel={removeLabel(option.label)}
+            disabled={disabled}
+            onRemove={() => {
+              onRemove(option.value);
+              // The pressed button is about to unmount: keep focus in the control.
+              triggerRef.current?.focus();
+            }}
           >
-            {option.icon}
-            <span className="min-w-0 truncate">{option.label}</span>
-            <button
-              type="button"
-              aria-label={removeLabel(option.label)}
-              disabled={disabled}
-              onClick={() => {
-                onRemove(option.value);
-                // The pressed button is about to unmount: keep focus in the control.
-                triggerRef.current?.focus();
-              }}
-              className={cn(
-                'pointer-events-auto grid shrink-0 cursor-pointer place-items-center rounded-badge text-text-muted outline-none hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus disabled:pointer-events-none',
-                scale.remove
-              )}
-            >
-              <X className="size-3" aria-hidden="true" />
-            </button>
-          </span>
+            {option.label}
+          </Chip>
         ))}
         {hiddenCount > 0 ? (
           <span aria-hidden="true" className="shrink-0 px-1 text-text-muted">

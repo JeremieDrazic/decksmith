@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+import { noop } from '@decksmith/utils';
 import { Copy, Search, X } from 'lucide-react';
 
 import {
@@ -10,6 +11,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from './InputGroup';
+import { Chip } from '../Chip/Chip';
 
 const meta = {
   title: 'Components/UI/InputGroup',
@@ -208,5 +210,47 @@ export const Sizes: Story = {
       if (!addon) throw new globalThis.Error('Missing input group addon');
       await expect(getComputedStyle(addon).fontSize).toBe(getComputedStyle(group).fontSize);
     }
+  },
+};
+
+/**
+ * `growable`: a field that grows with its chips. One row of chips plus the input sits exactly at
+ * the control height (32 / 36 / 44px); more chips wrap and grow it.
+ */
+export const Growable: Story = {
+  render: () => (
+    <div className="w-80 space-y-4">
+      {(['sm', 'md', 'lg'] as const).map((controlSize) => (
+        <InputGroup key={controlSize} controlSize={controlSize} growable>
+          <Chip tone="accent" size={controlSize} onRemove={noop} removeLabel="Remove Creature">
+            Creature
+          </Chip>
+          <InputGroupInput controlSize={controlSize} aria-label={`Card type ${controlSize}`} />
+        </InputGroup>
+      ))}
+      <InputGroup controlSize="sm" growable>
+        {['Legendary', 'Creature', 'Artifact', 'Enchantment', 'Planeswalker'].map((term) => (
+          <Chip key={term} tone="accent" size="sm" onRemove={noop} removeLabel={`Remove ${term}`}>
+            {term}
+          </Chip>
+        ))}
+        <InputGroupInput controlSize="sm" aria-label="Card type, many terms" />
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [size, height] of [
+      ['sm', 32],
+      ['md', 36],
+      ['lg', 44],
+    ] as const) {
+      const group = canvas.getByRole('textbox', { name: `Card type ${size}` }).parentElement;
+      await expect(group?.getBoundingClientRect().height).toBe(height);
+    }
+    // Many chips wrap: the field grows past its single-row height instead of overflowing.
+    const many = canvas.getByRole('textbox', { name: 'Card type, many terms' }).parentElement;
+    await expect(many?.getBoundingClientRect().height).toBeGreaterThan(32);
+    await expect(many?.scrollWidth).toBeLessThanOrEqual(many?.clientWidth ?? 0);
   },
 };
