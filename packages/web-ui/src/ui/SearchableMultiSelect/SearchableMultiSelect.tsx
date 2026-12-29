@@ -4,7 +4,6 @@ import type { FIELD_CONTROL } from '../../lib/field-control';
 import { ChipsTrigger } from '../../lib/searchable/chips-trigger/chips-trigger';
 import { InlineSearchList } from '../../lib/searchable/inline-search-list/inline-search-list';
 import { SearchablePopup } from '../../lib/searchable/searchable-popup/searchable-popup';
-import type { SearchOptionGroup } from '../../lib/searchable/search-option-group.types';
 import type { SearchOption } from '../../lib/searchable/search-option.types';
 import { useSearchDraft } from '../../lib/searchable/use-search-draft/use-search-draft';
 
@@ -38,32 +37,11 @@ export type SearchableMultiSelectProps = {
    */
   header?: ReactNode;
   /**
-   * Options to list first, under their own heading, followed by every other option under
-   * `restLabel` (the most-known keywords, say). Values absent from `options` are ignored; with
-   * none left, the list stays flat.
-   */
-  suggested?: { label: string; values: string[]; restLabel: string };
-  /**
    * Render the search field and the checklist in place, without a trigger or a popup. Use it where
    * the surrounding surface already is the "opened" state, such as a mobile sheet sub-page.
    */
   inline?: boolean;
 };
-
-/** Splits the options into the suggested group then the rest, or keeps them flat. */
-function groupOptions(
-  options: SearchOption[],
-  suggested: SearchableMultiSelectProps['suggested']
-): SearchOption[] | SearchOptionGroup[] {
-  if (!suggested) return options;
-  const first = suggested.values
-    .map((value) => options.find((option) => option.value === value))
-    .filter((option): option is SearchOption => option !== undefined);
-  if (first.length === 0) return options;
-  const rest = options.filter((option) => !first.includes(option));
-  const groups: SearchOptionGroup[] = [{ value: suggested.label, items: first }];
-  return rest.length > 0 ? [...groups, { value: suggested.restLabel, items: rest }] : groups;
-}
 
 /**
  * A searchable multiple choice over a bounded local list (editions, keywords…). Closed, a
@@ -92,7 +70,6 @@ export function SearchableMultiSelect({
   describedBy,
   inline = false,
   header,
-  suggested,
 }: SearchableMultiSelectProps) {
   const { draft, popup, typeToOpen } = useSearchDraft();
   const selected = values
@@ -101,7 +78,7 @@ export function SearchableMultiSelect({
   const root = {
     ...draft,
     multiple: true as const,
-    items: groupOptions(options, suggested),
+    items: options,
     value: selected,
     disabled,
     onValueChange: (next: SearchOption[]) => onChange(next.map((option) => option.value)),

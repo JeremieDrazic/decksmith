@@ -5,7 +5,6 @@ import type { FIELD_CONTROL } from '../../field-control';
 import { OPTION_HIGHLIGHT } from '../../floating/option-highlight';
 import { CONTROL_MIN_HEIGHT } from '../../sizing/control-min-height';
 import { CONTROL_TEXT } from '../../sizing/control-text';
-import type { SearchOptionGroup } from '../search-option-group.types';
 import type { SearchOption } from '../search-option.types';
 
 type OptionListProps = {
@@ -24,9 +23,7 @@ type OptionListProps = {
  * a selected option shows a check at the trailing edge (it is state). The check slot keeps its width
  * when empty, so a label never shifts when ticked. The listbox's `aria-multiselectable` (set by the
  * Root) is what tells assistive technology several can be chosen.
- *
- * The Root's items may be flat options or {@link SearchOptionGroup}s; a group renders under its
- * label (a named `group` role).
+
  */
 function OptionRow({
   option,
@@ -72,22 +69,9 @@ export function OptionList({ emptyMessage, controlSize, className, label }: Opti
         aria-label={label}
         className={cn('overflow-y-auto overscroll-contain scroll-py-1 empty:hidden', className)}
       >
-        {(entry: SearchOption | SearchOptionGroup) =>
-          'items' in entry ? (
-            <Combobox.Group key={entry.value} items={entry.items} className="pb-1 last:pb-0">
-              <Combobox.GroupLabel className="px-2 pt-1 pb-0.5 text-xs font-medium text-text-muted">
-                {entry.value}
-              </Combobox.GroupLabel>
-              <Combobox.Collection>
-                {(option: SearchOption) => (
-                  <OptionRow key={option.value} option={option} controlSize={controlSize} />
-                )}
-              </Combobox.Collection>
-            </Combobox.Group>
-          ) : (
-            <OptionRow key={entry.value} option={entry} controlSize={controlSize} />
-          )
-        }
+        {(option: SearchOption) => (
+          <OptionRow key={option.value} option={option} controlSize={controlSize} />
+        )}
       </Combobox.List>
     </>
   );
