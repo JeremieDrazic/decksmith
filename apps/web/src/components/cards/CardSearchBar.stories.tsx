@@ -95,7 +95,7 @@ export const Interaction: Story = {
     await userEvent.click(await body.findByRole('button', { name: 'White' }));
 
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: 'Remove White filter' })).toBeInTheDocument()
+      expect(canvas.getByRole('button', { name: 'Remove Color: White filter' })).toBeInTheDocument()
     );
     // The colours trigger now carries the selection in its accessible name.
     await expect(canvas.getByRole('button', { name: /colours, 1 selected/i })).toBeInTheDocument();

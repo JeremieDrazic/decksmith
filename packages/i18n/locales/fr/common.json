@@ -198,6 +198,8 @@
     "decreaseMana": "Diminuer la valeur de mana",
     "increaseMana": "Augmenter la valeur de mana",
     "manaComparison": "Mana {{operator}} {{value}}",
+    "manaCondition": "{{operator}} {{value}}",
+    "filterCriterion": "{{criterion}} :",
     "openCardInfo": "Lire les informations de {{name}}",
     "viewDecks_one": "Voir le deck",
     "viewDecks_other": "Voir les {{count}} decks",
@@ -249,7 +251,9 @@
       "toughness": "Endurance",
       "loyalty": "Loyauté",
       "defense": "Défense",
-      "keyword": "Mot-clé"
+      "keyword": "Mot-clé",
+      "color": "Couleur",
+      "rarity": "Rareté"
     },
     "anyEdition": "Toutes les éditions",
     "searchEditions": "Rechercher une édition",

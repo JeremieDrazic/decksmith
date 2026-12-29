@@ -198,6 +198,8 @@
     "decreaseMana": "Decrease mana value",
     "increaseMana": "Increase mana value",
     "manaComparison": "Mana {{operator}} {{value}}",
+    "manaCondition": "{{operator}} {{value}}",
+    "filterCriterion": "{{criterion}}:",
     "openCardInfo": "Read {{name}} information",
     "viewDecks_one": "View deck",
     "viewDecks_other": "View {{count}} decks",
@@ -249,7 +251,9 @@
       "toughness": "Toughness",
       "loyalty": "Loyalty",
       "defense": "Defense",
-      "keyword": "Keyword"
+      "keyword": "Keyword",
+      "color": "Color",
+      "rarity": "Rarity"
     },
     "anyEdition": "All editions",
     "searchEditions": "Search editions",

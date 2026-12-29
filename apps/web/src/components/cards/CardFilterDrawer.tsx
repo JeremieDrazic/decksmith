@@ -37,6 +37,9 @@ import { CardFilterControls } from './CardFilterControls';
  * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the trigger and drawer side never flash the mobile shape on a desktop reload.
+ * @param open - Whether the drawer is open, when the caller opens it from elsewhere too (a
+ *   filter chip). Omit both `open` and `onOpenChange` to leave the drawer to its trigger.
+ * @param onOpenChange - Called when the drawer opens or closes.
  */
 export function CardFilterDrawer({
   filters,
@@ -46,6 +49,8 @@ export function CardFilterDrawer({
   sets,
   keywords,
   wide,
+  open,
+  onOpenChange,
 }: {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
@@ -54,6 +59,8 @@ export function CardFilterDrawer({
   sets: CardSet[];
   keywords: string[];
   wide: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation('common');
   const hasManaFilter = filters.cmcMin !== undefined || filters.cmcMax !== undefined;
@@ -73,7 +80,7 @@ export function CardFilterDrawer({
   const showResultsRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <Drawer side={wide ? 'right' : 'bottom'}>
+    <Drawer side={wide ? 'right' : 'bottom'} open={open} onOpenChange={onOpenChange}>
       <DrawerTrigger
         render={
           <Button

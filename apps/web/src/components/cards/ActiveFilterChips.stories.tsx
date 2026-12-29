@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { noop } from '@decksmith/utils';
 
 import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
@@ -15,6 +16,7 @@ const meta = {
     onFiltersChange: fn(),
     onReset: fn(),
     onEmptied: fn(),
+    onOpenFilters: fn(),
   },
 } satisfies Meta<typeof ActiveFilterChips>;
 
@@ -46,7 +48,7 @@ export const Interaction: Story = {
     // Two colours + a rarity → "3 active filters".
     await expect(canvas.getByRole('group', { name: '3 active filters' })).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Blue filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Color: Blue filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: ['R'],
       identity: [],
@@ -54,7 +56,7 @@ export const Interaction: Story = {
       sets: [],
     });
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Mythic filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Rarity: Mythic filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: ['U', 'R'],
       identity: [],
@@ -67,17 +69,35 @@ export const Interaction: Story = {
   },
 };
 
+/**
+ * Each chip reads `Criterion: Value`; pressing its text (pointer or keyboard) opens the Filters
+ * panel, where the filter is edited, and never removes it.
+ */
+export const OpensFilters: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const blue = canvas.getByRole('button', { name: 'Color: Blue' });
+    await expect(blue).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.click(blue);
+    await expect(args.onOpenFilters).toHaveBeenCalledTimes(1);
+    canvas.getByRole('button', { name: 'Rarity: Mythic' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onOpenFilters).toHaveBeenCalledTimes(2);
+    await expect(args.onFiltersChange).not.toHaveBeenCalled();
+  },
+};
+
 export const WithIdentity: Story = {
   args: { filters: { colors: [], identity: ['R', 'G'], rarities: [], sets: [] } },
-  // Colour identity shows one chip ("Color identity · Red, Green"), counts as a single
+  // Colour identity shows one chip ("Color identity: Red, Green"), counts as a single
   // filter (not one per colour), and its dismiss clears the whole identity.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
-    await expect(canvas.getByText('Color identity · Red, Green')).toBeInTheDocument();
+    await expect(canvas.getByText('Red, Green')).toBeInTheDocument();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove Color identity · Red, Green filter' })
+      canvas.getByRole('button', { name: 'Remove Color identity: Red, Green filter' })
     );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
@@ -95,9 +115,11 @@ export const WithManaValue: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
-    await expect(canvas.getByText('Mana at least 4')).toBeInTheDocument();
+    await expect(canvas.getByText('At least 4')).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Mana at least 4 filter' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Mana value: At least 4 filter' })
+    );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
@@ -121,7 +143,9 @@ export const WithFormat: Story = {
     await expect(canvas.getByText('Commander')).toBeInTheDocument();
     await expect(canvas.getByText('Modern')).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Commander filter' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Playable in: Commander filter' })
+    );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
@@ -142,7 +166,7 @@ export const WithSets: Story = {
     await expect(canvas.getByText('FDN')).toBeInTheDocument();
     await expect(canvas.getByText('CMM')).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove FDN filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Edition: FDN filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
@@ -164,7 +188,7 @@ export const WithFinish: Story = {
     await expect(canvas.getByText('Foil')).toBeInTheDocument();
     await expect(canvas.getByText('Etched')).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Foil filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Finish: Foil filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
@@ -190,10 +214,10 @@ export const WithCardType: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
-    await expect(canvas.getByText('Card type · Creature, Legendary')).toBeInTheDocument();
+    await expect(canvas.getByText('Creature, Legendary')).toBeInTheDocument();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove Card type · Creature, Legendary filter' })
+      canvas.getByRole('button', { name: 'Remove Card type: Creature, Legendary filter' })
     );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
@@ -214,10 +238,10 @@ export const WithOracle: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
-    await expect(canvas.getByText('Oracle text · draw a card')).toBeInTheDocument();
+    await expect(canvas.getByText('draw a card')).toBeInTheDocument();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove Oracle text · draw a card filter' })
+      canvas.getByRole('button', { name: 'Remove Oracle text: draw a card filter' })
     );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
@@ -241,7 +265,7 @@ export const WithKeywords: Story = {
     await expect(canvas.getByText('Flying')).toBeInTheDocument();
     await expect(canvas.getByText('Trample')).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Flying filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Keyword: Flying filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
@@ -269,6 +293,7 @@ export const FocusAfterRemoval: Story = {
         onFiltersChange={setFilters}
         onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
         onEmptied={args.onEmptied}
+        onOpenFilters={args.onOpenFilters}
       />
     );
   },
@@ -276,22 +301,26 @@ export const FocusAfterRemoval: Story = {
     const canvas = within(canvasElement);
     const group = canvas.getByRole('group');
 
-    // The first dismiss is reachable by Tab (not only by a programmatic focus).
+    // The first cross is reachable by Tab (not only by a programmatic focus), after its chip's
+    // text, which opens the Filters panel.
     await userEvent.tab();
-    const removeBlue = canvas.getByRole('button', { name: 'Remove Blue filter' });
+    await expect(canvas.getByRole('button', { name: 'Color: Blue' })).toHaveFocus();
+    await userEvent.tab();
+    const removeBlue = canvas.getByRole('button', { name: 'Remove Color: Blue filter' });
     await expect(removeBlue).toHaveFocus();
 
     // Activating it by keyboard really removes the chip, and focus survives on the group.
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.queryByRole('button', { name: 'Remove Blue filter' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Remove Color: Blue filter' })).toBeNull();
     await expect(group).toHaveFocus();
     await expect(document.body).not.toHaveFocus();
 
-    // And again from the group to the next remaining chip.
+    // And again from the group to the next remaining chip's cross.
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Remove Red filter' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Remove Color: Red filter' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.queryByRole('button', { name: 'Remove Red filter' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Remove Color: Red filter' })).toBeNull();
     await expect(group).toHaveFocus();
 
     // Two chips remained after each removal, so the group kept focus and the results-region
@@ -312,6 +341,7 @@ function ClearingHost({ initial }: { initial: CardFilters }) {
         onFiltersChange={setFilters}
         onReset={() => setFilters(empty)}
         onEmptied={() => resultsRef.current?.focus()}
+        onOpenFilters={noop}
       />
       <section ref={resultsRef} tabIndex={-1} aria-label="Search results" className="mt-4" />
     </>
@@ -327,7 +357,7 @@ export const FocusAfterClearingLast: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Mythic filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Rarity: Mythic filter' }));
 
     await expect(canvas.queryByRole('group')).toBeNull();
     await expect(document.body).not.toHaveFocus();
