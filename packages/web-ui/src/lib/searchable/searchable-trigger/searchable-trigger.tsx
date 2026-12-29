@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { FIELD_CONTROL } from '../../field-control';
+import { ICON_INLINE } from '../../sizing/icon-inline';
 
 type SearchableTriggerProps = {
   id: string;
@@ -50,7 +51,12 @@ export function SearchableTrigger({
       <span id={valueId} className="flex min-w-0 flex-1 items-center gap-2">
         {children}
       </span>
-      <Combobox.Icon className="shrink-0 text-text-muted transition-transform duration-fast group-data-[popup-open]:rotate-180">
+      <Combobox.Icon
+        className={cn(
+          'shrink-0 text-text-muted transition-transform duration-fast group-data-[popup-open]:rotate-180',
+          ICON_INLINE[controlSize]
+        )}
+      >
         <ChevronDown aria-hidden="true" />
       </Combobox.Icon>
     </Combobox.Trigger>

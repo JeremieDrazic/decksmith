@@ -328,15 +328,18 @@ export const Sizes: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    for (const [size, height] of [
-      ['sm', 32],
-      ['md', 36],
-      ['lg', 44],
+    for (const [size, height, chevron] of [
+      ['sm', 32, 16],
+      ['md', 36, 16],
+      ['lg', 44, 20],
     ] as const) {
       // One size is one height: a row of chips adapts to the control and never grows it.
       const trigger = getTrigger(canvasElement, `Editions ${size}`);
       // The trigger is stretched inside the bordered box: measure the box.
-      await expect(trigger.parentElement?.getBoundingClientRect().height).toBe(height);
+      const box = trigger.parentElement;
+      await expect(box?.getBoundingClientRect().height).toBe(height);
+      // The chevron (the box's last child) follows the inline-icon scale, like every selector's.
+      await expect(box?.lastElementChild?.getBoundingClientRect().width).toBe(chevron);
       await openByPointer(trigger);
       const field = getSearch().parentElement;
       if (!field) throw new Error('Missing search field boundary');

@@ -480,6 +480,41 @@ export const DisabledItems: Story = {
 
 // ─── MultipleSelects ──────────────────────────────────────────────────────────
 
+/**
+ * One size is one height, one text size and one chevron: the chevron follows the inline-icon scale
+ * (16px at sm/md, 20px at lg), the same as the searchable selectors'.
+ */
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-4">
+      {(['sm', 'md', 'lg'] as const).map((controlSize) => (
+        <Select key={controlSize} defaultValue="commander">
+          <SelectTrigger
+            controlSize={controlSize}
+            aria-label={`Format ${controlSize}`}
+            className="w-48"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>{FORMAT_ITEMS}</SelectContent>
+        </Select>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [size, height, chevron] of [
+      ['sm', 32, 16],
+      ['md', 36, 16],
+      ['lg', 44, 20],
+    ] as const) {
+      const trigger = canvas.getByRole('combobox', { name: `Format ${size}` });
+      await expect(trigger.getBoundingClientRect().height).toBe(height);
+      await expect(trigger.querySelector('svg')?.getBoundingClientRect().width).toBe(chevron);
+    }
+  },
+};
+
 export const MultipleSelects: Story = {
   render: () => (
     <FieldGroup className="w-72">
