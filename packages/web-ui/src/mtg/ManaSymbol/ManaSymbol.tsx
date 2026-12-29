@@ -35,8 +35,11 @@ const SYMBOL_MAP = {
   multi: { bg: 'bg-mtg-multi', text: 'text-mtg-multi-fg', label: 'Multicolor' },
 } satisfies Record<string, SymbolConfig>;
 
-// Icon sizes (px) — intentionally smaller than the pip so the colored background shows (~65%)
-const ICON_SIZES = { xs: 9, sm: 10, md: 13, lg: 16 } as const;
+// Glyph sizes — intentionally smaller than the pip so the colored background shows (~65%):
+// 9 / 10 / 13 / 16px. A size *class*, not the width/height attributes: a control's icon rule
+// (`[&_svg:not([class*="size-"])]:size-3`, CONTROL_TEXT / ICON_INLINE) resizes any svg without
+// one, which blew the glyph up to the pip's edge inside a button (a filter chip).
+const GLYPH_SIZE = { xs: 'size-2.25', sm: 'size-2.5', md: 'size-3.25', lg: 'size-4' } as const;
 
 const pip = cva(
   'inline-flex items-center justify-center rounded-badge flex-none overflow-hidden [box-shadow:var(--shadow-pip)]',
@@ -74,7 +77,7 @@ export function ManaSymbol({ symbol, size = 'md', className }: ManaSymbolProps) 
       aria-label={isGeneric ? cfg.label : `{${sourceKey.toUpperCase()}}`}
       className={cn(pip({ size }), cfg.bg, cfg.text, className)}
     >
-      <ManaIcon symbol={key} size={ICON_SIZES[size]} />
+      <ManaIcon symbol={key} className={GLYPH_SIZE[size]} />
     </span>
   );
 }
