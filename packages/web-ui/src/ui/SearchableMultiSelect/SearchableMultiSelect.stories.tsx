@@ -294,6 +294,7 @@ export const Invalid: Story = {
   play: async ({ canvasElement }) => {
     const trigger = getTrigger(canvasElement);
     await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    // Inside a Field, the caller's error id still follows the selected labels: nothing overwrites it.
     await expect(trigger).toHaveAccessibleDescription('Foundations Choose available editions.');
   },
 };

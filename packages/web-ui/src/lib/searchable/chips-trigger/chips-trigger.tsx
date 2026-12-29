@@ -10,11 +10,12 @@ const MAX_VISIBLE_CHIPS = 2;
 
 /**
  * Per-size chip scale. The chips adapt down to the control, never the reverse: chip height +
- * vertical padding + border stays under the control's height (border-box). The remove target is 24px at `lg` (touch, WCAG 2.5.8).
+ * vertical padding + border stays under the control's height (border-box). Every remove target is
+ * 24px (WCAG 2.5.8): the box underneath is a target too, so the spacing exception cannot apply.
  */
 const CHIP_SCALE = {
   // sm: 24 + 4 (py-0.5) + 2 (border) = 30 ≤ 32.
-  sm: { pad: 'py-0.5', chip: 'h-6', remove: 'size-5' },
+  sm: { pad: 'py-0.5', chip: 'h-6', remove: 'size-6' },
   // md: 28 + 4 + 2 = 34 ≤ 36.
   md: { pad: 'py-0.5', chip: 'h-7', remove: 'size-6' },
   // lg: 32 + 8 (py-1) + 2 = 42 ≤ 44.
@@ -90,7 +91,9 @@ export function ChipsTrigger({
         aria-invalid={invalid ? true : undefined}
         aria-describedby={describedBy ? `${valueId} ${describedBy}` : valueId}
         onKeyDown={onKeyDown}
-        className="absolute inset-0 cursor-default rounded-interactive outline-none disabled:cursor-not-allowed"
+        // The visible focus ring is on the box (FIELD_CONTROL); `outline-hidden` keeps a focus
+        // outline that forced-colors mode paints, where that ring (a shadow) is dropped.
+        className="absolute inset-0 cursor-default rounded-interactive outline-none focus-visible:outline-hidden disabled:cursor-not-allowed"
       >
         <span id={valueId} className="sr-only">
           {selected.length > 0 ? selected.map((option) => option.label).join(', ') : placeholder}
@@ -121,7 +124,7 @@ export function ChipsTrigger({
                 triggerRef.current?.focus();
               }}
               className={cn(
-                'pointer-events-auto grid shrink-0 cursor-pointer place-items-center rounded-badge text-text-muted outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-border-focus disabled:pointer-events-none',
+                'pointer-events-auto grid shrink-0 cursor-pointer place-items-center rounded-badge text-text-muted outline-none hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus disabled:pointer-events-none',
                 scale.remove
               )}
             >
