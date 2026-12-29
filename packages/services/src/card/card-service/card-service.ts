@@ -206,8 +206,11 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
   if (params.cmcMax !== undefined) {
     conditions.push(Prisma.sql`cmc <= ${params.cmcMax}`);
   }
-  if (params.format) {
-    conditions.push(Prisma.sql`legalities->>${params.format} = ${LegalityStatusSchema.enum.legal}`);
+  if (params.formats?.length) {
+    // Legal in any of the formats (OR): one JSON lookup per format, parameterised through unnest.
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM unnest(${params.formats}::text[]) AS f(format) WHERE legalities->>f.format = ${LegalityStatusSchema.enum.legal})`
+    );
   }
   if (params.cardType?.length) {
     // Each term must appear in the type line (AND), case-insensitive substring —

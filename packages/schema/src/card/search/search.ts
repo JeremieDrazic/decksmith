@@ -95,8 +95,11 @@ export const CardSearchQuerySchema = z
     /** Maximum mana value (inclusive). */
     cmcMax: z.coerce.number().nonnegative().optional(),
 
-    /** Format legality — keeps only cards legal in this format, e.g. ?format=commander. */
-    format: FormatSchema.optional(),
+    /**
+     * Format legality, e.g. ?formats=commander,modern — keeps cards legal in any of these (OR,
+     * like the other multiple-choice filters).
+     */
+    formats: makeCsvSchema(FormatSchema).optional(),
 
     /**
      * Card-type terms, e.g. ?cardType=legendary,creature. Each term must appear in the

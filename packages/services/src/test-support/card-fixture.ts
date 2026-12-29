@@ -98,7 +98,7 @@ const CARDS: CardSeed[] = [
     oracleText: 'quvorn tide',
     cmc: 5,
     colors: ['U'],
-    legalities: { standard: 'not_legal' },
+    legalities: { standard: 'not_legal', modern: 'legal' },
     finishes: ['nonfoil'],
     sets: ['zqtsb'],
   },

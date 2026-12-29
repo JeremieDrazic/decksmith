@@ -75,11 +75,23 @@ describe('searchCards — filters', () => {
     expect(rows[0]?.oracle_id).toBe('itest-fil-r');
   });
 
-  it('filters by format legality (JSON lookup)', async () => {
-    const { rows, total } = await searchCards(search({ query: TOKEN.filter, format: 'standard' }));
+  it('filters by format legality (JSON lookup; multiple formats are ORed)', async () => {
+    const { rows, total } = await searchCards(
+      search({ query: TOKEN.filter, formats: ['standard'] })
+    );
 
     expect(total).toBe(2);
     expect(rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-r', 'itest-fil-rg']);
+
+    // The blue card is legal only in Modern: Standard + Modern keeps all three legal cards.
+    const either = await searchCards(
+      search({ query: TOKEN.filter, formats: ['standard', 'modern'] })
+    );
+    expect(either.rows.map((r) => r.oracle_id).sort()).toEqual([
+      'itest-fil-r',
+      'itest-fil-rg',
+      'itest-fil-u',
+    ]);
   });
 
   it('filters by set/edition (array overlap; multiple sets are ORed)', async () => {
