@@ -45,11 +45,11 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('2 cards');
   await expect(page).toHaveURL(/rarities=.*uncommon.*rare/);
-  // Each rarity is its own `Criterion: Value` chip. Its text opens the Filters panel, and closing
-  // the panel brings focus back to the chip.
-  const rareChip = page.getByRole('button', { name: 'Rarity: Rare', exact: true });
+  // Each rarity is its own `Criterion: Value` chip. It opens its own editor (the panel's rarity
+  // control) anchored to it, and closing it brings focus back to the chip.
+  const rareChip = page.getByRole('button', { name: 'Edit Rarity: Rare', exact: true });
   await rareChip.click();
-  await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Edit Rarity' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(rareChip).toBeFocused();
   // Its cross removes only that rarity; removing both brings the three cards back.

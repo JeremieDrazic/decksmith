@@ -1,11 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
-import { noop } from '@decksmith/utils';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
+
+const SETS = [
+  { code: 'fdn', name: 'Foundations' },
+  { code: 'cmm', name: 'Commander Masters' },
+];
+const KEYWORDS = ['Flying', 'Trample', 'Haste'];
 
 const meta = {
   title: 'Components/Cards/ActiveFilterChips',
@@ -16,7 +21,9 @@ const meta = {
     onFiltersChange: fn(),
     onReset: fn(),
     onEmptied: fn(),
-    onOpenFilters: fn(),
+    sets: SETS,
+    keywords: KEYWORDS,
+    wide: true,
   },
 } satisfies Meta<typeof ActiveFilterChips>;
 
@@ -70,20 +77,31 @@ export const Interaction: Story = {
 };
 
 /**
- * Each chip reads `Criterion: Value`; pressing its text (pointer or keyboard) opens the Filters
- * panel, where the filter is edited, and never removes it.
+ * Each chip reads `Criterion: Value`; pressing it opens that criterion's editor anchored to the
+ * chip — the same control as in the Filters panel — which edits the filters live. Escape closes
+ * it and focus returns to the chip.
  */
-export const OpensFilters: Story = {
-  play: async ({ args, canvasElement }) => {
+export const EditsInPlace: Story = {
+  render: function Render(args) {
+    const [filters, setFilters] = useState<CardFilters>(args.filters);
+    return <ActiveFilterChips {...args} filters={filters} onFiltersChange={setFilters} />;
+  },
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const blue = canvas.getByRole('button', { name: 'Color: Blue' });
+    const page = within(canvasElement.ownerDocument.body);
+    const blue = canvas.getByRole('button', { name: 'Edit Color: Blue' });
     await expect(blue).toHaveAttribute('aria-haspopup', 'dialog');
     await userEvent.click(blue);
-    await expect(args.onOpenFilters).toHaveBeenCalledTimes(1);
-    canvas.getByRole('button', { name: 'Rarity: Mythic' }).focus();
-    await userEvent.keyboard('{Enter}');
-    await expect(args.onOpenFilters).toHaveBeenCalledTimes(2);
-    await expect(args.onFiltersChange).not.toHaveBeenCalled();
+    const editor = await page.findByRole('dialog', { name: 'Edit Color' });
+    // The panel's colour toggles, with the current selection.
+    const green = await within(editor).findByRole('button', { name: /green/i });
+    await expect(green).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(green);
+    await expect(green).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('button', { name: 'Edit Color: Green' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(blue).toHaveFocus();
   },
 };
 
@@ -293,18 +311,20 @@ export const FocusAfterRemoval: Story = {
         onFiltersChange={setFilters}
         onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
         onEmptied={args.onEmptied}
-        onOpenFilters={args.onOpenFilters}
+        sets={SETS}
+        keywords={KEYWORDS}
+        wide
       />
     );
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole('group');
+    const group = canvas.getByRole('group', { name: '3 active filters' });
 
     // The first cross is reachable by Tab (not only by a programmatic focus), after its chip's
-    // text, which opens the Filters panel.
+    // text, which opens its editor.
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Color: Blue' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Edit Color: Blue' })).toHaveFocus();
     await userEvent.tab();
     const removeBlue = canvas.getByRole('button', { name: 'Remove Color: Blue filter' });
     await expect(removeBlue).toHaveFocus();
@@ -341,7 +361,9 @@ function ClearingHost({ initial }: { initial: CardFilters }) {
         onFiltersChange={setFilters}
         onReset={() => setFilters(empty)}
         onEmptied={() => resultsRef.current?.focus()}
-        onOpenFilters={noop}
+        sets={SETS}
+        keywords={KEYWORDS}
+        wide
       />
       <section ref={resultsRef} tabIndex={-1} aria-label="Search results" className="mt-4" />
     </>
@@ -359,7 +381,7 @@ export const FocusAfterClearingLast: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Rarity: Mythic filter' }));
 
-    await expect(canvas.queryByRole('group')).toBeNull();
+    await expect(canvas.queryByRole('group', { name: /active filter/ })).toBeNull();
     await expect(document.body).not.toHaveFocus();
     await expect(canvas.getByRole('region', { name: 'Search results' })).toHaveFocus();
   },
@@ -374,7 +396,7 @@ export const FocusAfterReset: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
 
-    await expect(canvas.queryByRole('group')).toBeNull();
+    await expect(canvas.queryByRole('group', { name: /active filter/ })).toBeNull();
     await expect(document.body).not.toHaveFocus();
     await expect(canvas.getByRole('region', { name: 'Search results' })).toHaveFocus();
   },

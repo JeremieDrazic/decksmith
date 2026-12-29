@@ -180,6 +180,8 @@
     "cultivateRuling": "Si vous ne trouvez qu’une seule carte de terrain de base, elle arrive sur le champ de bataille engagée.",
     "rulingSource": "Précisions sur Scryfall",
     "removeFilter": "Retirer le filtre {{filter}}",
+    "editFilter": "Modifier le filtre {{filter}}",
+    "editFilterTitle": "Modifier le filtre {{criterion}}",
     "allEditions": "Voir les éditions",
     "editions": "Éditions",
     "editionsFor": "Éditions de {{name}}",

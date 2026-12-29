@@ -1,11 +1,17 @@
 import type { TFunction } from 'i18next';
+import { Gem } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, FilterChip, ManaSymbol, RarityBadge } from '@decksmith/web-ui';
+import { Button, FilterChip, ManaSymbol, SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 
+import type { CardSet } from '@decksmith/schema/card/sets';
+
+import type { CardFilterCriterion } from './card-filter-criterion.types';
 import type { CardFilters } from './card-filters.types';
+import { CardFilterControl } from './CardFilterControl';
+import { filterControlSize } from './filter-control-size';
 import { isCardFiltersEmpty } from './is-card-filters-empty';
 
 /**
@@ -46,15 +52,28 @@ function termsLabel(t: TFunction, terms: string[]): string {
     .join(', ');
 }
 
+/** The colour of each rarity's gem, as in the reviewed exploration. */
+const RARITY_GEM = {
+  common: 'text-rarity-common',
+  uncommon: 'text-rarity-uncommon',
+  rare: 'text-rarity-rare',
+  mythic: 'text-rarity-mythic',
+  special: 'text-rarity-special',
+  bonus: 'text-rarity-bonus',
+} as const;
+
 /**
- * One filter chip: its React key, its criterion and value, an optional icon that means
- * something (a mana pip, a rarity glyph), and the filter state its removal leads to.
+ * One filter chip: its React key, the criterion it edits (`id`, the panel control its editor
+ * shows) and its label, its value, a glyph or an MTG symbol that means something (a gem in the
+ * rarity's colour, mana pips), and the filter state its removal leads to.
  */
 type ActiveChip = {
   key: string;
+  id: CardFilterCriterion;
   criterion: string;
   value: string;
   icon?: ReactNode;
+  symbol?: ReactNode;
   next: CardFilters;
 };
 
@@ -65,19 +84,27 @@ type ActiveChip = {
  */
 function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
   const chips: ActiveChip[] = [];
-  const add = (criterionKey: string, value: string, next: CardFilters, icon?: ReactNode) =>
+  const add = (
+    id: Exclude<CardFilterCriterion, 'mana'>,
+    value: string,
+    next: CardFilters,
+    marks: Pick<ActiveChip, 'icon' | 'symbol'> = {}
+  ) =>
     chips.push({
       // A criterion holds each value once, so the pair is a unique React key.
-      key: `${criterionKey}-${value}`,
-      criterion: t(`cardBrowser.criteria.${criterionKey}` as 'cardBrowser.criteria.edition'),
+      key: `${id}-${value}`,
+      id,
+      criterion: t(`cardBrowser.criteria.${id}`),
       value,
-      icon,
+      ...marks,
       next,
     });
   const { colors, identity, rarities, sets } = filters;
   for (const color of colors) {
     const next = { ...filters, colors: colors.filter((value) => value !== color) };
-    add('color', t(`cardBrowser.colors.${color}`), next, <ManaSymbol symbol={color} size="sm" />);
+    add('color', t(`cardBrowser.colors.${color}`), next, {
+      symbol: <ManaSymbol symbol={color} size="sm" />,
+    });
   }
   if (identity.length > 0) {
     const pips = (
@@ -88,7 +115,7 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
       </span>
     );
     const names = identity.map((color) => t(`cardBrowser.colors.${color}`)).join(', ');
-    add('identity', names, { ...filters, identity: [] }, pips);
+    add('identity', names, { ...filters, identity: [] }, { symbol: pips });
   }
   const cardType = filters.cardType ?? [];
   if (cardType.length > 0) {
@@ -97,16 +124,18 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
   if (filters.oracle) {
     add('oracle', filters.oracle, { ...filters, oracle: undefined });
   }
-  // The glyph in its rarity colour is the icon; no second diamond in the text.
+  // A gem in the rarity's colour, as in the reviewed exploration.
   for (const rarity of rarities) {
     const next = { ...filters, rarities: rarities.filter((item) => item !== rarity) };
-    const glyph = <RarityBadge rarity={rarity} size="sm" aria-hidden="true" />;
-    add('rarity', t(`cardBrowser.rarities.${rarity}`), next, glyph);
+    add('rarity', t(`cardBrowser.rarities.${rarity}`), next, {
+      icon: <Gem className={RARITY_GEM[rarity]} />,
+    });
   }
   const mana = manaChip(filters.cmcMin, filters.cmcMax);
   if (mana !== null) {
     chips.push({
       key: 'mana',
+      id: 'mana',
       criterion: t('cardBrowser.manaValue'),
       value: t('cardBrowser.manaCondition', {
         operator: t(`cardBrowser.manaOperators.${mana.operator}`),
@@ -151,9 +180,10 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
 }
 
 /**
- * The active filters as `Criterion: Value` filter chips above the results. Pressing a chip's text
- * opens the Filters panel (`onOpenFilters`); its cross removes only that filter. Renders nothing
- * when no filter is active.
+ * The active filters as `Criterion: Value` filter chips above the results. Pressing a chip opens
+ * its criterion's editor anchored to it — the same {@link CardFilterControl} as in the Filters
+ * panel, editing the filters live; its cross removes only that filter. Renders nothing when no
+ * filter is active.
  *
  * @param filters - The active filter state (colours, rarity, …).
  * @param onFiltersChange - Called with the next filter state; a removal drops that one filter.
@@ -161,20 +191,27 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
  * @param onEmptied - Called when a removal (or reset) clears the last active filter, so the
  *   group is about to unmount. The route moves focus to the results region, since the group
  *   can no longer hold it and focus would otherwise fall to `document.body` (WCAG 2.4.3).
- * @param onOpenFilters - Opens the Filters panel, where a filter is edited.
+ * @param sets - The set list for the edition editor (server data the route fetches).
+ * @param keywords - The keyword vocabulary for the keyword editor (server data the route fetches).
+ * @param wide - The seeded viewport shape: the chips' size, and a popover editor (wide) or a
+ *   bottom sheet (narrow).
  */
 export function ActiveFilterChips({
   filters,
   onFiltersChange,
   onReset,
   onEmptied,
-  onOpenFilters,
+  sets,
+  keywords,
+  wide,
 }: {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
   onEmptied: () => void;
-  onOpenFilters: () => void;
+  sets: CardSet[];
+  keywords: string[];
+  wide: boolean;
 }) {
   const { t } = useTranslation('common');
   const chips = activeChips(t, filters);
@@ -209,16 +246,41 @@ export function ActiveFilterChips({
     >
       {chips.map((chip) => {
         const criterion = t('cardBrowser.filterCriterion', { criterion: chip.criterion });
+        const filter = `${criterion} ${chip.value}`;
+        const control = (
+          <CardFilterControl
+            criterion={chip.id}
+            filters={filters}
+            onFiltersChange={onFiltersChange}
+            sets={sets}
+            keywords={keywords}
+            wide={wide}
+          />
+        );
         return (
           <FilterChip
             key={chip.key}
-            size="sm"
+            size={filterControlSize(wide)}
             criterion={criterion}
             value={chip.value}
             icon={chip.icon}
-            onOpen={onOpenFilters}
+            symbol={chip.symbol}
+            editLabel={t('cardBrowser.editFilter', { filter })}
+            editorTitle={t('cardBrowser.editFilterTitle', { criterion: chip.criterion })}
+            // On a phone a long list opens a sub-page of the sheet, as in the Filters panel.
+            editor={
+              wide ? (
+                control
+              ) : (
+                <SheetStack>
+                  <SheetStackRoot>{control}</SheetStackRoot>
+                </SheetStack>
+              )
+            }
+            closeLabel={t('actions.close')}
+            sheet={!wide}
             onRemove={() => removeFilter(chip.next)}
-            removeLabel={t('cardBrowser.removeFilter', { filter: `${criterion} ${chip.value}` })}
+            removeLabel={t('cardBrowser.removeFilter', { filter })}
           />
         );
       })}

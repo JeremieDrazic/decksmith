@@ -180,6 +180,8 @@
     "cultivateRuling": "If you find just one basic land, it enters the battlefield tapped.",
     "rulingSource": "Rulings on Scryfall",
     "removeFilter": "Remove {{filter}} filter",
+    "editFilter": "Edit {{filter}}",
+    "editFilterTitle": "Edit {{criterion}}",
     "allEditions": "View editions",
     "editions": "Editions",
     "editionsFor": "Editions of {{name}}",

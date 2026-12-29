@@ -1,5 +1,4 @@
 import { Palette } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -68,8 +67,6 @@ export function CardSearchBar({
 }) {
   const { t } = useTranslation('common');
   const { colors, rarities } = filters;
-  // Open/closed is local UI state: the drawer's own trigger and the filter chips both open it.
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const drawer = (
     <CardFilterDrawer
@@ -80,8 +77,6 @@ export function CardSearchBar({
       sets={sets}
       keywords={keywords}
       wide={wide}
-      open={filtersOpen}
-      onOpenChange={setFiltersOpen}
     />
   );
 
@@ -144,7 +139,9 @@ export function CardSearchBar({
             onFiltersChange={onFiltersChange}
             onReset={onReset}
             onEmptied={onEmptied}
-            onOpenFilters={() => setFiltersOpen(true)}
+            sets={sets}
+            keywords={keywords}
+            wide={wide}
           />
         ) : null}
       </InputGroup>
