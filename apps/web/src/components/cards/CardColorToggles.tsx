@@ -44,7 +44,8 @@ export function CardColorToggles({
             key={color}
             value={color}
             aria-label={t(`cardBrowser.colors.${color}`)}
-            className="relative size-11 min-h-11 min-w-11 p-0 md:size-9 md:min-h-0 md:min-w-0"
+            square
+            touch
           >
             <span aria-hidden="true" className="flex items-center justify-center">
               <ManaSymbol symbol={color} size="md" />

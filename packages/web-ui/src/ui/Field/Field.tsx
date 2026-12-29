@@ -110,6 +110,12 @@ export type FieldLabelProps = React.ComponentProps<'label'> & {
    * @default "label"
    */
   variant?: 'label' | 'body';
+  /**
+   * "muted" — the quieter text colour, for a `body` label that sits beside its control as a
+   * secondary line (the theme switch in the account menu). The `label` variant is already muted.
+   * @default "default"
+   */
+  tone?: 'default' | 'muted';
 };
 
 /**
@@ -120,7 +126,12 @@ export type FieldLabelProps = React.ComponentProps<'label'> & {
  * <FieldLabel>Deck name</FieldLabel>
  * <FieldLabel variant="body">Accept terms</FieldLabel>
  */
-export function FieldLabel({ className, variant = 'label', ...props }: FieldLabelProps) {
+export function FieldLabel({
+  className,
+  variant = 'label',
+  tone = 'default',
+  ...props
+}: FieldLabelProps) {
   return (
     <BaseField.Label
       data-slot="field-label"
@@ -130,6 +141,7 @@ export function FieldLabel({ className, variant = 'label', ...props }: FieldLabe
         variant === 'label'
           ? 'font-mono text-xs leading-xs tracking-wide uppercase font-semibold text-text-muted'
           : 'text-sm text-text font-normal leading-none',
+        tone === 'muted' && 'text-text-muted',
         'group-data-[disabled=true]/field:opacity-disabled',
         'group-data-[invalid=true]/field:text-error-text',
         className

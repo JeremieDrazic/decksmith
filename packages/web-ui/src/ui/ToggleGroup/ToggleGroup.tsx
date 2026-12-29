@@ -187,6 +187,7 @@ export function ToggleGroupItem({
   variant,
   size,
   touch,
+  square,
   ...props
 }: ToggleGroupItemProps) {
   const context = React.useContext(ToggleGroupContext);
@@ -221,7 +222,12 @@ export function ToggleGroupItem({
           'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:border-t-0',
           'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first-of-type:border-t',
         ],
-        toggleVariants({ variant: resolvedVariant, size: resolvedSize, touch: resolvedTouch }),
+        toggleVariants({
+          variant: resolvedVariant,
+          size: resolvedSize,
+          touch: resolvedTouch,
+          square,
+        }),
         // After the variant, so its pressed fill and border give way to the indicator's.
         context.indicator && INDICATOR_ITEM,
         context.indicator && context.spacing === 0 && INDICATOR_ITEM_ATTACHED,
