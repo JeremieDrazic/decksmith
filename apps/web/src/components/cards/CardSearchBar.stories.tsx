@@ -69,6 +69,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = { render: () => <Controlled /> };
 
+/** Typing shows the clear button inside the row: the bar keeps its height (no layout jump). */
+export const TypingKeepsHeight: Story = {
+  render: () => <Controlled />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvasElement.querySelector('[role="search"] > div');
+    const before = bar?.getBoundingClientRect().height;
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search cards' }), 'bolt');
+    await expect(canvas.getByRole('button', { name: 'Clear search' })).toBeVisible();
+    await expect(bar?.getBoundingClientRect().height).toBe(before);
+  },
+};
+
 /** Active filters as chips under the search row, aligned with it. */
 export const WithActiveFilters: Story = {
   render: () => (
