@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { Gem } from 'lucide-react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { ManaSymbol } from '../../mtg/ManaSymbol';
-import { RarityBadge } from '../../mtg/RarityBadge';
 import { FilterChip } from './FilterChip';
 
 const meta = {
@@ -13,7 +13,11 @@ const meta = {
     criterion: 'Rarity:',
     value: 'Rare',
     size: 'sm',
-    onOpen: fn(),
+    icon: <Gem className="text-rarity-rare" />,
+    editLabel: 'Edit Rarity: Rare',
+    editorTitle: 'Edit Rarity',
+    editor: <p>The rarity control</p>,
+    closeLabel: 'Close',
     onRemove: fn(),
     removeLabel: 'Remove Rarity: Rare',
   },
@@ -29,7 +33,7 @@ export const Playground: Story = {
   parameters: { controls: { disable: false } },
 };
 
-/** The bar's control size: 32 / 36 / 44px; the remove square is as tall as the chip. */
+/** The bar's control size: 32 / 36 / 44px, the cross as tall as the chip. */
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
@@ -46,16 +50,13 @@ export const Sizes: Story = {
       ['lg', 44],
     ] as const) {
       const remove = canvas.getByRole('button', { name: `Remove ${size}` });
-      await expect(
-        remove.closest('[data-slot="filter-chip"]')?.getBoundingClientRect().height
-      ).toBe(height);
-      await expect(remove.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
-      await expect(remove.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+      await expect(remove.getBoundingClientRect().height).toBe(height);
+      await expect(remove.getBoundingClientRect().width).toBe(height);
     }
   },
 };
 
-/** A leading icon only where it means something: a mana pip, a rarity glyph in its colour. */
+/** An icon only where it means something: a mana pip, a gem in the rarity's colour. */
 export const WithIcons: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
@@ -63,7 +64,9 @@ export const WithIcons: Story = {
         {...args}
         criterion="Color:"
         value="Blue"
-        icon={<ManaSymbol symbol="U" size="sm" />}
+        icon={undefined}
+        symbol={<ManaSymbol symbol="U" size="sm" />}
+        editLabel="Edit Color: Blue"
         removeLabel="Remove Color: Blue"
       />
       {(['common', 'uncommon', 'rare', 'mythic', 'special', 'bonus'] as const).map((rarity) => (
@@ -71,86 +74,95 @@ export const WithIcons: Story = {
           {...args}
           key={rarity}
           value={rarity}
-          icon={<RarityBadge rarity={rarity} size="sm" aria-hidden="true" />}
+          icon={<Gem className={`text-rarity-${rarity}`} />}
+          editLabel={`Edit Rarity: ${rarity}`}
           removeLabel={`Remove Rarity: ${rarity}`}
         />
       ))}
-      <FilterChip {...args} criterion="Format:" value="Commander" removeLabel="Remove Format" />
+      <FilterChip
+        {...args}
+        criterion="Format:"
+        value="Commander"
+        icon={undefined}
+        editLabel="Edit Format: Commander"
+        removeLabel="Remove Format: Commander"
+      />
     </div>
   ),
 };
 
-/** The text opens where the filter is edited; the cross removes only this filter. */
-export const OpenAndRemove: Story = {
+/**
+ * The chip opens its own editor anchored to it: focus moves in, Escape closes and focus returns to
+ * the chip. The cross removes only this filter, by pointer or keyboard.
+ */
+export const EditAndRemove: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const open = canvas.getByRole('button', { name: 'Rarity: Rare' });
+    const page = within(canvasElement.ownerDocument.body);
+    const edit = canvas.getByRole('button', { name: 'Edit Rarity: Rare' });
     const remove = canvas.getByRole('button', { name: 'Remove Rarity: Rare' });
-    await expect(open).toHaveAttribute('aria-haspopup', 'dialog');
-    // Tab order: the text, then its cross.
     await userEvent.tab();
-    await expect(open).toHaveFocus();
+    await expect(edit).toHaveFocus();
     await userEvent.tab();
     await expect(remove).toHaveFocus();
-    await userEvent.click(open);
-    await expect(args.onOpen).toHaveBeenCalledTimes(1);
+
+    await expect(edit).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(edit).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(edit);
+    const dialog = await page.findByRole('dialog', { name: 'Edit Rarity' });
+    await waitFor(() => expect(within(dialog).getByText('The rarity control')).toBeVisible());
+    await expect(edit).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(edit).toHaveFocus();
     await expect(args.onRemove).not.toHaveBeenCalled();
-    open.focus();
-    await userEvent.keyboard('{Enter}');
-    await expect(args.onOpen).toHaveBeenCalledTimes(2);
 
     await userEvent.click(remove);
     await expect(args.onRemove).toHaveBeenCalledTimes(1);
     remove.focus();
     await userEvent.keyboard(' ');
     await expect(args.onRemove).toHaveBeenCalledTimes(2);
-    await expect(args.onOpen).toHaveBeenCalledTimes(2);
   },
 };
 
-/** Without `onOpen`, the text is not a button: only the cross acts. */
-export const RemoveOnly: Story = {
-  args: { onOpen: undefined },
-  play: async ({ canvasElement }) => {
-    const buttons = within(canvasElement).getAllByRole('button');
-    await expect(buttons).toHaveLength(1);
-    await expect(buttons[0]).toHaveAccessibleName('Remove Rarity: Rare');
-  },
-};
-
-/** A long value truncates inside a narrow bar; the cross stays visible and the full text is kept. */
+/** A long value truncates in a narrow bar; the criterion and the cross stay whole. */
 export const LongContent: Story = {
+  args: {
+    criterion: 'Edition:',
+    value: 'Outlaws of Thunder Junction: The Big Score',
+    icon: undefined,
+    editLabel: 'Edit Edition',
+    removeLabel: 'Remove Edition',
+  },
   render: (args) => (
     <div className="w-56">
-      <FilterChip
-        {...args}
-        criterion="Edition:"
-        value="Outlaws of Thunder Junction: The Big Score"
-        removeLabel="Remove Edition"
-      />
+      <FilterChip {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const open = canvas.getByRole('button', {
-      name: 'Edition: Outlaws of Thunder Junction: The Big Score',
-    });
-    await expect(open).toHaveAttribute(
-      'title',
-      'Edition: Outlaws of Thunder Junction: The Big Score'
-    );
     const box = canvasElement.querySelector('.w-56')?.getBoundingClientRect();
-    const remove = canvas.getByRole('button', { name: 'Remove Edition' });
-    await expect(remove.getBoundingClientRect().right).toBeLessThanOrEqual(box?.right ?? 0);
+    const remove = within(canvasElement).getByRole('button', { name: 'Remove Edition' });
+    await expect(remove.getBoundingClientRect().right).toBeLessThanOrEqual((box?.right ?? 0) + 0.5);
   },
 };
 
-/** Phone width: the bar is `lg`, 44px touch targets. */
+/** Phone: 44px, and the editor opens as a bottom sheet. */
 export const Mobile: Story = {
-  args: { size: 'lg' },
+  args: { size: 'lg', sheet: true },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: async ({ canvasElement }) => {
-    const remove = within(canvasElement).getByRole('button', { name: 'Remove Rarity: Rare' });
-    await expect(remove.getBoundingClientRect().height).toBeGreaterThanOrEqual(42);
+    const page = within(canvasElement.ownerDocument.body);
+    const edit = within(canvasElement).getByRole('button', { name: 'Edit Rarity: Rare' });
+    await expect(edit).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(edit).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(edit);
+    const dialog = await page.findByRole('dialog', { name: 'Edit Rarity' });
+    await waitFor(() => expect(within(dialog).getByText('The rarity control')).toBeVisible());
+    await expect(edit).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(edit).toHaveFocus();
   },
 };

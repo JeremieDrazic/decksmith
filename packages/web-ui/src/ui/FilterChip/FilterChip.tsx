@@ -1,138 +1,149 @@
-import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import type * as React from 'react';
 
-import { cn } from '../../lib/cn';
-import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
-import { CONTROL_TEXT } from '../../lib/sizing/control-text';
-import { ICON_INLINE } from '../../lib/sizing/icon-inline';
+import { Text } from '../../typography/Text/Text';
+import { Button } from '../Button';
+import { ButtonGroup } from '../ButtonGroup';
+import { Drawer, DrawerBody, DrawerContent, DrawerTitle, DrawerTrigger } from '../Drawer';
+import { IconButton } from '../IconButton';
+import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from '../Popover';
 
-const filterChipVariants = cva(
-  [
-    'inline-flex max-w-full min-w-0 items-stretch',
-    'rounded-badge border border-accent-border bg-accent-subtle text-text',
-  ],
-  {
-    variants: {
-      size: {
-        sm: [CONTROL_HEIGHT.sm, CONTROL_TEXT.sm, ICON_INLINE.sm],
-        md: [CONTROL_HEIGHT.md, CONTROL_TEXT.md, ICON_INLINE.md],
-        lg: [CONTROL_HEIGHT.lg, CONTROL_TEXT.lg, ICON_INLINE.lg],
-      },
-    },
-    defaultVariants: { size: 'md' },
-  }
-);
-
-/** The two parts of the chip are buttons side by side: each draws its focus ring inside itself. */
-const PART =
-  'rounded-badge outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus';
-
-export type FilterChipProps = Omit<React.ComponentProps<'span'>, 'children'> &
-  VariantProps<typeof filterChipVariants> & {
-    /**
-     * The criterion, as shown before the value, with its localised punctuation ("Rarity:",
-     * "Rareté :"). Quiet; the value carries the weight.
-     */
-    criterion: string;
-    /** The filter's value ("Rare"). */
-    value: string;
-    /** A leading icon that says something about the value (a mana pip, a rarity glyph). */
-    icon?: React.ReactNode;
-    /**
-     * Opens where the filter is edited. Without it the chip's text is not interactive and only the
-     * remove button acts.
-     */
-    onOpen?: () => void;
-    onRemove: () => void;
-    /**
-     * Accessible name of the remove button, with the criterion and the value ("Remove Rarity:
-     * Rare"): without `onOpen` it is the only control naming the filter. Provide a localised string.
-     */
-    removeLabel: string;
-  };
+export type FilterChipProps = {
+  /**
+   * The criterion, as shown before the value, with its localised punctuation ("Rarity:",
+   * "Rareté :"). Quiet; the value carries the weight.
+   */
+  criterion: string;
+  /** The filter's value ("Rare"). */
+  value: string;
+  /**
+   * A leading glyph that says something about the value, sized by the chip (a gem in the
+   * rarity's colour). Leave it out rather than add a generic pictogram.
+   */
+  icon?: React.ReactNode;
+  /**
+   * A leading MTG symbol that keeps its own size (a mana pip: `ManaSymbol` at `sm` in a `sm` chip,
+   * `md` otherwise). Not resized like `icon`, which would stretch the pip.
+   */
+  symbol?: React.ReactNode;
+  /** The control size of the bar the chip sits in: 32 / 36 / 44px. */
+  size: 'sm' | 'md' | 'lg';
+  /** Accessible name of the chip's main button ("Edit Rarity: Rare"). Provide a localised string. */
+  editLabel: string;
+  /** The editor's heading ("Edit Rarity"). */
+  editorTitle: string;
+  /**
+   * The editor: the same control that edits this criterion in the filter panel. It opens anchored
+   * to the chip (a popover), or as a bottom sheet when `sheet` is set (a phone).
+   */
+  editor: React.ReactNode;
+  /** Accessible name of the editor's close button. */
+  closeLabel: string;
+  /** Opens the editor as a bottom sheet instead of a popover. Pass the seeded viewport shape. */
+  sheet?: boolean;
+  onRemove: () => void;
+  /**
+   * Accessible name of the remove button, with the criterion and the value ("Remove Rarity:
+   * Rare"). Provide a localised string.
+   */
+  removeLabel: string;
+};
 
 /**
- * A **filter chip**: one active filter above the results, read as `Criterion: Value` — a quiet
- * criterion, a prominent value, an optional leading icon. Pressing the text opens where the filter
- * is edited (`onOpen`); the cross removes only this filter. Not a value inside a field (that is
- * `Chip`), not a user tag (`Tag`).
+ * A **filter chip**: one active filter above the results, read as `Criterion: Value`, with a quiet
+ * criterion and a prominent value, from the reviewed #229 exploration (`FilterChipExample`). It is
+ * a `ButtonGroup`. The main button opens this filter's own editor (the filter panel's control for
+ * this criterion), anchored to the chip on desktop and as a bottom sheet on a phone. The separate
+ * cross removes only this filter. Not a value inside a field (`Chip`), not a user tag (`Tag`).
  *
- * Its `size` is the control size of the surrounding bar: 32 / 36 / 44px. The remove target is a
- * square as tall as the chip, so never under 24px (WCAG 2.5.8). Long values truncate; the full
- * text stays in the accessible name and the native tooltip (and in the Filters panel it opens).
- *
- * The caller owns the row: wrap the chips in a named group ("Active filters"), and when a removal
- * unmounts the focused button, move focus somewhere that stays (the row, or the results when it
- * was the last chip) so it never falls to the page (WCAG 2.4.3).
+ * The caller owns the row. Wrap the chips in a named group ("Active filters"), and when a removal
+ * unmounts the focused cross, move focus somewhere that stays (the row, or the results when it
+ * was the last chip), so it never falls to the page (WCAG 2.4.3).
  *
  * @example
  * <FilterChip
+ *   size="sm"
  *   criterion="Rarity:"
  *   value="Rare"
- *   icon={<RarityBadge rarity="rare" aria-hidden="true" />}
- *   onOpen={openFilters}
+ *   icon={<Gem className="text-rarity-rare" />}
+ *   editLabel="Edit Rarity: Rare"
+ *   editorTitle="Edit Rarity"
+ *   editor={<RarityControl />}
+ *   closeLabel="Close"
  *   onRemove={() => removeRarity('rare')}
  *   removeLabel="Remove Rarity: Rare"
  * />
  */
 export function FilterChip({
-  className,
-  size,
   criterion,
   value,
   icon,
-  onOpen,
+  symbol,
+  size,
+  editLabel,
+  editorTitle,
+  editor,
+  closeLabel,
+  sheet = false,
   onRemove,
   removeLabel,
-  ...props
 }: FilterChipProps) {
-  const text = `${criterion} ${value}`;
-  const content = (
-    <>
-      {icon ? (
-        <span aria-hidden="true" className="flex shrink-0 items-center">
-          {icon}
+  const textSize = size === 'sm' ? 'xs' : 'sm';
+  const main = (
+    <Button
+      size={size}
+      variant="secondary"
+      aria-label={editLabel}
+      startIcon={icon}
+      title={`${criterion} ${value}`}
+      className="min-w-0 flex-1 justify-start bg-accent-subtle [&_[data-slot=button-content]]:max-w-full [&_[data-slot=button-content]]:min-w-0"
+    >
+      {symbol ? (
+        <span aria-hidden="true" className="shrink-0">
+          {symbol}
         </span>
       ) : null}
       {/* The criterion stays whole; only the value truncates. */}
-      <span className="shrink-0 text-text-muted">{criterion}</span>
-      <span className="min-w-0 truncate font-semibold">{value}</span>
-    </>
+      <Text size={textSize} tone="muted" weight="normal" className="shrink-0">
+        {criterion}
+      </Text>
+      <Text size={textSize} weight="semibold" className="min-w-0 flex-1 truncate">
+        {value}
+      </Text>
+    </Button>
   );
-  const textPart = 'flex min-w-0 items-center gap-1 pr-1 pl-2.5 [&>[aria-hidden]]:mr-0.5';
   return (
-    <span
-      data-slot="filter-chip"
-      className={cn(filterChipVariants({ size }), className)}
-      {...props}
-    >
-      {onOpen ? (
-        <button
-          type="button"
-          title={text}
-          aria-haspopup="dialog"
-          onClick={onOpen}
-          className={cn(textPart, PART, 'cursor-pointer hover:text-accent-text')}
-        >
-          {content}
-        </button>
+    <ButtonGroup data-slot="filter-chip" className="max-w-full">
+      {sheet ? (
+        <Drawer side="bottom">
+          <DrawerTrigger render={main} />
+          <DrawerContent closeLabel={closeLabel}>
+            <DrawerTitle>{editorTitle}</DrawerTitle>
+            <DrawerBody className="mt-3">{editor}</DrawerBody>
+          </DrawerContent>
+        </Drawer>
       ) : (
-        <span title={text} className={textPart}>
-          {content}
-        </span>
+        <Popover>
+          <PopoverTrigger render={main} />
+          <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)]">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <PopoverTitle>{editorTitle}</PopoverTitle>
+              <PopoverClose
+                render={<IconButton size={size} aria-label={closeLabel} icon={<X />} />}
+              />
+            </div>
+            {editor}
+          </PopoverContent>
+        </Popover>
       )}
-      <button
-        type="button"
+      <IconButton
+        size={size}
+        variant="secondary"
         aria-label={removeLabel}
+        icon={<X />}
         onClick={onRemove}
-        className={cn(
-          PART,
-          'grid aspect-square shrink-0 cursor-pointer place-items-center self-stretch text-text-muted hover:text-text'
-        )}
-      >
-        <X className="size-3.5" aria-hidden="true" />
-      </button>
-    </span>
+        className="bg-accent-subtle"
+      />
+    </ButtonGroup>
   );
 }
