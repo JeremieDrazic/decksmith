@@ -28,10 +28,32 @@ const INDICATOR_OFFSET = [
   'group-has-[>[data-pressed]:nth-of-type(3)]/toggle-group:translate-x-[200%]',
   'group-has-[>[data-pressed]:nth-of-type(4)]/toggle-group:translate-x-[300%]',
 ];
+// Attached (spacing 0), the indicator takes the shape of the item it covers: rounded on the
+// group's outer edge only, square where it meets a neighbour. Apart, it is a whole rounded item.
+const INDICATOR_RADIUS_ATTACHED = [
+  'rounded-none',
+  'group-has-[>[data-pressed]:first-of-type]/toggle-group:rounded-l-interactive',
+  'group-has-[>[data-pressed]:last-of-type]/toggle-group:rounded-r-interactive',
+];
+// With the indicator, it draws the pressed state (fill + accent border), so the pressed item is
+// transparent and stays above the fill layer.
+const INDICATOR_ITEM = 'relative aria-pressed:border-transparent aria-pressed:bg-transparent';
+// Attached, items keep a full border and overlap by one pixel, so each is exactly one share of the
+// width under the indicator; the pressed item's seams hand over to the indicator's accent border,
+// never blended with a neighbour's.
+const INDICATOR_ITEM_ATTACHED = [
+  'not-first-of-type:-ml-px',
+  'has-[+[data-pressed]]:border-r-transparent',
+  '[[data-pressed]+&]:border-l-transparent',
+];
+const INDICATOR_BASE =
+  'pointer-events-none absolute inset-y-0 left-0 opacity-0 group-has-[>[data-pressed]]/toggle-group:opacity-100 transition-[translate,opacity,border-radius] duration-normal ease-out motion-reduce:transition-none';
 
 type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
   spacing?: ToggleGroupSpacing;
   orientation?: 'horizontal' | 'vertical';
+  /** The group draws the pressed state with its sliding indicator (`fill`). */
+  indicator?: boolean;
 };
 
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
@@ -81,6 +103,7 @@ export function ToggleGroup({
   ...props
 }: ToggleGroupProps) {
   const indicatorWidth = fill ? INDICATOR_WIDTH[React.Children.count(children)] : undefined;
+  const indicatorRadius = spacing === 0 ? INDICATOR_RADIUS_ATTACHED : 'rounded-interactive';
   return (
     <ToggleGroupPrimitive
       role="toolbar"
@@ -93,7 +116,8 @@ export function ToggleGroup({
       data-indicator={indicatorWidth ? '' : undefined}
       className={cn(
         'group/toggle-group relative flex w-fit flex-row items-center',
-        fill && 'w-full',
+        // fill: `isolate` keeps the indicator's border layer stacked inside the group.
+        fill && 'isolate w-full',
         GAP_CLASS[spacing],
         'rounded-interactive',
         'data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
@@ -101,21 +125,45 @@ export function ToggleGroup({
       )}
       {...props}
     >
+      {/* The indicator is two layers sliding together: the fill under the items (their text stays
+          above it) and the accent border over them, so it also draws the seam a neighbour's
+          border would otherwise cover. */}
       {indicatorWidth ? (
         <span
           aria-hidden="true"
           data-slot="toggle-group-indicator"
           className={cn(
-            'pointer-events-none absolute inset-y-0 left-0 rounded-interactive',
-            'bg-accent-subtle ring-1 ring-inset ring-accent-border',
-            'opacity-0 group-has-[>[data-pressed]]/toggle-group:opacity-100',
-            'transition-[translate,opacity] duration-normal ease-out motion-reduce:transition-none',
+            INDICATOR_BASE,
+            'bg-accent-subtle',
+            indicatorRadius,
             indicatorWidth,
             INDICATOR_OFFSET
           )}
         />
       ) : null}
-      <ToggleGroupContext.Provider value={{ variant, size, touch, spacing, orientation }}>
+      {indicatorWidth ? (
+        <span
+          aria-hidden="true"
+          data-slot="toggle-group-indicator-border"
+          className={cn(
+            INDICATOR_BASE,
+            'z-1 ring-1 ring-inset ring-accent-border',
+            indicatorRadius,
+            indicatorWidth,
+            INDICATOR_OFFSET
+          )}
+        />
+      ) : null}
+      <ToggleGroupContext.Provider
+        value={{
+          variant,
+          size,
+          touch,
+          spacing,
+          orientation,
+          indicator: indicatorWidth !== undefined,
+        }}
+      >
         {children}
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
@@ -156,12 +204,9 @@ export function ToggleGroupItem({
       data-spacing={context.spacing}
       className={cn(
         'shrink-0 focus:z-10 focus-visible:z-10',
-        // fill: equal shares of the width; the sliding indicator draws the pressed state, so the
-        // item keeps a transparent background and its resting border above it.
+        // fill: equal shares of the width.
         'group-data-[fill]/toggle-group:min-w-0 group-data-[fill]/toggle-group:flex-1 group-data-[fill]/toggle-group:shrink',
-        'group-data-[indicator]/toggle-group:relative group-data-[indicator]/toggle-group:aria-pressed:bg-transparent',
-        'group-data-[indicator]/toggle-group:aria-pressed:border-border',
-        // spacing=0: remove inner radius and borders (attached layout)
+        // spacing=0: remove inner radius (attached layout)
         'group-data-[spacing=0]/toggle-group:rounded-none',
         'group-data-[spacing=0]/toggle-group:px-2',
         // restore radius on first/last items (of-type: the fill indicator is a leading span)
@@ -169,12 +214,17 @@ export function ToggleGroupItem({
         'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last-of-type:rounded-r-interactive',
         'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first-of-type:rounded-t-interactive',
         'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last-of-type:rounded-b-interactive',
-        // secondary variant: remove inner borders when attached
-        'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=secondary]:border-l-0',
-        'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first-of-type:border-l',
-        'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:border-t-0',
-        'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first-of-type:border-t',
+        // secondary variant: remove inner borders when attached (the indicator keeps them, below)
+        !context.indicator && [
+          'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=secondary]:border-l-0',
+          'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first-of-type:border-l',
+          'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:border-t-0',
+          'group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=secondary]:first-of-type:border-t',
+        ],
         toggleVariants({ variant: resolvedVariant, size: resolvedSize, touch: resolvedTouch }),
+        // After the variant, so its pressed fill and border give way to the indicator's.
+        context.indicator && INDICATOR_ITEM,
+        context.indicator && context.spacing === 0 && INDICATOR_ITEM_ATTACHED,
         className
       )}
       {...props}

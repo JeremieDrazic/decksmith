@@ -130,8 +130,7 @@ export const Fill: Story = {
     const any = canvas.getByRole('button', { name: 'Any' });
     const all = canvas.getByRole('button', { name: 'All' });
     const indicator = group.querySelector<HTMLElement>('[data-slot=toggle-group-indicator]');
-    // Equal shares of the full width.
-    // (Within the first item's extra leading border.)
+    // Equal shares of the full width (items overlap their shared border by one pixel).
     await expect(
       Math.abs(any.getBoundingClientRect().width - all.getBoundingClientRect().width)
     ).toBeLessThanOrEqual(1);
@@ -140,12 +139,23 @@ export const Fill: Story = {
     await waitFor(() =>
       expect(Math.abs(left() - any.getBoundingClientRect().left)).toBeLessThanOrEqual(1)
     );
+    // Attached, the indicator takes the pressed item's shape: rounded on the outer edge, square
+    // where it meets the neighbour; and the pressed item lets the indicator's accent border show.
+    const radius = (corner: 'borderTopLeftRadius' | 'borderTopRightRadius') =>
+      indicator ? getComputedStyle(indicator)[corner] : '';
+    await waitFor(() => expect(radius('borderTopRightRadius')).toBe('0px'));
+    await expect(radius('borderTopLeftRadius')).not.toBe('0px');
+    await expect(getComputedStyle(any).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(
+      group.querySelector('[data-slot=toggle-group-indicator-border]')
+    ).toBeInTheDocument();
 
     await userEvent.click(all);
     await expect(all).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() =>
       expect(Math.abs(left() - all.getBoundingClientRect().left)).toBeLessThanOrEqual(1)
     );
+    await waitFor(() => expect(radius('borderTopLeftRadius')).toBe('0px'));
 
     // Keyboard: arrow back to Any and press it.
     await userEvent.keyboard('{ArrowLeft}{Enter}');
