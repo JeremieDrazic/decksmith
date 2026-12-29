@@ -304,8 +304,10 @@
     "searchKeywords": "Search keywords",
     "keywordMatch": "Keyword match",
     "keywordMatchDescription": "Matches cards with any or all of the selected keywords.",
-    "keywordMatchAny": "Any",
-    "keywordMatchAll": "All"
+    "matchAny": "Any",
+    "matchAll": "All",
+    "cardTypeMatch": "Card type match",
+    "cardTypeMatchDescription": "Matches cards whose type line has any or all of the terms."
   },
   "actions": {
     "close": "Close"

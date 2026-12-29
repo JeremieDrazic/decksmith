@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
 import {
   CONTROL_MIN_HEIGHT,
   Field,
@@ -12,6 +13,7 @@ import {
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
+import { MatchOpControl } from './MatchOpControl';
 
 /**
  * Common suggestions offered as one-click buttons, per field. Presentational only. Only
@@ -46,8 +48,9 @@ function hasTerm(terms: string[], term: string): boolean {
  * A multi-term card-type filter: the committed terms show as removable tags inside the
  * input, a draft is typed in the trailing input and committed with Enter (or a suggestion
  * button), and Backspace on an empty draft removes the last term. Each term is a
- * case-insensitive substring the server ANDs against the type line — so two terms narrow,
- * they do not widen.
+ * case-insensitive substring of the type line; the terms combine per the any/all operator in the
+ * field's label row — all of them by default (a type line accumulates its terms: "Legendary
+ * Creature"), any of them on request.
  *
  * Presentational: the committed terms are the caller's (URL) state; the draft is local
  * (a value being typed is not shareable, so it never touches the URL). The caller owns
@@ -61,6 +64,8 @@ function hasTerm(terms: string[], term: string): boolean {
  * @param kind - Which field this is — selects the label and the suggestion list.
  * @param terms - The committed terms (the active filter).
  * @param onTermsChange - Called with the next committed terms.
+ * @param op - The any/all operator, or undefined for the default (all).
+ * @param onOpChange - Called with the operator picked.
  * @param wide - The seeded viewport shape (from the route), so the control never flashes
  *   the mobile size on a desktop reload.
  */
@@ -68,11 +73,15 @@ export function CardTermsField({
   kind,
   terms,
   onTermsChange,
+  op,
+  onOpChange,
   wide,
 }: {
   kind: keyof typeof SUGGESTIONS;
   terms: string[];
   onTermsChange: (terms: string[]) => void;
+  op: MatchOp | undefined;
+  onOpChange: (op: MatchOp) => void;
   wide?: boolean;
 }) {
   const { t } = useTranslation('common');
@@ -120,7 +129,16 @@ export function CardTermsField({
 
   return (
     <Field className="gap-1.5">
-      <FieldLabel htmlFor={id}>{t(`cardBrowser.criteria.${kind}`)}</FieldLabel>
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel htmlFor={id}>{t(`cardBrowser.criteria.${kind}`)}</FieldLabel>
+        <MatchOpControl
+          op={op}
+          defaultOp={MatchOpSchema.enum.and}
+          onOpChange={onOpChange}
+          label={t('cardBrowser.cardTypeMatch')}
+          description={t('cardBrowser.cardTypeMatchDescription')}
+        />
+      </div>
       <InputGroup
         controlSize={controlSize}
         // The group is border-box: the tallest child + vertical padding + the 1px border stays

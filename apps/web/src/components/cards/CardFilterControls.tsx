@@ -138,6 +138,8 @@ export function CardFilterControls({
         kind="cardType"
         terms={filters.cardType ?? []}
         onTermsChange={(next) => onFiltersChange({ ...filters, cardType: next })}
+        op={filters.cardTypeOp}
+        onOpChange={(next) => onFiltersChange({ ...filters, cardTypeOp: next })}
         wide={wide}
       />
       <CardOracleField

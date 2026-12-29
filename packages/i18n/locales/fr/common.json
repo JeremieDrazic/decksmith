@@ -304,8 +304,10 @@
     "searchKeywords": "Rechercher un mot-clé",
     "keywordMatch": "Correspondance des mots-clés",
     "keywordMatchDescription": "Cartes ayant l’un ou tous les mots-clés choisis.",
-    "keywordMatchAny": "Au moins un",
-    "keywordMatchAll": "Tous"
+    "matchAny": "Au moins un",
+    "matchAll": "Tous",
+    "cardTypeMatch": "Correspondance des types",
+    "cardTypeMatchDescription": "Cartes dont la ligne de type contient l’un ou tous les termes."
   },
   "actions": {
     "close": "Fermer"

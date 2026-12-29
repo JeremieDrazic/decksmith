@@ -21,6 +21,7 @@ describe('filtersToSearchPatch', () => {
       oracle: undefined,
       keywords: undefined,
       keywordsOp: undefined,
+      cardTypeOp: undefined,
     });
   });
 
@@ -65,5 +66,11 @@ describe('filtersToSearchPatch', () => {
 
   it('drops keywords entirely when the list is empty', () => {
     expect(filtersToSearchPatch({ ...EMPTY, keywords: [] }).keywords).toBeUndefined();
+  });
+
+  it('writes the card-type operator only as or (and is the default)', () => {
+    expect(filtersToSearchPatch({ ...EMPTY, cardTypeOp: 'or' }).cardTypeOp).toBe('or');
+    expect(filtersToSearchPatch({ ...EMPTY, cardTypeOp: 'and' }).cardTypeOp).toBeUndefined();
+    expect(filtersToSearchPatch(EMPTY).cardTypeOp).toBeUndefined();
   });
 });

@@ -58,7 +58,7 @@ const cardsSearchSchema = z.object({
   sets: z.array(z.string().trim().min(1)).optional(),
   /** Finish filter, e.g. `?finishes=foil` (array in the URL, CSV'd by the api-client). */
   finishes: z.array(z.string().trim().min(1)).optional(),
-  /** Card-type terms (AND), e.g. `?cardType=legendary,creature` (array in the URL). */
+  /** Card-type terms, e.g. `?cardType=legendary,creature` (array in the URL), per `cardTypeOp`. */
   cardType: z.array(z.string().trim().min(1)).optional(),
   /** Oracle-text query, e.g. `?oracle=draw a card` — one free-text substring (not a list). */
   oracle: z.string().trim().min(1).optional(),
@@ -66,6 +66,8 @@ const cardsSearchSchema = z.object({
   keywords: z.array(z.string().trim().min(1)).optional(),
   /** How keywords combine: `and` = all. Absent reads as any (OR); kept even below two keywords. */
   keywordsOp: MatchOpSchema.optional(),
+  /** Card-type operator, written only as `or` (absent = and). */
+  cardTypeOp: MatchOpSchema.optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */
@@ -121,6 +123,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     keywords,
     // Kept with any number of keywords: it can be set before picking, and acts from the second.
     keywordsOp: parseField(shape.keywordsOp, search['keywordsOp']),
+    cardTypeOp: parseField(shape.cardTypeOp, search['cardTypeOp']),
     sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
     page: parseField(shape.page, search['page']) ?? 1,
   };
@@ -142,6 +145,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     oracle: search.oracle,
     keywords: search.keywords,
     keywordsOp: search.keywordsOp,
+    cardTypeOp: search.cardTypeOp,
     sort: search.sort,
     page: search.page,
     limit: PAGE_SIZE,
@@ -209,6 +213,7 @@ function CardsPage() {
     oracle: search.oracle,
     keywords: search.keywords,
     keywordsOp: search.keywordsOp,
+    cardTypeOp: search.cardTypeOp,
   };
   const hasQuery = search.q !== undefined;
 

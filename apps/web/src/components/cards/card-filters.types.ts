@@ -69,4 +69,10 @@ export type CardFilters = {
    * (any). `undefined` reads as `or`; only meaningful with two or more keywords.
    */
   keywordsOp?: MatchOp;
+  /**
+   * How the card-type terms combine: `or` = a type line with any of them. Absent = all of them
+   * (the default: a type line accumulates its terms). Kept with any number of terms, like
+   * {@link CardFilters.keywordsOp}.
+   */
+  cardTypeOp?: MatchOp;
 };
