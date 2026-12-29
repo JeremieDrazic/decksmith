@@ -1,25 +1,18 @@
 import type { TFunction } from 'i18next';
+import { Gem } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Color } from '@decksmith/schema/primitives/enums';
-import { Button, ManaSymbol, Tag } from '@decksmith/web-ui';
+import { Button, FilterChip, ManaSymbol, SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 
+import type { CardSet } from '@decksmith/schema/card/sets';
+
+import type { CardFilterCriterion } from './card-filter-criterion.types';
 import type { CardFilters } from './card-filters.types';
+import { CardFilterControl } from './CardFilterControl';
+import { filterControlSize } from './filter-control-size';
 import { isCardFiltersEmpty } from './is-card-filters-empty';
-
-/** Per-colour chip tints, matching the reviewed reference's mana chips. */
-const MANA_CHIP: Record<Color, string> = {
-  W: 'border-mtg-white/25 bg-mtg-white/15 text-text',
-  U: 'border-mtg-blue/25 bg-mtg-blue/15 text-text',
-  B: 'border-mtg-black-fg/25 bg-mtg-black/40 text-text',
-  R: 'border-mtg-red/25 bg-mtg-red/15 text-text',
-  G: 'border-mtg-green/25 bg-mtg-green/15 text-text',
-  C: 'border-mtg-colorless/25 bg-mtg-colorless/15 text-text',
-};
-
-const CHIP_CLASS =
-  'h-7 gap-1.5 pl-2 [&_button]:grid [&_button]:size-6 [&_button]:place-items-center';
 
 /**
  * The comparison operator and value an inclusive `cmcMin`/`cmcMax` pair shows on its chip, or
@@ -46,148 +39,200 @@ function manaChip(
 }
 
 /**
- * The combined chip label for the card-type filter: the criterion name and its terms, each
- * shown through the same `keywordLabels` translation as the field's tags (a raw term falls
- * back to itself). `null` when no term is set. (Oracle text is one free-text string, shown
- * verbatim, so it does not go through here.)
+ * The card-type terms as one value, each through the same `keywordLabels` translation as the
+ * field's chips (a raw term falls back to itself).
  */
-function keywordTermsLabel(t: TFunction, terms: string[]): string | null {
-  if (terms.length === 0) {
-    return null;
+function termsLabel(t: TFunction, terms: string[]): string {
+  return terms
+    .map((term) =>
+      t(`cardBrowser.keywordLabels.${term}` as 'cardBrowser.keywordLabels.Flying', {
+        defaultValue: term,
+      })
+    )
+    .join(', ');
+}
+
+/** The colour of each rarity's gem, as in the reviewed exploration. */
+const RARITY_GEM = {
+  common: 'text-rarity-common',
+  uncommon: 'text-rarity-uncommon',
+  rare: 'text-rarity-rare',
+  mythic: 'text-rarity-mythic',
+  special: 'text-rarity-special',
+  bonus: 'text-rarity-bonus',
+} as const;
+
+/**
+ * One filter chip: its React key, the criterion it edits (`id`, the panel control its editor
+ * shows) and its label, its value, a glyph or an MTG symbol that means something (a gem in the
+ * rarity's colour, mana pips), and the filter state its removal leads to.
+ */
+type ActiveChip = {
+  key: string;
+  id: CardFilterCriterion;
+  criterion: string;
+  value: string;
+  icon?: ReactNode;
+  symbol?: ReactNode;
+  next: CardFilters;
+};
+
+/**
+ * Every active filter, in display order, as `Criterion: Value` chips. A multiple-choice dimension
+ * gives one chip per value, whose removal drops just that value; colour identity (a set), card
+ * type (terms) and Oracle text (free text) give one chip that clears the dimension. `pipSize` sizes
+ * the mana pips to the chip.
+ */
+function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): ActiveChip[] {
+  const chips: ActiveChip[] = [];
+  const add = (
+    id: Exclude<CardFilterCriterion, 'mana'>,
+    value: string,
+    next: CardFilters,
+    {
+      icon,
+      symbol,
+      single = false,
+    }: Pick<ActiveChip, 'icon' | 'symbol'> & { single?: boolean } = {}
+  ) =>
+    chips.push({
+      // A criterion holds each value once, so the pair is a unique React key. A criterion shown as
+      // one chip keys on the criterion alone: its value changes as it is edited, and a key change
+      // would remount the chip and close its editor under the user's typing.
+      key: single ? id : `${id}-${value}`,
+      id,
+      criterion: t(`cardBrowser.criteria.${id}`),
+      value,
+      icon,
+      symbol,
+      next,
+    });
+  const { colors, identity, rarities, sets } = filters;
+  for (const color of colors) {
+    const next = { ...filters, colors: colors.filter((value) => value !== color) };
+    add('color', t(`cardBrowser.colors.${color}`), next, {
+      symbol: <ManaSymbol symbol={color} size={pipSize} />,
+    });
   }
-  const names = terms.map((term) =>
-    t(`cardBrowser.keywordLabels.${term}` as 'cardBrowser.keywordLabels.Flying', {
-      defaultValue: term,
-    })
-  );
-  return `${t('cardBrowser.criteria.cardType')} · ${names.join(', ')}`;
-}
-
-/**
- * Drops one keyword from the filter state. The any/all operator stays: it is the user's choice,
- * and acts again once two keywords are selected.
- */
-function withoutKeyword(filters: CardFilters, keyword: string): CardFilters {
-  const next = (filters.keywords ?? []).filter((value) => value !== keyword);
-  return { ...filters, keywords: next.length > 0 ? next : undefined };
-}
-
-/** One accent chip: its React key, its label, and the filter state its dismiss leads to. */
-type AccentChip = { key: string; label: string; next: CardFilters };
-
-/**
- * Every active filter except the colours (which carry their own mana tints), in display order, as
- * accent chips. A multiple-choice dimension gives one chip per value, whose dismiss drops just
- * that value; a single-value or free-text dimension gives one chip that clears it.
- */
-function accentChips(t: TFunction, filters: CardFilters): AccentChip[] {
-  const chips: AccentChip[] = [];
-  const add = (key: string, label: string | null, next: CardFilters) => {
-    if (label !== null) {
-      chips.push({ key, label, next });
-    }
-  };
-  // Colour identity is one chip ("Color identity · White, Blue"), not per-colour pips —
-  // keeping it visually distinct from the `colors` mana chips.
-  const { identity } = filters;
-  add(
-    'identity',
-    identity.length === 0
-      ? null
-      : `${t('cardBrowser.criteria.identity')} · ${identity
-          .map((color) => t(`cardBrowser.colors.${color}`))
-          .join(', ')}`,
-    { ...filters, identity: [] }
-  );
-  // Card type is one chip listing its terms (free text, ANDed), like identity — not one chip
-  // per term. Oracle text is one free-text substring, shown verbatim beside its criterion.
-  add('cardType', keywordTermsLabel(t, filters.cardType ?? []), { ...filters, cardType: [] });
-  add('oracle', filters.oracle ? `${t('cardBrowser.criteria.oracle')} · ${filters.oracle}` : null, {
-    ...filters,
-    oracle: undefined,
-  });
-  for (const rarity of filters.rarities) {
-    add(`rarity-${rarity}`, t(`cardBrowser.rarities.${rarity}`), {
-      ...filters,
-      rarities: filters.rarities.filter((item) => item !== rarity),
+  if (identity.length > 0) {
+    const pips = (
+      <span className="flex items-center gap-0.5">
+        {identity.map((color) => (
+          <ManaSymbol key={color} symbol={color} size={pipSize} />
+        ))}
+      </span>
+    );
+    const names = identity.map((color) => t(`cardBrowser.colors.${color}`)).join(', ');
+    add('identity', names, { ...filters, identity: [] }, { symbol: pips, single: true });
+  }
+  const cardType = filters.cardType ?? [];
+  if (cardType.length > 0) {
+    add('cardType', termsLabel(t, cardType), { ...filters, cardType: [] }, { single: true });
+  }
+  if (filters.oracle) {
+    add('oracle', filters.oracle, { ...filters, oracle: undefined }, { single: true });
+  }
+  // A gem in the rarity's colour, as in the reviewed exploration.
+  for (const rarity of rarities) {
+    const next = { ...filters, rarities: rarities.filter((item) => item !== rarity) };
+    add('rarity', t(`cardBrowser.rarities.${rarity}`), next, {
+      icon: <Gem className={RARITY_GEM[rarity]} />,
     });
   }
   const mana = manaChip(filters.cmcMin, filters.cmcMax);
-  add(
-    'mana',
-    mana === null
-      ? null
-      : t('cardBrowser.manaComparison', {
-          operator: t(`cardBrowser.manaOperators.${mana.operator}`).toLowerCase(),
-          value: mana.value,
-        }),
-    { ...filters, cmcMin: undefined, cmcMax: undefined }
-  );
+  if (mana !== null) {
+    chips.push({
+      key: 'mana',
+      id: 'mana',
+      criterion: t('cardBrowser.manaValue'),
+      value: t('cardBrowser.manaCondition', {
+        operator: t(`cardBrowser.manaOperators.${mana.operator}`),
+        value: mana.value,
+      }),
+      next: { ...filters, cmcMin: undefined, cmcMax: undefined },
+    });
+  }
   const formats = filters.formats ?? [];
   for (const format of formats) {
-    add(`format-${format}`, t(`cardBrowser.formats.${format}`), {
-      ...filters,
-      formats: formats.filter((item) => item !== format),
-    });
+    const next = { ...filters, formats: formats.filter((item) => item !== format) };
+    add('format', t(`cardBrowser.formats.${format}`), next);
   }
   // One chip per edition (uppercased code, e.g. "FDN"); the full name lives in the picker.
-  for (const code of filters.sets) {
-    add(`set-${code}`, code.toUpperCase(), {
+  for (const code of sets) {
+    add('edition', code.toUpperCase(), {
       ...filters,
-      sets: filters.sets.filter((item) => item !== code),
+      sets: sets.filter((item) => item !== code),
     });
   }
-  // Finish is a known set of values with their own labels, so the chip reads "Foil", not a
-  // code; an unknown value from a hand-edited URL falls back to the raw string.
+  // An unknown finish from a hand-edited URL falls back to the raw string.
   const finishes = filters.finishes ?? [];
   for (const finish of finishes) {
-    add(
-      `finish-${finish}`,
-      t(`cardBrowser.finishes.${finish}` as 'cardBrowser.finishes.foil', { defaultValue: finish }),
-      { ...filters, finishes: finishes.filter((item) => item !== finish) }
-    );
+    const label = t(`cardBrowser.finishes.${finish}` as 'cardBrowser.finishes.foil', {
+      defaultValue: finish,
+    });
+    add('finish', label, {
+      ...filters,
+      finishes: finishes.filter((item) => item !== finish),
+    });
   }
-  // One chip per keyword (raw English value, e.g. "Flying"); the operator stays, as the user's
-  // choice.
-  for (const keyword of filters.keywords ?? []) {
-    add(`keyword-${keyword}`, keyword, withoutKeyword(filters, keyword));
+  // The any/all operator stays when a keyword goes: it is the user's choice.
+  const keywords = filters.keywords ?? [];
+  for (const keyword of keywords) {
+    const rest = keywords.filter((value) => value !== keyword);
+    add('keyword', keyword, {
+      ...filters,
+      keywords: rest.length > 0 ? rest : undefined,
+    });
   }
   return chips;
 }
 
 /**
- * Removable chips for the active filters, mirroring the reference
- * (`BrowserActiveFilters`). Renders nothing when no filter is active.
+ * The active filters as `Criterion: Value` filter chips above the results. Pressing a chip opens
+ * its criterion's editor anchored to it — the same {@link CardFilterControl} as in the Filters
+ * panel, editing the filters live; its cross removes only that filter. Renders nothing when no
+ * filter is active.
  *
  * @param filters - The active filter state (colours, rarity, …).
- * @param onFiltersChange - Called with the next filter state; a chip removal clears its dimension.
+ * @param onFiltersChange - Called with the next filter state; a removal drops that one filter.
  * @param onReset - Clears every filter.
  * @param onEmptied - Called when a removal (or reset) clears the last active filter, so the
  *   group is about to unmount. The route moves focus to the results region, since the group
  *   can no longer hold it and focus would otherwise fall to `document.body` (WCAG 2.4.3).
+ * @param sets - The set list for the edition editor (server data the route fetches).
+ * @param keywords - The keyword vocabulary for the keyword editor (server data the route fetches).
+ * @param wide - The seeded viewport shape: the chips' size, and a popover editor (wide) or a
+ *   bottom sheet (narrow).
  */
 export function ActiveFilterChips({
   filters,
   onFiltersChange,
   onReset,
   onEmptied,
+  sets,
+  keywords,
+  wide,
 }: {
   filters: CardFilters;
   onFiltersChange: (filters: CardFilters) => void;
   onReset: () => void;
   onEmptied: () => void;
+  sets: CardSet[];
+  keywords: string[];
+  wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const { colors } = filters;
-  const chips = accentChips(t, filters);
-  // When a chip's dismiss button unmounts, move focus to the group rather than letting
-  // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
-  // group focused while the remaining chips re-render.
+  // A pip one step below the chip's 16px icons in a 32px chip (a filled disc reads larger).
+  const pipSize = wide ? 'xs' : 'sm';
+  const chips = activeChips(t, filters, pipSize);
+  // When a chip's remove button unmounts, move focus to the group rather than letting it fall
+  // to the document body (WCAG 2.4.3). Focusing before the removal keeps the group focused
+  // while the remaining chips re-render.
   const groupRef = useRef<HTMLDivElement>(null);
-  // Removes one dimension, then parks focus so it never falls to `document.body`: on the
-  // group while chips remain, but on the results region (via `onEmptied`) when this was the
-  // last filter, because the group itself is about to unmount. Both run synchronously before
-  // the re-render, like the route's page-change focus move.
+  // Removes one filter, then parks focus so it never falls to `document.body`: on the group
+  // while chips remain, but on the results region (via `onEmptied`) when this was the last
+  // filter, because the group itself is about to unmount. Both run synchronously before the
+  // re-render, like the route's page-change focus move.
   const removeFilter = (next: CardFilters): void => {
     if (isCardFiltersEmpty(next)) {
       onEmptied();
@@ -195,6 +240,23 @@ export function ActiveFilterChips({
       groupRef.current?.focus();
     }
     onFiltersChange(next);
+  };
+
+  // An edit made in a chip's own editor can remove that chip (its last value unticked). Its popup
+  // and trigger then unmount and focus would fall to the page, so once the popup is gone (the next
+  // frame, when the row is no longer inert behind it) park focus as a removal does (WCAG 2.4.3).
+  const editFilter = (key: string, next: CardFilters): void => {
+    const stays = activeChips(t, next, pipSize).some((chip) => chip.key === key);
+    onFiltersChange(next);
+    if (!stays) {
+      requestAnimationFrame(() => {
+        if (isCardFiltersEmpty(next)) {
+          onEmptied();
+        } else {
+          groupRef.current?.focus();
+        }
+      });
+    }
   };
 
   if (isCardFiltersEmpty(filters)) {
@@ -206,38 +268,49 @@ export function ActiveFilterChips({
       ref={groupRef}
       tabIndex={-1}
       role="group"
-      aria-label={t('cardBrowser.activeFilters', {
-        count: colors.length + chips.length,
-      })}
-      className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
+      aria-label={t('cardBrowser.activeFilters', { count: chips.length })}
+      className="flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-1.5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
     >
-      {colors.map((color) => (
-        <Tag
-          key={color}
-          tone="default"
-          onDismiss={() =>
-            removeFilter({ ...filters, colors: colors.filter((value) => value !== color) })
-          }
-          dismissLabel={t('cardBrowser.removeFilter', { filter: t(`cardBrowser.colors.${color}`) })}
-          className={`${CHIP_CLASS} ${MANA_CHIP[color]}`}
-        >
-          <span aria-hidden="true" className="flex items-center">
-            <ManaSymbol symbol={color} size="sm" />
-          </span>
-          {t(`cardBrowser.colors.${color}`)}
-        </Tag>
-      ))}
-      {chips.map((chip) => (
-        <Tag
-          key={chip.key}
-          tone="accent"
-          onDismiss={() => removeFilter(chip.next)}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: chip.label })}
-          className={CHIP_CLASS}
-        >
-          {chip.label}
-        </Tag>
-      ))}
+      {chips.map((chip) => {
+        const criterion = t('cardBrowser.filterCriterion', { criterion: chip.criterion });
+        const filter = `${criterion} ${chip.value}`;
+        const control = (
+          <CardFilterControl
+            criterion={chip.id}
+            filters={filters}
+            onFiltersChange={(next) => editFilter(chip.key, next)}
+            sets={sets}
+            keywords={keywords}
+            wide={wide}
+          />
+        );
+        return (
+          <FilterChip
+            key={chip.key}
+            size={filterControlSize(wide)}
+            criterion={criterion}
+            value={chip.value}
+            icon={chip.icon}
+            symbol={chip.symbol}
+            editLabel={t('cardBrowser.editFilter', { filter })}
+            editorTitle={t('cardBrowser.editFilterTitle', { criterion: chip.criterion })}
+            // On a phone a long list opens a sub-page of the sheet, as in the Filters panel.
+            editor={
+              wide ? (
+                control
+              ) : (
+                <SheetStack>
+                  <SheetStackRoot>{control}</SheetStackRoot>
+                </SheetStack>
+              )
+            }
+            closeLabel={t('actions.close')}
+            sheet={!wide}
+            onRemove={() => removeFilter(chip.next)}
+            removeLabel={t('cardBrowser.removeFilter', { filter })}
+          />
+        );
+      })}
       <Button
         variant="ghost"
         size="sm"

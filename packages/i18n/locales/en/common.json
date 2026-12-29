@@ -180,6 +180,8 @@
     "cultivateRuling": "If you find just one basic land, it enters the battlefield tapped.",
     "rulingSource": "Rulings on Scryfall",
     "removeFilter": "Remove {{filter}} filter",
+    "editFilter": "Edit {{filter}}",
+    "editFilterTitle": "Edit {{criterion}}",
     "allEditions": "View editions",
     "editions": "Editions",
     "editionsFor": "Editions of {{name}}",
@@ -198,6 +200,8 @@
     "decreaseMana": "Decrease mana value",
     "increaseMana": "Increase mana value",
     "manaComparison": "Mana {{operator}} {{value}}",
+    "manaCondition": "{{operator}} {{value}}",
+    "filterCriterion": "{{criterion}}:",
     "openCardInfo": "Read {{name}} information",
     "viewDecks_one": "View deck",
     "viewDecks_other": "View {{count}} decks",
@@ -249,7 +253,9 @@
       "toughness": "Toughness",
       "loyalty": "Loyalty",
       "defense": "Defense",
-      "keyword": "Keyword"
+      "keyword": "Keyword",
+      "color": "Color",
+      "rarity": "Rarity"
     },
     "anyEdition": "All editions",
     "searchEditions": "Search editions",

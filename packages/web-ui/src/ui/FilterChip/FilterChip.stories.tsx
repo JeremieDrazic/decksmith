@@ -65,7 +65,7 @@ export const WithIcons: Story = {
         criterion="Color:"
         value="Blue"
         icon={undefined}
-        symbol={<ManaSymbol symbol="U" size="sm" />}
+        symbol={<ManaSymbol symbol="U" size="xs" />}
         editLabel="Edit Color: Blue"
         removeLabel="Remove Color: Blue"
       />

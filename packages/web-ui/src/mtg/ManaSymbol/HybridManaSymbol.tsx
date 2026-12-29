@@ -6,7 +6,7 @@ import type { HybridDef, ManaGlyphColor } from '../ManaIcon/hybrid-defs';
 
 type HybridManaSymbolProps = {
   def: HybridDef;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
 };
 
@@ -34,6 +34,7 @@ const pip = cva(
   {
     variants: {
       size: {
+        xs: 'size-3.5',
         sm: 'size-4',
         md: 'size-5',
         lg: 'size-[1.625rem]',
