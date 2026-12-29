@@ -314,8 +314,13 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
         'relative min-h-0 flex-1 overflow-y-auto overscroll-contain -mx-2 px-2 py-1',
         // Between bars, the content keeps a breath from each hairline.
         '[[data-slot=drawer-header]~&]:pt-3 has-[+[data-slot=drawer-footer][data-variant=bar]]:pb-3',
-        // A shown SheetStack sub-page fills the body as a column, so only its list scrolls.
+        // A shown SheetStack sub-page fills the body as a column, so only its list scrolls. The body
+        // then spans the panel's full width (its padding moves inside it), so the sub-page's
+        // breadcrumb header takes the drawer header's place as the same bar — full width, 8px under
+        // its content, the hairline under it — and the Back button's focus ring is never cut.
         'has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex-col',
+        'has-[[data-sheet-stack-page][data-sheet-stack-active]]:-mx-6! has-[[data-sheet-stack-page][data-sheet-stack-active]]:px-6! has-[[data-sheet-stack-page][data-sheet-stack-active]]:pt-0!',
+        '[&_[data-sheet-stack-header]]:-mx-6 [&_[data-sheet-stack-header]]:mb-1 [&_[data-sheet-stack-header]]:border-b [&_[data-sheet-stack-header]]:border-border-subtle [&_[data-sheet-stack-header]]:pr-6 [&_[data-sheet-stack-header]]:pb-2 [&_[data-sheet-stack-header]]:pl-4',
         className
       )}
       {...props}
