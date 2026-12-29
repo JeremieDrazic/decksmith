@@ -14,6 +14,11 @@ export const FIELD_CONTROL = {
     '[&:has(input:disabled)]:cursor-not-allowed [&:has(input:disabled)]:opacity-disabled',
     'aria-invalid:border-error aria-invalid:ring-2 aria-invalid:ring-error/20',
     '[&:has([aria-invalid=true])]:border-error! [&:has([aria-invalid=true])]:ring-2! [&:has([aria-invalid=true])]:ring-error/20!',
+    // Focus stays visible on an invalid control (WCAG 2.4.7): the border keeps the error colour,
+    // the faint error ring turns into the opaque focus ring. These selectors are more specific
+    // than the invalid ones above, so they win over their !important at rest.
+    'aria-invalid:focus-visible:ring-border-focus',
+    '[&:has([aria-invalid=true]):focus-visible]:ring-border-focus! [&:has([aria-invalid=true]):has(:focus-visible)]:ring-border-focus!',
   ],
   sizes: {
     sm: [CONTROL_HEIGHT.sm, CONTROL_TEXT.sm],

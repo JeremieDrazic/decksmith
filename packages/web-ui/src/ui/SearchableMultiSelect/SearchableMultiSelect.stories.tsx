@@ -296,6 +296,14 @@ export const Invalid: Story = {
     await expect(trigger).toHaveAttribute('aria-invalid', 'true');
     // Inside a Field, the caller's error id still follows the selected labels: nothing overwrites it.
     await expect(trigger).toHaveAccessibleDescription('Foundations Choose available editions.');
+    // Focus stays visible on an invalid field (WCAG 2.4.7): the box's faint error ring turns into
+    // the opaque focus ring, so focused and at rest never look the same (#256).
+    const box = trigger.closest('[class*="ring-error"]') ?? trigger;
+    const rest = getComputedStyle(box).boxShadow;
+    canvasElement.querySelector<HTMLButtonElement>('button')?.focus();
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(getComputedStyle(box).boxShadow).not.toBe(rest));
   },
 };
 
