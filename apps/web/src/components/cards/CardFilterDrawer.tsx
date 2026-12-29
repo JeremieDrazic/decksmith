@@ -104,7 +104,9 @@ export function CardFilterDrawer({
         ) : null}
       </DrawerTrigger>
       <DrawerContent closeLabel={t('actions.close')} showCloseButton={false}>
-        <div className="mb-3 flex items-start justify-between gap-3">
+        {/* On a sub-page its breadcrumb ("Filters › Keyword") takes this row's place, and the count
+            stays in the Show button below. */}
+        <div className="mb-3 flex items-start justify-between gap-3 [[data-slot=drawer-content]:has([data-sheet-stack-page][data-sheet-stack-active])_&]:hidden">
           <DrawerTitle>{t('cardBrowser.filters')}</DrawerTitle>
           <Text role="status" size="xs" tone="muted" className="ml-auto pt-1">
             {resultCount === 0

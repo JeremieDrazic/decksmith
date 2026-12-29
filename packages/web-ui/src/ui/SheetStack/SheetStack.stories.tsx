@@ -26,7 +26,7 @@ function OptionList({ options }: { options: string[] }) {
 function Demo() {
   return (
     <div className="w-80 rounded-surface border border-border-subtle bg-surface p-4">
-      <SheetStack>
+      <SheetStack rootTitle="Filters">
         <SheetStackRoot>
           <div className="flex flex-col gap-2">
             <SheetStackRow label="Rarity" value="Any" pageId="rarity" />
@@ -72,6 +72,14 @@ export const Navigates: Story = {
     const back = canvas.getByRole('button', { name: 'Back to filters' });
     await waitFor(() => expect(back).toHaveFocus());
     await expect(canvas.queryByRole('button', { name: /Format/ })).toBeNull();
+    // The header names where we are, "Filters › Rarity", and stays pinned while the page scrolls.
+    const crumbs = canvas.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(within(crumbs).getAllByRole('listitem').at(-1)).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    await expect(crumbs).toHaveTextContent('FiltersRarity');
+    await expect(getComputedStyle(back.closest('.sticky') ?? back).position).toBe('sticky');
 
     // Escape backs out one level; focus returns to the row that opened the page.
     await userEvent.keyboard('{Escape}');

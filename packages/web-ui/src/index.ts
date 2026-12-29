@@ -40,6 +40,7 @@ export {
   SheetStackPage,
   SheetStackRow,
   useSheetStack,
+  useSheetStackPageToolbar,
 } from './ui/SheetStack';
 
 export { Textarea } from './ui/Textarea';

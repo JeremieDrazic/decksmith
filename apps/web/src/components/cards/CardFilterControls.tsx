@@ -195,7 +195,7 @@ export function CardFilterControls({
   return wide ? (
     controls
   ) : (
-    <SheetStack>
+    <SheetStack rootTitle={t('cardBrowser.filters')}>
       <SheetStackRoot>{controls}</SheetStackRoot>
     </SheetStack>
   );

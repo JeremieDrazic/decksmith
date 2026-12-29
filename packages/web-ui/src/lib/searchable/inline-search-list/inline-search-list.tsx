@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+import { useSheetStackPageToolbar } from '../../../ui/SheetStack/SheetStack';
 import type { FIELD_CONTROL } from '../../field-control';
 import { OptionList } from '../option-list/option-list';
 import { SearchField } from '../search-field/search-field';
@@ -30,8 +33,11 @@ export function InlineSearchList({
   controlSize,
   header,
 }: InlineSearchListProps) {
-  return (
-    <div className="grid min-w-0 gap-2 pt-1">
+  // In a sheet sub-page, the header and the search join the page's pinned toolbar, so they stay in
+  // reach while the list scrolls; elsewhere they render in place.
+  const toolbar = useSheetStackPageToolbar();
+  const top = (
+    <>
       {header}
       <SearchField
         id={id}
@@ -40,6 +46,11 @@ export function InlineSearchList({
         placeholder={searchPlaceholder}
         controlSize={controlSize}
       />
+    </>
+  );
+  return (
+    <div className="grid min-w-0 gap-2 pt-1">
+      {toolbar ? createPortal(top, toolbar) : top}
       {/* A list inside a raised panel sits on the surface tone, so it reads as one inset group. */}
       <OptionList
         label={label}
