@@ -129,8 +129,8 @@ export function CardFilterControls({
       <FieldSet>
         <FieldLegend>{t('cardBrowser.criteria.finish')}</FieldLegend>
         <CardFinishPicker
-          finish={filters.finish}
-          onFinishChange={(next) => onFiltersChange({ ...filters, finish: next })}
+          finishes={filters.finishes ?? []}
+          onFinishesChange={(next) => onFiltersChange({ ...filters, finishes: next })}
           wide={wide}
         />
       </FieldSet>

@@ -20,7 +20,7 @@ describe('isCardFiltersEmpty', () => {
         cmcMin: undefined,
         cmcMax: undefined,
         format: undefined,
-        finish: undefined,
+        finishes: [],
       })
     ).toBe(true);
   });
@@ -39,7 +39,7 @@ describe('isCardFiltersEmpty', () => {
     // component's previous truthy check (though the route trims it before it gets here).
     expect(isCardFiltersEmpty({ ...EMPTY, oracle: ' ' })).toBe(false);
     expect(isCardFiltersEmpty({ ...EMPTY, format: 'commander' })).toBe(false);
-    expect(isCardFiltersEmpty({ ...EMPTY, finish: 'foil' })).toBe(false);
+    expect(isCardFiltersEmpty({ ...EMPTY, finishes: ['foil'] })).toBe(false);
   });
 
   it('counts a mana-value filter as active from either bound alone', () => {

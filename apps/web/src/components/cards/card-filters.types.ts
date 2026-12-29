@@ -55,11 +55,10 @@ export type CardFilters = {
    */
   sets: string[];
   /**
-   * Finish: keeps only cards available in this finish (nonfoil / foil / etched). Single-
-   * select in the UI (`undefined` = any finish), stored as the API's `finishes` array
-   * only at the route boundary.
+   * Finishes (nonfoil / foil / etched), combined with OR: keeps cards available in any of them.
+   * Absent or empty = every finish.
    */
-  finish?: string;
+  finishes?: string[];
   /**
    * Keyword abilities (Flying, Trample…) a card must carry. Multi-select; absent/empty =
    * no keyword filter. Values are the raw English Scryfall vocabulary (localised later).

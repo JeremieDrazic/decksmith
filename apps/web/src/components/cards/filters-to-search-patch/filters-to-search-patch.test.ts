@@ -24,10 +24,15 @@ describe('filtersToSearchPatch', () => {
     });
   });
 
-  it('wraps the single-select rarity and finish as one-element arrays', () => {
-    const patch = filtersToSearchPatch({ ...EMPTY, rarities: ['mythic'], finish: 'foil' });
-    expect(patch.rarities).toEqual(['mythic']);
-    expect(patch.finishes).toEqual(['foil']);
+  it('passes several rarities and finishes through, and drops empty ones', () => {
+    const patch = filtersToSearchPatch({
+      ...EMPTY,
+      rarities: ['rare', 'mythic'],
+      finishes: ['foil', 'etched'],
+    });
+    expect(patch.rarities).toEqual(['rare', 'mythic']);
+    expect(patch.finishes).toEqual(['foil', 'etched']);
+    expect(filtersToSearchPatch({ ...EMPTY, finishes: [] }).finishes).toBeUndefined();
   });
 
   it('passes the multi-selects through and drops empty arrays', () => {

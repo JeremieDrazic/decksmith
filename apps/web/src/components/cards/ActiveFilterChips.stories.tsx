@@ -150,20 +150,23 @@ export const WithSets: Story = {
 };
 
 export const WithFinish: Story = {
-  args: { filters: { colors: [], identity: [], rarities: [], finish: 'foil', sets: [] } },
-  // A finish filter shows its translated label (not a code), counts toward the group
-  // label, and its dismiss clears the finish.
+  args: {
+    filters: { colors: [], identity: [], rarities: [], finishes: ['foil', 'etched'], sets: [] },
+  },
+  // Each finish is its own chip with its translated label (not a code), counted in the group
+  // label; a dismiss removes just that finish.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByRole('group', { name: '2 active filters' })).toBeInTheDocument();
     await expect(canvas.getByText('Foil')).toBeInTheDocument();
+    await expect(canvas.getByText('Etched')).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Foil filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
       rarities: [],
-      finish: undefined,
+      finishes: ['etched'],
       sets: [],
     });
   },

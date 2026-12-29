@@ -88,8 +88,8 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
  * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
  * URL, the UI and the API query in agreement:
- * - finish is single-select in the UI, so at most one `finishes` value is kept (rarity,
- *   set/edition and keywords are multi-select, so their arrays pass whole, deduped);
+ * - the multiple-choice arrays (rarity, finish, set/edition, keywords) are deduped, so a
+ *   hand-edited `?sets=fdn&sets=fdn` cannot render two same-key chips;
  * - `sort=relevance` without a query cannot rank anything, so it is dropped (the service
  *   then applies its newest-first default), matching `resolveCardSort`.
  */
@@ -101,6 +101,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   // cannot render two same-key chips or inflate the active-filter count.
   const sets = parseField(shape.sets, search['sets']);
   const rarities = parseField(shape.rarities, search['rarities']);
+  const finishes = parseField(shape.finishes, search['finishes']);
   // Same dedupe for the multi-select keyword filter.
   const rawKeywords = parseField(shape.keywords, search['keywords']);
   const keywords = rawKeywords ? [...new Set(rawKeywords)] : undefined;
@@ -113,7 +114,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
     format: parseField(shape.format, search['format']),
     sets: sets ? [...new Set(sets)] : undefined,
-    finishes: parseField(shape.finishes, search['finishes'])?.slice(0, 1),
+    finishes: finishes ? [...new Set(finishes)] : undefined,
     cardType: parseField(shape.cardType, search['cardType']),
     oracle: parseField(shape.oracle, search['oracle']),
     keywords,
@@ -202,7 +203,7 @@ function CardsPage() {
     cmcMax: search.cmcMax,
     format: search.format,
     sets: search.sets ?? [],
-    finish: search.finishes?.[0],
+    finishes: search.finishes,
     cardType: search.cardType,
     oracle: search.oracle,
     keywords: search.keywords,
