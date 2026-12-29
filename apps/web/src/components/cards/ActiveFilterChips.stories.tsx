@@ -110,20 +110,23 @@ export const WithManaValue: Story = {
 };
 
 export const WithFormat: Story = {
-  args: { filters: { colors: [], identity: [], rarities: [], format: 'commander', sets: [] } },
-  // A format filter shows its own "Commander" chip, counts toward the group label, and its
-  // dismiss clears the format.
+  args: {
+    filters: { colors: [], identity: [], rarities: [], formats: ['commander', 'modern'], sets: [] },
+  },
+  // Each format is its own chip ("Commander", "Modern"), counted in the group label; a dismiss
+  // removes just that format.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
+    await expect(canvas.getByRole('group', { name: '2 active filters' })).toBeInTheDocument();
     await expect(canvas.getByText('Commander')).toBeInTheDocument();
+    await expect(canvas.getByText('Modern')).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Commander filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
       rarities: [],
-      format: undefined,
+      formats: ['modern'],
       sets: [],
     });
   },

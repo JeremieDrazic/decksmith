@@ -46,8 +46,8 @@ export type CardFilters = {
    */
   cmcMin?: number;
   cmcMax?: number;
-  /** Format legality: keeps only cards legal in this format. `undefined` = any format. */
-  format?: Format;
+  /** Format legality, combined with OR: cards legal in any of these. Absent or empty = any. */
+  formats?: Format[];
   /**
    * Set/edition: keeps cards printed in any of these sets (by lowercase set code; the API
    * ORs them). Multi-select in the UI, so a required array with `[]` as its empty state,

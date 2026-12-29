@@ -19,7 +19,7 @@ describe('isCardFiltersEmpty', () => {
         oracle: '',
         cmcMin: undefined,
         cmcMax: undefined,
-        format: undefined,
+        formats: [],
         finishes: [],
       })
     ).toBe(true);
@@ -38,7 +38,7 @@ describe('isCardFiltersEmpty', () => {
     // Only `undefined`/`''` count as "no oracle filter" — whitespace is active, matching the
     // component's previous truthy check (though the route trims it before it gets here).
     expect(isCardFiltersEmpty({ ...EMPTY, oracle: ' ' })).toBe(false);
-    expect(isCardFiltersEmpty({ ...EMPTY, format: 'commander' })).toBe(false);
+    expect(isCardFiltersEmpty({ ...EMPTY, formats: ['commander'] })).toBe(false);
     expect(isCardFiltersEmpty({ ...EMPTY, finishes: ['foil'] })).toBe(false);
   });
 

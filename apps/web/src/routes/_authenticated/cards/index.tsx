@@ -52,8 +52,8 @@ const cardsSearchSchema = z.object({
   /** Inclusive mana-value bounds, e.g. `?cmcMin=3&cmcMax=3` (exactly 3). */
   cmcMin: z.coerce.number().int().nonnegative().optional(),
   cmcMax: z.coerce.number().int().nonnegative().optional(),
-  /** Format legality, e.g. `?format=commander` — keeps only cards legal in that format. */
-  format: FormatSchema.optional(),
+  /** Format legality, e.g. `?formats=commander` — keeps cards legal in any of these. */
+  formats: z.array(FormatSchema).optional(),
   /** Set/edition filter, e.g. `?sets=fdn` (array in the URL, CSV'd by the api-client). */
   sets: z.array(z.string().trim().min(1)).optional(),
   /** Finish filter, e.g. `?finishes=foil` (array in the URL, CSV'd by the api-client). */
@@ -102,6 +102,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   const sets = parseField(shape.sets, search['sets']);
   const rarities = parseField(shape.rarities, search['rarities']);
   const finishes = parseField(shape.finishes, search['finishes']);
+  const formats = parseField(shape.formats, search['formats']);
   // Same dedupe for the multi-select keyword filter.
   const rawKeywords = parseField(shape.keywords, search['keywords']);
   const keywords = rawKeywords ? [...new Set(rawKeywords)] : undefined;
@@ -112,7 +113,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     rarities: rarities ? [...new Set(rarities)] : undefined,
     cmcMin: parseField(shape.cmcMin, search['cmcMin']),
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
-    format: parseField(shape.format, search['format']),
+    formats: formats ? [...new Set(formats)] : undefined,
     sets: sets ? [...new Set(sets)] : undefined,
     finishes: finishes ? [...new Set(finishes)] : undefined,
     cardType: parseField(shape.cardType, search['cardType']),
@@ -134,8 +135,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     rarities: search.rarities,
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
-    // The UI still picks one format; the API takes several (any of them).
-    formats: search.format === undefined ? undefined : [search.format],
+    formats: search.formats,
     sets: search.sets,
     finishes: search.finishes,
     cardType: search.cardType,
@@ -202,7 +202,7 @@ function CardsPage() {
     rarities: search.rarities ?? [],
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
-    format: search.format,
+    formats: search.formats,
     sets: search.sets ?? [],
     finishes: search.finishes,
     cardType: search.cardType,

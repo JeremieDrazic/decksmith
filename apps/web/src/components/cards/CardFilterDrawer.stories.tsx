@@ -24,7 +24,7 @@ function Controlled({
 }: {
   initialColors?: Color[];
   initialCmc?: number;
-  initialFormat?: Format;
+  initialFormat?: Format[];
   wide?: boolean;
 }) {
   const [filters, setFilters] = useState<CardFilters>({
@@ -34,7 +34,7 @@ function Controlled({
     sets: [],
     cmcMin: initialCmc,
     cmcMax: initialCmc,
-    format: initialFormat,
+    formats: initialFormat,
   });
   return (
     <CardFilterDrawer
@@ -93,7 +93,7 @@ export const WithManaFilter: Story = {
 };
 
 export const WithFormatFilter: Story = {
-  render: () => <Controlled initialColors={['U']} initialFormat="commander" />,
+  render: () => <Controlled initialColors={['U']} initialFormat={['commander']} />,
   // A colour + a format filter → the trigger's accessible name counts both.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
