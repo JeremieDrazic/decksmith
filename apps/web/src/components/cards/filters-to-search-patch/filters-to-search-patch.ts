@@ -1,4 +1,4 @@
-import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
+import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
 import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
 
 import type { CardFilters } from '../card-filters.types';
@@ -20,7 +20,7 @@ type FilterSearchPatch = {
   cardType: string[] | undefined;
   oracle: string | undefined;
   keywords: string[] | undefined;
-  keywordsOp: KeywordsOp | undefined;
+  keywordsOp: MatchOp | undefined;
 };
 
 /**
@@ -51,7 +51,6 @@ export function filtersToSearchPatch(next: CardFilters): FilterSearchPatch {
     // so it maps straight through (no empty string reaches the URL).
     oracle: next.oracle,
     keywords,
-    keywordsOp:
-      next.keywordsOp === KeywordsOpSchema.enum.and ? KeywordsOpSchema.enum.and : undefined,
+    keywordsOp: next.keywordsOp === MatchOpSchema.enum.and ? MatchOpSchema.enum.and : undefined,
   };
 }

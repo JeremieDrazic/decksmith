@@ -127,7 +127,7 @@ describe('searchCards — filters', () => {
     expect(cr.rows.map((x) => x.oracle_id).sort()).toEqual(['itest-fil-c', 'itest-fil-r']);
   });
 
-  it('filters by card type (per-term AND, case-insensitive substring on the type line)', async () => {
+  it('filters by card type (terms ANDed by default, ORed on request; case-insensitive substring)', async () => {
     // A single term is a substring match on the type line: both creatures, not the
     // Instant or the Artifact.
     const creatures = await searchCards(search({ query: TOKEN.filter, cardType: ['Creature'] }));
@@ -138,6 +138,18 @@ describe('searchCards — filters', () => {
       search({ query: TOKEN.filter, cardType: ['Legendary', 'Creature'] })
     );
     expect(legendary.rows.map((r) => r.oracle_id)).toEqual(['itest-fil-r']);
+
+    // No type line is both an Instant and an Artifact (AND, the default) ...
+    const both = await searchCards(
+      search({ query: TOKEN.filter, cardType: ['Instant', 'Artifact'] })
+    );
+    expect(both.rows).toHaveLength(0);
+    // ... but `cardTypeOp=or` keeps either; the OR group stays inside the other conditions (the
+    // fixture token still applies, so another test's Instant is not returned).
+    const either = await searchCards(
+      search({ query: TOKEN.filter, cardType: ['Instant', 'Artifact'], cardTypeOp: 'or' })
+    );
+    expect(either.rows.map((r) => r.oracle_id).sort()).toEqual(['itest-fil-c', 'itest-fil-u']);
 
     // Case-insensitive: a lowercase term matches the same rows.
     const lower = await searchCards(search({ query: TOKEN.filter, cardType: ['creature'] }));
