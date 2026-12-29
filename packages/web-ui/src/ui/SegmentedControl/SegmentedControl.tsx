@@ -32,10 +32,13 @@ const segmentVariants = cva(
     'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-interactive whitespace-nowrap select-none',
     'font-display font-medium text-text-muted',
     'transition-[background-color,color] duration-fast ease-out',
-    'outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
-    'hover:text-text',
-    'data-[checked]:bg-accent-subtle data-[checked]:text-accent-text',
-    'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-disabled data-[disabled]:hover:text-text-muted',
+    // `outline-hidden` draws a transparent outline that forced-colors mode makes visible, where the
+    // ring (a shadow) is dropped; on focus only, so idle segments stay unmarked there.
+    'outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus',
+    'not-data-[checked]:not-data-[disabled]:hover:text-text',
+    // Chosen: not by colour alone — an inset accent border marks it too (WCAG 1.4.1 / 1.4.11).
+    'data-[checked]:bg-accent-subtle data-[checked]:text-accent-text data-[checked]:ring-1 data-[checked]:ring-inset data-[checked]:ring-accent-border',
+    'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-disabled',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0',
   ],
   {
@@ -57,13 +60,15 @@ export type SegmentedControlProps<Value extends string> = {
   /** One `size` is one height and one text size, as for every control on a panel. */
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
-  /** Names the group when no visible label does; otherwise use `aria-labelledby`. */
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
   /** Extra description, e.g. why the control is disabled. */
   'aria-describedby'?: string;
   className?: string;
-};
+} & GroupName;
+
+/** A radio group must be named: by `aria-label`, or by a visible label through `aria-labelledby`. */
+type GroupName =
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+  | { 'aria-labelledby': string; 'aria-label'?: never };
 
 /**
  * A single choice among a few mutually exclusive options, shown side by side as segments of one

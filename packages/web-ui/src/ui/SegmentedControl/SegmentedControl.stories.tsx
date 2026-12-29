@@ -88,6 +88,12 @@ export const Disabled: Story = {
     await expect(all).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(all);
     await expect(all).toHaveAttribute('aria-checked', 'false');
+    // Keyboard: the group stays reachable (Base UI's focusable-disabled pattern, so a screen reader
+    // still finds it and hears "dimmed"), but the arrows change nothing.
+    await userEvent.tab();
+    await expect(canvas.getByRole('radio', { name: 'Any' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(all).toHaveAttribute('aria-checked', 'false');
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 };
