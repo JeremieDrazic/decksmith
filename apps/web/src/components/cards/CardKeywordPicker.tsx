@@ -1,68 +1,88 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
 import {
   SearchableMultiSelect,
+  SegmentedControl,
   type SearchOption,
   SheetStackPage,
   SheetStackRow,
-  ToggleGroup,
-  ToggleGroupItem,
+  Text,
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
 
 const KEYWORD_PAGE_ID = 'keyword';
 
-/** The any/all operator, shared by the wide combobox and the mobile sub-page (shown once two or
- *  more keywords are selected). */
-function KeywordOpToggle({
+/**
+ * The evergreen keywords: the abilities printed in nearly every set, so the ones players know best.
+ * A curated list, not the most frequent in the data: frequency surfaces noise, not what people look
+ * for (decided 2026-12-24). Values match Scryfall's English keyword names.
+ */
+const EVERGREEN_KEYWORDS = [
+  'Flying',
+  'Trample',
+  'Deathtouch',
+  'Lifelink',
+  'Vigilance',
+  'Haste',
+  'Menace',
+  'First strike',
+];
+
+/** Combining needs two keywords: below that the operator is disabled, and says why. */
+const MIN_KEYWORDS_TO_COMBINE = 2;
+
+/**
+ * The any/all operator, in the picker's popup header (wide) or at the top of the sub-page
+ * (narrow). Always shown, so nothing moves when the second keyword is picked; disabled below two,
+ * with a hint that names the reason.
+ */
+function KeywordOpControl({
   op,
+  count,
   onOpChange,
   wide,
 }: {
   op: KeywordsOp | undefined;
+  count: number;
   onOpChange: (op: KeywordsOp) => void;
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const resolvedOp = op ?? KeywordsOpSchema.enum.or;
+  const hintId = useId();
+  const disabled = count < MIN_KEYWORDS_TO_COMBINE;
   return (
-    <ToggleGroup
-      value={[resolvedOp]}
-      onValueChange={(values) => {
-        // Single-select, but Base UI lets the pressed item un-press (values → []). Treat it like a
-        // radio: ignore the empty case so a choice is always kept (and pressing the pressed button is
-        // a no-op, not a silent flip to the other operator).
-        const next = values.at(0);
-        if (next === undefined) {
-          return;
-        }
-        onOpChange(next === KeywordsOpSchema.enum.and ? next : KeywordsOpSchema.enum.or);
-      }}
-      aria-label={t('cardBrowser.keywordMatch')}
-      variant="secondary"
-      spacing={2}
-      size={filterControlSize(wide)}
-      touch
-    >
-      <ToggleGroupItem value={KeywordsOpSchema.enum.or}>
-        {t('cardBrowser.keywordMatchAny')}
-      </ToggleGroupItem>
-      <ToggleGroupItem value={KeywordsOpSchema.enum.and}>
-        {t('cardBrowser.keywordMatchAll')}
-      </ToggleGroupItem>
-    </ToggleGroup>
+    <div className="grid gap-1">
+      <SegmentedControl
+        aria-label={t('cardBrowser.keywordMatch')}
+        aria-describedby={disabled ? hintId : undefined}
+        size={filterControlSize(wide)}
+        value={op ?? KeywordsOpSchema.enum.or}
+        options={[
+          { value: KeywordsOpSchema.enum.or, label: t('cardBrowser.keywordMatchAny') },
+          { value: KeywordsOpSchema.enum.and, label: t('cardBrowser.keywordMatchAll') },
+        ]}
+        onValueChange={onOpChange}
+        disabled={disabled}
+      />
+      {disabled ? (
+        <Text id={hintId} size="xs" tone="muted">
+          {t('cardBrowser.keywordMatchHint')}
+        </Text>
+      ) : null}
+    </div>
   );
 }
 
 /**
- * Multi-select keyword-ability filter, plus an any/all operator once two or more are selected (a card
- * matches when it carries any (OR) or all (AND) of them). On wide viewports it is a searchable
- * combobox whose trigger summarises the selection (each keyword's chip lives in the active-filters
- * area); on a narrow viewport a popup must not stack over the filter sheet (#208), so it is a
- * {@link SheetStackRow} opening a sub-page that renders the same control `inline` (search on top,
- * list below) with the same operator toggle.
+ * Multi-select keyword-ability filter. A card matches when it carries any (OR) or all (AND) of the
+ * selected keywords. The any/all operator lives in the picker's header, above the search, and the
+ * evergreen keywords lead the list. On wide viewports it is a searchable combobox whose trigger
+ * shows the keywords as chips (each one is also in the active-filters area). On a narrow viewport a
+ * popup must not stack over the filter sheet (#208), so it is a {@link SheetStackRow} opening a
+ * sub-page that renders the same control `inline`, with the same header and suggestions.
  *
  * Presentational: the keyword list (server data) is fetched once by the route and passed in, so this
  * control stays provider-free and Storybook-testable. A selected value absent from the list (read
@@ -107,64 +127,52 @@ export function CardKeywordPicker({
     }
   }
 
-  const opToggle =
-    value.length >= 2 ? <KeywordOpToggle op={op} onOpChange={onOpChange} wide={wide} /> : null;
+  // One picker for both shapes: the narrow sub-page renders it inline, the wide trigger opens it.
+  const picker = (
+    <SearchableMultiSelect
+      id={id}
+      inline={!wide}
+      label={t('cardBrowser.criteria.keyword')}
+      controlSize={filterControlSize(wide)}
+      emptyMessage={t('cardBrowser.noMatchingOption')}
+      placeholder={t('cardBrowser.anyKeyword')}
+      values={value}
+      options={options}
+      searchLabel={t('cardBrowser.searchKeywords')}
+      searchPlaceholder={t('cardBrowser.searchKeywords')}
+      removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
+      onChange={onChange}
+      header={<KeywordOpControl op={op} count={value.length} onOpChange={onOpChange} wide={wide} />}
+      suggested={{
+        label: t('cardBrowser.keywordsEvergreen'),
+        values: EVERGREEN_KEYWORDS,
+        restLabel: t('cardBrowser.keywordsAll'),
+      }}
+    />
+  );
 
-  if (!wide) {
-    return (
-      <>
-        <SheetStackRow
-          label={t('cardBrowser.criteria.keyword')}
-          value={
-            value.length > 0
-              ? t('cardBrowser.selectedCount', { count: value.length })
-              : t('cardBrowser.anyKeyword')
-          }
-          pageId={KEYWORD_PAGE_ID}
-        />
-        <SheetStackPage
-          id={KEYWORD_PAGE_ID}
-          title={t('cardBrowser.criteria.keyword')}
-          backLabel={t('cardBrowser.backToFilters')}
-        >
-          {/* The operator sits above the search: below a long list it would be scrolled out of reach. */}
-          <div className="grid gap-2">
-            {opToggle}
-            <SearchableMultiSelect
-              id={id}
-              inline
-              label={t('cardBrowser.criteria.keyword')}
-              controlSize={filterControlSize(wide)}
-              emptyMessage={t('cardBrowser.noMatchingOption')}
-              placeholder={t('cardBrowser.anyKeyword')}
-              values={value}
-              options={options}
-              searchLabel={t('cardBrowser.searchKeywords')}
-              searchPlaceholder={t('cardBrowser.searchKeywords')}
-              removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
-              onChange={onChange}
-            />
-          </div>
-        </SheetStackPage>
-      </>
-    );
+  if (wide) {
+    return picker;
   }
 
   return (
-    <div className="grid gap-2">
-      <SearchableMultiSelect
-        id={id}
+    <>
+      <SheetStackRow
         label={t('cardBrowser.criteria.keyword')}
-        controlSize={filterControlSize(wide)}
-        emptyMessage={t('cardBrowser.noMatchingOption')}
-        placeholder={t('cardBrowser.anyKeyword')}
-        values={value}
-        options={options}
-        searchLabel={t('cardBrowser.searchKeywords')}
-        removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
-        onChange={onChange}
+        value={
+          value.length > 0
+            ? t('cardBrowser.selectedCount', { count: value.length })
+            : t('cardBrowser.anyKeyword')
+        }
+        pageId={KEYWORD_PAGE_ID}
       />
-      {opToggle}
-    </div>
+      <SheetStackPage
+        id={KEYWORD_PAGE_ID}
+        title={t('cardBrowser.criteria.keyword')}
+        backLabel={t('cardBrowser.backToFilters')}
+      >
+        {picker}
+      </SheetStackPage>
+    </>
   );
 }

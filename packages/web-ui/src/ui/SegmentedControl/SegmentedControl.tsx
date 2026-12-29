@@ -131,6 +131,10 @@ export function SegmentedControl<Value extends string>({
             key={option.value}
             value={option.value}
             aria-labelledby={`${baseId}-${String(index)}`}
+            // A native button, not Base UI's default span: surfaces that handle drags (the
+            // Drawer's swipe-to-dismiss) leave buttons alone, but can swallow a press on a span.
+            nativeButton
+            render={<button type="button" />}
             data-slot="segmented-control-item"
             className={segmentVariants({ size })}
           >

@@ -86,15 +86,13 @@ export const Disabled: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const all = canvas.getByRole('radio', { name: 'All' });
-    await expect(all).toHaveAttribute('aria-disabled', 'true');
+    await expect(all).toBeDisabled();
+    await expect(canvas.getByRole('radio', { name: 'Any' })).toBeDisabled();
     await userEvent.click(all);
     await expect(all).toHaveAttribute('aria-checked', 'false');
-    // Keyboard: the group stays reachable (Base UI's focusable-disabled pattern, so a screen reader
-    // still finds it and hears "dimmed"), but the arrows change nothing.
+    // Keyboard: native disabled buttons leave the tab order, so Tab skips the group.
     await userEvent.tab();
-    await expect(canvas.getByRole('radio', { name: 'Any' })).toHaveFocus();
-    await userEvent.keyboard('{ArrowRight}');
-    await expect(all).toHaveAttribute('aria-checked', 'false');
+    await expect(canvas.getByRole('radio', { name: 'Any' })).not.toHaveFocus();
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 };
