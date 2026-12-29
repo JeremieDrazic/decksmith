@@ -147,25 +147,19 @@ export function CardFilterControls({
         }
         wide={wide}
       />
-      <FieldSet>
-        {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
-            this heading is the visible counterpart; on mobile the picker is a self-labelling
-            SheetStackRow, so the heading would double it. */}
-        {wide ? <FieldLegend>{t('cardBrowser.criteria.keyword')}</FieldLegend> : null}
-        <CardKeywordPicker
-          value={filters.keywords ?? []}
-          op={filters.keywordsOp}
-          keywords={keywords}
-          // `filtersToSearchPatch` canonicalises the operator at the URL boundary (dropped
-          // below two keywords, `or` never written), so the handlers just set their value.
-          onChange={(next) =>
-            onFiltersChange({ ...filters, keywords: next.length > 0 ? next : undefined })
-          }
-          onOpChange={(next) => onFiltersChange({ ...filters, keywordsOp: next })}
-          wide={wide}
-          id={keywordFieldId}
-        />
-      </FieldSet>
+      <CardKeywordPicker
+        value={filters.keywords ?? []}
+        op={filters.keywordsOp}
+        keywords={keywords}
+        // `filtersToSearchPatch` canonicalises the operator at the URL boundary (dropped
+        // below two keywords, `or` never written), so the handlers just set their value.
+        onChange={(next) =>
+          onFiltersChange({ ...filters, keywords: next.length > 0 ? next : undefined })
+        }
+        onOpChange={(next) => onFiltersChange({ ...filters, keywordsOp: next })}
+        wide={wide}
+        id={keywordFieldId}
+      />
     </div>
   );
 

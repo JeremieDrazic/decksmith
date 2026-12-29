@@ -39,18 +39,19 @@
   `SearchableMultiSelect`); abandoning a search keeps the committed value, and a multi-choice popup
   stays open while picking and shows the selection as removable chips in its trigger (two, then a
   "+N", on one row) as well as in the active-filters area. A selected option shows a trailing check,
-  never a checkbox; its icon stays leading. Controls acting on the whole choice (an any/all
-  operator: a `ToggleGroup` with `fill`, labelled like any field) go in the popup header above the
-  search: full width, always shown and always usable, with a hint while they do not act yet (the
-  keyword operator before two keywords). Suggested values (the evergreen keywords, the common card
-  types) are one-click chips under the field (`SuggestionChips`), never a group inside the list; a
-  picked one leaves the row. **A closed short list** (~10 or fewer: rarity, finish, mana operator) →
-  a plain `Select` on desktop, inline toggles on mobile; no search. On mobile, a long list's "popup"
-  is a sheet sub-page rendering the same component `inline` (search on top, list below, Back) —
-  opened from a labelled field (`SheetStackRow`) that shows the selection, as removable chips for a
-  multiple choice, never a bare row with a count — never a popover, and a desktop popup never swaps
-  its own content for a sub-page. Typing a printable key on a focused trigger opens the popup with
-  that key searched, never committing on its own.
+  never a checkbox; its icon stays leading. A control acting on the whole choice (an any/all
+  operator: a compact `ToggleGroup` with `fill`) sits **in the field's label row**, at its end, the
+  same place on desktop and in the phone sheet, so the field reads like a sentence; never in the
+  popup or the sub-page, which keep only the search and the list. It is always shown and usable,
+  with no hint (it acts from the second value). Suggested values (the evergreen keywords, the common
+  card types) are one-click chips under the field (`SuggestionChips`), never a group inside the
+  list; a picked one leaves the row. **A closed short list** (~10 or fewer: rarity, finish, mana
+  operator) → a plain `Select` on desktop, inline toggles on mobile; no search. On mobile, a long
+  list's "popup" is a sheet sub-page rendering the same component `inline` (search on top, list
+  below, Back) — opened from a labelled field (`SheetStackRow`) that shows the selection, as
+  removable chips for a multiple choice, never a bare row with a count — never a popover, and a
+  desktop popup never swaps its own content for a sub-page. Typing a printable key on a focused
+  trigger opens the popup with that key searched, never committing on its own.
 - Before building UI, read [DESIGN.md](../design/DESIGN.md) and flag conflicts with current tokens.
   Follow [ADR-0015](../adr/0015-design-system-architecture.md) for screen review and
   [ADR-0019](../adr/0019-web-ui-component-architecture.md#component-lifecycle) for component

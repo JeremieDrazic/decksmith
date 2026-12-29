@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 
 import { cn } from '../../lib/cn';
 import { FIELD_CONTROL } from '../../lib/field-control';
@@ -14,6 +14,8 @@ type SheetStackRowChip = { value: string; label: string };
 type SheetStackRowProps = {
   /** The filter's name, shown as the field's label above it. */
   label: string;
+  /** A control at the end of the label row, acting on the whole choice (an any/all operator). */
+  labelAction?: ReactNode;
   /** The id of the {@link SheetStackPage} this row opens. */
   pageId: string;
   /** Shown, muted, while nothing is selected ("Any format"). */
@@ -51,6 +53,7 @@ type SheetStackRowProps = {
  */
 export function SheetStackRow({
   label,
+  labelAction,
   pageId,
   placeholder,
   className,
@@ -67,7 +70,14 @@ export function SheetStackRow({
 
   return (
     <Field className={cn('gap-1.5', className)}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {labelAction === undefined ? (
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <FieldLabel htmlFor={id}>{label}</FieldLabel>
+          {labelAction}
+        </div>
+      )}
       <div
         className={cn(
           FIELD_CONTROL.base,

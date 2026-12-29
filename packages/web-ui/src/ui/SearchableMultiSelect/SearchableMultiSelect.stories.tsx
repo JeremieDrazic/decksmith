@@ -5,7 +5,6 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field/Field';
 import type { SearchOption } from '../SearchableSelect/SearchableSelect';
-import { ToggleGroup, ToggleGroupItem } from '../ToggleGroup/ToggleGroup';
 import { SearchableMultiSelect, type SearchableMultiSelectProps } from './SearchableMultiSelect';
 
 const OPTIONS: SearchOption[] = [
@@ -117,7 +116,6 @@ const meta = {
     values: { control: false },
     options: { control: false },
     removeLabel: { control: false },
-    header: { control: false },
     onChange: { control: false },
     describedBy: { control: false },
   },
@@ -272,70 +270,6 @@ export const ManySelected: Story = {
     );
     // One row: the control (the trigger's box) keeps the md height.
     await expect(trigger.parentElement?.getBoundingClientRect().height).toBe(36);
-  },
-};
-
-function HeaderExample(args: SearchableMultiSelectProps) {
-  const [op, setOp] = useState<'or' | 'and'>('or');
-  return (
-    <Example
-      {...args}
-      header={
-        <ToggleGroup
-          fill
-          variant="secondary"
-          spacing={0}
-          aria-label="Match editions"
-          size={args.controlSize}
-          value={[op]}
-          onValueChange={(values) => {
-            const next = values.at(0);
-            if (next === 'or' || next === 'and') setOp(next);
-          }}
-        >
-          <ToggleGroupItem value="or">Any</ToggleGroupItem>
-          <ToggleGroupItem value="and">All</ToggleGroupItem>
-        </ToggleGroup>
-      }
-    />
-  );
-}
-
-/**
- * A header above the search, inside the popup: here an any/all operator. It is reachable with
- * Shift+Tab from the search, and choosing in it keeps the popup open.
- */
-export const WithHeader: Story = {
-  render: (args) => <HeaderExample key={args.values.join(',')} {...args} />,
-  args: { values: ['fdn', 'cmm'] },
-  play: async ({ canvasElement }) => {
-    const trigger = getTrigger(canvasElement);
-    await openByPointer(trigger);
-    const group = body.getByRole('toolbar', { name: 'Match editions' });
-    await expect(
-      group.compareDocumentPosition(getSearch()) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-
-    // Pointer.
-    await userEvent.click(within(group).getByRole('button', { name: 'All' }));
-    await expect(within(group).getByRole('button', { name: 'All' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-
-    // Keyboard: back to the search, then Shift+Tab into the operator, arrow and press.
-    getSearch().focus();
-    await userEvent.tab({ shift: true });
-    await expect(within(group).getByRole('button', { name: 'All' })).toHaveFocus();
-    await userEvent.keyboard('{ArrowLeft}{Enter}');
-    await expect(within(group).getByRole('button', { name: 'Any' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 

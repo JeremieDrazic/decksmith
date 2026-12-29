@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { FIELD_CONTROL } from '../../field-control';
 import { OptionList } from '../option-list/option-list';
 import { SearchField } from '../search-field/search-field';
@@ -12,8 +11,6 @@ type InlineSearchListProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  /** Controls above the search, such as a match operator; they act on the whole choice. */
-  header?: ReactNode;
 };
 
 /**
@@ -28,15 +25,13 @@ export function InlineSearchList({
   searchPlaceholder,
   emptyMessage,
   controlSize,
-  header,
 }: InlineSearchListProps) {
-  // A column: the header and the search stay, the list takes the rest of the height its parent
+  // A column: the search stays, the list takes the rest of the height its parent
   // gives it (a sheet sub-page) and scrolls inside its own rounded well, scrollbar included.
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 pt-1">
-      {/* Kept at their height: only the list gives way to the column. */}
-      <div className="grid shrink-0 gap-2">
-        {header}
+      {/* Kept at its height: only the list gives way to the column. */}
+      <div className="shrink-0">
         <SearchField
           id={id}
           label={searchLabel}

@@ -28,9 +28,8 @@ trigger.
   option toggles it and **keeps the popup open and the search intact**, so several matches can be
   picked from one search. Escape, Tab or an outside press closes it; the selection is already
   applied.
-- **Header:** `header` renders controls above the search, in the popup and in `inline`, acting on
-  the whole choice: an any/all `ToggleGroup` with `fill`, for instance. The caller owns its state
-  and labelling; it is reachable with Shift+Tab from the search and keeps the popup open.
+- **Operator:** a control acting on the whole choice (an any/all) is not in the popup: the caller
+  puts it in the field's label row (see the "Searchable selection" Pattern).
 - **Suggestions:** common values go under the field as `SuggestionChips`, never as a group inside
   the list.
 - **Active filters:** a caller may also list the selection in its active-filters area; the `/cards`
