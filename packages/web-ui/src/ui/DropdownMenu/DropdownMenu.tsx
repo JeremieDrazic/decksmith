@@ -134,7 +134,6 @@ export function DropdownMenuSeparator({ className, ...props }: DropdownMenuSepar
 const ITEM_BASE = [
   'relative flex cursor-pointer select-none items-center gap-2',
   'rounded-interactive px-2 py-1.5 text-sm text-text outline-none',
-  'transition-colors duration-fast ease-out',
   'data-[highlighted]:bg-accent-subtle data-[highlighted]:text-text',
   ...OPTION_HIGHLIGHT,
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled',
