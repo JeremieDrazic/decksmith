@@ -275,7 +275,10 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
     <div
       data-slot="drawer-body"
       className={cn(
-        'min-h-0 flex-1 overflow-y-auto overscroll-contain -mx-2 px-2 py-1',
+        // `relative`: the body is the containing block of its absolutely positioned descendants
+        // (an `sr-only` text, a toggle's indicator), so they scroll with it. Otherwise they
+        // resolve against the drawer content and stretch it into a second scrollbar.
+        'relative min-h-0 flex-1 overflow-y-auto overscroll-contain -mx-2 px-2 py-1',
         // A shown SheetStack sub-page fills the body as a column, so only its list scrolls.
         'has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex-col',
         className
