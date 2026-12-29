@@ -102,6 +102,8 @@ export type { CheckboxProps } from './ui/Checkbox';
 
 export { Radio, RadioGroup } from './ui/Radio';
 export type { RadioProps, RadioGroupProps } from './ui/Radio';
+export { SegmentedControl } from './ui/SegmentedControl';
+export type { SegmentedControlProps, SegmentedOption } from './ui/SegmentedControl';
 
 export { Switch } from './ui/Switch';
 export type { SwitchProps } from './ui/Switch';
