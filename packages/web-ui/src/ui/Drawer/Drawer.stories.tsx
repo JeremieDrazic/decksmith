@@ -5,6 +5,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Button } from '../Button/Button';
+import { IconButton } from '../IconButton/IconButton';
+import { X } from 'lucide-react';
 import {
   Drawer,
   DrawerBody,
@@ -12,6 +14,7 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
+  DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from './Drawer';
@@ -257,5 +260,81 @@ export const LongForm: Story = {
     await userEvent.click(grip);
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();
+  },
+};
+
+/** A scrolling panel framed by bars, the filter panel's shape: the header and footer stay compact. */
+function BarsExample({ side }: { side: DrawerSide }) {
+  return (
+    <Drawer side={side}>
+      <DrawerTrigger render={<Button />}>Open filters</DrawerTrigger>
+      <DrawerContent closeLabel="Dismiss filters" showCloseButton={false}>
+        <DrawerHeader>
+          <DrawerTitle>Filters</DrawerTitle>
+          {side === 'bottom' ? null : (
+            <DrawerClose
+              render={<IconButton icon={<X />} aria-label="Close filters" size="sm" />}
+            />
+          )}
+        </DrawerHeader>
+        <DrawerBody>
+          {Array.from({ length: 30 }, (_, index) => (
+            <label key={index} className="flex min-h-11 items-center gap-2">
+              <Checkbox /> Option {index + 1}
+            </label>
+          ))}
+        </DrawerBody>
+        <DrawerFooter variant="bar">
+          <DrawerClose render={<Button size="sm" />}>Show 120 cards</DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+/**
+ * Compact bars: the header sits flush with the panel's top and the footer with its bottom, each
+ * 12px above and below its content with a hairline toward the body; only the body scrolls.
+ */
+export const WithBars: Story = {
+  render: () => <BarsExample side="right" />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open filters' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Filters' });
+    const content = dialog.closest('[data-slot="drawer-content"]') ?? dialog;
+    const header = content.querySelector('[data-slot="drawer-header"]');
+    const footer = content.querySelector('[data-slot="drawer-footer"]');
+    if (!header || !footer) throw new Error('Missing drawer bars');
+    await waitFor(async () => {
+      const panel = content.getBoundingClientRect();
+      await expect(header.getBoundingClientRect().top).toBe(panel.top);
+      await expect(footer.getBoundingClientRect().bottom).toBe(panel.bottom);
+    });
+    // A 32px control + 12px above and below + the 1px hairline.
+    await expect(header.getBoundingClientRect().height).toBe(57);
+    await expect(footer.getBoundingClientRect().height).toBe(57);
+    await expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/** The same bars in a phone bottom sheet: the header sits under the grip, with no gap of its own. */
+export const WithBarsMobile: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => <BarsExample side="bottom" />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open filters' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Filters' });
+    const panel = within(dialog);
+    const grip = panel.getByRole('button', { name: 'Dismiss filters' });
+    const title = panel.getByText('Filters');
+    await waitFor(async () => {
+      await expect(
+        title.getBoundingClientRect().top - grip.getBoundingClientRect().bottom
+      ).toBeLessThanOrEqual(8);
+    });
+    await userEvent.click(grip);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
 };

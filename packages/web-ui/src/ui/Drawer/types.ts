@@ -50,4 +50,13 @@ export type DrawerCloseProps = DrawerPrimitive.Close.Props;
 
 export type DrawerBodyProps = ComponentProps<'div'>;
 
-export type DrawerFooterProps = ComponentProps<'div'>;
+export type DrawerHeaderProps = ComponentProps<'div'>;
+
+export type DrawerFooterProps = ComponentProps<'div'> & {
+  /**
+   * `inline` (default): the actions follow the content, spaced from it. `bar`: a compact,
+   * full-width action bar pinned under the scrolling body, a hairline above it — for a panel
+   * whose content scrolls (a filter panel).
+   */
+  variant?: 'inline' | 'bar';
+};

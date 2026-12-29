@@ -10,6 +10,7 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerFooter,
+  DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
   IconButton,
@@ -104,9 +105,9 @@ export function CardFilterDrawer({
         ) : null}
       </DrawerTrigger>
       <DrawerContent closeLabel={t('actions.close')} showCloseButton={false}>
-        {/* On a sub-page its breadcrumb ("Filters › Keyword") takes this row's place, and the count
+        {/* On a sub-page its breadcrumb ("Filters › Keyword") takes this bar's place, and the count
             stays in the Show button below. */}
-        <div className="mb-3 flex items-start justify-between gap-3 [[data-slot=drawer-content]:has([data-sheet-stack-page][data-sheet-stack-active])_&]:hidden">
+        <DrawerHeader>
           <DrawerTitle>{t('cardBrowser.filters')}</DrawerTitle>
           <Text role="status" className="sr-only">
             {resultCount === 0
@@ -120,8 +121,8 @@ export function CardFilterDrawer({
               }
             />
           ) : null}
-        </div>
-        <DrawerBody className="scroll-py-3 pb-3">
+        </DrawerHeader>
+        <DrawerBody className="scroll-py-3">
           <CardFilterControls
             filters={filters}
             onFiltersChange={onFiltersChange}
@@ -130,7 +131,7 @@ export function CardFilterDrawer({
             wide={wide}
           />
         </DrawerBody>
-        <DrawerFooter className="mt-3 items-center border-t border-border-subtle pt-3">
+        <DrawerFooter variant="bar">
           {activeCount > 0 ? (
             <Button
               variant="ghost"
