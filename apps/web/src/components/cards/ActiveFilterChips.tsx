@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, FilterChip, ManaSymbol, SheetStack, SheetStackRoot } from '@decksmith/web-ui';
+import type { FilterChipProps } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
@@ -74,6 +75,7 @@ type ActiveChip = {
   value: string;
   icon?: ReactNode;
   symbol?: ReactNode;
+  manaTone?: FilterChipProps['manaTone'];
   next: CardFilters;
 };
 
@@ -92,8 +94,9 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
     {
       icon,
       symbol,
+      manaTone,
       single = false,
-    }: Pick<ActiveChip, 'icon' | 'symbol'> & { single?: boolean } = {}
+    }: Pick<ActiveChip, 'icon' | 'symbol' | 'manaTone'> & { single?: boolean } = {}
   ) =>
     chips.push({
       // A criterion holds each value once, so the pair is a unique React key. A criterion shown as
@@ -105,6 +108,7 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
       value,
       icon,
       symbol,
+      manaTone,
       next,
     });
   const { colors, identity, rarities, sets } = filters;
@@ -112,6 +116,7 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
     const next = { ...filters, colors: colors.filter((value) => value !== color) };
     add('color', t(`cardBrowser.colors.${color}`), next, {
       symbol: <ManaSymbol symbol={color} size={pipSize} />,
+      manaTone: color,
     });
   }
   if (identity.length > 0) {
@@ -292,6 +297,7 @@ export function ActiveFilterChips({
             value={chip.value}
             icon={chip.icon}
             symbol={chip.symbol}
+            manaTone={chip.manaTone}
             editLabel={t('cardBrowser.editFilter', { filter })}
             editorTitle={t('cardBrowser.editFilterTitle', { criterion: chip.criterion })}
             // On a phone a long list opens a sub-page of the sheet, as in the Filters panel.

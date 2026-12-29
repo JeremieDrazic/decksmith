@@ -82,6 +82,15 @@
 
   /* MTG White (only WUBRG color with a light/dark variant) */
   --mtg-white: #c8b96e;
+
+  /* MTG edges — a mana colour as an outline (a filter chip's border), nudged per theme so every
+     colour keeps ≥ 3:1 against the accent-subtle chip it outlines (WCAG 1.4.11). */
+  --mtg-white-edge: #918237;
+  --mtg-blue-edge: #1a6eb5;
+  --mtg-black-edge: #3a2a55;
+  --mtg-red-edge: #cc2222;
+  --mtg-green-edge: #006e3c;
+  --mtg-colorless-edge: #6b8697;
 }
 
 .dark {
@@ -165,6 +174,14 @@
 
   /* MTG White */
   --mtg-white: #f5f0d8;
+
+  /* MTG edges — lifted for the dark background (black would vanish at its fill value) */
+  --mtg-white-edge: #c8b96e;
+  --mtg-blue-edge: #2f82cc;
+  --mtg-black-edge: #8b6fbd;
+  --mtg-red-edge: #dd3333;
+  --mtg-green-edge: #0a8a50;
+  --mtg-colorless-edge: #8fa3b0;
 }
 
 /* ─── Tailwind v4 inline theme ─────────────────────────────────────────────
@@ -221,4 +238,10 @@
   --color-info-text: var(--info-text);
   --color-scrim: var(--scrim);
   --color-mtg-white: var(--mtg-white);
+  --color-mtg-white-edge: var(--mtg-white-edge);
+  --color-mtg-blue-edge: var(--mtg-blue-edge);
+  --color-mtg-black-edge: var(--mtg-black-edge);
+  --color-mtg-red-edge: var(--mtg-red-edge);
+  --color-mtg-green-edge: var(--mtg-green-edge);
+  --color-mtg-colorless-edge: var(--mtg-colorless-edge);
 }

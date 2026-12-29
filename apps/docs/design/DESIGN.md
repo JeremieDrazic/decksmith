@@ -59,6 +59,7 @@ bg · surface · surface-raised · surface-hover · border · border-subtle · b
 text · text-muted · text-faint
 accent · accent-hover · accent-subtle · accent-border · accent-text · on-accent · brand
 mtg-white · mtg-blue · mtg-black · mtg-red · mtg-green · mtg-colorless · mtg-multi
+mtg-white-edge · mtg-blue-edge · mtg-black-edge · mtg-red-edge · mtg-green-edge · mtg-colorless-edge
 rarity-common · rarity-uncommon · rarity-rare · rarity-mythic
 rarity-common-fg · rarity-uncommon-fg · rarity-rare-fg · rarity-mythic-fg
 error · error-subtle · error-text
