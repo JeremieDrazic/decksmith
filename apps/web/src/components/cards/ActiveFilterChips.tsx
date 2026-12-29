@@ -88,15 +88,22 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
     id: Exclude<CardFilterCriterion, 'mana'>,
     value: string,
     next: CardFilters,
-    marks: Pick<ActiveChip, 'icon' | 'symbol'> = {}
+    {
+      icon,
+      symbol,
+      single = false,
+    }: Pick<ActiveChip, 'icon' | 'symbol'> & { single?: boolean } = {}
   ) =>
     chips.push({
-      // A criterion holds each value once, so the pair is a unique React key.
-      key: `${id}-${value}`,
+      // A criterion holds each value once, so the pair is a unique React key. A criterion shown as
+      // one chip keys on the criterion alone: its value changes as it is edited, and a key change
+      // would remount the chip and close its editor under the user's typing.
+      key: single ? id : `${id}-${value}`,
       id,
       criterion: t(`cardBrowser.criteria.${id}`),
       value,
-      ...marks,
+      icon,
+      symbol,
       next,
     });
   const { colors, identity, rarities, sets } = filters;
@@ -115,14 +122,14 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
       </span>
     );
     const names = identity.map((color) => t(`cardBrowser.colors.${color}`)).join(', ');
-    add('identity', names, { ...filters, identity: [] }, { symbol: pips });
+    add('identity', names, { ...filters, identity: [] }, { symbol: pips, single: true });
   }
   const cardType = filters.cardType ?? [];
   if (cardType.length > 0) {
-    add('cardType', termsLabel(t, cardType), { ...filters, cardType: [] });
+    add('cardType', termsLabel(t, cardType), { ...filters, cardType: [] }, { single: true });
   }
   if (filters.oracle) {
-    add('oracle', filters.oracle, { ...filters, oracle: undefined });
+    add('oracle', filters.oracle, { ...filters, oracle: undefined }, { single: true });
   }
   // A gem in the rarity's colour, as in the reviewed exploration.
   for (const rarity of rarities) {
@@ -232,6 +239,23 @@ export function ActiveFilterChips({
     onFiltersChange(next);
   };
 
+  // An edit made in a chip's own editor can remove that chip (its last value unticked). Its popup
+  // and trigger then unmount and focus would fall to the page, so once the popup is gone (the next
+  // frame, when the row is no longer inert behind it) park focus as a removal does (WCAG 2.4.3).
+  const editFilter = (key: string, next: CardFilters): void => {
+    const stays = activeChips(t, next).some((chip) => chip.key === key);
+    onFiltersChange(next);
+    if (!stays) {
+      requestAnimationFrame(() => {
+        if (isCardFiltersEmpty(next)) {
+          onEmptied();
+        } else {
+          groupRef.current?.focus();
+        }
+      });
+    }
+  };
+
   if (isCardFiltersEmpty(filters)) {
     return null;
   }
@@ -242,7 +266,7 @@ export function ActiveFilterChips({
       tabIndex={-1}
       role="group"
       aria-label={t('cardBrowser.activeFilters', { count: chips.length })}
-      className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
+      className="flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-1.5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       {chips.map((chip) => {
         const criterion = t('cardBrowser.filterCriterion', { criterion: chip.criterion });
@@ -251,7 +275,7 @@ export function ActiveFilterChips({
           <CardFilterControl
             criterion={chip.id}
             filters={filters}
-            onFiltersChange={onFiltersChange}
+            onFiltersChange={(next) => editFilter(chip.key, next)}
             sets={sets}
             keywords={keywords}
             wide={wide}

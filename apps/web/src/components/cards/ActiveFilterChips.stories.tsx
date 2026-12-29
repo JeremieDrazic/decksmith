@@ -105,6 +105,47 @@ export const EditsInPlace: Story = {
   },
 };
 
+/**
+ * Unticking a chip's own value inside its editor removes the chip and its editor; focus lands on
+ * the group, never on the page (WCAG 2.4.3).
+ */
+export const EditorRemovesItsChip: Story = {
+  render: EditsInPlace.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit Color: Blue' }));
+    const editor = await page.findByRole('dialog', { name: 'Edit Color' });
+    await userEvent.click(await within(editor).findByRole('button', { name: /blue/i }));
+    await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(canvas.queryByRole('button', { name: 'Edit Color: Blue' })).toBeNull();
+    await waitFor(() => expect(canvas.getByRole('group', { name: /active filter/ })).toHaveFocus());
+  },
+};
+
+/**
+ * A criterion shown as one chip (Oracle text) keeps its editor open while its value is typed:
+ * the chip is keyed on the criterion, so an edit does not remount it.
+ */
+export const EditorKeepsTyping: Story = {
+  args: { filters: { colors: [], identity: [], rarities: [], oracle: 'draw', sets: [] } },
+  render: EditsInPlace.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit Oracle text: draw' }));
+    const editor = await page.findByRole('dialog', { name: 'Edit Oracle text' });
+    const field = within(editor).getByRole('searchbox', { name: 'Oracle text' });
+    await userEvent.click(field);
+    await userEvent.keyboard(' a card');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Edit Oracle text: draw a card' })).toBeVisible()
+    );
+    await expect(page.getByRole('dialog', { name: 'Edit Oracle text' })).toBeVisible();
+    await expect(field).toHaveFocus();
+  },
+};
+
 export const WithIdentity: Story = {
   args: { filters: { colors: [], identity: ['R', 'G'], rarities: [], sets: [] } },
   // Colour identity shows one chip ("Color identity: Red, Green"), counts as a single
