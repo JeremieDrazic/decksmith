@@ -122,6 +122,11 @@ export const Mobile: Story = {
       'true'
     );
     const operator = canvas.getByRole('toolbar', { name: 'Match keywords' });
+    // Above the search, so a long list never pushes it out of reach.
+    const search = canvas.getByRole('combobox', { name: 'Keyword Search keywords' });
+    await expect(
+      operator.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     await userEvent.click(within(operator).getByRole('button', { name: 'All' }));
     await expect(within(operator).getByRole('button', { name: 'All' })).toHaveAttribute(
       'aria-pressed',

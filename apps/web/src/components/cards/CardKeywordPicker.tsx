@@ -127,7 +127,9 @@ export function CardKeywordPicker({
           title={t('cardBrowser.criteria.keyword')}
           backLabel={t('cardBrowser.backToFilters')}
         >
+          {/* The operator sits above the search: below a long list it would be scrolled out of reach. */}
           <div className="grid gap-2">
+            {opToggle}
             <SearchableMultiSelect
               id={id}
               inline
@@ -142,7 +144,6 @@ export function CardKeywordPicker({
               summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
               onChange={onChange}
             />
-            {opToggle}
           </div>
         </SheetStackPage>
       </>
