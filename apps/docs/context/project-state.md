@@ -1,8 +1,8 @@
 # Project State
 
-_Updated: 2026-12-29 (picker v2 — #251–#261 merged: trailing checks, `SegmentedControl`, chips in
-the multi-select trigger, popup header, keyword operator in the popup usable before any pick,
-evergreen keywords as `SuggestionChips` under the field; the closing cleanup PR is open). Earlier:
+_Updated: 2026-12-29 (picker v2 #251–#262, then the mobile review #263–#267: sheet scroll fixes,
+keyword operator on `ToggleGroup` `fill` with a sliding indicator and `SegmentedControl` removed,
+sub-page breadcrumb header kept pinned, mobile fields showing their selection as chips). Earlier:
 2026-12-27 (selector rework on the search-location rule, #246–#250). Earlier: 2026-12-22 (#143 §5
 "references + story standard": PR 5a merged as **#162**, PR 5b merged as **#164**; PR 5c for
 `docs/story-play-overlay` — the overlay / field / responsive components' `play` functions,
@@ -168,11 +168,12 @@ order, one small PR each; each ships its journey test on the infrastructure from
    search-location rule (`design-rules.md`; #207/#208) is done — #246 `SearchableSelect` (search
    inside the popup, `inline` for sheet sub-pages), #247 `SearchableMultiSelect` on the same model,
    #248 edition/keyword sub-pages on `inline`, #249 format on the rule, #250 Storybook Patterns.
-   Picker v2 (#251–#261): trailing checks, `SegmentedControl`, chips in the multi-select trigger
-   (also kept in the active-filters area), popup header, keyword any/all in the popup (titled,
-   usable before any pick), evergreen keywords as `SuggestionChips` under the field. Remaining:
-   stats filters (UI decision), price (Phase 8), card detail (#174). Short retrospective before
-   step 2.
+   Picker v2 (#251–#262): trailing checks, chips in the multi-select trigger (also kept in the
+   active-filters area), popup header, keyword any/all in the popup (titled, usable before any
+   pick), evergreen keywords as `SuggestionChips` under the field. Mobile review (#263–#267): sheet
+   scroll fixes, the operator on `ToggleGroup` `fill`, a pinned breadcrumb sub-page header, mobile
+   fields (`SheetStackRow`) showing their selection as chips. Remaining: stats filters (UI
+   decision), price (Phase 8), card detail (#174). Short retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
    Importing a Decklist.
@@ -194,9 +195,8 @@ source-map E2E validation.
 
 ## Open PRs
 
-- `refactor/drop-suggested-group` — drops `SearchableMultiSelect`'s unused `suggested` grouping and
-  updates design-rules + the "Searchable selection" Pattern, closing picker v2. Awaiting review.
-  (#251–#261 merged; #256 tracks the invalid-field focus ring.)
+- None. Picker v2 (#251–#262) and the mobile review (#263–#267) are merged; #256 tracks the
+  invalid-field focus ring.
 - Recently merged: the `/cards` filters (#205–#228), mobile sheet sub-pages (#241–#245), SSR wiring
   (#171), ADR-0035 (#144), card-browser reference (#163). `#143` "Guardrails" complete (#156–#169).
 

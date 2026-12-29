@@ -23,12 +23,15 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
    `inline` mode for sheet sub-pages (#246), `SearchableMultiSelect` on the same model + shared
    `lib/searchable` parts (#247), edition/keyword sub-pages on `inline` (#248), format on the rule
    (#249), and the Storybook Patterns "Floating surfaces" / "Searchable selection" (#250); then
-   picker v2 (#251–#262): trailing checks instead of checkboxes, a shared `SegmentedControl`, the
-   selection as chips in the multi-select trigger, a popup header, and the keyword picker with its
-   titled any/all operator in the popup (usable before any pick) and the evergreen keywords as
-   `SuggestionChips` under the field. Remaining: stats filters (needs a UI decision), price (Phase
-   8), card detail (#174). _Journey test: browse, search and filter cards._ (Phase 4) Deferred:
-   advanced search / directional sort, user-scoped inventory & decks, add-to-deck.
+   picker v2 (#251–#262): trailing checks instead of checkboxes, the selection as chips in the
+   multi-select trigger, a popup header, and the keyword picker with its titled any/all operator in
+   the popup (usable before any pick) and the evergreen keywords as `SuggestionChips` under the
+   field; then the mobile review (#263–#267): sheet scroll fixes, the operator on `ToggleGroup`
+   `fill` with a sliding indicator (`SegmentedControl` removed), a sub-page header with a breadcrumb
+   kept pinned, and mobile fields showing their selection as chips. Remaining: stats filters (needs
+   a UI decision), price (Phase 8), card detail (#174). _Journey test: browse, search and filter
+   cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped inventory & decks,
+   add-to-deck.
 2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
    deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
    "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)
