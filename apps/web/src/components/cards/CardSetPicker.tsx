@@ -88,7 +88,7 @@ export function CardSetPicker({
             options={options}
             searchLabel={t('cardBrowser.searchEditions')}
             searchPlaceholder={t('cardBrowser.searchEditions')}
-            summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
+            removeLabel={(label) => t('cardBrowser.removeEdition', { edition: label })}
             onChange={onChange}
           />
         </SheetStackPage>
@@ -106,7 +106,7 @@ export function CardSetPicker({
       values={value}
       options={options}
       searchLabel={t('cardBrowser.searchEditions')}
-      summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
+      removeLabel={(label) => t('cardBrowser.removeEdition', { edition: label })}
       onChange={onChange}
     />
   );

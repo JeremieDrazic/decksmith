@@ -138,7 +138,8 @@ export const Interaction: Story = {
     await expect(body.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn', 'cmm']);
-    await expect(trigger).toHaveTextContent('2 selected');
+    // Each pick shows as a removable chip in the trigger.
+    await expect(canvas.getByRole('button', { name: 'Remove Commander Masters' })).toBeVisible();
 
     await userEvent.clear(search);
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
