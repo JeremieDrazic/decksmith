@@ -43,6 +43,26 @@
   }
 }
 
+/* "Foil catch": one diagonal sheen sweeping across a highlighted option, like light on a foil
+ * card. Shape only; the colour comes from the component (accent at low alpha).
+ * Tailwind v4 @theme exposes it as animate-foil-sheen; components gate it behind motion-safe. */
+@theme {
+  --animate-foil-sheen: foil-sheen 550ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+@keyframes foil-sheen {
+  0% {
+    transform: translateX(-100%) skewX(-20deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-instant: 0ms;
