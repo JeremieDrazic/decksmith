@@ -22,7 +22,9 @@ export const Playground: Story = {
     });
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard('{Escape}');
-    await expect(trigger).toHaveFocus();
+    // Focus returns after the menu's close transition, so wait for it (it flaked when asserted
+    // at once, under the load of a full Storybook run).
+    await waitFor(() => expect(trigger).toHaveFocus());
     await expect(args.onSelect).not.toHaveBeenCalled();
   },
 };
