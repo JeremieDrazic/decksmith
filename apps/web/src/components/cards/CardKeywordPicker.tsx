@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
@@ -10,11 +10,10 @@ import {
   SheetStackPage,
   SheetStackRow,
   SuggestionChips,
-  ToggleGroup,
-  ToggleGroupItem,
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
+import { MatchOpControl } from './MatchOpControl';
 
 const KEYWORD_PAGE_ID = 'keyword';
 
@@ -33,54 +32,6 @@ const EVERGREEN_KEYWORDS = [
   'Menace',
   'First strike',
 ];
-
-/**
- * The any/all operator, a compact one-of choice in the field's label row, so the field reads like a
- * sentence ("Keyword · Any | All") at the same place on desktop and in the phone sheet; the picker
- * itself keeps only the search and the list. It can be set at any time and acts from the second
- * keyword. On `ToggleGroup` with `fill`, as every operator: pressing the chosen item again keeps it,
- * and the pressed state slides between the two.
- */
-function KeywordOpControl({
-  op,
-  onOpChange,
-}: {
-  op: MatchOp | undefined;
-  onOpChange: (op: MatchOp) => void;
-}) {
-  const { t } = useTranslation('common');
-  const descriptionId = useId();
-  return (
-    <div className="w-40 shrink-0">
-      {/* The label row shows only "Any | All"; this says what they choose between. */}
-      <span id={descriptionId} className="sr-only">
-        {t('cardBrowser.keywordMatchDescription')}
-      </span>
-      <ToggleGroup
-        fill
-        variant="secondary"
-        spacing={0}
-        size="xs"
-        aria-label={t('cardBrowser.keywordMatch')}
-        aria-describedby={descriptionId}
-        value={[op ?? MatchOpSchema.enum.or]}
-        onValueChange={(values) => {
-          const next = MatchOpSchema.safeParse(values.at(0));
-          if (next.success) {
-            onOpChange(next.data);
-          }
-        }}
-      >
-        <ToggleGroupItem value={MatchOpSchema.enum.or}>
-          {t('cardBrowser.keywordMatchAny')}
-        </ToggleGroupItem>
-        <ToggleGroupItem value={MatchOpSchema.enum.and}>
-          {t('cardBrowser.keywordMatchAll')}
-        </ToggleGroupItem>
-      </ToggleGroup>
-    </div>
-  );
-}
 
 /**
  * Multi-select keyword-ability filter. A card matches when it carries any (OR) or all (AND) of the
@@ -180,7 +131,15 @@ export function CardKeywordPicker({
     </>
   );
 
-  const operator = <KeywordOpControl op={op} onOpChange={onOpChange} />;
+  const operator = (
+    <MatchOpControl
+      op={op}
+      defaultOp={MatchOpSchema.enum.or}
+      onOpChange={onOpChange}
+      label={t('cardBrowser.keywordMatch')}
+      description={t('cardBrowser.keywordMatchDescription')}
+    />
+  );
 
   if (wide) {
     return (

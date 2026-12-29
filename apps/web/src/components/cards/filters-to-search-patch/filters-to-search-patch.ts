@@ -21,6 +21,7 @@ type FilterSearchPatch = {
   oracle: string | undefined;
   keywords: string[] | undefined;
   keywordsOp: MatchOp | undefined;
+  cardTypeOp: MatchOp | undefined;
 };
 
 /**
@@ -52,5 +53,7 @@ export function filtersToSearchPatch(next: CardFilters): FilterSearchPatch {
     oracle: next.oracle,
     keywords,
     keywordsOp: next.keywordsOp === MatchOpSchema.enum.and ? MatchOpSchema.enum.and : undefined,
+    // The card-type default is the other way round: `and` (absent), so only `or` is written.
+    cardTypeOp: next.cardTypeOp === MatchOpSchema.enum.or ? MatchOpSchema.enum.or : undefined,
   };
 }

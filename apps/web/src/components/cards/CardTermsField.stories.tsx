@@ -2,20 +2,38 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
+import type { MatchOp } from '@decksmith/schema/card/search';
+
 import '../../i18n';
 import { CardTermsField } from './CardTermsField';
 
 /** Stateful host so committed terms accumulate as the story drives the field. */
 function Controlled({ initial = [], wide }: { initial?: string[]; wide?: boolean }) {
   const [terms, setTerms] = useState<string[]>(initial);
-  return <CardTermsField kind="cardType" terms={terms} onTermsChange={setTerms} wide={wide} />;
+  const [op, setOp] = useState<MatchOp | undefined>();
+  return (
+    <CardTermsField
+      kind="cardType"
+      terms={terms}
+      onTermsChange={setTerms}
+      op={op}
+      onOpChange={setOp}
+      wide={wide}
+    />
+  );
 }
 
 const meta = {
   title: 'Components/Cards/CardTermsField',
   component: CardTermsField,
   parameters: { layout: 'padded', controls: { disable: true } },
-  args: { kind: 'cardType', terms: [], onTermsChange: () => {} },
+  args: {
+    kind: 'cardType',
+    terms: [],
+    onTermsChange: () => {},
+    op: undefined,
+    onOpChange: () => {},
+  },
 } satisfies Meta<typeof CardTermsField>;
 
 export default meta;
@@ -35,6 +53,32 @@ export const Desktop: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: 'Card type' });
     await expect(input.parentElement?.offsetHeight).toBe(32);
+  },
+};
+
+/**
+ * The any/all operator sits in the label row. All is the default for card type (a type line
+ * accumulates its terms: "Legendary Creature"); Any widens to a type line with any term.
+ */
+export const Operator: Story = {
+  render: () => <Controlled initial={['Instant', 'Artifact']} wide />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const operator = canvas.getByRole('toolbar', { name: 'Card type match' });
+    await expect(operator).toHaveAccessibleDescription(
+      'Matches cards whose type line has any or all of the terms.'
+    );
+    const all = within(operator).getByRole('button', { name: 'All' });
+    const any = within(operator).getByRole('button', { name: 'Any' });
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    // In the label row, before the field.
+    await expect(
+      operator.compareDocumentPosition(canvas.getByRole('textbox', { name: 'Card type' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await userEvent.click(any);
+    await expect(any).toHaveAttribute('aria-pressed', 'true');
+    await expect(all).toHaveAttribute('aria-pressed', 'false');
   },
 };
 

@@ -171,8 +171,9 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('1 card');
 
-  // Card type is a text filter: each term is a case-insensitive substring ANDed against
-  // the type line, committed in the drawer field. Only Emberwing is a Phoenix.
+  // Card type is a text filter: each term is a case-insensitive substring of the type line,
+  // committed in the drawer field; terms are ANDed by default, ORed with the label-row operator.
+  // No card is both a Phoenix and a Sorcery, but Any keeps Emberwing (Phoenix) and Grovecaller.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
   const cardType = page.getByRole('textbox', { name: 'Card type' });
@@ -184,14 +185,21 @@ test('browse, search and filter cards', async ({ page }) => {
   }).toPass({ timeout: 15_000 });
   await cardType.fill('Phoenix');
   await cardType.press('Enter');
+  await cardType.fill('Sorcery');
+  await cardType.press('Enter');
+  await page
+    .getByRole('toolbar', { name: 'Card type match' })
+    .getByRole('button', { name: 'Any' })
+    .click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   // Wait for the drawer to close before asserting the single results status (the open
   // drawer also renders a live `role="status"` count).
   await expect(cardType).toBeHidden();
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
+  await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
-  await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('1 card');
+  await expect(page.getByRole('status')).toHaveText('2 cards');
+  await expect(page).toHaveURL(/cardTypeOp=or/);
 
   // Oracle text is a single free-text substring on the rules text (a searchbox, committed
   // with Enter), not a term field. Only Emberwing's oracle text mentions flying.
