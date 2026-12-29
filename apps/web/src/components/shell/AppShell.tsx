@@ -78,8 +78,11 @@ export function AppShell({ initialWide, initialFolded, user }: AppShellProps) {
           id={CONTENT_ID}
           tabIndex={-1}
           className={
+            // Desktop: the rail's entries already sit 12px inside it, so the content starts 8px
+            // after the rail (a 20px gutter from the entries) and keeps the same 20px gutter on
+            // its right edge, the phone's gutter. An even px-2 left the grid 8px from the edge.
             wide
-              ? 'relative isolate z-base px-2 pt-2 pb-8 outline-none'
+              ? 'relative isolate z-base pt-2 pr-5 pb-8 pl-2 outline-none'
               : 'relative isolate z-base px-5 pt-5 pb-28 outline-none'
           }
         >
