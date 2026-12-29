@@ -134,7 +134,7 @@ Tailwind v4 reads `@theme` and generates utility classes automatically — no JS
 | ----------- | ------------------------------------------------------- | -------- | ----------------- |
 | tag         | a label the user puts on a card or deck (`CardTag`)     | 20/24    | `Tag`             |
 | value chip  | one chosen value inside a field                         | 24/28/32 | `Chip`            |
-| filter chip | one active filter above the results, `Criterion: Value` | 32/36/44 | (#229)            |
+| filter chip | one active filter above the results, `Criterion: Value` | 32/36/44 | `FilterChip`      |
 | suggestion  | a value offered under a field, added in one click       | 32/36/44 | `SuggestionChips` |
 | label       | a field's text, never a pill                            | —        | `FieldLabel`      |
 

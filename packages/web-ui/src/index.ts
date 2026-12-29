@@ -138,6 +138,8 @@ export type {
 } from './ui/Select';
 
 export { Chip } from './ui/Chip';
+export { FilterChip } from './ui/FilterChip';
+export type { FilterChipProps } from './ui/FilterChip';
 export type { ChipProps } from './ui/Chip';
 export { Tag } from './ui/Tag';
 export type { TagProps } from './ui/Tag';
