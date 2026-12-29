@@ -108,21 +108,25 @@ export const Evergreen: Story = {
 };
 
 /**
- * Nothing selected: the operator is titled and can already be set; a hint says it acts from the
- * second keyword.
+ * Nothing selected: the operator is labelled and can already be set; a hint says it acts from the
+ * second keyword. Clicking its label focuses the chosen item.
  */
 export const OperatorBeforePicking: Story = {
   render: () => <Controlled />,
   play: async ({ canvasElement }) => {
     await openPicker(canvasElement);
-    const operator = body.getByRole('radiogroup', { name: 'Match keywords' });
+    const operator = body.getByRole('toolbar', { name: 'Cards with' });
     await expect(operator).toHaveAccessibleDescription(
       'Applies once two or more keywords are selected.'
     );
-    const all = within(operator).getByRole('radio', { name: 'All' });
-    await expect(all).toBeEnabled();
+    await userEvent.click(body.getByText('Cards with'));
+    await expect(within(operator).getByRole('button', { name: 'Any' })).toHaveFocus();
+    const all = within(operator).getByRole('button', { name: 'All' });
     await userEvent.click(all);
-    await expect(all).toHaveAttribute('aria-checked', 'true');
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    // Pressing the chosen item again keeps it: a one-of choice never empties.
+    await userEvent.click(all);
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
     // Full width of the popup.
     await expect(operator.getBoundingClientRect().width).toBeGreaterThan(200);
     await userEvent.keyboard('{Escape}');
@@ -134,9 +138,9 @@ export const MultipleSelected: Story = {
   render: () => <Controlled initial={['Flying', 'Trample']} />,
   play: async ({ canvasElement }) => {
     await openPicker(canvasElement);
-    const operator = body.getByRole('radiogroup', { name: 'Match keywords' });
-    await expect(within(operator).getByRole('radio', { name: 'Any' })).toHaveAttribute(
-      'aria-checked',
+    const operator = body.getByRole('toolbar', { name: 'Cards with' });
+    await expect(within(operator).getByRole('button', { name: 'Any' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     );
     await expect(operator).not.toHaveAttribute('aria-describedby');
@@ -177,15 +181,15 @@ export const Mobile: Story = {
       'aria-selected',
       'true'
     );
-    const operator = canvas.getByRole('radiogroup', { name: 'Match keywords' });
+    const operator = canvas.getByRole('toolbar', { name: 'Cards with' });
     // Above the search, so a long list never pushes it out of reach.
     const search = canvas.getByRole('combobox', { name: 'Keyword Search keywords' });
     await expect(
       operator.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    await userEvent.click(within(operator).getByRole('radio', { name: 'All' }));
-    await expect(within(operator).getByRole('radio', { name: 'All' })).toHaveAttribute(
-      'aria-checked',
+    await userEvent.click(within(operator).getByRole('button', { name: 'All' }));
+    await expect(within(operator).getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     );
 
@@ -243,7 +247,7 @@ export const Interaction: Story = {
     await userEvent.click(body.getByRole('option', { name: 'Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying']);
     const all = () =>
-      within(body.getByRole('radiogroup', { name: 'Match keywords' })).getByRole('radio', {
+      within(body.getByRole('toolbar', { name: 'Cards with' })).getByRole('button', {
         name: 'All',
       });
     await expect(all()).toBeEnabled();
@@ -254,7 +258,7 @@ export const Interaction: Story = {
 
     await userEvent.click(all());
     await expect(args.onOpChange).toHaveBeenLastCalledWith('and');
-    await expect(all()).toHaveAttribute('aria-checked', 'true');
+    await expect(all()).toHaveAttribute('aria-pressed', 'true');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     await userEvent.keyboard('{Escape}');
@@ -263,7 +267,7 @@ export const Interaction: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(['Trample']);
     // The operator is the user's choice: it stays on "All" with one keyword left.
     await openPicker(canvasElement);
-    await expect(all()).toHaveAttribute('aria-checked', 'true');
+    await expect(all()).toHaveAttribute('aria-pressed', 'true');
     await userEvent.keyboard('{Escape}');
   },
 };

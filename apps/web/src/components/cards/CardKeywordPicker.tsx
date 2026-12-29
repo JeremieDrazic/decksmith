@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
 import {
+  Field,
+  FieldLabel,
   SearchableMultiSelect,
-  SegmentedControl,
   type SearchOption,
   SheetStackPage,
   SheetStackRow,
   SuggestionChips,
   Text,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
@@ -36,9 +39,11 @@ const EVERGREEN_KEYWORDS = [
 const MIN_KEYWORDS_TO_COMBINE = 2;
 
 /**
- * The any/all operator, titled, full width at the top of the picker: in the popup header (wide) or
- * at the top of the sub-page (narrow). It can be set at any time, even before a keyword is picked;
- * it acts from the second keyword on, which a hint says while fewer are selected.
+ * The any/all operator, labelled like every field, full width at the top of the picker: in the popup
+ * header (wide) or at the top of the sub-page (narrow). It can be set at any time, even before a
+ * keyword is picked; it acts from the second keyword on, which a hint says while fewer are selected.
+ * A one-of choice on `ToggleGroup`, as the reference's view switch: pressing the chosen item again
+ * keeps it, and the pressed state slides between the two (`fill`).
  */
 function KeywordOpControl({
   op,
@@ -52,32 +57,52 @@ function KeywordOpControl({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const titleId = useId();
+  const labelId = useId();
   const hintId = useId();
+  const groupRef = useRef<HTMLDivElement>(null);
   const pending = count < MIN_KEYWORDS_TO_COMBINE;
   return (
-    <div className="grid gap-1.5">
-      <Text as="p" id={titleId} size="xs" weight="medium" tone="muted">
+    <Field className="gap-1.5">
+      <FieldLabel
+        variant="body"
+        id={labelId}
+        // A toolbar is not a labelable element: clicking the label moves focus to the chosen item.
+        onClick={() =>
+          groupRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()
+        }
+      >
         {t('cardBrowser.keywordMatch')}
-      </Text>
-      <SegmentedControl
-        aria-labelledby={titleId}
-        aria-describedby={pending ? hintId : undefined}
+      </FieldLabel>
+      <ToggleGroup
+        ref={groupRef}
+        fill
+        variant="secondary"
+        spacing={0}
         size={filterControlSize(wide)}
-        value={op ?? KeywordsOpSchema.enum.or}
-        options={[
-          { value: KeywordsOpSchema.enum.or, label: t('cardBrowser.keywordMatchAny') },
-          { value: KeywordsOpSchema.enum.and, label: t('cardBrowser.keywordMatchAll') },
-        ]}
-        onValueChange={onOpChange}
-        className="w-full"
-      />
+        touch={!wide}
+        aria-labelledby={labelId}
+        aria-describedby={pending ? hintId : undefined}
+        value={[op ?? KeywordsOpSchema.enum.or]}
+        onValueChange={(values) => {
+          const next = KeywordsOpSchema.safeParse(values.at(0));
+          if (next.success) {
+            onOpChange(next.data);
+          }
+        }}
+      >
+        <ToggleGroupItem value={KeywordsOpSchema.enum.or}>
+          {t('cardBrowser.keywordMatchAny')}
+        </ToggleGroupItem>
+        <ToggleGroupItem value={KeywordsOpSchema.enum.and}>
+          {t('cardBrowser.keywordMatchAll')}
+        </ToggleGroupItem>
+      </ToggleGroup>
       {pending ? (
         <Text as="p" id={hintId} size="xs" tone="muted">
           {t('cardBrowser.keywordMatchHint')}
         </Text>
       ) : null}
-    </div>
+    </Field>
   );
 }
 

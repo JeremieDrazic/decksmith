@@ -4,8 +4,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field/Field';
-import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
 import type { SearchOption } from '../SearchableSelect/SearchableSelect';
+import { ToggleGroup, ToggleGroupItem } from '../ToggleGroup/ToggleGroup';
 import { SearchableMultiSelect, type SearchableMultiSelectProps } from './SearchableMultiSelect';
 
 const OPTIONS: SearchOption[] = [
@@ -281,16 +281,21 @@ function HeaderExample(args: SearchableMultiSelectProps) {
     <Example
       {...args}
       header={
-        <SegmentedControl
+        <ToggleGroup
+          fill
+          variant="secondary"
+          spacing={0}
           aria-label="Match editions"
           size={args.controlSize}
-          value={op}
-          onValueChange={setOp}
-          options={[
-            { value: 'or', label: 'Any' },
-            { value: 'and', label: 'All' },
-          ]}
-        />
+          value={[op]}
+          onValueChange={(values) => {
+            const next = values.at(0);
+            if (next === 'or' || next === 'and') setOp(next);
+          }}
+        >
+          <ToggleGroupItem value="or">Any</ToggleGroupItem>
+          <ToggleGroupItem value="and">All</ToggleGroupItem>
+        </ToggleGroup>
       }
     />
   );
@@ -306,26 +311,26 @@ export const WithHeader: Story = {
   play: async ({ canvasElement }) => {
     const trigger = getTrigger(canvasElement);
     await openByPointer(trigger);
-    const group = body.getByRole('radiogroup', { name: 'Match editions' });
+    const group = body.getByRole('toolbar', { name: 'Match editions' });
     await expect(
       group.compareDocumentPosition(getSearch()) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
 
     // Pointer.
-    await userEvent.click(within(group).getByRole('radio', { name: 'All' }));
-    await expect(within(group).getByRole('radio', { name: 'All' })).toHaveAttribute(
-      'aria-checked',
+    await userEvent.click(within(group).getByRole('button', { name: 'All' }));
+    await expect(within(group).getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     );
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
-    // Keyboard: back to the search, then Shift+Tab into the operator and arrows.
+    // Keyboard: back to the search, then Shift+Tab into the operator, arrow and press.
     getSearch().focus();
     await userEvent.tab({ shift: true });
-    await expect(within(group).getByRole('radio', { name: 'All' })).toHaveFocus();
-    await userEvent.keyboard('{ArrowLeft}');
-    await expect(within(group).getByRole('radio', { name: 'Any' })).toHaveAttribute(
-      'aria-checked',
+    await expect(within(group).getByRole('button', { name: 'All' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
+    await expect(within(group).getByRole('button', { name: 'Any' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     );
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');

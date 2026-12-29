@@ -60,8 +60,9 @@ screen may list the selection again in its active-filters area (`/cards` does).
 ### Header and suggestions
 
 - **Header** (`header`): controls acting on the whole choice sit above the search, in the popup and
-  inline. The keyword any/all operator is a titled, full-width `SegmentedControl` there. It can be
-  set before any keyword is picked; a hint says it acts from the second one.
+  inline. The keyword any/all operator is a labelled `ToggleGroup` there, with `fill`: full width,
+  its pressed state sliding between the two. It can be set before any keyword is picked; a hint says
+  it acts from the second one.
 - **Suggestions**: common values are one-click `SuggestionChips` under the field, not a group in the
   list, as the card-type field does. The keyword picker suggests the evergreen keywords (a curated
   list, not the most frequent); a picked one joins the trigger and leaves the row.

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LayoutGrid, List, Table } from 'lucide-react';
-import { expect, within } from 'storybook/test';
+import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { ToggleGroup, ToggleGroupItem } from './ToggleGroup';
 
@@ -95,6 +96,67 @@ export const Attached: Story = {
       </div>
     </div>
   ),
+};
+
+function FillExample() {
+  const [value, setValue] = useState<string[]>(['any']);
+  return (
+    <div className="w-72">
+      <ToggleGroup
+        fill
+        variant="secondary"
+        spacing={0}
+        aria-label="Cards with"
+        value={value}
+        // One-of choice: pressing the pressed item again keeps it.
+        onValueChange={(next) => (next.length > 0 ? setValue(next) : undefined)}
+      >
+        <ToggleGroupItem value="any">Any</ToggleGroupItem>
+        <ToggleGroupItem value="all">All</ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  );
+}
+
+/**
+ * `fill`: the items share the container's width, and the pressed state is one indicator that slides
+ * to the item picked (by pointer or keyboard). Reduced motion skips the slide.
+ */
+export const Fill: Story = {
+  render: () => <FillExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('toolbar', { name: 'Cards with' });
+    const any = canvas.getByRole('button', { name: 'Any' });
+    const all = canvas.getByRole('button', { name: 'All' });
+    const indicator = group.querySelector<HTMLElement>('[data-slot=toggle-group-indicator]');
+    // Equal shares of the full width.
+    // (Within the first item's extra leading border.)
+    await expect(
+      Math.abs(any.getBoundingClientRect().width - all.getBoundingClientRect().width)
+    ).toBeLessThanOrEqual(1);
+    await expect(Math.round(group.getBoundingClientRect().width)).toBe(288);
+    const left = () => indicator?.getBoundingClientRect().left ?? 0;
+    await waitFor(() =>
+      expect(Math.abs(left() - any.getBoundingClientRect().left)).toBeLessThanOrEqual(1)
+    );
+
+    await userEvent.click(all);
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() =>
+      expect(Math.abs(left() - all.getBoundingClientRect().left)).toBeLessThanOrEqual(1)
+    );
+
+    // Keyboard: arrow back to Any and press it.
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
+    await expect(any).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() =>
+      expect(Math.abs(left() - any.getBoundingClientRect().left)).toBeLessThanOrEqual(1)
+    );
+    // Pressing the pressed item keeps the choice.
+    await userEvent.click(any);
+    await expect(any).toHaveAttribute('aria-pressed', 'true');
+  },
 };
 
 export const Variants: Story = {
