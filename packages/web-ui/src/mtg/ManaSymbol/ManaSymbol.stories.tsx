@@ -76,6 +76,7 @@ export const SpecialSymbols: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-end gap-3">
+      <ManaSymbol symbol="wu" size="xs" />
       <ManaSymbol symbol="wu" size="sm" />
       <ManaSymbol symbol="wu" size="md" />
       <ManaSymbol symbol="wu" size="lg" />

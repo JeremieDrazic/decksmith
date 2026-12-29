@@ -9,7 +9,11 @@ export type ManaSymbolProps = {
   /** MTG symbol: w/u/b/r/g/c/x, hybrid (wu/br/wp…), generic number (0–20),
    *  or special (s/e/tap/untap/half) */
   symbol: string | number;
-  size?: 'sm' | 'md' | 'lg';
+  /**
+   * `xs` (14px) is for a pip set beside 12px text, such as in a `sm` filter chip: a filled disc
+   * reads larger than a line icon of the same box, so it sits one step below the 16px icons.
+   */
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
 };
 
@@ -32,13 +36,14 @@ const SYMBOL_MAP = {
 } satisfies Record<string, SymbolConfig>;
 
 // Icon sizes (px) — intentionally smaller than the pip so the colored background shows (~65%)
-const ICON_SIZES = { sm: 10, md: 13, lg: 16 } as const;
+const ICON_SIZES = { xs: 9, sm: 10, md: 13, lg: 16 } as const;
 
 const pip = cva(
   'inline-flex items-center justify-center rounded-badge flex-none overflow-hidden [box-shadow:var(--shadow-pip)]',
   {
     variants: {
       size: {
+        xs: ICON_SIZE.xs,
         sm: ICON_SIZE.sm,
         md: ICON_SIZE.md,
         lg: ICON_SIZE.lg,

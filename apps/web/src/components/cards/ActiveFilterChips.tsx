@@ -80,9 +80,10 @@ type ActiveChip = {
 /**
  * Every active filter, in display order, as `Criterion: Value` chips. A multiple-choice dimension
  * gives one chip per value, whose removal drops just that value; colour identity (a set), card
- * type (terms) and Oracle text (free text) give one chip that clears the dimension.
+ * type (terms) and Oracle text (free text) give one chip that clears the dimension. `pipSize` sizes
+ * the mana pips to the chip.
  */
-function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
+function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): ActiveChip[] {
   const chips: ActiveChip[] = [];
   const add = (
     id: Exclude<CardFilterCriterion, 'mana'>,
@@ -110,14 +111,14 @@ function activeChips(t: TFunction, filters: CardFilters): ActiveChip[] {
   for (const color of colors) {
     const next = { ...filters, colors: colors.filter((value) => value !== color) };
     add('color', t(`cardBrowser.colors.${color}`), next, {
-      symbol: <ManaSymbol symbol={color} size="sm" />,
+      symbol: <ManaSymbol symbol={color} size={pipSize} />,
     });
   }
   if (identity.length > 0) {
     const pips = (
       <span className="flex items-center gap-0.5">
         {identity.map((color) => (
-          <ManaSymbol key={color} symbol={color} size="sm" />
+          <ManaSymbol key={color} symbol={color} size={pipSize} />
         ))}
       </span>
     );
@@ -221,7 +222,9 @@ export function ActiveFilterChips({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const chips = activeChips(t, filters);
+  // A pip one step below the chip's 16px icons in a 32px chip (a filled disc reads larger).
+  const pipSize = wide ? 'xs' : 'sm';
+  const chips = activeChips(t, filters, pipSize);
   // When a chip's remove button unmounts, move focus to the group rather than letting it fall
   // to the document body (WCAG 2.4.3). Focusing before the removal keeps the group focused
   // while the remaining chips re-render.
@@ -243,7 +246,7 @@ export function ActiveFilterChips({
   // and trigger then unmount and focus would fall to the page, so once the popup is gone (the next
   // frame, when the row is no longer inert behind it) park focus as a removal does (WCAG 2.4.3).
   const editFilter = (key: string, next: CardFilters): void => {
-    const stays = activeChips(t, next).some((chip) => chip.key === key);
+    const stays = activeChips(t, next, pipSize).some((chip) => chip.key === key);
     onFiltersChange(next);
     if (!stays) {
       requestAnimationFrame(() => {

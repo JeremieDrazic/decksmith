@@ -22,8 +22,8 @@ export type FilterChipProps = {
    */
   icon?: React.ReactNode;
   /**
-   * A leading MTG symbol that keeps its own size (a mana pip: `ManaSymbol` at `sm` in a `sm` chip,
-   * `md` otherwise). Not resized like `icon`, which would stretch the pip.
+   * A leading MTG symbol that keeps its own size (a mana pip: `ManaSymbol` at `xs` in a `sm` chip,
+   * `sm` otherwise). Not resized like `icon`, which would stretch the pip.
    */
   symbol?: React.ReactNode;
   /** The control size of the bar the chip sits in: 32 / 36 / 44px. */
