@@ -113,7 +113,14 @@ export function CardOracleField({
         />
         {draft === '' ? null : (
           <InputGroupAddon align="inline-end" className="py-0">
-            <IconButton icon={<X />} aria-label={t('cardBrowser.clearOracle')} onClick={clear} />
+            {/* No taller than the smallest field (32px), so it never grows it. */}
+            <IconButton
+              size="sm"
+              touch
+              icon={<X />}
+              aria-label={t('cardBrowser.clearOracle')}
+              onClick={clear}
+            />
           </InputGroupAddon>
         )}
       </InputGroup>

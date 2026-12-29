@@ -79,7 +79,14 @@ export function CardSearchField({
       />
       {draft === '' ? null : (
         <InputGroupAddon align="inline-end" className="py-0">
-          <IconButton icon={<X />} aria-label={t('cardBrowser.clearSearch')} onClick={clear} />
+          {/* As tall as the row (32px, a 44px touch floor on a phone), so it never grows it. */}
+          <IconButton
+            size="sm"
+            touch
+            icon={<X />}
+            aria-label={t('cardBrowser.clearSearch')}
+            onClick={clear}
+          />
         </InputGroupAddon>
       )}
     </div>
