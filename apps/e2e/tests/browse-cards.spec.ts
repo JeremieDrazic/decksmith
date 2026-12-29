@@ -232,12 +232,14 @@ test('browse, search and filter cards', async ({ page }) => {
     }
     await expect(keyword).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
-  // Scope to the keyword operator group — the Finish picker in the same drawer also has an
-  // "All" toggle, so a bare "All" is ambiguous.
+  // The operator lives in the picker's popup header; scope to its radio group, since the Finish
+  // picker in the same drawer also has an "All" toggle.
+  await keyword.click();
   await page
-    .getByRole('toolbar', { name: 'Match keywords' })
-    .getByRole('button', { name: 'All' })
+    .getByRole('radiogroup', { name: 'Match keywords' })
+    .getByRole('radio', { name: 'All' })
     .click();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(keyword).toBeHidden();
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
@@ -351,10 +353,13 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
   await page.getByRole('option', { name: 'Flying' }).click();
   await search.fill('Haste');
   await page.getByRole('option', { name: 'Haste' }).click();
-  await page
-    .getByRole('toolbar', { name: 'Match keywords' })
-    .getByRole('button', { name: 'All' })
-    .click();
+  // The operator enables once the second keyword is in; wait for that, then switch it.
+  const all = page.getByRole('radiogroup', { name: 'Match keywords' }).getByRole('radio', {
+    name: 'All',
+  });
+  await expect(all).toBeEnabled();
+  await all.click();
+  await expect(all).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Back to filters' }).click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(keywordRow).toBeHidden();

@@ -305,7 +305,10 @@
     "searchKeywords": "Rechercher un mot-clé",
     "keywordMatch": "Correspondance des mots-clés",
     "keywordMatchAny": "Au moins un",
-    "keywordMatchAll": "Tous"
+    "keywordMatchAll": "Tous",
+    "keywordMatchHint": "Choisissez au moins deux mots-clés pour les combiner.",
+    "keywordsEvergreen": "Evergreen",
+    "keywordsAll": "Tous les mots-clés"
   },
   "actions": {
     "close": "Fermer"

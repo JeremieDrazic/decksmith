@@ -305,7 +305,10 @@
     "searchKeywords": "Search keywords",
     "keywordMatch": "Match keywords",
     "keywordMatchAny": "Any",
-    "keywordMatchAll": "All"
+    "keywordMatchAll": "All",
+    "keywordMatchHint": "Pick two or more keywords to combine them.",
+    "keywordsEvergreen": "Evergreen",
+    "keywordsAll": "All keywords"
   },
   "actions": {
     "close": "Close"
