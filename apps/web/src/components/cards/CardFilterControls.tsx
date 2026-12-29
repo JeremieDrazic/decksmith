@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SheetStack, SheetStackRoot, Text } from '@decksmith/web-ui';
+import { FieldLegend, FieldSet, SheetStack, SheetStackRoot, Text } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
@@ -63,31 +63,27 @@ export function CardFilterControls({
 
   const controls = (
     <div className="grid gap-5">
-      <div>
-        <Text as="p" size="sm" weight="medium" className="mb-2">
-          {t('cardBrowser.colorsLabel')}
+      <FieldSet>
+        <FieldLegend>{t('cardBrowser.colorsLabel')}</FieldLegend>
+        <Text as="p" size="xs" tone="muted" className="leading-snug">
+          {t('cardBrowser.colorsHelp')}
         </Text>
         <CardColorToggles
           colors={colors}
           onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
         />
-        <Text as="p" size="xs" tone="muted" className="mt-1 leading-snug">
-          {t('cardBrowser.colorsHelp')}
-        </Text>
-      </div>
-      <div>
-        <Text as="p" size="sm" weight="medium" className="mb-2">
-          {t('cardBrowser.criteria.identity')}
+      </FieldSet>
+      <FieldSet>
+        <FieldLegend>{t('cardBrowser.criteria.identity')}</FieldLegend>
+        <Text as="p" id={identityHelpId} size="xs" tone="muted" className="leading-snug">
+          {t('cardBrowser.identityHelp')}
         </Text>
         <CardIdentityToggles
           identity={identity}
           onIdentityChange={(next) => onFiltersChange({ ...filters, identity: next })}
           describedBy={identityHelpId}
         />
-        <Text as="p" id={identityHelpId} size="xs" tone="muted" className="mt-1 leading-snug">
-          {t('cardBrowser.identityHelp')}
-        </Text>
-      </div>
+      </FieldSet>
       <CardManaValueFilter
         cmcMin={filters.cmcMin}
         cmcMax={filters.cmcMax}
@@ -96,42 +92,32 @@ export function CardFilterControls({
         }
         wide={wide}
       />
-      <div>
-        <Text as="p" id={rarityLabelId} size="sm" weight="medium" className="mb-2">
-          {t('cardBrowser.rarity')}
-        </Text>
+      <FieldSet>
+        <FieldLegend id={rarityLabelId}>{t('cardBrowser.rarity')}</FieldLegend>
         <CardRarityPicker
           rarity={rarity}
           onRarityChange={(next) => onFiltersChange({ ...filters, rarity: next })}
           wide={wide}
           labelId={rarityLabelId}
         />
-      </div>
-      <div>
+      </FieldSet>
+      <FieldSet>
         {/* On wide viewports SearchableSelect names its own trigger via `label` (aria-label), so
             this heading is the visible counterpart; on mobile the picker is a self-labelling
             SheetStackRow, so the heading would double it. */}
-        {wide ? (
-          <Text as="p" size="sm" weight="medium" className="mb-2">
-            {t('cardBrowser.format')}
-          </Text>
-        ) : null}
+        {wide ? <FieldLegend>{t('cardBrowser.format')}</FieldLegend> : null}
         <CardFormatPicker
           format={filters.format}
           onFormatChange={(next) => onFiltersChange({ ...filters, format: next })}
           wide={wide}
           id={formatFieldId}
         />
-      </div>
-      <div>
+      </FieldSet>
+      <FieldSet>
         {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
             this heading is the visible counterpart; on mobile the picker is a self-labelling
             SheetStackRow, so the heading would double it. */}
-        {wide ? (
-          <Text as="p" size="sm" weight="medium" className="mb-2">
-            {t('cardBrowser.criteria.edition')}
-          </Text>
-        ) : null}
+        {wide ? <FieldLegend>{t('cardBrowser.criteria.edition')}</FieldLegend> : null}
         <CardSetPicker
           value={filters.sets}
           onChange={(next) => onFiltersChange({ ...filters, sets: next })}
@@ -139,17 +125,15 @@ export function CardFilterControls({
           wide={wide}
           id={editionFieldId}
         />
-      </div>
-      <div>
-        <Text as="p" size="sm" weight="medium" className="mb-2">
-          {t('cardBrowser.criteria.finish')}
-        </Text>
+      </FieldSet>
+      <FieldSet>
+        <FieldLegend>{t('cardBrowser.criteria.finish')}</FieldLegend>
         <CardFinishPicker
           finish={filters.finish}
           onFinishChange={(next) => onFiltersChange({ ...filters, finish: next })}
           wide={wide}
         />
-      </div>
+      </FieldSet>
       <CardTermsField
         kind="cardType"
         terms={filters.cardType ?? []}
@@ -163,15 +147,11 @@ export function CardFilterControls({
         }
         wide={wide}
       />
-      <div>
+      <FieldSet>
         {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
             this heading is the visible counterpart; on mobile the picker is a self-labelling
             SheetStackRow, so the heading would double it. */}
-        {wide ? (
-          <Text as="p" size="sm" weight="medium" className="mb-2">
-            {t('cardBrowser.criteria.keyword')}
-          </Text>
-        ) : null}
+        {wide ? <FieldLegend>{t('cardBrowser.criteria.keyword')}</FieldLegend> : null}
         <CardKeywordPicker
           value={filters.keywords ?? []}
           op={filters.keywordsOp}
@@ -185,7 +165,7 @@ export function CardFilterControls({
           wide={wide}
           id={keywordFieldId}
         />
-      </div>
+      </FieldSet>
     </div>
   );
 

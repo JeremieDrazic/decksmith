@@ -89,9 +89,7 @@ export function CardOracleField({
 
   return (
     <Field className="gap-1.5">
-      <FieldLabel variant="body" htmlFor={id}>
-        {t('cardBrowser.criteria.oracle')}
-      </FieldLabel>
+      <FieldLabel htmlFor={id}>{t('cardBrowser.criteria.oracle')}</FieldLabel>
       <InputGroup controlSize={filterControlSize(wide ?? false)}>
         <InputGroupInput
           id={id}
