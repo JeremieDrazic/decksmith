@@ -134,7 +134,8 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
     rarities: search.rarities,
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
-    format: search.format,
+    // The UI still picks one format; the API takes several (any of them).
+    formats: search.format === undefined ? undefined : [search.format],
     sets: search.sets,
     finishes: search.finishes,
     cardType: search.cardType,

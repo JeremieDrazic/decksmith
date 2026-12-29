@@ -91,9 +91,13 @@ describe('CardSearchQuerySchema', () => {
     expect(CardSearchQuerySchema.safeParse({ oracle: 'x'.repeat(81) }).success).toBe(false);
   });
 
-  it('accepts a known format and rejects an unknown one', () => {
-    expect(CardSearchQuerySchema.parse({ format: 'commander' }).format).toBe('commander');
-    expect(CardSearchQuerySchema.safeParse({ format: 'pauperz' }).success).toBe(false);
+  it('parses comma-separated formats and rejects an unknown one', () => {
+    expect(CardSearchQuerySchema.parse({ formats: 'commander,modern' }).formats).toEqual([
+      'commander',
+      'modern',
+    ]);
+    expect(CardSearchQuerySchema.parse({}).formats).toBeUndefined();
+    expect(CardSearchQuerySchema.safeParse({ formats: 'commander,pauperz' }).success).toBe(false);
   });
 
   it('parses comma-separated keywords, keeping case (the DB vocabulary is exact-case)', () => {
