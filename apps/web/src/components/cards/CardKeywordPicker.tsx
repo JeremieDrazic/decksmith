@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
+import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
 import {
   Field,
   FieldLabel,
@@ -45,8 +45,8 @@ function KeywordOpControl({
   op,
   onOpChange,
 }: {
-  op: KeywordsOp | undefined;
-  onOpChange: (op: KeywordsOp) => void;
+  op: MatchOp | undefined;
+  onOpChange: (op: MatchOp) => void;
 }) {
   const { t } = useTranslation('common');
   const descriptionId = useId();
@@ -63,18 +63,18 @@ function KeywordOpControl({
         size="xs"
         aria-label={t('cardBrowser.keywordMatch')}
         aria-describedby={descriptionId}
-        value={[op ?? KeywordsOpSchema.enum.or]}
+        value={[op ?? MatchOpSchema.enum.or]}
         onValueChange={(values) => {
-          const next = KeywordsOpSchema.safeParse(values.at(0));
+          const next = MatchOpSchema.safeParse(values.at(0));
           if (next.success) {
             onOpChange(next.data);
           }
         }}
       >
-        <ToggleGroupItem value={KeywordsOpSchema.enum.or}>
+        <ToggleGroupItem value={MatchOpSchema.enum.or}>
           {t('cardBrowser.keywordMatchAny')}
         </ToggleGroupItem>
-        <ToggleGroupItem value={KeywordsOpSchema.enum.and}>
+        <ToggleGroupItem value={MatchOpSchema.enum.and}>
           {t('cardBrowser.keywordMatchAll')}
         </ToggleGroupItem>
       </ToggleGroup>
@@ -115,10 +115,10 @@ export function CardKeywordPicker({
   id,
 }: {
   value: string[];
-  op: KeywordsOp | undefined;
+  op: MatchOp | undefined;
   keywords: string[];
   onChange: (value: string[]) => void;
-  onOpChange: (op: KeywordsOp) => void;
+  onOpChange: (op: MatchOp) => void;
   wide: boolean;
   id: string;
 }) {

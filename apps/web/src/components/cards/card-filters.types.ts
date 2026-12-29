@@ -1,4 +1,4 @@
-import type { KeywordsOp } from '@decksmith/schema/card/search';
+import type { MatchOp } from '@decksmith/schema/card/search';
 import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
 
 /**
@@ -68,5 +68,5 @@ export type CardFilters = {
    * How the selected {@link CardFilters.keywords} combine: `and` (all) or otherwise `or`
    * (any). `undefined` reads as `or`; only meaningful with two or more keywords.
    */
-  keywordsOp?: KeywordsOp;
+  keywordsOp?: MatchOp;
 };

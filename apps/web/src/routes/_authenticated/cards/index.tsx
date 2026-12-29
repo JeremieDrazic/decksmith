@@ -12,7 +12,7 @@ import {
 } from '@decksmith/query';
 import {
   CardSortSchema,
-  KeywordsOpSchema,
+  MatchOpSchema,
   type CardSearchQuery,
   type CardSort,
 } from '@decksmith/schema/card/search';
@@ -65,7 +65,7 @@ const cardsSearchSchema = z.object({
   /** Keyword-ability filter, e.g. `?keywords=Flying,Trample` (array in the URL, CSV'd). */
   keywords: z.array(z.string().trim().min(1)).optional(),
   /** How keywords combine: `and` = all. Absent reads as any (OR); kept even below two keywords. */
-  keywordsOp: KeywordsOpSchema.optional(),
+  keywordsOp: MatchOpSchema.optional(),
   /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
   sort: CardSortSchema.optional(),
   /** 1-based page number. Defaults to the first page. */

@@ -68,6 +68,12 @@ describe('CardSearchQuerySchema', () => {
     expect(CardSearchQuerySchema.parse({ cardType: '  ,  ' }).cardType).toEqual([]);
   });
 
+  it('accepts a cardType operator and rejects an unknown one', () => {
+    expect(CardSearchQuerySchema.parse({ cardTypeOp: 'or' }).cardTypeOp).toBe('or');
+    expect(CardSearchQuerySchema.parse({}).cardTypeOp).toBeUndefined();
+    expect(CardSearchQuerySchema.safeParse({ cardTypeOp: 'xor' }).success).toBe(false);
+  });
+
   it('caps cardType term length and count (public free-text filter)', () => {
     expect(CardSearchQuerySchema.safeParse({ cardType: 'x'.repeat(41) }).success).toBe(false);
     expect(

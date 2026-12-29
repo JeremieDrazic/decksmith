@@ -53,11 +53,11 @@ export const CardSortSchema = z.enum(['relevance', 'name', 'cmc', 'released']);
 export type CardSort = z.infer<typeof CardSortSchema>;
 
 /**
- * How multiple keyword filters combine: `or` keeps cards with any of the selected keywords,
- * `and` keeps only cards that have all of them. The default is `or` (the broader result).
+ * How the values of a filter a card can hold several of combine (keywords, card-type terms): `or`
+ * keeps cards with any of them, `and` only cards with all of them. Each filter has its own default.
  */
-export const KeywordsOpSchema = z.enum(['or', 'and']);
-export type KeywordsOp = z.infer<typeof KeywordsOpSchema>;
+export const MatchOpSchema = z.enum(['or', 'and']);
+export type MatchOp = z.infer<typeof MatchOpSchema>;
 
 /**
  * Validated query params for card search.
@@ -102,9 +102,9 @@ export const CardSearchQuerySchema = z
     formats: makeCsvSchema(FormatSchema).optional(),
 
     /**
-     * Card-type terms, e.g. ?cardType=legendary,creature. Each term must appear in the
-     * card's type line (AND, case-insensitive substring) — so `legendary,creature` keeps
-     * only legendary creatures. Capped (8 terms, 40 chars each) — it is free text on a
+     * Card-type terms, e.g. ?cardType=legendary,creature. A term matches when it appears in the
+     * card's type line (case-insensitive substring); terms combine per `cardTypeOp`, AND by
+     * default — so `legendary,creature` keeps only legendary creatures. Capped (8 terms, 40 chars each) — it is free text on a
      * public endpoint, so the term count and length are bounded against abuse.
      */
     cardType: makeCsvSchema(z.string().trim().min(1).max(40), 8).optional(),
@@ -132,7 +132,14 @@ export const CardSearchQuerySchema = z
      * single value. Optional (not `.default`) so callers building the query need not set it; the
      * service reads absent as `or`.
      */
-    keywordsOp: KeywordsOpSchema.optional(),
+    keywordsOp: MatchOpSchema.optional(),
+
+    /**
+     * How multiple `cardType` terms combine: `or` keeps cards whose type line has any of them;
+     * anything else — the default when absent — keeps cards with all of them (`and`: a type line
+     * accumulates its terms, "Legendary Creature"). Ignored without `cardType`.
+     */
+    cardTypeOp: MatchOpSchema.optional(),
 
     /** Sort order. Optional — the service resolves the default (see CardSortSchema). */
     sort: CardSortSchema.optional(),

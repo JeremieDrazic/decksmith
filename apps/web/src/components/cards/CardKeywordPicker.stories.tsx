@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import type { KeywordsOp } from '@decksmith/schema/card/search';
+import type { MatchOp } from '@decksmith/schema/card/search';
 
 import '../../i18n';
 import { CardKeywordPicker } from './CardKeywordPicker';
@@ -18,10 +18,10 @@ function Controlled({
 }: {
   wide?: boolean;
   initial?: string[];
-  initialOp?: KeywordsOp;
+  initialOp?: MatchOp;
 }) {
   const [value, setValue] = useState<string[]>(initial);
-  const [op, setOp] = useState<KeywordsOp | undefined>(initialOp);
+  const [op, setOp] = useState<MatchOp | undefined>(initialOp);
   return (
     <CardKeywordPicker
       id="keyword"
@@ -225,7 +225,7 @@ export const SelectedBeforeListLoads: Story = {
 export const Interaction: Story = {
   render: function Render(args) {
     const [value, setValue] = useState<string[]>([]);
-    const [op, setOp] = useState<KeywordsOp>();
+    const [op, setOp] = useState<MatchOp>();
     return (
       <CardKeywordPicker
         id="keyword"

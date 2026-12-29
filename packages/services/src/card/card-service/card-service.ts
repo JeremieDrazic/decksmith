@@ -5,7 +5,7 @@ import {
   type CardSearchQuery,
   type CardSort,
   CardSortSchema,
-  KeywordsOpSchema,
+  MatchOpSchema,
 } from '@decksmith/schema/card/search';
 import { CARD_NOT_FOUND } from '@decksmith/schema/errors/codes';
 import { makeContainsPattern } from '@decksmith/utils';
@@ -213,11 +213,16 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
     );
   }
   if (params.cardType?.length) {
-    // Each term must appear in the type line (AND), case-insensitive substring —
-    // mirrors the reviewed prototype's per-term `.includes()` on the type line.
-    for (const term of params.cardType) {
-      conditions.push(Prisma.sql`lower(type_line) LIKE ${makeContainsPattern(term.toLowerCase())}`);
-    }
+    // A term matches as a case-insensitive substring of the type line. Terms are ANDed by default
+    // (a type line accumulates them: "Legendary Creature"), ORed with `cardTypeOp=or`.
+    const terms = params.cardType.map(
+      (term) => Prisma.sql`lower(type_line) LIKE ${makeContainsPattern(term.toLowerCase())}`
+    );
+    conditions.push(
+      params.cardTypeOp === MatchOpSchema.enum.or
+        ? Prisma.sql`(${Prisma.join(terms, ' OR ')})`
+        : Prisma.join(terms, ' AND ')
+    );
   }
   if (params.oracle) {
     // A single case-insensitive substring on the oracle (rules) text — the whole phrase,
@@ -233,7 +238,7 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
     // which keeps both operators on the `cards_keywords_idx` GIN index. `and` = contains all
     // (`@>`), `or` = overlaps any (`&&`).
     conditions.push(
-      params.keywordsOp === KeywordsOpSchema.enum.and
+      params.keywordsOp === MatchOpSchema.enum.and
         ? Prisma.sql`keywords @> ${params.keywords}::text[]`
         : Prisma.sql`keywords && ${params.keywords}::text[]`
     );
