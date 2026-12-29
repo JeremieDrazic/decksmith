@@ -3,6 +3,8 @@ import { Combobox } from '@base-ui/react/combobox';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SheetStack, SheetStackPage, SheetStackRoot } from '../../../ui/SheetStack/SheetStack';
+import { SheetStackRow } from '../../../ui/SheetStack/SheetStackRow';
 import { InlineSearchList } from './inline-search-list';
 
 afterEach(cleanup);
@@ -50,5 +52,32 @@ describe('InlineSearchList', () => {
     const header = view.getByRole('button', { name: 'Any' });
     const search = view.getByRole('combobox', { name: 'Edition Search editions' });
     expect(header.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("joins a sheet sub-page's pinned toolbar, the header first, the list left to scroll", () => {
+    const view = render(
+      <SheetStack rootTitle="Filters">
+        <SheetStackRoot>
+          <SheetStackRow label="Edition" value="Any" pageId="edition" />
+          <SheetStackPage id="edition" title="Edition" backLabel="Back">
+            <Combobox.Root items={OPTIONS} inline open>
+              <InlineSearchList
+                id="edition"
+                label="Edition"
+                searchLabel="Search editions"
+                emptyMessage="No matches"
+                controlSize="lg"
+                header={<p>Operator</p>}
+              />
+            </Combobox.Root>
+          </SheetStackPage>
+        </SheetStackRoot>
+      </SheetStack>
+    );
+    const search = view.getByRole('combobox', { name: 'Edition Search editions', hidden: true });
+    const pinned = search.closest('.sticky');
+    expect(pinned).not.toBeNull();
+    expect(pinned?.textContent).toContain('Operator');
+    expect(pinned?.contains(view.getByRole('listbox', { hidden: true }))).toBe(false);
   });
 });
