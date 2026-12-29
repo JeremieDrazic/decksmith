@@ -6,6 +6,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
+import { SheetStack, SheetStackPage, SheetStackRoot } from '../SheetStack/SheetStack';
+import { SheetStackRow } from '../SheetStack/SheetStackRow';
 import { X } from 'lucide-react';
 import {
   Drawer,
@@ -294,7 +296,7 @@ function BarsExample({ side }: { side: DrawerSide }) {
 
 /**
  * Compact bars: the header sits flush with the panel's top and the footer with its bottom, each
- * 12px above and below its content with a hairline toward the body; only the body scrolls.
+ * 8px above and below its content with a hairline toward the body; only the body scrolls.
  */
 export const WithBars: Story = {
   render: () => <BarsExample side="right" />,
@@ -310,9 +312,9 @@ export const WithBars: Story = {
       await expect(header.getBoundingClientRect().top).toBe(panel.top);
       await expect(footer.getBoundingClientRect().bottom).toBe(panel.bottom);
     });
-    // A 32px control + 12px above and below + the 1px hairline.
-    await expect(header.getBoundingClientRect().height).toBe(57);
-    await expect(footer.getBoundingClientRect().height).toBe(57);
+    // A 32px control + 8px above and below + the 1px hairline.
+    await expect(header.getBoundingClientRect().height).toBe(49);
+    await expect(footer.getBoundingClientRect().height).toBe(49);
     await expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
@@ -336,5 +338,68 @@ export const WithBarsMobile: Story = {
     });
     await userEvent.click(grip);
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+/**
+ * A SheetStack sub-page in a phone sheet: its breadcrumb header takes the drawer header's place as
+ * the same bar — flush under the grip, full width, a hairline under it — and nothing clips the Back
+ * button's focus ring (the body clips nothing while the sub-page's list scrolls in its own well).
+ */
+export const WithBarsSubPage: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <Drawer side="bottom">
+      <DrawerTrigger render={<Button />}>Open filters</DrawerTrigger>
+      <DrawerContent closeLabel="Dismiss filters">
+        <DrawerHeader>
+          <DrawerTitle>Filters</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          <SheetStack rootTitle="Filters">
+            <SheetStackRoot>
+              <SheetStackRow label="Keyword" placeholder="Any keyword" pageId="keyword" />
+              <SheetStackPage id="keyword" title="Keyword" backLabel="Back to filters">
+                {Array.from({ length: 30 }, (_, index) => (
+                  <label key={index} className="flex min-h-11 items-center gap-2">
+                    <Checkbox /> Keyword {index + 1}
+                  </label>
+                ))}
+              </SheetStackPage>
+            </SheetStackRoot>
+          </SheetStack>
+        </DrawerBody>
+        <DrawerFooter variant="bar">
+          <DrawerClose render={<Button size="sm" />}>Show 120 cards</DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open filters' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Filters' });
+    const panel = within(dialog);
+    await userEvent.click(panel.getByRole('button', { name: /Keyword/ }));
+    const back = panel.getByRole('button', { name: 'Back to filters' });
+    await waitFor(() => expect(back).toHaveFocus());
+    const content = dialog.closest('[data-slot="drawer-content"]') ?? dialog;
+    const header = content.querySelector('[data-sheet-stack-header]');
+    const body = content.querySelector('[data-slot="drawer-body"]');
+    if (!header || !body) throw new Error('Missing sub-page header or body');
+    const grip = panel.getByRole('button', { name: 'Dismiss filters' });
+    await waitFor(async () => {
+      // Under the grip at the same 8px as the drawer header, as wide as the panel.
+      await expect(header.getBoundingClientRect().top - grip.getBoundingClientRect().bottom).toBe(
+        8
+      );
+      await expect(header.getBoundingClientRect().width).toBe(content.clientWidth);
+    });
+    await expect(getComputedStyle(header).borderBottomWidth).toBe('1px');
+    // Nothing clips the Back button's ring: it sits inside the body's box, past its padding edge.
+    const ring = 4;
+    await expect(back.getBoundingClientRect().left - ring).toBeGreaterThanOrEqual(
+      body.getBoundingClientRect().left
+    );
+    await expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
   },
 };

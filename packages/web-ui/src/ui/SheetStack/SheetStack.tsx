@@ -177,7 +177,7 @@ export function SheetStackPage({
       // Shown, it is a column filling the sheet: the header stays, its content takes the rest.
       className={cn('data-[sheet-stack-active]:flex', 'min-h-0 flex-1 flex-col gap-2')}
     >
-      <div className="-ml-2 flex shrink-0 items-center gap-1">
+      <div data-sheet-stack-header="" className="-ml-2 flex shrink-0 items-center gap-1">
         <IconButton
           data-sheet-back=""
           icon={<ArrowLeft />}

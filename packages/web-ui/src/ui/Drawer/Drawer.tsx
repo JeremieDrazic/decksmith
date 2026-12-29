@@ -256,7 +256,7 @@ export function DrawerDescription({ className, ...props }: DrawerDescriptionProp
 
 /**
  * A compact title bar across the top of the drawer: the title and its row of actions (a close
- * button), 12px above and below, a hairline under it. It replaces the panel's own top padding, so
+ * button), 8px above and below, a hairline under it. It replaces the panel's own top padding, so
  * the bar sits flush and the scrolling body starts right under it. Under a bottom sheet's grip it
  * keeps no top padding of its own. While a SheetStack sub-page is shown, the sub-page's breadcrumb
  * header takes its place.
@@ -272,7 +272,7 @@ export function DrawerHeader({ className, ...props }: DrawerHeaderProps) {
     <div
       data-slot="drawer-header"
       className={cn(
-        '-mx-6 -mt-6 flex items-center justify-between gap-3 border-b border-border-subtle px-6 py-3',
+        '-mx-6 -mt-6 flex items-center justify-between gap-3 border-b border-border-subtle px-6 py-2',
         '*:data-[slot=drawer-title]:mb-0',
         '[[data-slot=drawer-handle]~&]:mt-0 [[data-slot=drawer-handle]~&]:pt-0',
         '[[data-slot=drawer-content]:has([data-sheet-stack-page][data-sheet-stack-active])_&]:hidden',
@@ -314,8 +314,13 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
         'relative min-h-0 flex-1 overflow-y-auto overscroll-contain -mx-2 px-2 py-1',
         // Between bars, the content keeps a breath from each hairline.
         '[[data-slot=drawer-header]~&]:pt-3 has-[+[data-slot=drawer-footer][data-variant=bar]]:pb-3',
-        // A shown SheetStack sub-page fills the body as a column, so only its list scrolls.
+        // A shown SheetStack sub-page fills the body as a column, so only its list scrolls. The body
+        // then spans the panel's full width (its padding moves inside it), so the sub-page's
+        // breadcrumb header takes the drawer header's place as the same bar — full width, 8px under
+        // its content, the hairline under it — and the Back button's focus ring is never cut.
         'has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex has-[[data-sheet-stack-page][data-sheet-stack-active]]:flex-col',
+        'has-[[data-sheet-stack-page][data-sheet-stack-active]]:-mx-6! has-[[data-sheet-stack-page][data-sheet-stack-active]]:px-6! has-[[data-sheet-stack-page][data-sheet-stack-active]]:pt-0!',
+        '[&_[data-sheet-stack-header]]:-mx-6 [&_[data-sheet-stack-header]]:mb-1 [&_[data-sheet-stack-header]]:border-b [&_[data-sheet-stack-header]]:border-border-subtle [&_[data-sheet-stack-header]]:pr-6 [&_[data-sheet-stack-header]]:pb-2 [&_[data-sheet-stack-header]]:pl-4',
         className
       )}
       {...props}
@@ -328,7 +333,7 @@ export function DrawerBody({ className, ...props }: DrawerBodyProps) {
 /**
  * Action row at the bottom of the drawer. Lays out buttons right-aligned with
  * a gap. Typically contains a `DrawerClose` (cancel) and a primary action.
- * `variant="bar"` makes it a compact full-width bar flush with the panel's bottom (12px above and
+ * `variant="bar"` makes it a compact full-width bar flush with the panel's bottom (8px above and
  * below, a hairline above, the device's safe area kept), for a panel whose body scrolls.
  *
  * @example
@@ -345,7 +350,7 @@ export function DrawerFooter({ className, variant = 'inline', ...props }: Drawer
       className={cn(
         'flex flex-wrap justify-end gap-2',
         variant === 'bar'
-          ? '-mx-6 -mb-6 items-center border-t border-border-subtle px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+          ? '-mx-6 -mb-6 items-center border-t border-border-subtle px-6 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]'
           : 'mt-6',
         className
       )}
