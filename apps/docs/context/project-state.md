@@ -1,23 +1,25 @@
 # Project State
 
-_Updated: 2026-12-27 (selector rework on the search-location rule — #246–#249 merged, #250 open: the
-closing patterns). Earlier: 2026-12-22 (#143 §5 "references + story standard": PR 5a merged as
-**#162**, PR 5b merged as **#164**; PR 5c for `docs/story-play-overlay` — the overlay / field /
-responsive components' `play` functions, completing §5; §3 "effects" merged as PR #161; §2 "generic
-guardrail tools" merged as PR #159; §1 walls merged as PR #158). Shifted to **product learning
-mode** (#141, PR #145 → **v1.14.0**): agents implement in every zone, Jérémie decides & reviews,
-whole-PR delivery (no file-by-file). Agent rules now live once under `apps/docs/agents/`, with
-`AGENTS.md` (by-action, also read by Codex) and `CLAUDE.md` (@import) as thin indexes. Re-sequenced
-the roadmap around a cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub milestone #3 +
-issues #146–#152). **#143 "Guardrails" is complete** (8 PRs, #156–#169). ADR-0035 (SSR data-fetching
-— `QueryClient` in router context) is now **Active and merged**: the card-browser design reference +
-`prototypes/` import wall (**#163**), the ADR (**#144**) and the SSR wiring (**#171** — one
-`QueryClient` per request, the shared `cardSearchQueryOptions` factory, loader + hook pattern).
-Codex has handed off the reviewed card-browser reference; **Claude Code now owns the production
-implementation**. Current work: the **"Build a deck"** milestone — step 1, the production `/cards`
-browse page: filters, states and mobile sheet sub-pages shipped; the selector/floating rework
-(#207/#208) is done (#246–#250). This file describes the **current** state only; per-session history
-lives in `decisions-log.md`, the merged PRs, and git — see also `retrospectives/`._
+_Updated: 2026-12-29 (picker v2 — #251–#258 merged: trailing checks, `SegmentedControl`, chips in
+the multi-select trigger, popup header + suggestions, keyword operator in the popup + evergreen
+keywords first; the closing docs PR is open). Earlier: 2026-12-27 (selector rework on the
+search-location rule, #246–#250). Earlier: 2026-12-22 (#143 §5 "references + story standard": PR 5a
+merged as **#162**, PR 5b merged as **#164**; PR 5c for `docs/story-play-overlay` — the overlay /
+field / responsive components' `play` functions, completing §5; §3 "effects" merged as PR #161; §2
+"generic guardrail tools" merged as PR #159; §1 walls merged as PR #158). Shifted to **product
+learning mode** (#141, PR #145 → **v1.14.0**): agents implement in every zone, Jérémie decides &
+reviews, whole-PR delivery (no file-by-file). Agent rules now live once under `apps/docs/agents/`,
+with `AGENTS.md` (by-action, also read by Codex) and `CLAUDE.md` (@import) as thin indexes.
+Re-sequenced the roadmap around a cross-phase **"Build a deck"** milestone (#142, PR #153; GitHub
+milestone #3 + issues #146–#152). **#143 "Guardrails" is complete** (8 PRs, #156–#169). ADR-0035
+(SSR data-fetching — `QueryClient` in router context) is now **Active and merged**: the card-browser
+design reference + `prototypes/` import wall (**#163**), the ADR (**#144**) and the SSR wiring
+(**#171** — one `QueryClient` per request, the shared `cardSearchQueryOptions` factory, loader +
+hook pattern). Codex has handed off the reviewed card-browser reference; **Claude Code now owns the
+production implementation**. Current work: the **"Build a deck"** milestone — step 1, the production
+`/cards` browse page: filters, states and mobile sheet sub-pages shipped; the selector/floating
+rework (#207/#208) is done (#246–#250). This file describes the **current** state only; per-session
+history lives in `decisions-log.md`, the merged PRs, and git — see also `retrospectives/`._
 
 ---
 
@@ -165,8 +167,10 @@ order, one small PR each; each ships its journey test on the infrastructure from
    search-location rule (`design-rules.md`; #207/#208) is done — #246 `SearchableSelect` (search
    inside the popup, `inline` for sheet sub-pages), #247 `SearchableMultiSelect` on the same model,
    #248 edition/keyword sub-pages on `inline`, #249 format on the rule, #250 Storybook Patterns.
-   Remaining: stats filters (UI decision), price (Phase 8), card detail (#174). Short retrospective
-   before step 2.
+   Picker v2 (#251–#258): trailing checks, `SegmentedControl`, chips in the multi-select trigger
+   (also kept in the active-filters area), popup header + suggested group, keyword any/all in the
+   popup with the evergreen keywords first. Remaining: stats filters (UI decision), price (Phase 8),
+   card detail (#174). Short retrospective before step 2.
 2. **Decklist import (text) + deck CRUD** — plain-text (Moxfield / Archidekt / MTGO) + MTGA export;
    `.cod` / CSV / Excel deferred to a separate "richer import" issue. Spec: `deck-management.md` §
    Importing a Decklist.
@@ -188,8 +192,9 @@ source-map E2E validation.
 
 ## Open PRs
 
-- **#250** `docs/floating-and-searchable-patterns` — Storybook Patterns "Floating surfaces" and
-  "Searchable selection", closing the selector rework. Awaiting review. (#246–#249 merged.)
+- `docs/picker-v2-rules-and-patterns` — design-rules + the "Searchable selection" Pattern updated
+  for picker v2, closing it. Awaiting review. (#251–#258 merged; #256 tracks the invalid-field focus
+  ring.)
 - Recently merged: the `/cards` filters (#205–#228), mobile sheet sub-pages (#241–#245), SSR wiring
   (#171), ADR-0035 (#144), card-browser reference (#163). `#143` "Guardrails" complete (#156–#169).
 
