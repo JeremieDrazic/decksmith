@@ -118,7 +118,6 @@ const meta = {
     options: { control: false },
     removeLabel: { control: false },
     header: { control: false },
-    suggested: { control: false },
     onChange: { control: false },
     describedBy: { control: false },
   },
@@ -273,33 +272,6 @@ export const ManySelected: Story = {
     );
     // One row: the control (the trigger's box) keeps the md height.
     await expect(trigger.parentElement?.getBoundingClientRect().height).toBe(36);
-  },
-};
-
-/**
- * Suggested options lead the list under their own heading, then every other option; searching
- * filters inside both groups and drops an emptied one.
- */
-export const Suggested: Story = {
-  args: {
-    suggested: { label: 'Popular', values: ['blb', 'fdn'], restLabel: 'All editions' },
-  },
-  play: async ({ canvasElement }) => {
-    await openByPointer(getTrigger(canvasElement));
-    const popular = body.getByRole('group', { name: 'Popular' });
-    await expect(
-      within(popular)
-        .getAllByRole('option')
-        .map((o) => o.textContent)
-    ).toEqual(['Bloomburrow', 'Foundations']);
-    const rest = body.getByRole('group', { name: 'All editions' });
-    await expect(within(rest).queryByRole('option', { name: 'Foundations' })).toBeNull();
-
-    // Searching filters inside the groups; a group left empty disappears.
-    await userEvent.keyboard('modern');
-    await waitFor(() => expect(body.queryByRole('group', { name: 'Popular' })).toBeNull());
-    await expect(body.getAllByRole('option')).toHaveLength(2);
-    await userEvent.keyboard('{Escape}');
   },
 };
 

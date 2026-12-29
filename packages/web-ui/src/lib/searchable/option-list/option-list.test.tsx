@@ -72,21 +72,4 @@ describe('OptionList', () => {
     const [option] = view.getAllByRole('option');
     expect(option?.firstElementChild).toBe(view.getByTestId('set-icon'));
   });
-
-  it('renders groups under their label, as named groups', () => {
-    const groups = [
-      { value: 'Evergreen', items: OPTIONS.slice(0, 1) },
-      { value: 'All editions', items: OPTIONS.slice(1) },
-    ];
-    const view = render(
-      <Combobox.Root items={groups} inline open multiple defaultValue={[]}>
-        <OptionList emptyMessage="No matches" controlSize="md" label="Edition" />
-      </Combobox.Root>
-    );
-    const evergreen = view.getByRole('group', { name: 'Evergreen' });
-    expect(evergreen.querySelectorAll('[role="option"]')).toHaveLength(1);
-    expect(view.getByRole('group', { name: 'All editions' }).textContent).toContain(
-      'Commander Masters'
-    );
-  });
 });
