@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field/Field';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
 import type { SearchOption } from '../SearchableSelect/SearchableSelect';
 import { SearchableMultiSelect, type SearchableMultiSelectProps } from './SearchableMultiSelect';
 
@@ -116,6 +117,8 @@ const meta = {
     values: { control: false },
     options: { control: false },
     removeLabel: { control: false },
+    header: { control: false },
+    suggested: { control: false },
     onChange: { control: false },
     describedBy: { control: false },
   },
@@ -270,6 +273,92 @@ export const ManySelected: Story = {
     );
     // One row: the control (the trigger's box) keeps the md height.
     await expect(trigger.parentElement?.getBoundingClientRect().height).toBe(36);
+  },
+};
+
+/**
+ * Suggested options lead the list under their own heading, then every other option; searching
+ * filters inside both groups and drops an emptied one.
+ */
+export const Suggested: Story = {
+  args: {
+    suggested: { label: 'Popular', values: ['blb', 'fdn'], restLabel: 'All editions' },
+  },
+  play: async ({ canvasElement }) => {
+    await openByPointer(getTrigger(canvasElement));
+    const popular = body.getByRole('group', { name: 'Popular' });
+    await expect(
+      within(popular)
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+    ).toEqual(['Bloomburrow', 'Foundations']);
+    const rest = body.getByRole('group', { name: 'All editions' });
+    await expect(within(rest).queryByRole('option', { name: 'Foundations' })).toBeNull();
+
+    // Searching filters inside the groups; a group left empty disappears.
+    await userEvent.keyboard('modern');
+    await waitFor(() => expect(body.queryByRole('group', { name: 'Popular' })).toBeNull());
+    await expect(body.getAllByRole('option')).toHaveLength(2);
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+function HeaderExample(args: SearchableMultiSelectProps) {
+  const [op, setOp] = useState<'or' | 'and'>('or');
+  return (
+    <Example
+      {...args}
+      header={
+        <SegmentedControl
+          aria-label="Match editions"
+          size={args.controlSize}
+          value={op}
+          onValueChange={setOp}
+          options={[
+            { value: 'or', label: 'Any' },
+            { value: 'and', label: 'All' },
+          ]}
+        />
+      }
+    />
+  );
+}
+
+/**
+ * A header above the search, inside the popup: here an any/all operator. It is reachable with
+ * Shift+Tab from the search, and choosing in it keeps the popup open.
+ */
+export const WithHeader: Story = {
+  render: (args) => <HeaderExample key={args.values.join(',')} {...args} />,
+  args: { values: ['fdn', 'cmm'] },
+  play: async ({ canvasElement }) => {
+    const trigger = getTrigger(canvasElement);
+    await openByPointer(trigger);
+    const group = body.getByRole('radiogroup', { name: 'Match editions' });
+    await expect(
+      group.compareDocumentPosition(getSearch()) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    // Pointer.
+    await userEvent.click(within(group).getByRole('radio', { name: 'All' }));
+    await expect(within(group).getByRole('radio', { name: 'All' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Keyboard: back to the search, then Shift+Tab into the operator and arrows.
+    getSearch().focus();
+    await userEvent.tab({ shift: true });
+    await expect(within(group).getByRole('radio', { name: 'All' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(within(group).getByRole('radio', { name: 'Any' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 

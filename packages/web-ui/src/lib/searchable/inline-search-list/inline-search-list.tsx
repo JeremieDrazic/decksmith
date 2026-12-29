@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { FIELD_CONTROL } from '../../field-control';
 import { OptionList } from '../option-list/option-list';
 import { SearchField } from '../search-field/search-field';
@@ -11,6 +12,8 @@ type InlineSearchListProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
+  /** Controls above the search, such as a match operator; they act on the whole choice. */
+  header?: ReactNode;
 };
 
 /**
@@ -25,9 +28,11 @@ export function InlineSearchList({
   searchPlaceholder,
   emptyMessage,
   controlSize,
+  header,
 }: InlineSearchListProps) {
   return (
     <div className="grid min-w-0 gap-2 pt-1">
+      {header}
       <SearchField
         id={id}
         label={searchLabel}

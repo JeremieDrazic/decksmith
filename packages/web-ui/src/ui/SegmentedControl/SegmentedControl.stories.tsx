@@ -3,6 +3,7 @@ import { LayoutGrid, List } from 'lucide-react';
 import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { Field, FieldLabel } from '../Field/Field';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
 type Op = 'or' | 'and';
@@ -149,6 +150,28 @@ export const Mobile: Story = {
   play: async ({ canvasElement }) => {
     const radio = within(canvasElement).getByRole('radio', { name: 'Any' });
     await expect(radio.getBoundingClientRect().height).toBeGreaterThanOrEqual(38);
+  },
+};
+
+/**
+ * Inside a Field with its own label (a filter row, or a popup portalled from one): the group and
+ * each segment keep their own names, not the Field's. Regression from the picker popup header.
+ */
+export const InsideField: Story = {
+  render: (args) => (
+    <Field className="gap-2">
+      <FieldLabel variant="body" htmlFor="keyword-field">
+        Keyword
+      </FieldLabel>
+      <input id="keyword-field" className="sr-only" />
+      <Controlled {...args} />
+    </Field>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('radiogroup', { name: 'Match keywords' });
+    await expect(within(group).getByRole('radio', { name: 'Any' })).toBeInTheDocument();
+    await expect(within(group).getByRole('radio', { name: 'All' })).toBeInTheDocument();
   },
 };
 

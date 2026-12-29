@@ -1,7 +1,7 @@
 import { Radio as RadioPrimitive } from '@base-ui/react/radio';
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group';
 import { cva } from 'class-variance-authority';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { cn } from '../../lib/cn';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
@@ -94,34 +94,51 @@ export function SegmentedControl<Value extends string>({
   size = 'md',
   disabled,
   className,
-  ...labelling
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
 }: SegmentedControlProps<Value>) {
+  const baseId = useId();
+  const nameId = `${baseId}-name`;
+  // Every name goes through aria-labelledby, which outranks aria-label. Inside a Base UI Field,
+  // the Field hands its own label to radios and radio groups, and the popup that hosts this control
+  // (a portal) still sits in that Field's context: explicit ids keep "Any"/"All" and the group's
+  // name instead of the field's.
   return (
-    <RadioGroupPrimitive<Value>
-      data-slot="segmented-control"
-      value={value}
-      onValueChange={(next) => {
-        // Base UI types the value as the generic; still, only commit one of our options.
-        const option = options.find((candidate) => candidate.value === next);
-        if (option) {
-          onValueChange(option.value);
-        }
-      }}
-      disabled={disabled}
-      className={cn(trackVariants({ size }), className)}
-      {...labelling}
-    >
-      {options.map((option) => (
-        <RadioPrimitive.Root<Value>
-          key={option.value}
-          value={option.value}
-          data-slot="segmented-control-item"
-          className={segmentVariants({ size })}
-        >
-          {option.icon}
-          {option.label}
-        </RadioPrimitive.Root>
-      ))}
-    </RadioGroupPrimitive>
+    <>
+      {ariaLabel === undefined ? null : (
+        <span id={nameId} hidden>
+          {ariaLabel}
+        </span>
+      )}
+      <RadioGroupPrimitive<Value>
+        data-slot="segmented-control"
+        value={value}
+        onValueChange={(next) => {
+          // Base UI types the value as the generic; still, only commit one of our options.
+          const option = options.find((candidate) => candidate.value === next);
+          if (option) {
+            onValueChange(option.value);
+          }
+        }}
+        disabled={disabled}
+        className={cn(trackVariants({ size }), className)}
+        aria-labelledby={ariaLabelledBy ?? nameId}
+        aria-describedby={ariaDescribedBy}
+      >
+        {options.map((option, index) => (
+          <RadioPrimitive.Root<Value>
+            key={option.value}
+            value={option.value}
+            aria-labelledby={`${baseId}-${String(index)}`}
+            data-slot="segmented-control-item"
+            className={segmentVariants({ size })}
+          >
+            {option.icon}
+            <span id={`${baseId}-${String(index)}`}>{option.label}</span>
+          </RadioPrimitive.Root>
+        ))}
+      </RadioGroupPrimitive>
+    </>
   );
 }
