@@ -1,12 +1,23 @@
 import { X } from 'lucide-react';
 import type * as React from 'react';
 
+import { cn } from '../../lib/cn';
 import { Text } from '../../typography/Text/Text';
 import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
 import { Drawer, DrawerBody, DrawerContent, DrawerTitle, DrawerTrigger } from '../Drawer';
 import { IconButton } from '../IconButton';
 import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from '../Popover';
+
+/** The outline of a chip whose value is one mana colour (`manaTone`), per theme ≥ 3:1. */
+const MANA_EDGE = {
+  W: 'border-mtg-white-edge',
+  U: 'border-mtg-blue-edge',
+  B: 'border-mtg-black-edge',
+  R: 'border-mtg-red-edge',
+  G: 'border-mtg-green-edge',
+  C: 'border-mtg-colorless-edge',
+} as const;
 
 export type FilterChipProps = {
   /**
@@ -26,6 +37,11 @@ export type FilterChipProps = {
    * `sm` otherwise). Not resized like `icon`, which would stretch the pip.
    */
   symbol?: React.ReactNode;
+  /**
+   * The mana colour the value is (a colour filter): the chip's outline takes that colour, the rest
+   * of the look stays the filter chip's. Leave it out for any other filter.
+   */
+  manaTone?: keyof typeof MANA_EDGE;
   /** The control size of the bar the chip sits in: 32 / 36 / 44px. */
   size: 'sm' | 'md' | 'lg';
   /** Accessible name of the chip's main button ("Edit Rarity: Rare"). Provide a localised string. */
@@ -79,6 +95,7 @@ export function FilterChip({
   value,
   icon,
   symbol,
+  manaTone,
   size,
   editLabel,
   editorTitle,
@@ -89,6 +106,7 @@ export function FilterChip({
   removeLabel,
 }: FilterChipProps) {
   const textSize = size === 'sm' ? 'xs' : 'sm';
+  const edge = manaTone ? MANA_EDGE[manaTone] : undefined;
   const main = (
     <Button
       size={size}
@@ -96,7 +114,10 @@ export function FilterChip({
       aria-label={editLabel}
       startIcon={icon}
       title={`${criterion} ${value}`}
-      className="min-w-0 flex-1 justify-start bg-accent-subtle [&_[data-slot=button-content]]:max-w-full [&_[data-slot=button-content]]:min-w-0"
+      className={cn(
+        'min-w-0 flex-1 justify-start bg-accent-subtle [&_[data-slot=button-content]]:max-w-full [&_[data-slot=button-content]]:min-w-0',
+        edge
+      )}
     >
       {symbol ? (
         // A flex box, so the symbol centres on the text instead of sitting on its baseline.
@@ -145,7 +166,7 @@ export function FilterChip({
         aria-label={removeLabel}
         icon={<X />}
         onClick={onRemove}
-        className="bg-accent-subtle"
+        className={cn('bg-accent-subtle', edge)}
       />
     </ButtonGroup>
   );

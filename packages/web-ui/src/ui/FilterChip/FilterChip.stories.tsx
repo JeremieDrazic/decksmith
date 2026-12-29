@@ -92,6 +92,39 @@ export const WithIcons: Story = {
 };
 
 /**
+ * A colour filter's chip takes its mana colour as an outline (`manaTone`), at ≥ 3:1 in both themes;
+ * every other filter keeps the accent outline.
+ */
+export const ManaTones: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-2">
+      {(
+        [
+          ['W', 'White'],
+          ['U', 'Blue'],
+          ['B', 'Black'],
+          ['R', 'Red'],
+          ['G', 'Green'],
+          ['C', 'Colorless'],
+        ] as const
+      ).map(([symbol, name]) => (
+        <FilterChip
+          {...args}
+          key={symbol}
+          criterion="Color:"
+          value={name}
+          icon={undefined}
+          symbol={<ManaSymbol symbol={symbol} size="xs" />}
+          manaTone={symbol}
+          editLabel={`Edit Color: ${name}`}
+          removeLabel={`Remove Color: ${name}`}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/**
  * The chip opens its own editor anchored to it: focus moves in, Escape closes and focus returns to
  * the chip. The cross removes only this filter, by pointer or keyboard.
  */
