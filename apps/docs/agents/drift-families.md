@@ -24,7 +24,7 @@ This file is two things:
 | Defensive noise         | A `catch` that swallows, `as`, `!`, `any`, fallbacks hiding a bug                 | Type-aware lint, `no-explicit-any`, review            |
 | Dead code               | Unused exports, leftovers of an attempt, comments restating the line              | Knip, review                                          |
 | Tests that test nothing | Asserting the mock, or what the story already shows                               | Review (testing rules), real-DB tests for services    |
-| Inconsistency           | A different pattern from the neighbouring file for the same job                   | Reference examples, review                            |
+| Inconsistency           | A different pattern from the neighbouring file for the same job                   | Reference examples, `pnpm ds:ratchet`, review         |
 | Scope creep             | Unrelated files changed, a refactor inside a feature                              | Diff check (`pnpm review`: size, spread)              |
 | Forgotten states        | No loading, empty or error state                                                  | Stories for every state, review                       |
 | Silent dependencies     | A package added without a decision                                                | Knip, `pnpm review`                                   |
@@ -36,6 +36,9 @@ The mechanisms:
   `pnpm walls:prove` (ADR-0005, #143 §1).
 - **Decision ladder + effects rule** — `coding-rules.md` § Effects; `pnpm effects:ratchet` holds
   every effect in a named `use-*` hook at a frozen budget (#143 §3).
+- **Design-system overrides ratchet** — `pnpm ds:ratchet` refuses a `className` on a DS primitive
+  whose look the DS owns (`ToggleGroupItem`, `Toggle`, `FieldLabel`, `FieldLegend`) in `apps/web`;
+  the few older ones are listed with their reason and may only shrink.
 - **Reference examples** — one exemplary file per kind of thing, in `references.md`. Agents imitate
   the code around them; pointing them at the model prevents more drift than any list of rules.
 - **Generic tools** — type-aware lint, Knip (dead code), jscpd (duplication ratchet), the size
@@ -62,6 +65,19 @@ nothing outside React.
 render → an event handler → an effect last, only to sync with something outside React), effects
 confined to named `use-*` hooks, and `pnpm effects:ratchet` freezing the count. Filed in
 `context/pitfalls/frontend.md` as well.
+
+### Inconsistency — the same control patched differently in one panel (2026-12-29)
+
+**What happened:** in the `/cards` filter panel the mana-value toggles carried a local
+`border-border-interactive … font-bold` patch and the filter labels a local `variant="body"`, while
+the keyword operator used the plain DS `ToggleGroup`. Two toggle groups and two label styles sat
+side by side; Jérémie spotted it ("it looks nothing like the DS ToggleGroup").
+
+**The rule it became:** design-rules.md — a call site never restyles a DS primitive; a missing look
+becomes a variant of the primitive. `pnpm ds:ratchet` (in `pnpm verify`) refuses a `className` on
+`ToggleGroupItem` / `Toggle` / `FieldLabel` / `FieldLegend` in `apps/web`, the three older
+exceptions listed with their reason and only allowed to shrink. A new exception needs Jérémie's
+approval.
 
 ### Forgotten states — accessible behavior outside the happy path (2026-12, #163)
 

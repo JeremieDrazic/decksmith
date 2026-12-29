@@ -69,7 +69,7 @@ export function CardRarityPicker({
           className="flex-wrap"
         >
           {RaritySchema.options.map((option) => (
-            <ToggleGroupItem key={option} value={option} className="gap-1.5">
+            <ToggleGroupItem key={option} value={option}>
               <RarityBadge rarity={option} size="sm" aria-hidden="true" />
               {t(`cardBrowser.rarities.${option}`)}
             </ToggleGroupItem>

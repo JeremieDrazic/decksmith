@@ -18,6 +18,12 @@
   target (WCAG 2.5.8); `sm`/`md` (desktop, pointer) use a smaller one that fits the shorter row.
   Change a component's height at the DS level (the component, `lib/sizing`, a shared helper), never
   as a local patch on one screen.
+- **A call site never restyles a design-system primitive.** A `ToggleGroupItem`, `Toggle`,
+  `FieldLabel` or `FieldLegend` takes its size, border, spacing and type from its own props and
+  variants (`size`, `variant`, `touch`, the group's `spacing` / `fill`), never from a `className`
+  patch where it is used. A look the screen needs and the DS lacks becomes a variant of the
+  primitive. `pnpm ds:ratchet` (in `pnpm verify`) enforces it in `apps/web`; its few older
+  exceptions may only shrink, and a new one needs Jérémie's approval.
 - **One `size` is one text size too.** A control's text size (and the size of inline icons without
   an explicit `size-*`) comes from the shared `CONTROL_TEXT` in `lib/sizing` — directly, or through
   `FIELD_CONTROL.sizes`, which composes it. Never hardcode a `text-xs`/`text-sm` literal on a
