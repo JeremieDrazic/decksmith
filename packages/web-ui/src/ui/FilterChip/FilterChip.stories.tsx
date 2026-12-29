@@ -106,9 +106,13 @@ export const EditAndRemove: Story = {
     await userEvent.tab();
     await expect(remove).toHaveFocus();
 
+    await expect(edit).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(edit).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(edit);
     const dialog = await page.findByRole('dialog', { name: 'Edit Rarity' });
     await waitFor(() => expect(within(dialog).getByText('The rarity control')).toBeVisible());
+    await expect(edit).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
     await expect(edit).toHaveFocus();
@@ -148,12 +152,17 @@ export const Mobile: Story = {
   args: { size: 'lg', sheet: true },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Edit Rarity: Rare' }));
-    const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog', {
-      name: 'Edit Rarity',
-    });
+    const page = within(canvasElement.ownerDocument.body);
+    const edit = within(canvasElement).getByRole('button', { name: 'Edit Rarity: Rare' });
+    await expect(edit).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(edit).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(edit);
+    const dialog = await page.findByRole('dialog', { name: 'Edit Rarity' });
     await waitFor(() => expect(within(dialog).getByText('The rarity control')).toBeVisible());
+    await expect(edit).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(edit).toHaveFocus();
   },
 };
