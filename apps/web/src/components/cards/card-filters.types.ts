@@ -10,10 +10,9 @@ import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
  *
  * It is derived from the route's URL search params (the single source of truth) and the
  * route maps it back through `navigate`; it is never stored in a context or a client
- * store. Rarity is single-select in the UI (`''` = none), stored as the API's `rarities`
- * array only at the route boundary.
+ * store.
  *
- * Field convention: the always-rendered multi-selects (`colors`, `identity`, `sets`) are
+ * Field convention: the always-rendered multi-selects (`colors`, `identity`, `rarities`, `sets`) are
  * required arrays with `[]` as their empty state; every other dimension is optional, where
  * absent/`undefined` means "no filter" (including the optional array `cardType`). So a
  * consumer of an optional array reads it as `filters.cardType ?? []`.
@@ -26,7 +25,8 @@ export type CardFilters = {
    * colourless-only (`C` is exclusive in the UI). Empty = no identity filter.
    */
   identity: Color[];
-  rarity: Rarity | '';
+  /** Rarities, combined with OR (cards at any of them). Empty = every rarity. */
+  rarities: Rarity[];
   /**
    * Card-type terms (AND, case-insensitive substring on the type line), e.g.
    * `['Legendary', 'Creature']`. Absent/empty = no type filter.
@@ -57,7 +57,7 @@ export type CardFilters = {
   /**
    * Finish: keeps only cards available in this finish (nonfoil / foil / etched). Single-
    * select in the UI (`undefined` = any finish), stored as the API's `finishes` array
-   * only at the route boundary, like {@link CardFilters.rarity}.
+   * only at the route boundary.
    */
   finish?: string;
   /**

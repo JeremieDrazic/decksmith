@@ -50,7 +50,7 @@ export function CardFilterControls({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const { colors, identity, rarity } = filters;
+  const { colors, identity, rarities } = filters;
   // Associate each visible heading with its Select so the accessible name is "<label>,
   // <value>" without an sr-only duplicate of the heading.
   const rarityLabelId = useId();
@@ -95,8 +95,8 @@ export function CardFilterControls({
       <FieldSet>
         <FieldLegend id={rarityLabelId}>{t('cardBrowser.rarity')}</FieldLegend>
         <CardRarityPicker
-          rarity={rarity}
-          onRarityChange={(next) => onFiltersChange({ ...filters, rarity: next })}
+          rarities={rarities}
+          onRaritiesChange={(next) => onFiltersChange({ ...filters, rarities: next })}
           wide={wide}
           labelId={rarityLabelId}
         />

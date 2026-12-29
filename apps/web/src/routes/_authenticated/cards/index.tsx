@@ -88,9 +88,8 @@ function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> 
  * Validates and normalises the raw URL search params. Each field is parsed on its own,
  * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
  * URL, the UI and the API query in agreement:
- * - rarity and finish are single-select in the UI, so at most one `rarities` / `finishes`
- *   value is kept (set/edition and keywords are multi-select, so their arrays pass whole,
- *   deduped);
+ * - finish is single-select in the UI, so at most one `finishes` value is kept (rarity,
+ *   set/edition and keywords are multi-select, so their arrays pass whole, deduped);
  * - `sort=relevance` without a query cannot rank anything, so it is dropped (the service
  *   then applies its newest-first default), matching `resolveCardSort`.
  */
@@ -101,6 +100,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
   // Multi-select edition: dedupe a hand-edited `?sets=fdn&sets=fdn` so a repeated code
   // cannot render two same-key chips or inflate the active-filter count.
   const sets = parseField(shape.sets, search['sets']);
+  const rarities = parseField(shape.rarities, search['rarities']);
   // Same dedupe for the multi-select keyword filter.
   const rawKeywords = parseField(shape.keywords, search['keywords']);
   const keywords = rawKeywords ? [...new Set(rawKeywords)] : undefined;
@@ -108,7 +108,7 @@ function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
     q,
     colors: parseField(shape.colors, search['colors']),
     identity: parseField(shape.identity, search['identity']),
-    rarities: parseField(shape.rarities, search['rarities'])?.slice(0, 1),
+    rarities: rarities ? [...new Set(rarities)] : undefined,
     cmcMin: parseField(shape.cmcMin, search['cmcMin']),
     cmcMax: parseField(shape.cmcMax, search['cmcMax']),
     format: parseField(shape.format, search['format']),
@@ -147,7 +147,7 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
 }
 
 /** The UI's empty filter state — a Reset maps it through `filtersToSearchPatch`. */
-const EMPTY_FILTERS: CardFilters = { colors: [], identity: [], rarity: '', sets: [] };
+const EMPTY_FILTERS: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
 
 const routeApi = getRouteApi('/_authenticated/cards/');
 
@@ -194,12 +194,10 @@ function CardsPage() {
   const isHydrated = useIsHydrated();
   const wide = isHydrated ? measured : initialWide;
 
-  // Rarity is single-select in the UI (matching the reviewed reference); the URL keeps
-  // the `rarities` array for the API contract, holding at most one value.
   const filters: CardFilters = {
     colors: search.colors ?? [],
     identity: search.identity ?? [],
-    rarity: search.rarities?.[0] ?? '',
+    rarities: search.rarities ?? [],
     cmcMin: search.cmcMin,
     cmcMax: search.cmcMax,
     format: search.format,

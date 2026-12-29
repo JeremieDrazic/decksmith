@@ -95,7 +95,7 @@ export function ActiveFilterChips({
   onEmptied: () => void;
 }) {
   const { t } = useTranslation('common');
-  const { colors, identity, rarity } = filters;
+  const { colors, identity, rarities } = filters;
   // Colour identity is one chip ("Color identity · White, Blue"), not per-colour pips —
   // keeping it visually distinct from the `colors` mana chips above.
   const identityLabel =
@@ -160,7 +160,7 @@ export function ActiveFilterChips({
           (identityLabel ? 1 : 0) +
           (cardTypeLabel ? 1 : 0) +
           (oracleLabel ? 1 : 0) +
-          (rarity ? 1 : 0) +
+          rarities.length +
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
           filters.sets.length +
@@ -215,10 +215,13 @@ export function ActiveFilterChips({
           {oracleLabel}
         </Tag>
       )}
-      {rarity === '' ? null : (
+      {rarities.map((rarity) => (
         <Tag
+          key={rarity}
           tone="accent"
-          onDismiss={() => removeFilter({ ...filters, rarity: '' })}
+          onDismiss={() =>
+            removeFilter({ ...filters, rarities: rarities.filter((item) => item !== rarity) })
+          }
           dismissLabel={t('cardBrowser.removeFilter', {
             filter: t(`cardBrowser.rarities.${rarity}`),
           })}
@@ -226,7 +229,7 @@ export function ActiveFilterChips({
         >
           {t(`cardBrowser.rarities.${rarity}`)}
         </Tag>
-      )}
+      ))}
       {manaLabel === null ? null : (
         <Tag
           tone="accent"

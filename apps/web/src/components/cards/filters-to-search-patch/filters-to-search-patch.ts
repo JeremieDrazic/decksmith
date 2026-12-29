@@ -11,7 +11,7 @@ import type { CardFilters } from '../card-filters.types';
 type FilterSearchPatch = {
   colors: Color[] | undefined;
   identity: Color[] | undefined;
-  rarities: [Rarity] | undefined;
+  rarities: Rarity[] | undefined;
   cmcMin: number | undefined;
   cmcMax: number | undefined;
   format: Format | undefined;
@@ -27,7 +27,7 @@ type FilterSearchPatch = {
  * Maps the UI's complete filter state back onto the URL's filter params — the inverse of
  * building {@link CardFilters} from the route's `search`. It is the single place a filter
  * becomes URL state, so the URL stays canonical no matter how the UI got there:
- * - single-select dimensions (rarity, finish) become their one-element arrays, `undefined`
+ * - the single-select finish becomes its one-element array, `undefined`
  *   when cleared;
  * - the always-present multi-selects drop to `undefined` when empty so they leave the URL;
  * - the keyword operator is written **only** as `and` — `or` is the default (absent). It is kept
@@ -42,7 +42,7 @@ export function filtersToSearchPatch(next: CardFilters): FilterSearchPatch {
   return {
     colors: next.colors.length > 0 ? next.colors : undefined,
     identity: next.identity.length > 0 ? next.identity : undefined,
-    rarities: next.rarity === '' ? undefined : [next.rarity],
+    rarities: next.rarities.length > 0 ? next.rarities : undefined,
     cmcMin: next.cmcMin,
     cmcMax: next.cmcMax,
     format: next.format,
