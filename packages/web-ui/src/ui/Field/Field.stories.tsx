@@ -37,6 +37,29 @@ export const Default: Story = {
   ),
 };
 
+// ─── MutedBodyLabel ───────────────────────────────────────────────────────────
+
+/** A `body` label with `tone="muted"`: a quieter inline label beside its control. */
+export const MutedBodyLabel: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <Field orientation="horizontal">
+        <FieldLabel variant="body">Default body label</FieldLabel>
+      </Field>
+      <Field orientation="horizontal">
+        <FieldLabel variant="body" tone="muted">
+          Muted body label
+        </FieldLabel>
+      </Field>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const color = (text: string) => getComputedStyle(canvas.getByText(text)).color;
+    await expect(color('Muted body label')).not.toBe(color('Default body label'));
+  },
+};
+
 // ─── WithDescription ──────────────────────────────────────────────────────────
 
 export const WithDescription: Story = {

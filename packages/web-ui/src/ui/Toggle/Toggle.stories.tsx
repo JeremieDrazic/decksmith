@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Bold, Italic, Underline } from 'lucide-react';
 
 import { Eyebrow } from '../../typography/Eyebrow';
@@ -122,6 +123,40 @@ export const IconOnly: Story = {
       </div>
     </div>
   ),
+};
+
+/**
+ * `square`: an icon-only toggle that is exactly as wide as it is tall at its size (CONTROL_SQUARE:
+ * 24 / 32 / 36 / 44px), with no inline padding — the mana-pip colour toggles.
+ */
+export const Square: Story = {
+  render: () => (
+    <div className="flex items-center gap-2">
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <Toggle key={size} variant="secondary" size={size} square aria-label={`Bold ${size}`}>
+          <Bold aria-hidden={true} />
+        </Toggle>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [size, px] of [
+      ['xs', 24],
+      ['sm', 32],
+      ['md', 36],
+      ['lg', 44],
+    ] as const) {
+      const toggle = canvas.getByRole('button', { name: `Bold ${size}` });
+      const box = toggle.getBoundingClientRect();
+      await expect([box.width, box.height]).toEqual([px, px]);
+    }
+    const md = canvas.getByRole('button', { name: 'Bold md' });
+    await userEvent.click(md);
+    await expect(md).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.keyboard(' ');
+    await expect(md).toHaveAttribute('aria-pressed', 'false');
+  },
 };
 
 export const Disabled: Story = {

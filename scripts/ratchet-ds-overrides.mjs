@@ -25,16 +25,12 @@ const GUARDED = ['ToggleGroupItem', 'Toggle', 'FieldLabel', 'FieldLegend'];
 
 /**
  * Overrides that predate the rule, per file, each with why it is still there. May only shrink.
- * Tracked for removal in the issue linked in the PR that introduced this ratchet.
+ * Empty since #282: the last three became DS variants (Toggle `square`, FieldLabel `tone`).
+ *
+ * @type {Record<string, number>}
  */
 /** @type {Record<string, number>} */
-const ALLOWED = {
-  // Mana-pip toggles: square 44/36px touch/pointer sizes the DS Toggle has no square size for yet.
-  'apps/web/src/components/cards/CardColorToggles.tsx': 1,
-  'apps/web/src/components/cards/CardIdentityToggles.tsx': 1,
-  // Inline theme label in the account menu: muted body text the FieldLabel "body" variant lacks.
-  'apps/web/src/components/ThemeControl.tsx': 1,
-};
+const ALLOWED = {};
 
 const TAG_START = new RegExp(`<(${GUARDED.join('|')})(?=[\\s/>])`, 'g');
 

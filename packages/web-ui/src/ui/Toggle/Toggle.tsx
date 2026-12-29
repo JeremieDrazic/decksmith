@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn';
 import { CONTROL_HEIGHT } from '../../lib/sizing/control-height';
+import { CONTROL_SQUARE } from '../../lib/sizing/control-square';
 import { CONTROL_TOUCH } from '../../lib/sizing/control-touch';
 import { ICON_INLINE } from '../../lib/sizing/icon-inline';
 
@@ -44,11 +45,24 @@ export const toggleVariants = cva(toggleBaseClasses, {
       true: CONTROL_TOUCH,
       false: '',
     },
+    // An icon-only toggle (a mana pip): square at its size (CONTROL_SQUARE), no inline padding.
+    // `relative` lets a pressed mark sit on its corner. With `touch`, the 44px floor still applies
+    // on mobile.
+    square: {
+      true: 'relative p-0',
+      false: '',
+    },
   },
+  compoundVariants: (['xs', 'sm', 'md', 'lg'] as const).map((size) => ({
+    square: true,
+    size,
+    className: CONTROL_SQUARE[size],
+  })),
   defaultVariants: {
     variant: 'ghost',
     size: 'md',
     touch: false,
+    square: false,
   },
 });
 
@@ -69,11 +83,11 @@ export type ToggleProps = TogglePrimitive.Props & VariantProps<typeof toggleVari
  *   Commander
  * </Toggle>
  */
-export function Toggle({ className, variant, size, touch, ...props }: ToggleProps) {
+export function Toggle({ className, variant, size, touch, square, ...props }: ToggleProps) {
   return (
     <TogglePrimitive
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, touch, className }))}
+      className={cn(toggleVariants({ variant, size, touch, square, className }))}
       {...props}
     />
   );
