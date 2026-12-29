@@ -78,7 +78,7 @@ export function SearchableMultiSelect({
     disabled,
     onValueChange: (next: SearchOption[]) => onChange(next.map((option) => option.value)),
   };
-  const list = { label, searchLabel, searchPlaceholder, emptyMessage, controlSize, multiple: true };
+  const list = { label, searchLabel, searchPlaceholder, emptyMessage, controlSize };
 
   if (inline) {
     return (

@@ -17,7 +17,6 @@ function renderInline(options = OPTIONS, multiple = false) {
         searchLabel="Search editions"
         emptyMessage="No matches"
         controlSize="lg"
-        multiple={multiple}
       />
     </Combobox.Root>
   );
@@ -39,7 +38,7 @@ describe('InlineSearchList', () => {
     expect(view.queryAllByRole('option')).toHaveLength(0);
   });
 
-  it('passes the multiple mode on to the list', () => {
+  it("exposes the Root's multiple mode on the list", () => {
     const view = renderInline(OPTIONS, true);
     expect(view.getByRole('listbox').getAttribute('aria-multiselectable')).toBe('true');
   });

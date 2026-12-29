@@ -17,7 +17,7 @@ const EDITION_PAGE_ID = 'edition';
  * list (hundreds of entries, so a plain dropdown would not do): the trigger summarises the
  * selection, and each chosen edition is a removable chip in the active-filters area. On a narrow
  * viewport a popup must not stack over the filter sheet (#208), so it is a {@link SheetStackRow}
- * opening a sub-page that renders the same control `inline` (the search on top, the checklist below,
+ * opening a sub-page that renders the same control `inline` (the search on top, the list below,
  * no floating popup) — the user ticks several editions and taps Back.
  *
  * Sets are filtered client-side by name and code; a card matches when it was printed in any of the

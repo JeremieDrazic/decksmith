@@ -12,12 +12,26 @@ const OPTIONS: SearchOption[] = [
   { value: 'cmm', label: 'Commander Masters' },
 ];
 
-function renderList(items: SearchOption[], multiple = false) {
+function renderList(items: SearchOption[], multiple = false, value: SearchOption[] = []) {
+  const list = <OptionList emptyMessage="No matches" controlSize="md" label="Edition" />;
   return render(
-    <Combobox.Root items={items} inline open multiple={multiple}>
-      <OptionList emptyMessage="No matches" controlSize="md" multiple={multiple} label="Edition" />
-    </Combobox.Root>
+    multiple ? (
+      <Combobox.Root items={items} inline open multiple defaultValue={value}>
+        {list}
+      </Combobox.Root>
+    ) : (
+      <Combobox.Root items={items} inline open defaultValue={value.at(0) ?? null}>
+        {list}
+      </Combobox.Root>
+    )
   );
+}
+
+/** The trailing check slot of an option: the last child, decorative. */
+function checkSlot(option: HTMLElement | undefined) {
+  const slot = option?.lastElementChild;
+  expect(slot?.getAttribute('aria-hidden')).toBe('true');
+  return slot;
 }
 
 describe('OptionList', () => {
@@ -36,14 +50,26 @@ describe('OptionList', () => {
     expect(view.getByRole('status').textContent).toContain('No matches');
   });
 
-  it('gives each option a decorative checkbox box when several can be chosen', () => {
-    const view = renderList(OPTIONS, true);
-    const [first] = view.getAllByRole('option');
-    expect(first?.querySelector('[aria-hidden="true"].rounded-sm')).not.toBeNull();
+  it.each([false, true])(
+    'shows a trailing check on the selected option only (multiple: %s)',
+    (multiple) => {
+      const [first, second] = renderList(OPTIONS, multiple, OPTIONS.slice(0, 1)).getAllByRole(
+        'option'
+      );
+      expect(checkSlot(first)?.querySelector('svg')).not.toBeNull();
+      expect(checkSlot(second)?.querySelector('svg')).toBeNull();
+    }
+  );
+
+  it('never draws a checkbox box when several can be chosen', () => {
+    const [first] = renderList(OPTIONS, true).getAllByRole('option');
+    expect(first?.querySelector('.rounded-sm')).toBeNull();
   });
 
-  it('marks a single choice with a trailing check instead of a checkbox box', () => {
-    const [first] = renderList(OPTIONS).getAllByRole('option');
-    expect(first?.querySelector('.rounded-sm')).toBeNull();
+  it('leads with the option icon, before the label and the check', () => {
+    const icon = <svg data-testid="set-icon" />;
+    const view = renderList([{ value: 'fdn', label: 'Foundations', icon }], true);
+    const [option] = view.getAllByRole('option');
+    expect(option?.firstElementChild).toBe(view.getByTestId('set-icon'));
   });
 });
