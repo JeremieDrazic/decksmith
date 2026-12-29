@@ -222,6 +222,8 @@ export const LongForm: Story = {
           {Array.from({ length: 40 }, (_, index) => (
             <label key={index} className="flex min-h-11 items-center gap-2">
               <Checkbox /> Option {index + 1}
+              {/* Visually hidden text is absolutely positioned: it must scroll with the body. */}
+              <span className="sr-only">, applies to every deck</span>
             </label>
           ))}
         </DrawerBody>
@@ -237,7 +239,7 @@ export const LongForm: Story = {
     const dialog = await within(document.body).findByRole('dialog', { name: 'Preferences' });
     const panel = within(dialog);
     const grip = panel.getByRole('button', { name: 'Dismiss preferences' });
-    const last = panel.getByRole('checkbox', { name: 'Option 40' });
+    const last = panel.getByRole('checkbox', { name: /^Option 40/ });
     const done = panel.getByRole('button', { name: 'Done' });
     last.focus();
     await waitFor(async () => {
@@ -248,6 +250,10 @@ export const LongForm: Story = {
         dialog.getBoundingClientRect().top
       );
     });
+    // One scrollbar: the body scrolls, the panel around it never does, even with absolutely
+    // positioned (sr-only) text far down the list.
+    const content = dialog.closest('[data-slot="drawer-content"]') ?? dialog;
+    await expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
     await userEvent.click(grip);
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();
