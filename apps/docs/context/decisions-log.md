@@ -4,6 +4,23 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-29] — Base UI positioner variables: a scoped exception to "no `var(--…)`"
+
+**Context:** the floating popups (`DropdownMenu`, `ContextMenu`, `Select`, the `Searchable*` popup)
+size themselves with `max-h-[var(--available-height)]`, `max-w-[var(--available-width)]` and
+`min-w-[var(--anchor-width)]`. These variables are set by Base UI's positioner at runtime and
+measure the page; no design token can stand in for them. The selector rework (#247) asked whether
+they should become named constants in `lib/floating/` or a recorded exception.
+
+**Decision:** a recorded exception, scoped to the floating components of `packages/web-ui`.
+Rejected: named constants, which would carry the same string elsewhere and hide the use rather than
+remove it. If the popups ever share a full surface class (menus already repeat most of one), that
+refactor is about the shared style, not about this rule.
+
+**Impact:** `apps/docs/agents/coding-rules.md` § Base UI positioner variables.
+
+---
+
 ## [2026-12-23] — Browse filters: URL state + a value object, not a context/store
 
 **Context:** the `/cards` advanced filters (CMC, format, set, then identity/finish/keyword) are
