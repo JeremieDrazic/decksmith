@@ -303,7 +303,7 @@
     "searchMobilePlaceholder": "Rechercher une carte…",
     "anyKeyword": "Tous les mots-clés",
     "searchKeywords": "Rechercher un mot-clé",
-    "keywordMatch": "Correspondance des mots-clés",
+    "keywordMatch": "Cartes avec",
     "keywordMatchAny": "Au moins un",
     "keywordMatchAll": "Tous",
     "keywordMatchHint": "S’applique dès que deux mots-clés ou plus sont choisis."

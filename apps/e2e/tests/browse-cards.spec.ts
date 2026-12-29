@@ -232,12 +232,12 @@ test('browse, search and filter cards', async ({ page }) => {
     }
     await expect(keyword).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
-  // The operator lives in the picker's popup header; scope to its radio group, since the Finish
+  // The operator lives in the picker's popup header; scope to its toolbar, since the Finish
   // picker in the same drawer also has an "All" toggle.
   await keyword.click();
   await page
-    .getByRole('radiogroup', { name: 'Match keywords' })
-    .getByRole('radio', { name: 'All' })
+    .getByRole('toolbar', { name: 'Cards with' })
+    .getByRole('button', { name: 'All' })
     .click();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
@@ -349,11 +349,11 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
 
   // The row opens the sub-page; set the operator to All (AND) with nothing selected yet.
   await keywordRow.click();
-  const all = page.getByRole('radiogroup', { name: 'Match keywords' }).getByRole('radio', {
+  const all = page.getByRole('toolbar', { name: 'Cards with' }).getByRole('button', {
     name: 'All',
   });
   await all.click();
-  await expect(all).toHaveAttribute('aria-checked', 'true');
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Back to filters' }).click();
 
   // Pick two evergreen keywords from the chips under the row; each leaves the row once picked.

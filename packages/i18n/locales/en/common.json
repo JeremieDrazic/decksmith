@@ -303,7 +303,7 @@
     "searchMobilePlaceholder": "Search cards…",
     "anyKeyword": "Any keyword",
     "searchKeywords": "Search keywords",
-    "keywordMatch": "Match keywords",
+    "keywordMatch": "Cards with",
     "keywordMatchAny": "Any",
     "keywordMatchAll": "All",
     "keywordMatchHint": "Applies once two or more keywords are selected."
