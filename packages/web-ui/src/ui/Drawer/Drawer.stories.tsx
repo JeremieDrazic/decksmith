@@ -294,7 +294,7 @@ function BarsExample({ side }: { side: DrawerSide }) {
 
 /**
  * Compact bars: the header sits flush with the panel's top and the footer with its bottom, each
- * 12px above and below its content with a hairline toward the body; only the body scrolls.
+ * 8px above and below its content with a hairline toward the body; only the body scrolls.
  */
 export const WithBars: Story = {
   render: () => <BarsExample side="right" />,
@@ -310,9 +310,9 @@ export const WithBars: Story = {
       await expect(header.getBoundingClientRect().top).toBe(panel.top);
       await expect(footer.getBoundingClientRect().bottom).toBe(panel.bottom);
     });
-    // A 32px control + 12px above and below + the 1px hairline.
-    await expect(header.getBoundingClientRect().height).toBe(57);
-    await expect(footer.getBoundingClientRect().height).toBe(57);
+    // A 32px control + 8px above and below + the 1px hairline.
+    await expect(header.getBoundingClientRect().height).toBe(49);
+    await expect(footer.getBoundingClientRect().height).toBe(49);
     await expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
