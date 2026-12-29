@@ -28,10 +28,16 @@ Status: ✅ Done · 🔄 In progress · ⬜ Not started
    the popup (usable before any pick) and the evergreen keywords as `SuggestionChips` under the
    field; then the mobile review (#263–#267): sheet scroll fixes, the operator on `ToggleGroup`
    `fill` with a sliding indicator (`SegmentedControl` removed), a sub-page header with a breadcrumb
-   kept pinned, and mobile fields showing their selection as chips. Remaining: stats filters (needs
-   a UI decision), price (Phase 8), card detail (#174). _Journey test: browse, search and filter
-   cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped inventory & decks,
-   add-to-deck.
+   kept pinned, and mobile fields showing their selection as chips; then multi-value filters
+   (#269–#283), agreed after a market benchmark: the panel on the DS labels/toggles, the sheet
+   sub-page list in its own scroll well, the any/all operator in the field's label row (keyword
+   #271, card type #279/#281 with a shared `MatchOpControl`), rarity / finish / format as multiple
+   choices combined with OR and no "All" item (#272–#277, API `formats` #274), the
+   `ToggleGroup fill` indicator fixed (#278), the desktop panel's double scroll fixed (#276), and
+   the rule enforced by `pnpm ds:ratchet` (#283; three older exceptions tracked in #282). Remaining:
+   stats filters (needs a UI decision), price (Phase 8), card detail (#174). _Journey test: browse,
+   search and filter cards._ (Phase 4) Deferred: advanced search / directional sort, user-scoped
+   inventory & decks, add-to-deck.
 2. ⬜ **Decklist import (text) + deck CRUD** — paste a Moxfield / Archidekt / MTGO / MTGA export → a
    deck. Minimum of phase 7.1 (decks, sections, cards). `.cod` / CSV / Excel deferred to a separate
    "richer import" issue. _Journey test: import a decklist and find the deck._ (Phase 7)
