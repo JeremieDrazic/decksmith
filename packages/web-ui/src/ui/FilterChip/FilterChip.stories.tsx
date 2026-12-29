@@ -61,10 +61,10 @@ export const WithIcons: Story = {
     <div className="flex flex-wrap items-center gap-2">
       <FilterChip
         {...args}
-        criterion="Colour:"
+        criterion="Color:"
         value="Blue"
         icon={<ManaSymbol symbol="U" size="sm" />}
-        removeLabel="Remove Colour: Blue"
+        removeLabel="Remove Color: Blue"
       />
       {(['common', 'uncommon', 'rare', 'mythic', 'special', 'bonus'] as const).map((rarity) => (
         <FilterChip

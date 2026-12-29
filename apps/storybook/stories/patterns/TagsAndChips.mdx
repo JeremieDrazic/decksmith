@@ -1,0 +1,95 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as TagStories from '../../../../packages/web-ui/src/ui/Tag/Tag.stories';
+import * as ChipStories from '../../../../packages/web-ui/src/ui/Chip/Chip.stories';
+import * as FilterChipStories from '../../../../packages/web-ui/src/ui/FilterChip/FilterChip.stories';
+import * as SuggestionStories from '../../../../packages/web-ui/src/ui/SuggestionChips/SuggestionChips.stories';
+import * as InputGroupStories from '../../../../packages/web-ui/src/ui/InputGroup/InputGroup.stories';
+
+<Meta title="Patterns/Tags and chips" />
+
+# Tags and chips
+
+Four kinds of pill, one word each. Use these words in code, docs and conversation. Always name a
+chip by its role; a bare "chip" or "label" is ambiguous. The vocabulary also lives in
+`apps/docs/agents/design-rules.md`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Word</th>
+      <th>Is</th>
+      <th>Size</th>
+      <th>Component</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>tag</td>
+      <td>a label the user puts on a card or deck (`CardTag`), shown as such</td>
+      <td>20 / 24px</td>
+      <td>`Tag`</td>
+    </tr>
+    <tr>
+      <td>value chip</td>
+      <td>one chosen value inside a field</td>
+      <td>24 / 28 / 32px, from the field</td>
+      <td>`Chip` in `InputGroup growable`</td>
+    </tr>
+    <tr>
+      <td>filter chip</td>
+      <td>one active filter above the results, `Criterion: Value`</td>
+      <td>32 / 36 / 44px, from the bar</td>
+      <td>`FilterChip`</td>
+    </tr>
+    <tr>
+      <td>suggestion</td>
+      <td>a value offered under a field, added in one click</td>
+      <td>32 / 36 / 44px, from the field</td>
+      <td>`SuggestionChips`</td>
+    </tr>
+  </tbody>
+</table>
+
+A **label** is only a field's text (`FieldLabel`), never a pill.
+
+## Tag
+
+The user's own label on a card or deck: its name alone, an optional icon, a neutral or accent tone.
+Display only. Creating, renaming and colouring tags are a later product slice.
+
+<Canvas of={TagStories.Tones} meta={TagStories} />
+
+## Value chip
+
+A value the user chose, inside the field that holds it: a card-type term, a selected edition. The
+chip adapts **down** to the field (`size` = the field's size). One row of chips sits at the field's
+height, and only extra rows grow it. Every field shows its values the same way: an accent pill, the
+value in the body text colour, the cross in accent (a 24px target at every size). The field shows
+the value alone: its label already names the criterion.
+
+<Canvas of={ChipStories.Sizes} meta={ChipStories} />
+<Canvas of={InputGroupStories.Growable} meta={InputGroupStories} />
+
+## Filter chip
+
+One active filter, read as `Criterion: Value`, with a quiet criterion and a prominent value. The
+leading icon says something about the value (a mana pip, the rarity glyph in its colour) or is left
+out; there is no generic pictogram. The text opens this filter's own editor, anchored to the chip:
+the same control as in the Filters panel. The cross removes only this filter. The row wraps; nothing
+hides behind a "+N".
+
+<Canvas of={FilterChipStories.WithIcons} meta={FilterChipStories} />
+
+## Suggestion
+
+Values offered under a field: one click adds the value to the field, and the suggestion leaves the
+row. Removing the value from the field brings it back. A suggestion is sized like its field.
+
+<Canvas of={SuggestionStories.Sizes} meta={SuggestionStories} />
+
+## Don't
+
+- Restyle a `Tag` into a value chip or a filter chip with a `className`: use the component for that
+  role.
+- Repeat the criterion inside a field's value chips: the field's label already says it.
+- Inflate a field to seat a chip: the chip adapts to the field.
