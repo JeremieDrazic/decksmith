@@ -127,8 +127,8 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('2 cards');
 
-  // Finish is likewise an array param, driven through the UI. Grovecaller is the only
-  // etched card, so choosing "Etched" in the drawer keeps only it.
+  // Finish is a multiple choice combined with OR. Grovecaller is the only etched card and
+  // Emberwing the only foil one, so Etched + Foil keeps those two, Tideseer (nonfoil) drops.
   await page.goto('/cards?q=Zqtest');
   await expect(page.getByRole('status')).toHaveText('3 cards');
   // Exact, so this matches only the toggle, not the "Remove Etched filter" chip button
@@ -141,12 +141,13 @@ test('browse, search and filter cards', async ({ page }) => {
     await expect(etched).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
   await etched.click();
+  await page.getByRole('button', { name: 'Foil', exact: true }).click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(etched).toBeHidden();
   await expect(page.getByText('Zqtest Grovecaller')).toBeVisible();
-  await expect(page.getByText('Zqtest Emberwing')).toHaveCount(0);
+  await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('1 card');
+  await expect(page.getByRole('status')).toHaveText('2 cards');
 
   // Colour identity (subset) is an array param, driven through the UI. Each fixture card
   // is mono-coloured, so a red identity keeps only the red Emberwing (R ⊆ {R}; the blue

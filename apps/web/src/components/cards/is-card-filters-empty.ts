@@ -8,7 +8,7 @@ import type { CardFilters } from './card-filters.types';
  * deliberately rather than falling to `document.body`, WCAG 2.4.3).
  *
  * Purely structural: it mirrors the component's own emptiness test (no labels, no `t`), so
- * the two can never drift. Finish uses `undefined` for "none"; the
+ * the two can never drift. Optional arrays (finishes, …) count as empty when absent; the
  * always-rendered multi-selects (`colors`, `identity`, `sets`) use `[]`; `cardType` and
  * `keywords` are optional arrays; a mana-value filter is any defined bound.
  *
@@ -26,7 +26,7 @@ export function isCardFiltersEmpty(filters: CardFilters): boolean {
     filters.cmcMax === undefined &&
     filters.format === undefined &&
     filters.sets.length === 0 &&
-    filters.finish === undefined &&
+    (filters.finishes ?? []).length === 0 &&
     (filters.keywords?.length ?? 0) === 0
   );
 }

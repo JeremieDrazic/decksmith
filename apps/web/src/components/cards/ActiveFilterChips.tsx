@@ -122,12 +122,9 @@ export function ActiveFilterChips({
     filters.format === undefined ? null : t(`cardBrowser.formats.${filters.format}`);
   // Finish is a known set of values with their own labels, so the chip reads "Foil", not a
   // code; an unknown value from a hand-edited URL falls back to the raw string.
-  const finishLabel =
-    filters.finish === undefined
-      ? null
-      : t(`cardBrowser.finishes.${filters.finish}` as 'cardBrowser.finishes.foil', {
-          defaultValue: filters.finish,
-        });
+  const finishes = filters.finishes ?? [];
+  const finishLabel = (finish: string) =>
+    t(`cardBrowser.finishes.${finish}` as 'cardBrowser.finishes.foil', { defaultValue: finish });
   // When a chip's dismiss button unmounts, move focus to the group rather than letting
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
@@ -164,7 +161,7 @@ export function ActiveFilterChips({
           (manaLabel ? 1 : 0) +
           (formatLabel ? 1 : 0) +
           filters.sets.length +
-          (finishLabel ? 1 : 0) +
+          finishes.length +
           (filters.keywords?.length ?? 0),
       })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
@@ -265,16 +262,19 @@ export function ActiveFilterChips({
           {code.toUpperCase()}
         </Tag>
       ))}
-      {finishLabel === null ? null : (
+      {finishes.map((finish) => (
         <Tag
+          key={finish}
           tone="accent"
-          onDismiss={() => removeFilter({ ...filters, finish: undefined })}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: finishLabel })}
+          onDismiss={() =>
+            removeFilter({ ...filters, finishes: finishes.filter((item) => item !== finish) })
+          }
+          dismissLabel={t('cardBrowser.removeFilter', { filter: finishLabel(finish) })}
           className={CHIP_CLASS}
         >
-          {finishLabel}
+          {finishLabel(finish)}
         </Tag>
-      )}
+      ))}
       {/* One chip per selected keyword (raw English value, e.g. "Flying"); the any/all
           operator lives in the picker. Each dismiss removes just its own keyword; the operator
           stays, as the user's choice. */}

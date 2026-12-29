@@ -9,19 +9,19 @@ import { CardFinishPicker } from './CardFinishPicker';
 function Controlled({
   wide = true,
   initial,
-  onFinishChange,
+  onFinishesChange,
 }: {
   wide?: boolean;
-  initial?: string;
-  onFinishChange?: (finish: string | undefined) => void;
+  initial?: string[];
+  onFinishesChange?: (finishes: string[]) => void;
 }) {
-  const [finish, setFinish] = useState<string | undefined>(initial);
+  const [finishes, setFinishes] = useState<string[]>(initial ?? []);
   return (
     <CardFinishPicker
-      finish={finish}
-      onFinishChange={(next) => {
-        onFinishChange?.(next);
-        setFinish(next);
+      finishes={finishes}
+      onFinishesChange={(next) => {
+        onFinishesChange?.(next);
+        setFinishes(next);
       }}
       wide={wide}
     />
@@ -32,7 +32,7 @@ const meta = {
   title: 'Components/Cards/CardFinishPicker',
   component: CardFinishPicker,
   parameters: { layout: 'padded', controls: { disable: true } },
-  args: { finish: undefined, onFinishChange: fn(), wide: true },
+  args: { finishes: [], onFinishesChange: fn(), wide: true },
   decorators: [
     (Story) => (
       <div className="max-w-sm">
@@ -45,11 +45,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No finish selected — "All" is pressed. */
+/** No finish pressed: every finish. */
 export const Playground: Story = { render: () => <Controlled /> };
 
-/** A finish selected. */
-export const Selected: Story = { render: () => <Controlled initial="foil" /> };
+/** Two finishes pressed: cards in foil or etched. */
+export const Selected: Story = { render: () => <Controlled initial={['foil', 'etched']} /> };
 
 /** Narrow viewports: the same toggle group, sized up for the touch target. */
 export const Mobile: Story = {
@@ -58,40 +58,35 @@ export const Mobile: Story = {
 };
 
 export const Interaction: Story = {
-  args: { onFinishChange: fn() },
-  render: (args) => <Controlled onFinishChange={args.onFinishChange} />,
-  // A finish toggles by pointer and by keyboard; `aria-pressed` follows and selecting one
-  // deselects the others (single-select). The group is one Tab stop with roving focus
-  // (arrows move between options; Enter/Space activates). Clearing is the explicit "All"
-  // option — proven by it becoming pressed again, not by asserting the undefined argument.
+  args: { onFinishesChange: fn() },
+  render: (args) => <Controlled onFinishesChange={args.onFinishesChange} />,
+  // Finishes toggle by pointer and by keyboard; `aria-pressed` follows and several stay pressed
+  // together. The group is one Tab stop with roving focus (arrows move, Enter/Space toggles).
+  // There is no "All" item: un-pressing the last one goes back to every finish.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const all = canvas.getByRole('button', { name: 'All' });
+    await expect(canvas.queryByRole('button', { name: 'All' })).toBeNull();
     const foil = canvas.getByRole('button', { name: 'Foil' });
     const etched = canvas.getByRole('button', { name: 'Etched' });
 
-    await expect(all).toHaveAttribute('aria-pressed', 'true');
-
-    // Pointer: clicking Foil commits it and clears "All".
+    // Pointer: clicking Foil commits it.
     await userEvent.click(foil);
-    await expect(args.onFinishChange).toHaveBeenLastCalledWith('foil');
+    await expect(args.onFinishesChange).toHaveBeenLastCalledWith(['foil']);
     await expect(foil).toHaveAttribute('aria-pressed', 'true');
-    await expect(all).toHaveAttribute('aria-pressed', 'false');
 
-    // Keyboard: focus is on the committed option; an arrow moves to the next (roving
-    // tabindex, so the group is a single Tab stop), and Enter activates it.
+    // Keyboard: an arrow moves to the next item (roving tabindex), Enter adds it.
     await expect(foil).toHaveFocus();
-    await expect(foil).toHaveAttribute('tabindex', '0');
-    await expect(all).toHaveAttribute('tabindex', '-1');
     await userEvent.keyboard('{ArrowRight}');
     await expect(etched).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(args.onFinishChange).toHaveBeenLastCalledWith('etched');
+    await expect(args.onFinishesChange).toHaveBeenLastCalledWith(['foil', 'etched']);
+    await expect(foil).toHaveAttribute('aria-pressed', 'true');
     await expect(etched).toHaveAttribute('aria-pressed', 'true');
-    await expect(foil).toHaveAttribute('aria-pressed', 'false');
 
-    await userEvent.click(all);
-    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    // Un-pressing both goes back to every finish.
+    await userEvent.click(foil);
+    await userEvent.click(etched);
+    await expect(args.onFinishesChange).toHaveBeenLastCalledWith([]);
     await expect(etched).toHaveAttribute('aria-pressed', 'false');
   },
 };

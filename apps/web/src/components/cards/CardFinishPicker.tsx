@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 
 import { ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
 
-import { ALL_FILTER_VALUE } from './all-filter-value';
 import { filterControlSize } from './filter-control-size';
 
 /**
@@ -13,44 +12,44 @@ import { filterControlSize } from './filter-control-size';
 const FINISH_OPTIONS = ['nonfoil', 'foil', 'etched'] as const;
 
 /**
- * Single-select finish filter: a toggle group with an explicit "all" option, matching
- * the reviewed reference. Only four short options, so a toggle group reads well at every
- * width (unlike the many-option format/edition pickers). The group names itself "Finish"
- * and conveys the value through the pressed option; the caller renders the visible
- * heading beside it.
+ * Multiple-choice finish filter: cards available in any of the chosen finishes (OR; nothing
+ * pressed = every finish, so there is no "All" item). Only three short options, so a toggle
+ * group reads well at every width (unlike the many-option format/edition pickers). The group
+ * names itself "Finish" and conveys the value through its pressed items; the caller renders the
+ * visible heading beside it.
  *
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
- * @param finish - Selected finish, or undefined for all finishes.
- * @param onFinishChange - Called with the next finish (undefined clears it).
+ * @param finishes - Selected finishes; empty for every finish.
+ * @param onFinishesChange - Called with the next finishes, in the options' order.
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the control never flashes the mobile shape on a desktop reload.
  */
 export function CardFinishPicker({
-  finish,
-  onFinishChange,
+  finishes,
+  onFinishesChange,
   wide,
 }: {
-  finish: string | undefined;
-  onFinishChange: (finish: string | undefined) => void;
+  finishes: string[];
+  onFinishesChange: (finishes: string[]) => void;
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
 
   return (
     <ToggleGroup
-      value={[finish ?? ALL_FILTER_VALUE]}
-      onValueChange={(values) => {
-        const value = values.at(0);
-        onFinishChange(value === ALL_FILTER_VALUE || value === undefined ? undefined : value);
-      }}
+      multiple
+      value={finishes}
+      // Keep the options' order whatever the picking order, so a choice has one URL.
+      onValueChange={(values) =>
+        onFinishesChange(FINISH_OPTIONS.filter((option) => values.includes(option)))
+      }
       aria-label={t('cardBrowser.criteria.finish')}
       variant="secondary"
       size={filterControlSize(wide)}
       spacing={2}
       className="flex-wrap"
     >
-      <ToggleGroupItem value={ALL_FILTER_VALUE}>{t('cardBrowser.finishes.all')}</ToggleGroupItem>
       {FINISH_OPTIONS.map((option) => (
         <ToggleGroupItem key={option} value={option}>
           {t(`cardBrowser.finishes.${option}`)}
