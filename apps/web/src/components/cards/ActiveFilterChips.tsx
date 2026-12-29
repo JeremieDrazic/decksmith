@@ -72,8 +72,88 @@ function withoutKeyword(filters: CardFilters, keyword: string): CardFilters {
   return { ...filters, keywords: next.length > 0 ? next : undefined };
 }
 
+/** One accent chip: its React key, its label, and the filter state its dismiss leads to. */
+type AccentChip = { key: string; label: string; next: CardFilters };
+
 /**
- * Removable chips for the active colour and rarity filters, mirroring the reference
+ * Every active filter except the colours (which carry their own mana tints), in display order, as
+ * accent chips. A multiple-choice dimension gives one chip per value, whose dismiss drops just
+ * that value; a single-value or free-text dimension gives one chip that clears it.
+ */
+function accentChips(t: TFunction, filters: CardFilters): AccentChip[] {
+  const chips: AccentChip[] = [];
+  const add = (key: string, label: string | null, next: CardFilters) => {
+    if (label !== null) {
+      chips.push({ key, label, next });
+    }
+  };
+  // Colour identity is one chip ("Color identity · White, Blue"), not per-colour pips —
+  // keeping it visually distinct from the `colors` mana chips.
+  const { identity } = filters;
+  add(
+    'identity',
+    identity.length === 0
+      ? null
+      : `${t('cardBrowser.criteria.identity')} · ${identity
+          .map((color) => t(`cardBrowser.colors.${color}`))
+          .join(', ')}`,
+    { ...filters, identity: [] }
+  );
+  // Card type is one chip listing its terms (free text, ANDed), like identity — not one chip
+  // per term. Oracle text is one free-text substring, shown verbatim beside its criterion.
+  add('cardType', keywordTermsLabel(t, filters.cardType ?? []), { ...filters, cardType: [] });
+  add('oracle', filters.oracle ? `${t('cardBrowser.criteria.oracle')} · ${filters.oracle}` : null, {
+    ...filters,
+    oracle: undefined,
+  });
+  for (const rarity of filters.rarities) {
+    add(`rarity-${rarity}`, t(`cardBrowser.rarities.${rarity}`), {
+      ...filters,
+      rarities: filters.rarities.filter((item) => item !== rarity),
+    });
+  }
+  const mana = manaChip(filters.cmcMin, filters.cmcMax);
+  add(
+    'mana',
+    mana === null
+      ? null
+      : t('cardBrowser.manaComparison', {
+          operator: t(`cardBrowser.manaOperators.${mana.operator}`).toLowerCase(),
+          value: mana.value,
+        }),
+    { ...filters, cmcMin: undefined, cmcMax: undefined }
+  );
+  add('format', filters.format === undefined ? null : t(`cardBrowser.formats.${filters.format}`), {
+    ...filters,
+    format: undefined,
+  });
+  // One chip per edition (uppercased code, e.g. "FDN"); the full name lives in the picker.
+  for (const code of filters.sets) {
+    add(`set-${code}`, code.toUpperCase(), {
+      ...filters,
+      sets: filters.sets.filter((item) => item !== code),
+    });
+  }
+  // Finish is a known set of values with their own labels, so the chip reads "Foil", not a
+  // code; an unknown value from a hand-edited URL falls back to the raw string.
+  const finishes = filters.finishes ?? [];
+  for (const finish of finishes) {
+    add(
+      `finish-${finish}`,
+      t(`cardBrowser.finishes.${finish}` as 'cardBrowser.finishes.foil', { defaultValue: finish }),
+      { ...filters, finishes: finishes.filter((item) => item !== finish) }
+    );
+  }
+  // One chip per keyword (raw English value, e.g. "Flying"); the operator stays, as the user's
+  // choice.
+  for (const keyword of filters.keywords ?? []) {
+    add(`keyword-${keyword}`, keyword, withoutKeyword(filters, keyword));
+  }
+  return chips;
+}
+
+/**
+ * Removable chips for the active filters, mirroring the reference
  * (`BrowserActiveFilters`). Renders nothing when no filter is active.
  *
  * @param filters - The active filter state (colours, rarity, …).
@@ -95,36 +175,8 @@ export function ActiveFilterChips({
   onEmptied: () => void;
 }) {
   const { t } = useTranslation('common');
-  const { colors, identity, rarities } = filters;
-  // Colour identity is one chip ("Color identity · White, Blue"), not per-colour pips —
-  // keeping it visually distinct from the `colors` mana chips above.
-  const identityLabel =
-    identity.length === 0
-      ? null
-      : `${t('cardBrowser.criteria.identity')} · ${identity
-          .map((color) => t(`cardBrowser.colors.${color}`))
-          .join(', ')}`;
-  // Card type is one chip listing its terms (free text, ANDed), like identity — not one chip
-  // per term. Oracle text is one free-text substring, shown verbatim beside its criterion.
-  const cardTypeLabel = keywordTermsLabel(t, filters.cardType ?? []);
-  const oracleLabel = filters.oracle
-    ? `${t('cardBrowser.criteria.oracle')} · ${filters.oracle}`
-    : null;
-  const mana = manaChip(filters.cmcMin, filters.cmcMax);
-  const manaLabel =
-    mana === null
-      ? null
-      : t('cardBrowser.manaComparison', {
-          operator: t(`cardBrowser.manaOperators.${mana.operator}`).toLowerCase(),
-          value: mana.value,
-        });
-  const formatLabel =
-    filters.format === undefined ? null : t(`cardBrowser.formats.${filters.format}`);
-  // Finish is a known set of values with their own labels, so the chip reads "Foil", not a
-  // code; an unknown value from a hand-edited URL falls back to the raw string.
-  const finishes = filters.finishes ?? [];
-  const finishLabel = (finish: string) =>
-    t(`cardBrowser.finishes.${finish}` as 'cardBrowser.finishes.foil', { defaultValue: finish });
+  const { colors } = filters;
+  const chips = accentChips(t, filters);
   // When a chip's dismiss button unmounts, move focus to the group rather than letting
   // it fall to the document body (WCAG 2.4.3). Focusing before the removal keeps the
   // group focused while the remaining chips re-render.
@@ -152,17 +204,7 @@ export function ActiveFilterChips({
       tabIndex={-1}
       role="group"
       aria-label={t('cardBrowser.activeFilters', {
-        count:
-          colors.length +
-          (identityLabel ? 1 : 0) +
-          (cardTypeLabel ? 1 : 0) +
-          (oracleLabel ? 1 : 0) +
-          rarities.length +
-          (manaLabel ? 1 : 0) +
-          (formatLabel ? 1 : 0) +
-          filters.sets.length +
-          finishes.length +
-          (filters.keywords?.length ?? 0),
+        count: colors.length + chips.length,
       })}
       className="mt-2 flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-2 outline-none"
     >
@@ -182,111 +224,15 @@ export function ActiveFilterChips({
           {t(`cardBrowser.colors.${color}`)}
         </Tag>
       ))}
-      {identityLabel === null ? null : (
+      {chips.map((chip) => (
         <Tag
+          key={chip.key}
           tone="accent"
-          onDismiss={() => removeFilter({ ...filters, identity: [] })}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: identityLabel })}
+          onDismiss={() => removeFilter(chip.next)}
+          dismissLabel={t('cardBrowser.removeFilter', { filter: chip.label })}
           className={CHIP_CLASS}
         >
-          {identityLabel}
-        </Tag>
-      )}
-      {cardTypeLabel === null ? null : (
-        <Tag
-          tone="accent"
-          onDismiss={() => removeFilter({ ...filters, cardType: [] })}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: cardTypeLabel })}
-          className={CHIP_CLASS}
-        >
-          {cardTypeLabel}
-        </Tag>
-      )}
-      {oracleLabel === null ? null : (
-        <Tag
-          tone="accent"
-          onDismiss={() => removeFilter({ ...filters, oracle: undefined })}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: oracleLabel })}
-          className={CHIP_CLASS}
-        >
-          {oracleLabel}
-        </Tag>
-      )}
-      {rarities.map((rarity) => (
-        <Tag
-          key={rarity}
-          tone="accent"
-          onDismiss={() =>
-            removeFilter({ ...filters, rarities: rarities.filter((item) => item !== rarity) })
-          }
-          dismissLabel={t('cardBrowser.removeFilter', {
-            filter: t(`cardBrowser.rarities.${rarity}`),
-          })}
-          className={CHIP_CLASS}
-        >
-          {t(`cardBrowser.rarities.${rarity}`)}
-        </Tag>
-      ))}
-      {manaLabel === null ? null : (
-        <Tag
-          tone="accent"
-          onDismiss={() => removeFilter({ ...filters, cmcMin: undefined, cmcMax: undefined })}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: manaLabel })}
-          className={CHIP_CLASS}
-        >
-          {manaLabel}
-        </Tag>
-      )}
-      {formatLabel === null ? null : (
-        <Tag
-          tone="accent"
-          onDismiss={() => removeFilter({ ...filters, format: undefined })}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: formatLabel })}
-          className={CHIP_CLASS}
-        >
-          {formatLabel}
-        </Tag>
-      )}
-      {/* One chip per selected edition (uppercased code, e.g. "FDN"); the full name lives
-          in the picker. Each dismiss removes just its own code. */}
-      {filters.sets.map((code) => (
-        <Tag
-          key={code}
-          tone="accent"
-          onDismiss={() =>
-            removeFilter({ ...filters, sets: filters.sets.filter((value) => value !== code) })
-          }
-          dismissLabel={t('cardBrowser.removeFilter', { filter: code.toUpperCase() })}
-          className={CHIP_CLASS}
-        >
-          {code.toUpperCase()}
-        </Tag>
-      ))}
-      {finishes.map((finish) => (
-        <Tag
-          key={finish}
-          tone="accent"
-          onDismiss={() =>
-            removeFilter({ ...filters, finishes: finishes.filter((item) => item !== finish) })
-          }
-          dismissLabel={t('cardBrowser.removeFilter', { filter: finishLabel(finish) })}
-          className={CHIP_CLASS}
-        >
-          {finishLabel(finish)}
-        </Tag>
-      ))}
-      {/* One chip per selected keyword (raw English value, e.g. "Flying"); the any/all
-          operator lives in the picker. Each dismiss removes just its own keyword; the operator
-          stays, as the user's choice. */}
-      {(filters.keywords ?? []).map((keyword) => (
-        <Tag
-          key={keyword}
-          tone="accent"
-          onDismiss={() => removeFilter(withoutKeyword(filters, keyword))}
-          dismissLabel={t('cardBrowser.removeFilter', { filter: keyword })}
-          className={CHIP_CLASS}
-        >
-          {keyword}
+          {chip.label}
         </Tag>
       ))}
       <Button
