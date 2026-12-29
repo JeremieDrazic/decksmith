@@ -57,17 +57,16 @@ screen may list the selection again in its active-filters area (`/cards` does).
 
 <Canvas of={Multi.Playground} meta={Multi} />
 
-### Header and suggestions
+### Operator and suggestions
 
-- **Header** (`header`): controls acting on the whole choice sit above the search, in the popup and
-  inline. The keyword any/all operator is a labelled `ToggleGroup` there, with `fill`: full width,
-  its pressed state sliding between the two. It can be set before any keyword is picked; a hint says
-  it acts from the second one.
+- **Operator**: a control acting on the whole choice sits at the end of the field's label row, the
+  same place on desktop and in the phone sheet ("Keyword · Any | All"), so the popup and the
+  sub-page keep only the search and the list. The keyword any/all is a compact `ToggleGroup` with
+  `fill`, its pressed state sliding between the two; it can be set before any keyword is picked and
+  acts from the second one.
 - **Suggestions**: common values are one-click `SuggestionChips` under the field, not a group in the
   list, as the card-type field does. The keyword picker suggests the evergreen keywords (a curated
   list, not the most frequent); a picked one joins the trigger and leaves the row.
-
-<Canvas of={Multi.WithHeader} meta={Multi} />
 
 [Keyword picker](?path=/story/components-cards-cardkeywordpicker--evergreen)
 
@@ -91,7 +90,7 @@ choice, like the card-type field. A desktop popup never swaps its own content fo
 - The options, translated labels, and a synthetic option for a selected key the list lacks (a code
   read from the URL before the list loads), so it stays labelled.
 - The visible heading. The trigger names itself with `label`; keep the two identical.
-- The active-filter chips, the header controls and their state, the suggested values, and the page
+- The active-filter chips, the label-row operator and its state, the suggested values, and the page
   reset on change.
 
 ## Accessibility built in

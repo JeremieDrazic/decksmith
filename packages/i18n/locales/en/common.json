@@ -301,10 +301,9 @@
     "searchMobilePlaceholder": "Search cards…",
     "anyKeyword": "Any keyword",
     "searchKeywords": "Search keywords",
-    "keywordMatch": "Cards with",
+    "keywordMatch": "Keyword match",
     "keywordMatchAny": "Any",
-    "keywordMatchAll": "All",
-    "keywordMatchHint": "Applies once two or more keywords are selected."
+    "keywordMatchAll": "All"
   },
   "actions": {
     "close": "Close"

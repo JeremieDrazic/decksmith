@@ -1,5 +1,4 @@
 import { Combobox } from '@base-ui/react/combobox';
-import type { ReactNode } from 'react';
 import type { FIELD_CONTROL } from '../../lib/field-control';
 import { ChipsTrigger } from '../../lib/searchable/chips-trigger/chips-trigger';
 import { InlineSearchList } from '../../lib/searchable/inline-search-list/inline-search-list';
@@ -31,11 +30,6 @@ export type SearchableMultiSelectProps = {
   invalid?: boolean;
   /** IDs of help/error elements rendered by the caller. */
   describedBy?: string;
-  /**
-   * Controls above the search, inside the popup (or the inline body), acting on the whole choice,
-   * such as an any/all operator. The caller owns their state and labelling.
-   */
-  header?: ReactNode;
   /**
    * Render the search field and the checklist in place, without a trigger or a popup. Use it where
    * the surrounding surface already is the "opened" state, such as a mobile sheet sub-page.
@@ -69,7 +63,6 @@ export function SearchableMultiSelect({
   invalid,
   describedBy,
   inline = false,
-  header,
 }: SearchableMultiSelectProps) {
   const { draft, popup, typeToOpen } = useSearchDraft();
   const selected = values
@@ -83,7 +76,7 @@ export function SearchableMultiSelect({
     disabled,
     onValueChange: (next: SearchOption[]) => onChange(next.map((option) => option.value)),
   };
-  const list = { label, searchLabel, searchPlaceholder, emptyMessage, controlSize, header };
+  const list = { label, searchLabel, searchPlaceholder, emptyMessage, controlSize };
 
   if (inline) {
     return (

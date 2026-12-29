@@ -1,5 +1,5 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { useContext, type FocusEvent, type ReactNode } from 'react';
+import { useContext, type FocusEvent } from 'react';
 import { cn } from '../../cn';
 import type { FIELD_CONTROL } from '../../field-control';
 import { POPUP_ANIMATION } from '../../floating/animations';
@@ -15,8 +15,6 @@ type SearchablePopupProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  /** Controls above the search, such as a match operator; they act on the whole choice. */
-  header?: ReactNode;
   onSearchFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 };
 
@@ -32,7 +30,6 @@ export function SearchablePopup({
   searchPlaceholder,
   emptyMessage,
   controlSize,
-  header,
   onSearchFocus,
 }: SearchablePopupProps) {
   const inModal = useContext(ModalLayerContext);
@@ -55,7 +52,6 @@ export function SearchablePopup({
         >
           {/* Inner gutter: the search field's focus ring stays visible at the popup edge. */}
           <div className="grid gap-2 p-1">
-            {header}
             <SearchField
               label={searchLabel}
               placeholder={searchPlaceholder}
@@ -67,12 +63,11 @@ export function SearchablePopup({
             label={label}
             emptyMessage={emptyMessage}
             controlSize={controlSize}
-            // The popup's list is height-bound, so it scrolls itself and keeps the scroll inside.
-            // Inline, the list grows with the sheet: a contained scroller there swallowed the
-            // touch scroll of the whole sub-page.
+            // Height-bound, the list scrolls by itself in its own well (the surface tone inside the
+            // raised popup), as the inline list does in a sheet sub-page.
             className={cn(
               LIST_MAX_HEIGHT,
-              'min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 p-1'
+              'min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 rounded-surface bg-surface p-1'
             )}
           />
         </Combobox.Popup>

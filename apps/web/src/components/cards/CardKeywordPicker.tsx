@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { KeywordsOpSchema, type KeywordsOp } from '@decksmith/schema/card/search';
@@ -10,7 +10,6 @@ import {
   SheetStackPage,
   SheetStackRow,
   SuggestionChips,
-  Text,
   ToggleGroup,
   ToggleGroupItem,
 } from '@decksmith/web-ui';
@@ -35,53 +34,29 @@ const EVERGREEN_KEYWORDS = [
   'First strike',
 ];
 
-/** Combining needs two keywords: below that the operator is kept, but has nothing to act on yet. */
-const MIN_KEYWORDS_TO_COMBINE = 2;
-
 /**
- * The any/all operator, labelled like every field, full width at the top of the picker: in the popup
- * header (wide) or at the top of the sub-page (narrow). It can be set at any time, even before a
- * keyword is picked; it acts from the second keyword on, which a hint says while fewer are selected.
- * A one-of choice on `ToggleGroup`, as the reference's view switch: pressing the chosen item again
- * keeps it, and the pressed state slides between the two (`fill`).
+ * The any/all operator, a compact one-of choice in the field's label row, so the field reads like a
+ * sentence ("Keyword · Any | All") at the same place on desktop and in the phone sheet; the picker
+ * itself keeps only the search and the list. It can be set at any time and acts from the second
+ * keyword. On `ToggleGroup` with `fill`, as every operator: pressing the chosen item again keeps it,
+ * and the pressed state slides between the two.
  */
 function KeywordOpControl({
   op,
-  count,
   onOpChange,
-  wide,
 }: {
   op: KeywordsOp | undefined;
-  count: number;
   onOpChange: (op: KeywordsOp) => void;
-  wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const labelId = useId();
-  const hintId = useId();
-  const groupRef = useRef<HTMLDivElement>(null);
-  const pending = count < MIN_KEYWORDS_TO_COMBINE;
   return (
-    <Field className="gap-1.5">
-      <FieldLabel
-        variant="body"
-        id={labelId}
-        // A toolbar is not a labelable element: clicking the label moves focus to the chosen item.
-        onClick={() =>
-          groupRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()
-        }
-      >
-        {t('cardBrowser.keywordMatch')}
-      </FieldLabel>
+    <div className="w-40 shrink-0">
       <ToggleGroup
-        ref={groupRef}
         fill
         variant="secondary"
         spacing={0}
-        size={filterControlSize(wide)}
-        touch={!wide}
-        aria-labelledby={labelId}
-        aria-describedby={pending ? hintId : undefined}
+        size="xs"
+        aria-label={t('cardBrowser.keywordMatch')}
         value={[op ?? KeywordsOpSchema.enum.or]}
         onValueChange={(values) => {
           const next = KeywordsOpSchema.safeParse(values.at(0));
@@ -97,22 +72,17 @@ function KeywordOpControl({
           {t('cardBrowser.keywordMatchAll')}
         </ToggleGroupItem>
       </ToggleGroup>
-      {pending ? (
-        <Text as="p" id={hintId} size="xs" tone="muted">
-          {t('cardBrowser.keywordMatchHint')}
-        </Text>
-      ) : null}
-    </Field>
+    </div>
   );
 }
 
 /**
  * Multi-select keyword-ability filter. A card matches when it carries any (OR) or all (AND) of the
- * selected keywords. The any/all operator lives in the picker's header, above the search, and the
- * evergreen keywords are one-click chips under the field. On wide viewports it is a searchable combobox whose trigger
- * shows the keywords as chips (each one is also in the active-filters area). On a narrow viewport a
- * popup must not stack over the filter sheet (#208), so it is a {@link SheetStackRow} opening a
- * sub-page that renders the same control `inline`, with the same header and suggestions.
+ * selected keywords. The field owns its label row, the label and the any/all operator, and the
+ * evergreen keywords are one-click chips under the field. On wide viewports it is a searchable
+ * combobox whose trigger shows the keywords as chips (each one is also in the active-filters area).
+ * On a narrow viewport a popup must not stack over the filter sheet (#208), so it is a
+ * {@link SheetStackRow} opening a sub-page that renders the same control `inline`.
  *
  * Presentational: the keyword list (server data) is fetched once by the route and passed in, so this
  * control stays provider-free and Storybook-testable. A selected value absent from the list (read
@@ -126,8 +96,8 @@ function KeywordOpControl({
  * @param onChange - Called with the next list of keywords.
  * @param onOpChange - Called with the next operator.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
- * @param id - Control id: the trigger, paired with the caller's visible "Keyword" label (wide), or
- *   the sub-page's search field (narrow).
+ * @param id - Control id: the trigger, named by the field's own "Keyword" label (wide), or the
+ *   sub-page's search field (narrow).
  */
 export function CardKeywordPicker({
   value,
@@ -174,7 +144,6 @@ export function CardKeywordPicker({
       searchPlaceholder={t('cardBrowser.searchKeywords')}
       removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
       onChange={onChange}
-      header={<KeywordOpControl op={op} count={value.length} onOpChange={onOpChange} wide={wide} />}
     />
   );
 
@@ -205,12 +174,20 @@ export function CardKeywordPicker({
     </>
   );
 
+  const operator = <KeywordOpControl op={op} onOpChange={onOpChange} />;
+
   if (wide) {
     return (
-      <div ref={fieldRef} className="grid gap-1.5">
-        {picker}
-        {suggestions}
-      </div>
+      <Field>
+        <div className="flex items-center justify-between gap-2">
+          <FieldLabel htmlFor={id}>{t('cardBrowser.criteria.keyword')}</FieldLabel>
+          {operator}
+        </div>
+        <div ref={fieldRef} className="grid gap-1.5">
+          {picker}
+          {suggestions}
+        </div>
+      </Field>
     );
   }
 
@@ -219,6 +196,7 @@ export function CardKeywordPicker({
       <div ref={fieldRef} className="grid gap-1.5">
         <SheetStackRow
           label={t('cardBrowser.criteria.keyword')}
+          labelAction={operator}
           placeholder={t('cardBrowser.anyKeyword')}
           chips={value.map((keyword) => ({ value: keyword, label: keyword }))}
           onRemove={(keyword) => {

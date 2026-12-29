@@ -108,43 +108,46 @@ export const Evergreen: Story = {
 };
 
 /**
- * Nothing selected: the operator is labelled and can already be set; a hint says it acts from the
- * second keyword. Clicking its label focuses the chosen item.
+ * Nothing selected: the operator sits in the field's label row, outside the popup, and can already
+ * be set (it acts from the second keyword). Pointer and keyboard both switch it.
  */
 export const OperatorBeforePicking: Story = {
   render: () => <Controlled />,
   play: async ({ canvasElement }) => {
-    await openPicker(canvasElement);
-    const operator = body.getByRole('toolbar', { name: 'Cards with' });
-    await expect(operator).toHaveAccessibleDescription(
-      'Applies once two or more keywords are selected.'
-    );
-    await userEvent.click(body.getByText('Cards with'));
-    await expect(within(operator).getByRole('button', { name: 'Any' })).toHaveFocus();
+    const canvas = within(canvasElement);
+    const operator = canvas.getByRole('toolbar', { name: 'Keyword match' });
+    // In the label row, before the field: the popup keeps only the search and the list.
+    await expect(
+      operator.compareDocumentPosition(canvas.getByRole('combobox', { name: 'Keyword' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     const all = within(operator).getByRole('button', { name: 'All' });
     await userEvent.click(all);
     await expect(all).toHaveAttribute('aria-pressed', 'true');
     // Pressing the chosen item again keeps it: a one-of choice never empties.
     await userEvent.click(all);
     await expect(all).toHaveAttribute('aria-pressed', 'true');
-    // Full width of the popup.
-    await expect(operator.getBoundingClientRect().width).toBeGreaterThan(200);
-    await userEvent.keyboard('{Escape}');
-  },
-};
-
-/** Two or more keywords: the operator is enabled, defaulting to "Any" (OR), with no hint. */
-export const MultipleSelected: Story = {
-  render: () => <Controlled initial={['Flying', 'Trample']} />,
-  play: async ({ canvasElement }) => {
-    await openPicker(canvasElement);
-    const operator = body.getByRole('toolbar', { name: 'Cards with' });
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
     await expect(within(operator).getByRole('button', { name: 'Any' })).toHaveAttribute(
       'aria-pressed',
       'true'
     );
-    await expect(operator).not.toHaveAttribute('aria-describedby');
+    // The popup has no operator of its own.
+    await openPicker(canvasElement);
+    await expect(within(body.getByRole('dialog')).queryByRole('toolbar')).toBeNull();
     await userEvent.keyboard('{Escape}');
+  },
+};
+
+/** Two or more keywords: the operator defaults to "Any" (OR). */
+export const MultipleSelected: Story = {
+  render: () => <Controlled initial={['Flying', 'Trample']} />,
+  play: async ({ canvasElement }) => {
+    const operator = within(canvasElement).getByRole('toolbar', { name: 'Keyword match' });
+    await expect(within(operator).getByRole('button', { name: 'Any' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   },
 };
 
@@ -160,15 +163,22 @@ function MobileControlled({ initial = [] }: { initial?: string[] }) {
 }
 
 /**
- * Narrow viewports: the keyword row opens a sub-page rendering the picker inline, with the any/all
- * operator above the search — all inline, no popup over the sheet. Switching the operator and
- * returning keeps the selection, shown as removable chips in the field.
+ * Narrow viewports: the any/all operator sits in the field's label row on the sheet's first page,
+ * and the field opens a sub-page with only the search and the list, inline. Returning keeps the
+ * selection, shown as removable chips in the field.
  */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => <MobileControlled initial={['Flying', 'Trample']} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+
+    // The operator is in the label row of the first page: switch it to All.
+    const all = within(canvas.getByRole('toolbar', { name: 'Keyword match' })).getByRole('button', {
+      name: 'All',
+    });
+    await userEvent.click(all);
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
 
     // The field shows the selection as chips and opens the sub-page (focus to Back).
     const field = canvas.getByRole('button', { name: 'Keyword' });
@@ -178,22 +188,12 @@ export const Mobile: Story = {
       expect(canvas.getByRole('button', { name: 'Back to filters' })).toHaveFocus()
     );
 
-    // Both are checked in the list, and the operator is enabled (two selected): switch it to All.
+    // Both are checked in the list; the sub-page has no operator, only the search and the list.
     await expect(canvas.getByRole('option', { name: 'Flying' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
-    const operator = canvas.getByRole('toolbar', { name: 'Cards with' });
-    // Above the search, so a long list never pushes it out of reach.
-    const search = canvas.getByRole('combobox', { name: 'Keyword Search keywords' });
-    await expect(
-      operator.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-    await userEvent.click(within(operator).getByRole('button', { name: 'All' }));
-    await expect(within(operator).getByRole('button', { name: 'All' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    await expect(canvas.queryByRole('toolbar', { name: 'Keyword match' })).toBeNull();
 
     // Back returns to the filters; the field still shows both, each removable from there.
     await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));
@@ -241,8 +241,8 @@ export const Interaction: Story = {
     );
   },
   // Picking a keyword commits it (pointer) and the popup stays open; its search narrows and the
-  // keyboard adds a second; the operator in the header switches to "All" (AND) without closing the
-  // popup, and its hint goes once two are selected; removing a chip drops just that keyword.
+  // keyboard adds a second; the operator in the label row switches to "All" (AND); removing a chip
+  // drops just that keyword.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('combobox', { name: 'Keyword' });
@@ -252,26 +252,23 @@ export const Interaction: Story = {
     await userEvent.click(body.getByRole('option', { name: 'Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying']);
     const all = () =>
-      within(body.getByRole('toolbar', { name: 'Cards with' })).getByRole('button', {
+      within(canvas.getByRole('toolbar', { name: 'Keyword match' })).getByRole('button', {
         name: 'All',
       });
-    await expect(all()).toBeEnabled();
 
     await userEvent.type(search, 'Trample');
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying', 'Trample']);
 
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(all());
     await expect(args.onOpChange).toHaveBeenLastCalledWith('and');
     await expect(all()).toHaveAttribute('aria-pressed', 'true');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Trample']);
     // The operator is the user's choice: it stays on "All" with one keyword left.
-    await openPicker(canvasElement);
     await expect(all()).toHaveAttribute('aria-pressed', 'true');
     await userEvent.keyboard('{Escape}');
   },

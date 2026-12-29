@@ -232,14 +232,12 @@ test('browse, search and filter cards', async ({ page }) => {
     }
     await expect(keyword).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
-  // The operator lives in the picker's popup header; scope to its toolbar, since the Finish
-  // picker in the same drawer also has an "All" toggle.
-  await keyword.click();
+  // The operator lives in the field's label row; scope to its toolbar, since the Finish picker in
+  // the same drawer also has an "All" toggle.
   await page
-    .getByRole('toolbar', { name: 'Cards with' })
+    .getByRole('toolbar', { name: 'Keyword match' })
     .getByRole('button', { name: 'All' })
     .click();
-  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(keyword).toBeHidden();
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
@@ -347,14 +345,12 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
     await expect(keywordRow).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 30_000 });
 
-  // The row opens the sub-page; set the operator to All (AND) with nothing selected yet.
-  await keywordRow.click();
-  const all = page.getByRole('toolbar', { name: 'Cards with' }).getByRole('button', {
+  // Set the operator to All (AND) with nothing selected yet, from the field's label row.
+  const all = page.getByRole('toolbar', { name: 'Keyword match' }).getByRole('button', {
     name: 'All',
   });
   await all.click();
   await expect(all).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Back to filters' }).click();
 
   // Pick two evergreen keywords from the chips under the row; each leaves the row once picked.
   const suggestions = page.getByRole('group', { name: 'Suggestions · Keyword' });
