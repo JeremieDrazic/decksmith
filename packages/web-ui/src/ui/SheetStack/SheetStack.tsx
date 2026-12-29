@@ -20,6 +20,9 @@ import { useSheetStackFocus } from './use-sheet-stack-focus';
 /** The id of the always-present root view. */
 const ROOT_ID = 'root';
 
+/** A column that takes the height its parent column gives it, so its last part can scroll. */
+const PAGE_FILL = 'flex min-h-0 flex-1 flex-col';
+
 type SheetStackContextValue = {
   /** The id of the page currently shown. */
   activeId: string;
@@ -35,18 +38,6 @@ type SheetStackContextValue = {
 };
 
 const SheetStackContext = createContext<SheetStackContextValue | null>(null);
-
-/** The sticky toolbar slot of the enclosing {@link SheetStackPage}, or null outside one. */
-const SheetStackPageToolbarContext = createContext<HTMLDivElement | null>(null);
-
-/**
- * The sticky toolbar slot of the enclosing {@link SheetStackPage}: content portalled into it (a
- * search field, an operator) stays pinned under the page's header while the rest scrolls. Null
- * outside a page, where the caller renders in place.
- */
-export function useSheetStackPageToolbar(): HTMLDivElement | null {
-  return useContext(SheetStackPageToolbarContext);
-}
 
 /**
  * Drive a {@link SheetStack} from a control inside it (a row that opens a sub-page, a custom Back).
@@ -118,9 +109,14 @@ export function SheetStack({
 
   return (
     <SheetStackContext.Provider value={value}>
-      <div ref={containerRef} className={cn('relative', className)}>
+      {/* With a page shown, the stack and its pages fill the sheet body as a column, so a page can
+          hand the height down to the one part that scrolls (its list) instead of scrolling whole. */}
+      <div
+        ref={containerRef}
+        className={cn('relative', activeId !== ROOT_ID && PAGE_FILL, className)}
+      >
         {children}
-        <div ref={setPagesEl} />
+        <div ref={setPagesEl} className={activeId === ROOT_ID ? undefined : PAGE_FILL} />
       </div>
     </SheetStackContext.Provider>
   );
@@ -141,10 +137,11 @@ export function SheetStackRoot({ children }: { children: ReactNode }) {
 }
 
 /**
- * A sub-page of a {@link SheetStack}, shown when its `id` is active. Its header stays pinned while
- * the page scrolls: Back, then a breadcrumb ("Filters › Keyword", when the stack has a `rootTitle`),
- * then a toolbar slot that page content can portal into ({@link useSheetStackPageToolbar}) to stay
- * in view too. Escape goes back one level rather than closing the whole sheet.
+ * A sub-page of a {@link SheetStack}, shown when its `id` is active: Back and a breadcrumb
+ * ("Filters › Keyword", when the stack has a `rootTitle`), then its content. Shown, it fills the sheet
+ * body as a column, so content that takes the remaining height (an inline searchable list) scrolls
+ * by itself while the header and search stay. Escape goes back one level rather than closing the
+ * whole sheet.
  *
  * @param backLabel - The accessible name of the Back button (translated by the caller).
  */
@@ -160,7 +157,6 @@ export function SheetStackPage({
   children: ReactNode;
 }) {
   const { activeId, back, pagesEl, rootTitle } = useSheetStack();
-  const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
   const active = activeId === id;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
@@ -178,45 +174,40 @@ export function SheetStackPage({
       data-sheet-stack-active={active ? '' : undefined}
       hidden={!active}
       onKeyDown={onKeyDown}
+      // Shown, it is a column filling the sheet: the header stays, its content takes the rest.
+      className={cn('data-[sheet-stack-active]:flex', 'min-h-0 flex-1 flex-col gap-2')}
     >
-      {/* Pinned to the top of the sheet's scroller (DrawerBody): the negative insets cover its focus
-          gutter and its top padding, so no scrolled row shows above the header. */}
-      <div className="sticky -top-1 z-raised -mx-2 grid gap-2 bg-surface-raised px-2 pt-1 pb-3">
-        <div className="flex items-center gap-2">
-          <IconButton
-            data-sheet-back=""
-            icon={<ArrowLeft />}
-            aria-label={backLabel}
-            variant="ghost"
-            size="sm"
-            touch
-            onClick={back}
-          />
-          {rootTitle === undefined ? (
-            <Text as="p" weight="semibold">
-              {title}
-            </Text>
-          ) : (
-            <nav aria-label="Breadcrumb">
-              <ol className="flex items-center gap-1.5">
-                <li>
-                  <Text tone="muted">{rootTitle}</Text>
-                </li>
-                <li aria-hidden="true">
-                  <ChevronRight className="size-4 text-text-muted" />
-                </li>
-                <li aria-current="page">
-                  <Text weight="semibold">{title}</Text>
-                </li>
-              </ol>
-            </nav>
-          )}
-        </div>
-        <div ref={setToolbarEl} className="grid gap-2 empty:hidden" />
+      <div className="-ml-2 flex shrink-0 items-center gap-1">
+        <IconButton
+          data-sheet-back=""
+          icon={<ArrowLeft />}
+          aria-label={backLabel}
+          variant="ghost"
+          size="sm"
+          touch
+          onClick={back}
+        />
+        {rootTitle === undefined ? (
+          <Text as="p" weight="semibold">
+            {title}
+          </Text>
+        ) : (
+          <nav aria-label="Breadcrumb">
+            <ol className="flex items-center gap-1.5">
+              <li>
+                <Text tone="muted">{rootTitle}</Text>
+              </li>
+              <li aria-hidden="true">
+                <ChevronRight className="size-4 text-text-muted" />
+              </li>
+              <li aria-current="page">
+                <Text weight="semibold">{title}</Text>
+              </li>
+            </ol>
+          </nav>
+        )}
       </div>
-      <SheetStackPageToolbarContext.Provider value={toolbarEl}>
-        {children}
-      </SheetStackPageToolbarContext.Provider>
+      {children}
     </div>,
     pagesEl
   );

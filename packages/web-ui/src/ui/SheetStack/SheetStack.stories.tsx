@@ -77,14 +77,13 @@ export const Navigates: Story = {
     const back = canvas.getByRole('button', { name: 'Back to filters' });
     await waitFor(() => expect(back).toHaveFocus());
     await expect(canvas.queryByRole('button', { name: /Format/ })).toBeNull();
-    // The header names where we are, "Filters › Rarity", and stays pinned while the page scrolls.
+    // The header names where we are: "Filters › Rarity".
     const crumbs = canvas.getByRole('navigation', { name: 'Breadcrumb' });
     await expect(within(crumbs).getAllByRole('listitem').at(-1)).toHaveAttribute(
       'aria-current',
       'page'
     );
     await expect(crumbs).toHaveTextContent('FiltersRarity');
-    await expect(getComputedStyle(back.closest('.sticky') ?? back).position).toBe('sticky');
 
     // Escape backs out one level; focus returns to the row that opened the page.
     await userEvent.keyboard('{Escape}');

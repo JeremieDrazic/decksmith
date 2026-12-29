@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-
-import { useSheetStackPageToolbar } from '../../../ui/SheetStack/SheetStack';
 import type { FIELD_CONTROL } from '../../field-control';
 import { OptionList } from '../option-list/option-list';
 import { SearchField } from '../search-field/search-field';
@@ -33,30 +30,27 @@ export function InlineSearchList({
   controlSize,
   header,
 }: InlineSearchListProps) {
-  // In a sheet sub-page, the header and the search join the page's pinned toolbar, so they stay in
-  // reach while the list scrolls; elsewhere they render in place.
-  const toolbar = useSheetStackPageToolbar();
-  const top = (
-    <>
-      {header}
-      <SearchField
-        id={id}
-        label={searchLabel}
-        choiceLabel={label}
-        placeholder={searchPlaceholder}
-        controlSize={controlSize}
-      />
-    </>
-  );
+  // A column: the header and the search stay, the list takes the rest of the height its parent
+  // gives it (a sheet sub-page) and scrolls inside its own rounded well, scrollbar included.
   return (
-    <div className="grid min-w-0 gap-2 pt-1">
-      {toolbar ? createPortal(top, toolbar) : top}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 pt-1">
+      {/* Kept at their height: only the list gives way to the column. */}
+      <div className="grid shrink-0 gap-2">
+        {header}
+        <SearchField
+          id={id}
+          label={searchLabel}
+          choiceLabel={label}
+          placeholder={searchPlaceholder}
+          controlSize={controlSize}
+        />
+      </div>
       {/* A list inside a raised panel sits on the surface tone, so it reads as one inset group. */}
       <OptionList
         label={label}
         emptyMessage={emptyMessage}
         controlSize={controlSize}
-        className="rounded-surface bg-surface p-1"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 rounded-surface bg-surface p-1"
       />
     </div>
   );

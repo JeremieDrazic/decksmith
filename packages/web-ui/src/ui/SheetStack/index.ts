@@ -1,8 +1,2 @@
-export {
-  SheetStack,
-  SheetStackRoot,
-  SheetStackPage,
-  useSheetStack,
-  useSheetStackPageToolbar,
-} from './SheetStack';
+export { SheetStack, SheetStackRoot, SheetStackPage, useSheetStack } from './SheetStack';
 export { SheetStackRow } from './SheetStackRow';
