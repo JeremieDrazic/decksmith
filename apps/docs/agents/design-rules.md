@@ -5,6 +5,13 @@
 - Theme switches through the `.dark` class on `<html>`, never Tailwind's `dark:` variant in JSX.
 - MTG colour tokens (`mtg-red`, `mtg-blue`…) are not semantic tokens: `mtg-red` is not `error`.
 - Mana symbols are inline SVG paths with `mtg-*` pip backgrounds, never a bare coloured circle.
+- **One vocabulary for pills** (decided 2026-12-29, #229), in code, docs and conversation:
+  - a **tag** is a label the user puts on a card or deck (`CardTag`), shown by `Tag` (20/24px);
+  - a **chip** is an interactive pill, always named by its role — a **value chip** is one chosen
+    value inside a field (`Chip`, sized by the field: 24/28/32px), a **filter chip** is one active
+    filter above the results (`Criterion: Value`, 32/36/44px), a **suggestion** is a value offered
+    under a field and added in one click (`SuggestionChips`);
+  - a **label** is only a field's text (`FieldLabel`), never a pill.
 - Control height comes from one `size` and the shared scale (`CONTROL_HEIGHT` / `CONTROL_MIN_HEIGHT`
   in `lib/sizing`), never an invented value. The scale is 24/32/36/44 = `xs`/`sm`/`md`/`lg`; never
   land a control on an off-scale height (no `38px`). One size is one height: a chip-bearing control
@@ -14,10 +21,11 @@
   never a mix of `sm`/`lg` inlined per control. **Keep the triggers at their DS-mapped size; adapt
   the chips to it, not the reverse.** A chip-bearing control does not inflate to seat a chip — its
   chip, remove button and inner input shrink per `size` (a per-size scale map) so a single row sits
-  at the control's height. The remove target follows the size: `lg` (mobile, touch) keeps a 24px
-  target (WCAG 2.5.8); `sm`/`md` (desktop, pointer) use a smaller one that fits the shorter row.
-  Change a component's height at the DS level (the component, `lib/sizing`, a shared helper), never
-  as a local patch on one screen.
+  at the control's height. The remove target is **24px at every size** (WCAG 2.5.8 AA: in a multiple
+  choice the chip sits over the trigger, so the spacing exception cannot apply; decided 2026-12-29,
+  #213). The primitives own this contract — `InputGroup growable` for the field, `Chip` for the
+  value (the `FIELD_CHIP` scale) — never an app. Change a component's height at the DS level (the
+  component, `lib/sizing`, a shared helper), never as a local patch on one screen.
 - **A call site never restyles a design-system primitive.** A `ToggleGroupItem`, `Toggle`,
   `FieldLabel` or `FieldLegend` takes its size, border, spacing and type from its own props and
   variants (`size`, `variant`, `touch`, the group's `spacing` / `fill`), never from a `className`

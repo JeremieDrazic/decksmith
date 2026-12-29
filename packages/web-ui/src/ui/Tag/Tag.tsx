@@ -78,7 +78,8 @@ function TagDismissButton({ onClick, label }: { onClick: () => void; label: stri
 }
 
 /**
- * User-created label — collection tags, deck labels, filters.
+ * A **tag**: a label the user puts on a card or deck, shown as such. A value chosen in a
+ * field is a `Chip`; an active filter, a filter chip.
  * Dismissible via onDismiss + a localised dismissLabel.
  * For system status use Badge instead.
  *

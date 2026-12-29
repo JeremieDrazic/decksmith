@@ -137,6 +137,8 @@ export type {
   SelectValueProps,
 } from './ui/Select';
 
+export { Chip } from './ui/Chip';
+export type { ChipProps } from './ui/Chip';
 export { Tag } from './ui/Tag';
 export type { TagProps } from './ui/Tag';
 
