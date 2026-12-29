@@ -306,9 +306,7 @@
     "keywordMatch": "Correspondance des mots-clés",
     "keywordMatchAny": "Au moins un",
     "keywordMatchAll": "Tous",
-    "keywordMatchHint": "Choisissez au moins deux mots-clés pour les combiner.",
-    "keywordsEvergreen": "Evergreen",
-    "keywordsAll": "Tous les mots-clés"
+    "keywordMatchHint": "S’applique dès que deux mots-clés ou plus sont choisis."
   },
   "actions": {
     "close": "Fermer"

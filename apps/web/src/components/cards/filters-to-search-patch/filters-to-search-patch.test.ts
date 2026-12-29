@@ -37,17 +37,18 @@ describe('filtersToSearchPatch', () => {
     expect(patch.identity).toBeUndefined();
   });
 
-  it('keeps the AND operator only with two or more keywords', () => {
+  it('writes the AND operator', () => {
     expect(
       filtersToSearchPatch({ ...EMPTY, keywords: ['Flying', 'Trample'], keywordsOp: 'and' })
         .keywordsOp
     ).toBe('and');
   });
 
-  it('drops the operator when fewer than two keywords remain', () => {
+  it('keeps the AND operator below two keywords, set ahead of picking', () => {
+    expect(filtersToSearchPatch({ ...EMPTY, keywordsOp: 'and' }).keywordsOp).toBe('and');
     expect(
       filtersToSearchPatch({ ...EMPTY, keywords: ['Flying'], keywordsOp: 'and' }).keywordsOp
-    ).toBeUndefined();
+    ).toBe('and');
   });
 
   it('never writes the OR operator (it is the absent default)', () => {
@@ -58,8 +59,6 @@ describe('filtersToSearchPatch', () => {
   });
 
   it('drops keywords entirely when the list is empty', () => {
-    const patch = filtersToSearchPatch({ ...EMPTY, keywords: [], keywordsOp: 'and' });
-    expect(patch.keywords).toBeUndefined();
-    expect(patch.keywordsOp).toBeUndefined();
+    expect(filtersToSearchPatch({ ...EMPTY, keywords: [] }).keywords).toBeUndefined();
   });
 });

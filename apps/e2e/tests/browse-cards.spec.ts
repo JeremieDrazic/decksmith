@@ -327,9 +327,10 @@ test('filter by edition on a phone through the sheet sub-page', async ({ page })
   await expect(page.getByRole('status')).toHaveText('2 cards');
 });
 
-// Keyword is a searchable multi-select *and* an any/all operator; on a phone both live in the sub-page
-// (checklist + inline toggle, no popup). This ticks Flying + Haste and switches the operator to All, so
-// only Emberwing — which carries both — remains, proving the checklist and the operator end to end.
+// Keyword is a searchable multi-select *and* an any/all operator; on a phone the operator lives in the
+// sub-page (no popup) and the evergreen keywords are chips under the row. This sets the operator to All
+// before any keyword (it acts from the second), then picks Flying + Haste from the chips, so only
+// Emberwing — which carries both — remains, proving the operator and the suggestions end to end.
 test('filter by keyword on a phone through the sheet sub-page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/login');
@@ -346,21 +347,21 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
     await expect(keywordRow).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 30_000 });
 
-  // The row opens the sub-page; search and tick two keywords, then switch the operator to All (AND).
+  // The row opens the sub-page; set the operator to All (AND) with nothing selected yet.
   await keywordRow.click();
-  const search = page.getByRole('combobox', { name: 'Keyword Search keywords' });
-  await search.fill('Flying');
-  await page.getByRole('option', { name: 'Flying' }).click();
-  await search.fill('Haste');
-  await page.getByRole('option', { name: 'Haste' }).click();
-  // The operator enables once the second keyword is in; wait for that, then switch it.
   const all = page.getByRole('radiogroup', { name: 'Match keywords' }).getByRole('radio', {
     name: 'All',
   });
-  await expect(all).toBeEnabled();
   await all.click();
   await expect(all).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Back to filters' }).click();
+
+  // Pick two evergreen keywords from the chips under the row; each leaves the row once picked.
+  const suggestions = page.getByRole('group', { name: 'Suggestions · Keyword' });
+  await suggestions.getByRole('button', { name: 'Flying' }).click();
+  await suggestions.getByRole('button', { name: 'Haste' }).click();
+  await expect(suggestions.getByRole('button', { name: 'Flying' })).toHaveCount(0);
+  await expect(keywordRow).toHaveAccessibleName('Keyword 2 selected');
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   await expect(keywordRow).toBeHidden();
 

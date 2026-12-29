@@ -83,45 +83,48 @@ export const Empty: Story = {
 };
 
 /**
- * The evergreen keywords lead the list under their own heading, then every other keyword; only
- * those present in the vocabulary appear.
+ * The evergreen keywords are one-click chips under the field, as the card-type suggestions: a picked
+ * one joins the trigger and leaves the row. The popup list stays one flat list.
  */
 export const Evergreen: Story = {
   render: () => <Controlled />,
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const suggestions = canvas.getByRole('group', { name: 'Suggestions · Keyword' });
+    await userEvent.click(within(suggestions).getByRole('button', { name: 'Flying' }));
+    await expect(canvas.getByRole('button', { name: 'Remove Flying' })).toBeVisible();
+    await expect(
+      within(suggestions).queryByRole('button', { name: 'Flying' })
+    ).not.toBeInTheDocument();
+    // Focus moves to the next chip and the pick is announced; the keyboard picks on from there.
+    await expect(within(suggestions).getByRole('button', { name: 'Trample' })).toHaveFocus();
+    await expect(canvas.getByRole('status')).toHaveTextContent('Added Flying.');
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('button', { name: 'Remove Trample' })).toBeVisible();
     await openPicker(canvasElement);
-    const evergreen = body.getByRole('group', { name: 'Evergreen' });
-    await expect(
-      within(evergreen)
-        .getAllByRole('option')
-        .map((o) => o.textContent)
-    ).toEqual(['Flying', 'Trample', 'Deathtouch', 'Lifelink', 'Haste']);
-    const rest = body.getByRole('group', { name: 'All keywords' });
-    await expect(
-      within(rest)
-        .getAllByRole('option')
-        .map((o) => o.textContent)
-    ).toEqual(['Flash', 'Ward']);
+    await expect(body.queryByRole('group', { name: 'Evergreen' })).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
   },
 };
 
 /**
- * One keyword: the operator is in the popup header but disabled, with a hint saying why. It is
- * always shown, so nothing moves when the second keyword is picked.
+ * Nothing selected: the operator is titled and can already be set; a hint says it acts from the
+ * second keyword.
  */
-export const SingleSelected: Story = {
-  render: () => <Controlled initial={['Flying']} />,
+export const OperatorBeforePicking: Story = {
+  render: () => <Controlled />,
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole('button', { name: 'Remove Flying' })
-    ).toBeVisible();
     await openPicker(canvasElement);
     const operator = body.getByRole('radiogroup', { name: 'Match keywords' });
-    await expect(within(operator).getByRole('radio', { name: 'All' })).toBeDisabled();
     await expect(operator).toHaveAccessibleDescription(
-      'Pick two or more keywords to combine them.'
+      'Applies once two or more keywords are selected.'
     );
+    const all = within(operator).getByRole('radio', { name: 'All' });
+    await expect(all).toBeEnabled();
+    await userEvent.click(all);
+    await expect(all).toHaveAttribute('aria-checked', 'true');
+    // Full width of the popup.
+    await expect(operator.getBoundingClientRect().width).toBeGreaterThan(200);
     await userEvent.keyboard('{Escape}');
   },
 };
@@ -229,8 +232,8 @@ export const Interaction: Story = {
     );
   },
   // Picking a keyword commits it (pointer) and the popup stays open; its search narrows and the
-  // keyboard adds a second; the operator in the header then enables and switches to "All" (AND)
-  // without closing the popup; removing a chip drops just that keyword and disables it again.
+  // keyboard adds a second; the operator in the header switches to "All" (AND) without closing the
+  // popup, and its hint goes once two are selected; removing a chip drops just that keyword.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('combobox', { name: 'Keyword' });
@@ -243,7 +246,7 @@ export const Interaction: Story = {
       within(body.getByRole('radiogroup', { name: 'Match keywords' })).getByRole('radio', {
         name: 'All',
       });
-    await expect(all()).toBeDisabled();
+    await expect(all()).toBeEnabled();
 
     await userEvent.type(search, 'Trample');
     await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -258,8 +261,9 @@ export const Interaction: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Trample']);
+    // The operator is the user's choice: it stays on "All" with one keyword left.
     await openPicker(canvasElement);
-    await expect(all()).toBeDisabled();
+    await expect(all()).toHaveAttribute('aria-checked', 'true');
     await userEvent.keyboard('{Escape}');
   },
 };
