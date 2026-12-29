@@ -72,4 +72,11 @@ describe('OptionList', () => {
     const [option] = view.getAllByRole('option');
     expect(option?.firstElementChild).toBe(view.getByTestId('set-icon'));
   });
+
+  it('leaves scrolling to its container', () => {
+    // A contained scroller that cannot scroll still blocks touch scroll from reaching the sheet
+    // around an inline list; only the height-bound popup list scrolls, by its own classes.
+    const list = renderList(OPTIONS).getByRole('listbox');
+    expect(list.className).not.toMatch(/overflow-|overscroll-/);
+  });
 });

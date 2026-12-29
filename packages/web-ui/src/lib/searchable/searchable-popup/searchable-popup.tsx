@@ -67,7 +67,13 @@ export function SearchablePopup({
             label={label}
             emptyMessage={emptyMessage}
             controlSize={controlSize}
-            className={cn(LIST_MAX_HEIGHT, 'min-h-0 flex-1 p-1')}
+            // The popup's list is height-bound, so it scrolls itself and keeps the scroll inside.
+            // Inline, the list grows with the sheet: a contained scroller there swallowed the
+            // touch scroll of the whole sub-page.
+            className={cn(
+              LIST_MAX_HEIGHT,
+              'min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 p-1'
+            )}
           />
         </Combobox.Popup>
       </Combobox.Positioner>

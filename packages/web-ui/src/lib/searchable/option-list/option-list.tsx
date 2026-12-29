@@ -65,10 +65,7 @@ export function OptionList({ emptyMessage, controlSize, className, label }: Opti
       >
         {emptyMessage}
       </Combobox.Empty>
-      <Combobox.List
-        aria-label={label}
-        className={cn('overflow-y-auto overscroll-contain scroll-py-1 empty:hidden', className)}
-      >
+      <Combobox.List aria-label={label} className={cn('empty:hidden', className)}>
         {(option: SearchOption) => (
           <OptionRow key={option.value} option={option} controlSize={controlSize} />
         )}
