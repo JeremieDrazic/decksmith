@@ -4,6 +4,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/cn';
 import { FIELD_CONTROL } from '../../lib/field-control';
+import { CONTROL_MIN_HEIGHT } from '../../lib/sizing/control-min-height';
+import { FIELD_CHIP } from '../../lib/sizing/field-chip';
 import { Button } from '../Button/Button';
 import { Input } from '../Input/Input';
 import { Textarea } from '../Textarea/Textarea';
@@ -12,6 +14,12 @@ import { Textarea } from '../Textarea/Textarea';
 
 export type InputGroupProps = React.ComponentProps<'div'> & {
   controlSize?: keyof typeof FIELD_CONTROL.sizes;
+  /**
+   * A field that grows with its chips (removable value `Chip`s before the input): it
+   * wraps, is floored at the control height, and one row of chips plus the input sits exactly at
+   * that height. Extra rows grow it.
+   */
+  growable?: boolean;
 };
 
 /**
@@ -24,7 +32,12 @@ export type InputGroupProps = React.ComponentProps<'div'> & {
  *   <InputGroupInput placeholder="your-site.com" />
  * </InputGroup>
  */
-export function InputGroup({ className, controlSize = 'md', ...props }: InputGroupProps) {
+export function InputGroup({
+  className,
+  controlSize = 'md',
+  growable = false,
+  ...props
+}: InputGroupProps) {
   return (
     <div
       data-slot="input-group"
@@ -41,6 +54,15 @@ export function InputGroup({ className, controlSize = 'md', ...props }: InputGro
         // Block-aligned addons → height auto, column layout
         '[&:has(>[data-align=block-start])]:h-auto [&:has(>[data-align=block-start])]:flex-col',
         '[&:has(>[data-align=block-end])]:h-auto [&:has(>[data-align=block-end])]:flex-col',
+        growable
+          ? [
+              'h-auto flex-wrap gap-1 px-1',
+              CONTROL_MIN_HEIGHT[controlSize],
+              FIELD_CHIP[controlSize].pad,
+              FIELD_CHIP[controlSize].input,
+              '[&>[data-slot=input-group-control]]:min-w-20 [&>[data-slot=input-group-control]]:px-2',
+            ]
+          : null,
         className
       )}
       {...props}

@@ -3,13 +3,12 @@ import { useTranslation } from 'react-i18next';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
 import {
-  CONTROL_MIN_HEIGHT,
+  Chip,
   Field,
   FieldLabel,
   InputGroup,
   InputGroupInput,
   SuggestionChips,
-  Tag,
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
@@ -22,21 +21,6 @@ import { MatchOpControl } from './MatchOpControl';
  */
 const SUGGESTIONS = {
   cardType: ['Creature', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'],
-} as const;
-
-/**
- * Per-size chip scale. The chips adapt **down** to the control's size rather than the
- * control growing to fit them — the tag, its remove button and the trailing input shrink per
- * size so a single row sits at the DS height (border-box: child height + vertical padding +
- * the 1px border stays under the {@link CONTROL_MIN_HEIGHT} floor). `lg` (mobile, touch) keeps
- * the 24px WCAG 2.5.8 remove target; `sm`/`md` (desktop, pointer) use a smaller one that fits
- * the shorter row. The `[&_button]:size-*` variant is a literal here on purpose — Tailwind
- * scans source text, so it cannot be built by interpolating the size onto the prefix.
- */
-const TERM_SCALE = {
-  sm: { pad: 'py-0.5', input: 'h-6', tag: 'h-6', remove: '[&_button]:size-5' },
-  md: { pad: 'py-0.5', input: 'h-7', tag: 'h-7', remove: '[&_button]:size-6' },
-  lg: { pad: 'py-1', input: 'h-8', tag: 'h-8', remove: '[&_button]:size-6' },
 } as const;
 
 /** Whether `term` is already present (case-insensitive), matching the commit dedupe. */
@@ -86,7 +70,6 @@ export function CardTermsField({
 }) {
   const { t } = useTranslation('common');
   const controlSize = filterControlSize(wide ?? false);
-  const term = TERM_SCALE[controlSize];
   const id = useId();
   const descriptionId = useId();
   const [draft, setDraft] = useState('');
@@ -139,24 +122,17 @@ export function CardTermsField({
           description={t('cardBrowser.cardTypeMatchDescription')}
         />
       </div>
-      <InputGroup
-        controlSize={controlSize}
-        // The group is border-box: the tallest child + vertical padding + the 1px border stays
-        // under the CONTROL_MIN_HEIGHT floor (see TERM_SCALE), so the field sits at its DS
-        // height instead of drifting off-scale.
-        className={`h-auto flex-wrap gap-1 px-1 ${term.pad} ${CONTROL_MIN_HEIGHT[controlSize]}`}
-      >
+      <InputGroup controlSize={controlSize} growable>
         {terms.map((item) => (
-          <Tag
+          <Chip
             key={item}
             tone="accent"
-            size="sm"
-            className={`${term.tag} max-w-full gap-1 text-xs [&_button]:grid [&_button]:place-items-center ${term.remove}`}
-            onDismiss={() => removeTerm(item)}
-            dismissLabel={t('cardBrowser.removeKeyword', { keyword: label(item) })}
+            size={controlSize}
+            onRemove={() => removeTerm(item)}
+            removeLabel={t('cardBrowser.removeKeyword', { keyword: label(item) })}
           >
-            <span className="truncate">{label(item)}</span>
-          </Tag>
+            {label(item)}
+          </Chip>
         ))}
         <InputGroupInput
           id={id}
@@ -164,7 +140,6 @@ export function CardTermsField({
           controlSize={controlSize}
           value={draft}
           aria-describedby={descriptionId}
-          className={`${term.input} min-w-20 flex-1 px-2`}
           placeholder={t('cardBrowser.keywordPlaceholder')}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
