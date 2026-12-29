@@ -15,17 +15,21 @@ trigger.
 
 ## Model
 
-- **Trigger:** a button with the combobox role that summarises the selection: the `placeholder` when
-  empty ("All editions"), the option itself when one is chosen, `summaryLabel(count)` beyond ("2
-  selected"). It never grows: one `controlSize` is one height.
+- **Trigger:** a field-sized box showing the `placeholder` when empty ("All editions"), otherwise
+  one removable chip per selected option: the first two, then a decorative "+N". The row never wraps
+  (chips truncate), so one `controlSize` is one height. A button cannot contain buttons, so the
+  combobox button is stretched transparently over the box and the chips sit above it: a press
+  anywhere but a chip's remove button opens the popup, and Tab goes from the trigger to each remove
+  button (named by `removeLabel`). Removing a chip keeps focus on the trigger. The trigger's
+  description lists every selected label.
 - **Popup:** the shared searchable popup (floating panel family, portalled, modal layer inside a
   Dialog/Drawer) with the search field on top and the option list below. A selected option shows a
   check at its trailing edge, as in `SearchableSelect`; an option's icon stays leading. Picking an
   option toggles it and **keeps the popup open and the search intact**, so several matches can be
   picked from one search. Escape, Tab or an outside press closes it; the selection is already
   applied.
-- **Chips:** removable chips of the selection belong to the caller's active-filters area, not to
-  this control.
+- **Active filters:** a caller may also list the selection in its active-filters area; the `/cards`
+  page does.
 - **Inline:** `inline` renders the search and the option list in place, for a mobile sheet sub-page.
   The search field's name starts with `label`, then `searchLabel`.
 

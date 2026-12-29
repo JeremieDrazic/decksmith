@@ -141,7 +141,7 @@ export function CardKeywordPicker({
               options={options}
               searchLabel={t('cardBrowser.searchKeywords')}
               searchPlaceholder={t('cardBrowser.searchKeywords')}
-              summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
+              removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
               onChange={onChange}
             />
           </div>
@@ -161,7 +161,7 @@ export function CardKeywordPicker({
         values={value}
         options={options}
         searchLabel={t('cardBrowser.searchKeywords')}
-        summaryLabel={(count) => t('cardBrowser.selectedCount', { count })}
+        removeLabel={(label) => t('cardBrowser.removeKeyword', { keyword: label })}
         onChange={onChange}
       />
       {opToggle}

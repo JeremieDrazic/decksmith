@@ -1,9 +1,8 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { cn } from '../../lib/cn';
 import type { FIELD_CONTROL } from '../../lib/field-control';
+import { ChipsTrigger } from '../../lib/searchable/chips-trigger/chips-trigger';
 import { InlineSearchList } from '../../lib/searchable/inline-search-list/inline-search-list';
 import { SearchablePopup } from '../../lib/searchable/searchable-popup/searchable-popup';
-import { SearchableTrigger } from '../../lib/searchable/searchable-trigger/searchable-trigger';
 import type { SearchOption } from '../../lib/searchable/search-option.types';
 import { useSearchDraft } from '../../lib/searchable/use-search-draft/use-search-draft';
 
@@ -22,8 +21,8 @@ export type SearchableMultiSelectProps = {
   emptyMessage: string;
   /** Trigger text while nothing is selected, such as "All editions". */
   placeholder: string;
-  /** Trigger text for two or more selected values, such as "3 selected". */
-  summaryLabel: (count: number) => string;
+  /** Accessible name of a chip's remove button, such as "Remove Foundations". */
+  removeLabel: (label: string) => string;
   /** Called with the next list of selected keys, each time an option is toggled. */
   onChange: (values: string[]) => void;
   controlSize?: keyof typeof FIELD_CONTROL.sizes;
@@ -40,11 +39,10 @@ export type SearchableMultiSelectProps = {
 
 /**
  * A searchable multiple choice over a bounded local list (editions, keywords…). Closed, a
- * button-like trigger summarises the selection; opened, a search field at the top of the popup
- * filters a checklist below, and the popup stays open while options are ticked. The search survives
- * a tick, so several matches can be picked from one search. Removable chips of the selection belong
- * to the caller's active-filters area, not to this control. `inline` renders the same search and
- * checklist in place (a sheet sub-page).
+ * field-sized trigger shows one removable chip per selected option (then "+N"); opened, a search
+ * field at the top of the popup filters the list below, and the popup stays open while options are
+ * picked. The search survives a pick, so several matches can be picked from one search. `inline`
+ * renders the same search and list in place (a sheet sub-page), with no trigger and so no chips.
  *
  * Use it for closed lists too long to scan at a glance (more than ~10 options). See
  * design-rules.md.
@@ -58,7 +56,7 @@ export function SearchableMultiSelect({
   searchPlaceholder,
   emptyMessage,
   placeholder,
-  summaryLabel,
+  removeLabel,
   onChange,
   controlSize = 'md',
   disabled,
@@ -88,32 +86,22 @@ export function SearchableMultiSelect({
     );
   }
 
-  const [only] = selected;
   return (
     <div className="min-w-0">
       <Combobox.Root<SearchOption, true> {...root} {...popup}>
-        <SearchableTrigger
+        <ChipsTrigger
           id={id}
           label={label}
           controlSize={controlSize}
+          selected={selected}
+          placeholder={placeholder}
+          removeLabel={removeLabel}
+          onRemove={(value) => onChange(values.filter((candidate) => candidate !== value))}
           invalid={invalid}
+          disabled={disabled}
           describedBy={describedBy}
           onKeyDown={typeToOpen.onTriggerKeyDown}
-        >
-          {selected.length === 1 && only ? only.icon : null}
-          <span
-            className={cn(
-              'min-w-0 flex-1 truncate',
-              selected.length > 0 ? null : 'text-text-muted'
-            )}
-          >
-            {selected.length === 0
-              ? placeholder
-              : selected.length === 1 && only
-                ? only.label
-                : summaryLabel(selected.length)}
-          </span>
-        </SearchableTrigger>
+        />
         <SearchablePopup {...list} onSearchFocus={typeToOpen.onSearchFocus} />
       </Combobox.Root>
     </div>

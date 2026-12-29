@@ -12,6 +12,7 @@ const OPTIONS: SearchOption[] = [
   { value: 'cmm', label: 'Commander Masters' },
   { value: 'mh3', label: 'Modern Horizons 3' },
   { value: 'mh2', label: 'Modern Horizons 2' },
+  { value: 'blb', label: 'Bloomburrow' },
 ];
 
 function Example(args: SearchableMultiSelectProps) {
@@ -96,7 +97,7 @@ const meta = {
     searchPlaceholder: 'Name or code',
     emptyMessage: 'No matches',
     placeholder: 'All editions',
-    summaryLabel: (count: number) => `${String(count)} selected`,
+    removeLabel: (label: string) => `Remove ${label}`,
     onChange: fn(),
     controlSize: 'md',
     disabled: false,
@@ -114,7 +115,7 @@ const meta = {
     inline: { control: false },
     values: { control: false },
     options: { control: false },
-    summaryLabel: { control: false },
+    removeLabel: { control: false },
     onChange: { control: false },
     describedBy: { control: false },
   },
@@ -127,6 +128,8 @@ const body = within(document.body);
 const getTrigger = (canvasElement: HTMLElement, name = 'Editions') =>
   within(canvasElement).getByRole('combobox', { name });
 const getSearch = () => body.getByRole('combobox', { name: 'Search editions' });
+const getRemove = (canvasElement: HTMLElement, name: string) =>
+  within(canvasElement).getByRole('button', { name: `Remove ${name}` });
 /** Opens by pointer and waits for the popup to be open and its search field focused. */
 async function openByPointer(trigger: HTMLElement) {
   await userEvent.click(trigger);
@@ -138,25 +141,31 @@ export const Playground: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement),
       trigger = getTrigger(canvasElement);
-    // Closed: a button-like trigger summarising the selection, no chips inside.
+    // Closed: a button-like trigger showing the placeholder while nothing is selected.
     await expect(trigger.tagName).toBe('BUTTON');
     await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await expect(trigger).toHaveTextContent('All editions');
+    await expect(
+      canvas.getByText('All editions', { selector: 'span:not(.sr-only)' })
+    ).toBeVisible();
     await expect(trigger).toHaveAccessibleDescription(
       'All editions Search by name or edition code.'
     );
 
-    // Ticking keeps the popup open; the trigger summary follows the selection.
+    // Picking keeps the popup open; a chip per selected option appears in the trigger.
     await openByPointer(trigger);
     await expect(body.getByRole('dialog', { name: 'Editions' })).toBeInTheDocument();
     await expect(body.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true');
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(trigger).toHaveTextContent('Foundations');
+    await expect(getRemove(canvasElement, 'Foundations')).toBeInTheDocument();
     await userEvent.click(body.getByRole('option', { name: 'Commander Masters' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn', 'cmm']);
-    await expect(trigger).toHaveTextContent('2 selected');
+    // The description lists every selected label, as a screen reader hears them.
+    await expect(trigger).toHaveAccessibleDescription(
+      'Foundations, Commander Masters Search by name or edition code.'
+    );
     await expect(body.getByRole('option', { name: 'Foundations' })).toHaveAttribute(
       'aria-selected',
       'true'
@@ -173,6 +182,14 @@ export const Playground: Story = {
     await expect(canvas.getByRole('status', { name: 'Selected editions' })).toHaveTextContent(
       'cmm'
     );
+
+    // A chip's remove button removes that value without opening the popup; focus stays in the
+    // control (on the trigger) once the button is gone.
+    await userEvent.click(getRemove(canvasElement, 'Commander Masters'));
+    await expect(args.onChange).toHaveBeenLastCalledWith([]);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toHaveFocus();
+    await expect(trigger).toHaveTextContent('All editions');
   },
 };
 
@@ -195,7 +212,7 @@ export const Keyboard: Story = {
     await expect(getSearch()).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenLastCalledWith(['mh3', 'mh2']);
-    await expect(trigger).toHaveTextContent('2 selected');
+    await expect(trigger).toHaveTextContent('Modern Horizons 3, Modern Horizons 2');
 
     // A search with no match announces it; Escape closes, keeps the selection, returns focus.
     await userEvent.clear(getSearch());
@@ -203,13 +220,22 @@ export const Keyboard: Story = {
     await expect(body.getByRole('status', { name: '' })).toHaveTextContent('No matches');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
-    await expect(trigger).toHaveTextContent('2 selected');
+    await expect(trigger).toHaveTextContent('Modern Horizons 3, Modern Horizons 2');
 
     // Reopening starts from an empty search.
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(getSearch()).toHaveFocus());
     await expect(getSearch()).toHaveValue('');
     await expect(args.onChange).toHaveBeenCalledTimes(2);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+
+    // Tab goes from the trigger to each chip's remove button; Enter removes, focus returns.
+    await userEvent.tab();
+    await expect(getRemove(canvasElement, 'Modern Horizons 3')).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith(['mh2']);
+    await expect(trigger).toHaveFocus();
   },
 };
 
@@ -217,13 +243,33 @@ export const Selected: Story = {
   args: { values: ['fdn', 'cmm'] },
   play: async ({ canvasElement, args }) => {
     const trigger = getTrigger(canvasElement);
-    await expect(trigger).toHaveTextContent('2 selected');
+    await expect(getRemove(canvasElement, 'Foundations')).toBeVisible();
+    await expect(getRemove(canvasElement, 'Commander Masters')).toBeVisible();
     await openByPointer(trigger);
     for (const name of ['Foundations', 'Commander Masters'])
       await expect(body.getByRole('option', { name })).toHaveAttribute('aria-selected', 'true');
     await userEvent.click(body.getByRole('option', { name: 'Commander Masters' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
-    await expect(trigger).toHaveTextContent('Foundations');
+    await expect(
+      within(canvasElement).queryByRole('button', { name: 'Remove Commander Masters' })
+    ).toBeNull();
+  },
+};
+
+/** Past two chips the rest collapse into a decorative "+N" on the same row; the description
+ * still lists every label, and the control keeps its height. */
+export const ManySelected: Story = {
+  args: { values: ['fdn', 'cmm', 'mh3', 'mh2', 'blb'] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement),
+      trigger = getTrigger(canvasElement);
+    await expect(canvas.getAllByRole('button', { name: /^Remove / })).toHaveLength(2);
+    await expect(canvas.getByText('+3')).toHaveAttribute('aria-hidden', 'true');
+    await expect(trigger).toHaveTextContent(
+      'Foundations, Commander Masters, Modern Horizons 3, Modern Horizons 2, Bloomburrow'
+    );
+    // One row: the control (the trigger's box) keeps the md height.
+    await expect(trigger.parentElement?.getBoundingClientRect().height).toBe(36);
   },
 };
 
@@ -233,6 +279,7 @@ export const Disabled: Story = {
     const canvas = within(canvasElement),
       trigger = getTrigger(canvasElement);
     await expect(trigger).toBeDisabled();
+    await expect(getRemove(canvasElement, 'Foundations')).toBeDisabled();
     await userEvent.click(trigger);
     await expect(body.queryByRole('dialog')).not.toBeInTheDocument();
     canvas.getByRole('button', { name: 'Before field' }).focus();
@@ -268,10 +315,10 @@ export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-start gap-4">
       {(['sm', 'md', 'lg'] as const).map((controlSize) => (
-        <div key={controlSize} className="w-72">
+        <div key={controlSize} className="w-96">
           <Example
             {...args}
-            values={['fdn', 'cmm']}
+            values={['fdn', 'blb']}
             controlSize={controlSize}
             label={`Editions ${controlSize}`}
           />
@@ -285,9 +332,10 @@ export const Sizes: Story = {
       ['md', 36],
       ['lg', 44],
     ] as const) {
-      // One size is one height, whatever the selection: a summary never grows the control.
+      // One size is one height: a row of chips adapts to the control and never grows it.
       const trigger = getTrigger(canvasElement, `Editions ${size}`);
-      await expect(trigger.getBoundingClientRect().height).toBe(height);
+      // The trigger is stretched inside the bordered box: measure the box.
+      await expect(trigger.parentElement?.getBoundingClientRect().height).toBe(height);
       await openByPointer(trigger);
       const field = getSearch().parentElement;
       if (!field) throw new Error('Missing search field boundary');
