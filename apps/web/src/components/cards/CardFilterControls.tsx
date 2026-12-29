@@ -102,13 +102,13 @@ export function CardFilterControls({
         />
       </FieldSet>
       <FieldSet>
-        {/* On wide viewports SearchableSelect names its own trigger via `label` (aria-label), so
+        {/* On wide viewports SearchableMultiSelect names its own trigger via `label` (aria-label), so
             this heading is the visible counterpart; on mobile the picker is a self-labelling
             SheetStackRow, so the heading would double it. */}
         {wide ? <FieldLegend>{t('cardBrowser.format')}</FieldLegend> : null}
         <CardFormatPicker
-          format={filters.format}
-          onFormatChange={(next) => onFiltersChange({ ...filters, format: next })}
+          formats={filters.formats ?? []}
+          onFormatsChange={(next) => onFiltersChange({ ...filters, formats: next })}
           wide={wide}
           id={formatFieldId}
         />

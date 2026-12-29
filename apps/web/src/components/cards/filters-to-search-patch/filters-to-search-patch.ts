@@ -14,7 +14,7 @@ type FilterSearchPatch = {
   rarities: Rarity[] | undefined;
   cmcMin: number | undefined;
   cmcMax: number | undefined;
-  format: Format | undefined;
+  formats: Format[] | undefined;
   sets: string[] | undefined;
   finishes: string[] | undefined;
   cardType: string[] | undefined;
@@ -43,7 +43,7 @@ export function filtersToSearchPatch(next: CardFilters): FilterSearchPatch {
     rarities: next.rarities.length > 0 ? next.rarities : undefined,
     cmcMin: next.cmcMin,
     cmcMax: next.cmcMax,
-    format: next.format,
+    formats: next.formats && next.formats.length > 0 ? next.formats : undefined,
     sets: next.sets.length > 0 ? next.sets : undefined,
     finishes: next.finishes && next.finishes.length > 0 ? next.finishes : undefined,
     cardType: next.cardType && next.cardType.length > 0 ? next.cardType : undefined,

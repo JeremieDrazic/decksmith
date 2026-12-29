@@ -123,10 +123,13 @@ function accentChips(t: TFunction, filters: CardFilters): AccentChip[] {
         }),
     { ...filters, cmcMin: undefined, cmcMax: undefined }
   );
-  add('format', filters.format === undefined ? null : t(`cardBrowser.formats.${filters.format}`), {
-    ...filters,
-    format: undefined,
-  });
+  const formats = filters.formats ?? [];
+  for (const format of formats) {
+    add(`format-${format}`, t(`cardBrowser.formats.${format}`), {
+      ...filters,
+      formats: formats.filter((item) => item !== format),
+    });
+  }
   // One chip per edition (uppercased code, e.g. "FDN"); the full name lives in the picker.
   for (const code of filters.sets) {
     add(`set-${code}`, code.toUpperCase(), {

@@ -85,8 +85,9 @@ test('browse, search and filter cards', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('1 card');
 
   // Format legality filters through the same URL → SSR → API path. Only Emberwing is
-  // modern-legal in the fixture, so `format=modern` keeps just that card.
-  await page.goto('/cards?q=Zqtest&format=modern');
+  // modern-legal in the fixture, so `formats=["modern"]` keeps just that card (array params are
+  // JSON-encoded in the URL).
+  await page.goto(`/cards?q=Zqtest&formats=${encodeURIComponent('["modern"]')}`);
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);
@@ -285,18 +286,19 @@ test('filter by format on a phone through the sheet sub-page', async ({ page }) 
     await expect(formatRow).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 30_000 });
 
-  // The row opens the sub-page; the search narrows the list, and picking a format selects it and
-  // returns to the filters.
+  // The row opens the sub-page; the search narrows the list, and picking a format selects it (the
+  // sub-page stays open for more, a multiple choice); Back returns to the filters.
   await formatRow.click();
   await page.getByRole('combobox', { name: 'Format Search formats' }).fill('mod');
   await page.getByRole('option', { name: 'Modern' }).click();
+  await page.getByRole('button', { name: 'Back to filters' }).click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
   // Wait for the sheet to close before asserting the single result status — while it is open the
   // drawer renders its own live count (and the pickers their live regions), so several would match.
   await expect(formatRow).toBeHidden();
 
   // Only Emberwing is modern-legal in the fixture, and the choice is reflected in the URL.
-  await expect(page).toHaveURL(/format=modern/);
+  await expect(page).toHaveURL(/formats=.*modern/);
   await expect(page.getByText('Zqtest Emberwing')).toBeVisible();
   await expect(page.getByText('Zqtest Tideseer')).toHaveCount(0);
   await expect(page.getByText('Zqtest Grovecaller')).toHaveCount(0);

@@ -255,6 +255,7 @@
     "searchEditions": "Search editions",
     "searchFormats": "Search formats",
     "removeEdition": "Remove {{edition}}",
+    "removeFormat": "Remove {{format}}",
     "sortBy": "Sort by",
     "sortDirection": "Sort direction",
     "ascending": "Ascending",

@@ -14,7 +14,7 @@ describe('filtersToSearchPatch', () => {
       rarities: undefined,
       cmcMin: undefined,
       cmcMax: undefined,
-      format: undefined,
+      formats: undefined,
       sets: undefined,
       finishes: undefined,
       cardType: undefined,

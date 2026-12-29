@@ -24,7 +24,7 @@ export function isCardFiltersEmpty(filters: CardFilters): boolean {
     filters.rarities.length === 0 &&
     filters.cmcMin === undefined &&
     filters.cmcMax === undefined &&
-    filters.format === undefined &&
+    (filters.formats ?? []).length === 0 &&
     filters.sets.length === 0 &&
     (filters.finishes ?? []).length === 0 &&
     (filters.keywords?.length ?? 0) === 0
