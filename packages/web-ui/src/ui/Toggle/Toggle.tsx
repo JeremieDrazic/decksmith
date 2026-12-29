@@ -23,7 +23,7 @@ export const toggleBaseClasses = [
 export const toggleVariantStyles = {
   ghost: 'bg-transparent text-text-muted hover:bg-accent-subtle hover:text-text',
   secondary: [
-    'border border-border bg-transparent text-text-muted',
+    'border border-border-interactive bg-transparent text-text-muted',
     'hover:bg-accent-subtle hover:text-text',
     'aria-pressed:border-accent-border',
   ],

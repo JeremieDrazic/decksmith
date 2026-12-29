@@ -120,9 +120,7 @@ export function CardTermsField({
 
   return (
     <Field className="gap-1.5">
-      <FieldLabel variant="body" htmlFor={id}>
-        {t(`cardBrowser.criteria.${kind}`)}
-      </FieldLabel>
+      <FieldLabel htmlFor={id}>{t(`cardBrowser.criteria.${kind}`)}</FieldLabel>
       <InputGroup
         controlSize={controlSize}
         // The group is border-box: the tallest child + vertical padding + the 1px border stays

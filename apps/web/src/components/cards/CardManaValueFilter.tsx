@@ -12,7 +12,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Text,
+  FieldLegend,
+  FieldSet,
   ToggleGroup,
   ToggleGroupItem,
 } from '@decksmith/web-ui';
@@ -119,10 +120,8 @@ export function CardManaValueFilter({
   };
 
   return (
-    <div>
-      <Text as="p" size="sm" weight="medium" className="mb-2">
-        {t('cardBrowser.manaValue')}
-      </Text>
+    <FieldSet>
+      <FieldLegend>{t('cardBrowser.manaValue')}</FieldLegend>
       <div className="flex flex-wrap items-center gap-2">
         {wide ? (
           <Select
@@ -162,15 +161,11 @@ export function CardManaValueFilter({
             spacing={0}
             variant="secondary"
             size="lg"
-            className="w-full"
+            fill
           >
             {MANA_OPERATORS.map((option) => (
-              <ToggleGroupItem
-                key={option}
-                value={option}
-                className="min-w-0 flex-1 border-border-interactive px-2 aria-pressed:font-bold"
-              >
-                <Text size="xs">{t(`cardBrowser.manaOperators.${option}`)}</Text>
+              <ToggleGroupItem key={option} value={option}>
+                {t(`cardBrowser.manaOperators.${option}`)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -207,6 +202,6 @@ export function CardManaValueFilter({
           </NumberFieldGroup>
         </NumberField>
       </div>
-    </div>
+    </FieldSet>
   );
 }

@@ -67,9 +67,7 @@ export function SheetStackRow({
 
   return (
     <Field className={cn('gap-1.5', className)}>
-      <FieldLabel variant="body" htmlFor={id}>
-        {label}
-      </FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div
         className={cn(
           FIELD_CONTROL.base,

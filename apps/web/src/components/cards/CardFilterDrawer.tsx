@@ -108,7 +108,7 @@ export function CardFilterDrawer({
             stays in the Show button below. */}
         <div className="mb-3 flex items-start justify-between gap-3 [[data-slot=drawer-content]:has([data-sheet-stack-page][data-sheet-stack-active])_&]:hidden">
           <DrawerTitle>{t('cardBrowser.filters')}</DrawerTitle>
-          <Text role="status" size="xs" tone="muted" className="ml-auto pt-1">
+          <Text role="status" className="sr-only">
             {resultCount === 0
               ? t('cardBrowser.noResults')
               : t('cardBrowser.resultCount', { count: resultCount })}
