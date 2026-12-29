@@ -9,7 +9,11 @@ import { Drawer, DrawerBody, DrawerContent, DrawerTitle, DrawerTrigger } from '.
 import { IconButton } from '../IconButton';
 import { Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger } from '../Popover';
 
-/** The outline of a chip whose value is one mana colour (`manaTone`), per theme ≥ 3:1. */
+/**
+ * A chip whose value is one mana colour (`manaTone`): its outline and its cross take that colour,
+ * both ≥ 3:1 per theme (WCAG 1.4.11). The text keeps the filter chip's colours: as text, several
+ * mana colours would miss 4.5:1.
+ */
 const MANA_EDGE = {
   W: 'border-mtg-white-edge',
   U: 'border-mtg-blue-edge',
@@ -17,6 +21,14 @@ const MANA_EDGE = {
   R: 'border-mtg-red-edge',
   G: 'border-mtg-green-edge',
   C: 'border-mtg-colorless-edge',
+} as const;
+const MANA_INK = {
+  W: 'text-mtg-white-edge',
+  U: 'text-mtg-blue-edge',
+  B: 'text-mtg-black-edge',
+  R: 'text-mtg-red-edge',
+  G: 'text-mtg-green-edge',
+  C: 'text-mtg-colorless-edge',
 } as const;
 
 export type FilterChipProps = {
@@ -38,8 +50,8 @@ export type FilterChipProps = {
    */
   symbol?: React.ReactNode;
   /**
-   * The mana colour the value is (a colour filter): the chip's outline takes that colour, the rest
-   * of the look stays the filter chip's. Leave it out for any other filter.
+   * The mana colour the value is (a colour filter): the chip's outline and cross take that colour,
+   * the rest of the look stays the filter chip's. Leave it out for any other filter.
    */
   manaTone?: keyof typeof MANA_EDGE;
   /** The control size of the bar the chip sits in: 32 / 36 / 44px. */
@@ -107,6 +119,7 @@ export function FilterChip({
 }: FilterChipProps) {
   const textSize = size === 'sm' ? 'xs' : 'sm';
   const edge = manaTone ? MANA_EDGE[manaTone] : undefined;
+  const ink = manaTone ? MANA_INK[manaTone] : undefined;
   const main = (
     <Button
       size={size}
@@ -166,7 +179,7 @@ export function FilterChip({
         aria-label={removeLabel}
         icon={<X />}
         onClick={onRemove}
-        className={cn('bg-accent-subtle', edge)}
+        className={cn('bg-accent-subtle', edge, ink)}
       />
     </ButtonGroup>
   );
