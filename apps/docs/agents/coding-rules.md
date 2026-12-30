@@ -57,7 +57,7 @@ budget and says, in its **Learned** section, which rungs above it did not work a
 (2026-12-31, `/cards`): picking one edition rendered the whole page twice, about 1,300 component
 renders for one chip. The app shell, the twenty result tiles and the nine other filters were all
 rendered again, and the edition picker rebuilt its 1,000 options each time. Nothing was exotic: four
-ordinary habits stacked up. Each has its rule.
+ordinary habits stacked up. Rules 1 to 4 answer one each; rule 5 is how to see them.
 
 1. **Subscribe to what you read, not to the whole.** A loader or a guard returns a new object on
    every navigation, and a search-param change is a navigation. The router runs with
