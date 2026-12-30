@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.0](https://github.com/JeremieDrazic/decksmith/compare/v1.18.0...v1.19.0) (2026-12-30)
+
+
+### Features
+
+* **web-ui:** SetSymbol draws an edition symbol from path data (ADR-0036) ([#323](https://github.com/JeremieDrazic/decksmith/issues/323)) ([32a10b6](https://github.com/JeremieDrazic/decksmith/commit/32a10b654ee44d0e4496c5a0df8d7726a5fda4d0))
+
 ## [1.18.0](https://github.com/JeremieDrazic/decksmith/compare/v1.17.0...v1.18.0) (2026-12-30)
 
 
