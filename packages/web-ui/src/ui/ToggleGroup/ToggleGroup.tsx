@@ -106,7 +106,9 @@ export function ToggleGroup({
   const indicatorRadius = spacing === 0 ? INDICATOR_RADIUS_ATTACHED : 'rounded-interactive';
   return (
     <ToggleGroupPrimitive
-      role="toolbar"
+      // A group of pressed buttons, not a toolbar: as a filter or an operator, "toolbar" announced
+      // command semantics the items do not have (#204). Base UI keeps the arrow-key roving focus.
+      role="group"
       data-slot="toggle-group"
       data-variant={variant}
       data-size={size}

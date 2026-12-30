@@ -15,16 +15,20 @@ import { ManaSymbol, ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
  *
  * @param colors - Selected colours.
  * @param onColorsChange - Called with the next colour selection.
+ * @param labelId - Id of the visible heading naming the group (`aria-labelledby`); without one the
+ *   group names itself.
  * @param className - Optional wrapper class (e.g. `min-w-0` so the group wraps inside a
  *   constrained popover).
  */
 export function CardColorToggles({
   colors,
   onColorsChange,
+  labelId,
   className,
 }: {
   colors: Color[];
   onColorsChange: (colors: Color[]) => void;
+  labelId?: string;
   className?: string;
 }) {
   const { t } = useTranslation('common');
@@ -35,7 +39,8 @@ export function CardColorToggles({
         multiple
         value={colors}
         onValueChange={(next) => onColorsChange(next as Color[])}
-        aria-label={t('cardBrowser.colorsLabel')}
+        aria-labelledby={labelId}
+        aria-label={labelId ? undefined : t('cardBrowser.colorsLabel')}
         spacing={1}
         className="flex-wrap"
       >

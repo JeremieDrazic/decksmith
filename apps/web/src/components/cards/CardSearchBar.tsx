@@ -133,17 +133,15 @@ export function CardSearchBar({
           <div className="shrink-0">{drawer}</div>
         )}
 
-        {wide ? (
-          <ActiveFilterChips
-            filters={filters}
-            onFiltersChange={onFiltersChange}
-            onReset={onReset}
-            onEmptied={onEmptied}
-            sets={sets}
-            keywords={keywords}
-            wide={wide}
-          />
-        ) : null}
+        <ActiveFilterChips
+          filters={filters}
+          onFiltersChange={onFiltersChange}
+          onReset={onReset}
+          onEmptied={onEmptied}
+          sets={sets}
+          keywords={keywords}
+          wide={wide}
+        />
       </InputGroup>
     </div>
   );

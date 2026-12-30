@@ -67,7 +67,7 @@ export const Interaction: Story = {
   // item again keeps it (a one-of choice never empties).
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole('toolbar', { name: 'Keyword match' });
+    const group = canvas.getByRole('group', { name: 'Keyword match' });
     await expect(group).toHaveAccessibleDescription(
       'Matches cards with any or all of the selected keywords.'
     );

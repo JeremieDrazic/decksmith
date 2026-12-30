@@ -110,6 +110,53 @@ export const Mobile: Story = {
   ],
 };
 
+/**
+ * On a phone the active filters show too, as 44px chips on one row that scrolls sideways (they
+ * never wrap and push the results down); a tap opens the chip's editor in a bottom sheet.
+ */
+export const MobileWithActiveFilters: Story = {
+  render: () => (
+    <Controlled
+      wide={false}
+      initial={{
+        colors: ['R', 'G'],
+        identity: [],
+        rarities: ['rare', 'mythic'],
+        sets: [],
+        keywords: ['Trample'],
+      }}
+    />
+  ),
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  decorators: [
+    (Story) => (
+      <div className="w-full">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    const row = canvas.getByRole('group', { name: '5 active filters' });
+    // One row, scrolling sideways: every chip is on the first chip's line.
+    await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+    const tops = new Set(
+      [...row.querySelectorAll('[data-slot=filter-chip]')].map((chip) =>
+        Math.round(chip.getBoundingClientRect().top)
+      )
+    );
+    await expect(tops.size).toBe(1);
+    const red = canvas.getByRole('button', { name: 'Edit Color: Red' });
+    await expect(red.getBoundingClientRect().height).toBe(44);
+    await userEvent.click(red);
+    const sheet = await body.findByRole('dialog', { name: 'Edit Color' });
+    await expect(sheet).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(red).toHaveFocus());
+  },
+};
+
 export const Interaction: Story = {
   render: () => <Controlled />,
   // The controls sit in a `role="search"` landmark named distinctly from the field, and

@@ -195,7 +195,7 @@ test('browse, search and filter cards', async ({ page }) => {
   await cardType.fill('Sorcery');
   await cardType.press('Enter');
   await page
-    .getByRole('toolbar', { name: 'Card type match' })
+    .getByRole('group', { name: 'Card type match' })
     .getByRole('button', { name: 'Any' })
     .click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
@@ -265,10 +265,10 @@ test('browse, search and filter cards', async ({ page }) => {
     }
     await expect(keyword).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
-  // The operator lives in the field's label row; scope to its toolbar, since the Finish picker in
+  // The operator lives in the field's label row; scope to its group, since the Finish picker in
   // the same drawer also has an "All" toggle.
   await page
-    .getByRole('toolbar', { name: 'Keyword match' })
+    .getByRole('group', { name: 'Keyword match' })
     .getByRole('button', { name: 'All' })
     .click();
   await page.getByRole('button', { name: /^Show \d+ card/ }).click();
@@ -380,7 +380,7 @@ test('filter by keyword on a phone through the sheet sub-page', async ({ page })
   }).toPass({ timeout: 30_000 });
 
   // Set the operator to All (AND) with nothing selected yet, from the field's label row.
-  const all = page.getByRole('toolbar', { name: 'Keyword match' }).getByRole('button', {
+  const all = page.getByRole('group', { name: 'Keyword match' }).getByRole('button', {
     name: 'All',
   });
   await all.click();

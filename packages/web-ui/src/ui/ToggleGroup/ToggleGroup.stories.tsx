@@ -126,7 +126,7 @@ export const Fill: Story = {
   render: () => <FillExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole('toolbar', { name: 'Cards with' });
+    const group = canvas.getByRole('group', { name: 'Cards with' });
     const any = canvas.getByRole('button', { name: 'Any' });
     const all = canvas.getByRole('button', { name: 'All' });
     const indicator = group.querySelector<HTMLElement>('[data-slot=toggle-group-indicator]');
