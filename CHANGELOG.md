@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/JeremieDrazic/decksmith/compare/v1.16.2...v1.17.0) (2026-12-30)
+
+
+### Features
+
+* **worker:** plan and write the sets rows (ADR-0036) ([#315](https://github.com/JeremieDrazic/decksmith/issues/315)) ([23caef1](https://github.com/JeremieDrazic/decksmith/commit/23caef1ffd74a90aa625fae527b8d4194407b64c))
+
 ## [1.16.2](https://github.com/JeremieDrazic/decksmith/compare/v1.16.1...v1.16.2) (2026-12-30)
 
 
