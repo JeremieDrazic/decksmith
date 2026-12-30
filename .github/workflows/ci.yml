@@ -6,10 +6,12 @@ on:
   pull_request:
     branches: [main]
 
-# Cancel in-progress runs when new commit pushed
+# A new push to a PR branch cancels its in-progress run (only the latest commit matters there).
+# Never on main: each main commit's CI success is what starts its Deploy run (workflow_run), so a
+# cancelled run on main can skip a release's deploy (it did for v1.16.2, ADR-0028).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # CI is read-only analysis — grant only read access to the repo, nothing more.
 permissions:
