@@ -41,6 +41,9 @@ export async function buildServer() {
   await app.register(rateLimit, {
     max: 100,
     timeWindow: '1 minute',
+    // In development every request is exempt, the stricter per-route limits (sign-in, register…)
+    // included: they inherit this allow-list.
+    allowList: config.rateLimitEnabled ? undefined : () => true,
     // Give 429 responses a typed code so the client shows "too many attempts"
     // (via i18n) instead of the generic REQUEST_ERROR fallback.
     errorResponseBuilder: (_request, context) => ({
