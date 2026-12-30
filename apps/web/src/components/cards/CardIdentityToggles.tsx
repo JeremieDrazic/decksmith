@@ -18,17 +18,21 @@ import { ManaSymbol, ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
  * @param onIdentityChange - Called with the next selection (`C` exclusivity already applied).
  * @param describedBy - Id of help text describing the group (the colourless-exclusivity
  *   rule); wired as `aria-describedby` so a screen reader announces it with the group.
+ * @param labelId - Id of the visible heading naming the group (`aria-labelledby`); without one the
+ *   group names itself.
  * @param className - Optional wrapper class.
  */
 export function CardIdentityToggles({
   identity,
   onIdentityChange,
   describedBy,
+  labelId,
   className,
 }: {
   identity: Color[];
   onIdentityChange: (identity: Color[]) => void;
   describedBy?: string;
+  labelId?: string;
   className?: string;
 }) {
   const { t } = useTranslation('common');
@@ -47,7 +51,8 @@ export function CardIdentityToggles({
               : next.filter((color) => color !== 'C');
           onIdentityChange(selected as Color[]);
         }}
-        aria-label={t('cardBrowser.criteria.identity')}
+        aria-labelledby={labelId}
+        aria-label={labelId ? undefined : t('cardBrowser.criteria.identity')}
         aria-describedby={describedBy}
         spacing={1}
         className="flex-wrap"

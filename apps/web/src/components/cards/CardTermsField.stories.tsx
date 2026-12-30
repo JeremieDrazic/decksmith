@@ -64,7 +64,7 @@ export const Operator: Story = {
   render: () => <Controlled initial={['Instant', 'Artifact']} wide />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const operator = canvas.getByRole('toolbar', { name: 'Card type match' });
+    const operator = canvas.getByRole('group', { name: 'Card type match' });
     await expect(operator).toHaveAccessibleDescription(
       'Matches cards whose type line has any or all of the terms.'
     );
