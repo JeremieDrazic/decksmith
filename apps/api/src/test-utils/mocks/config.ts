@@ -5,4 +5,5 @@ export const config = {
   databaseUrl: 'postgresql://test',
   cookieSecret: 'x'.repeat(64),
   corsOrigin: 'http://localhost:3001',
+  rateLimitEnabled: true,
 };

@@ -52,4 +52,7 @@ export const config = {
   databaseUrl: parsed.data.DATABASE_URL,
   cookieSecret: parsed.data.COOKIE_SECRET,
   corsOrigin: parsed.data.CORS_ORIGIN,
+  // Off only on an explicit NODE_ENV=development (the default is production, so a missing value
+  // keeps the limits): local work and the journey tests sign in many times an hour.
+  rateLimitEnabled: parsed.data.NODE_ENV !== 'development',
 } as const;
