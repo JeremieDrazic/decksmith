@@ -29,7 +29,12 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
-    nitro(),
+    // Keep React out of the server bundle: nitro inlines `import 'react'`, but a CommonJS
+    // dependency (`use-sync-external-store`, under Base UI's Select) still loads React with a
+    // runtime `require`, which nitro cannot rewrite (nitrojs/nitro#4171, #4365). Two React
+    // copies then crash SSR ("reading 'useSyncExternalStore'"). Tracing react + react-dom copies
+    // them once into .output/server/node_modules, where both the imports and the require land.
+    nitro({ traceDeps: ['react', 'react-dom'] }),
     // Must be last. No-op unless SENTRY_AUTH_TOKEN is present (i.e. CI prod builds),
     // so local dev builds skip the upload entirely. org/project are non-sensitive;
     // url (the monitoring domain) and the token come from CI secrets. Release name
