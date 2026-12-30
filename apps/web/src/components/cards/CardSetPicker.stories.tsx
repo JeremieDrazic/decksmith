@@ -75,8 +75,8 @@ export const Mobile: Story = {
       canvas.getByRole('combobox', { name: 'Edition Search editions' }),
       'Commander'
     );
-    await userEvent.click(canvas.getByRole('option', { name: 'Commander Masters' }));
-    await expect(canvas.getByRole('option', { name: 'Commander Masters' })).toHaveAttribute(
+    await userEvent.click(canvas.getByRole('option', { name: 'Commander Masters 2023' }));
+    await expect(canvas.getByRole('option', { name: 'Commander Masters 2023' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
@@ -132,6 +132,15 @@ export const Interaction: Story = {
     await userEvent.click(trigger);
     const search = await body.findByRole('combobox', { name: 'Search editions' });
     await waitFor(() => expect(search).toHaveFocus());
+    // Foundations heads its sub-editions with its year; a lone edition shows its own year.
+    await expect(document.querySelector('[data-slot=option-group-heading]')).toHaveTextContent(
+      'Foundations2024'
+    );
+    // Once the popup has finished opening.
+    await waitFor(() =>
+      expect(body.getByRole('option', { name: 'Foundations Jumpstart' })).toBeVisible()
+    );
+    await expect(body.getByRole('option', { name: 'Commander Masters 2023' })).toBeVisible();
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
 

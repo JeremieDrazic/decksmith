@@ -4,11 +4,13 @@ import type { CardSet } from '@decksmith/schema/card/sets';
 import {
   SearchableMultiSelect,
   type SearchOption,
+  SetSymbol,
   SheetStackPage,
   SheetStackRow,
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
+import { groupEditions } from './group-editions';
 
 const EDITION_PAGE_ID = 'edition';
 
@@ -20,7 +22,9 @@ const EDITION_PAGE_ID = 'edition';
  * opening a sub-page that renders the same control `inline` (the search on top, the list below,
  * no floating popup) — the user ticks several editions and taps Back.
  *
- * Sets are filtered client-side by name and code; a card matches when it was printed in any of the
+ * Sub-editions are listed under their main edition, headed by its name and year; an edition with
+ * none shows its year; each shows its symbol (ADR-0036 §5). Sets are filtered client-side by name
+ * and code; a card matches when it was printed in any of the
  * chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
  * the route and passed in, so this control stays provider-free and Storybook-testable. A selected
  * code absent from the list (read from the URL before it loads, or unknown) gets a synthetic option
@@ -28,7 +32,7 @@ const EDITION_PAGE_ID = 'edition';
  *
  * @param value - Selected set codes (empty for all editions).
  * @param onChange - Called with the next list of set codes.
- * @param sets - The available sets ({ code, name }); empty while the list loads.
+ * @param sets - The available sets, newest first; empty while the list loads.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
  * @param id - Control id: the trigger, paired with the caller's visible "Edition" label (wide), or
  *   the sub-page's search field (narrow).
@@ -48,15 +52,23 @@ export function CardSetPicker({
 }) {
   const { t } = useTranslation('common');
 
-  const options: SearchOption[] = sets.map((cardSet) => ({
-    value: cardSet.code,
-    label: cardSet.name,
+  // Sub-editions under their main edition, each with its symbol (ADR-0036).
+  const options: SearchOption[] = groupEditions(sets).map(({ set, group, detail }) => ({
+    value: set.code,
+    label: set.name,
+    icon: <SetSymbol icon={set.icon} code={set.code} />,
+    group,
+    detail,
   }));
   // Keep a selected code visible as a labelled option when it is not in the list yet (e.g. read from
   // the URL before the list has loaded) or names a code the list lacks.
   for (const code of value) {
     if (!sets.some((cardSet) => cardSet.code === code)) {
-      options.push({ value: code, label: code.toUpperCase() });
+      options.push({
+        value: code,
+        label: code.toUpperCase(),
+        icon: <SetSymbol icon={null} code={code} />,
+      });
     }
   }
 

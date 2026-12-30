@@ -4,7 +4,14 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, FilterChip, ManaSymbol, SheetStack, SheetStackRoot } from '@decksmith/web-ui';
+import {
+  Button,
+  FilterChip,
+  ManaSymbol,
+  SetSymbol,
+  SheetStack,
+  SheetStackRoot,
+} from '@decksmith/web-ui';
 import type { FilterChipProps } from '@decksmith/web-ui';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
@@ -86,7 +93,12 @@ type ActiveChip = {
  * type (terms) and Oracle text (free text) give one chip that clears the dimension. `pipSize` sizes
  * the mana pips to the chip.
  */
-function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): ActiveChip[] {
+function activeChips(
+  t: TFunction,
+  filters: CardFilters,
+  pipSize: 'xs' | 'sm',
+  cardSets: readonly CardSet[]
+): ActiveChip[] {
   const chips: ActiveChip[] = [];
   const add = (
     id: Exclude<CardFilterCriterion, 'mana'>,
@@ -179,12 +191,16 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
     const next = { ...filters, formats: formats.filter((item) => item !== format) };
     add('format', t(`cardBrowser.formats.${format}`), next);
   }
-  // One chip per edition (uppercased code, e.g. "FDN"); the full name lives in the picker.
+  // One chip per edition: its symbol and uppercased code (e.g. "FDN"); the full name lives in the
+  // picker. The code is the chip's text, so the symbol is decorative.
   for (const code of sets) {
-    add('edition', code.toUpperCase(), {
-      ...filters,
-      sets: sets.filter((item) => item !== code),
-    });
+    const icon = cardSets.find((cardSet) => cardSet.code === code)?.icon ?? null;
+    add(
+      'edition',
+      code.toUpperCase(),
+      { ...filters, sets: sets.filter((item) => item !== code) },
+      { symbol: <SetSymbol icon={icon} code={code} size={pipSize} /> }
+    );
   }
   // An unknown finish from a hand-edited URL falls back to the raw string.
   const finishes = filters.finishes ?? [];
@@ -251,7 +267,7 @@ export function ActiveFilterChips({
   const { t } = useTranslation('common');
   // A pip one step below the chip's 16px icons in a 32px chip (a filled disc reads larger).
   const pipSize = wide ? 'xs' : 'sm';
-  const chips = activeChips(t, filters, pipSize);
+  const chips = activeChips(t, filters, pipSize, sets);
   // When a chip's remove button unmounts, move focus to the group rather than letting it fall
   // to the document body (WCAG 2.4.3). Focusing before the removal keeps the group focused
   // while the remaining chips re-render.
@@ -273,7 +289,7 @@ export function ActiveFilterChips({
   // and trigger then unmount and focus would fall to the page, so once the popup is gone (the next
   // frame, when the row is no longer inert behind it) park focus as a removal does (WCAG 2.4.3).
   const editFilter = (key: string, next: CardFilters): void => {
-    const stays = activeChips(t, next, pipSize).some((chip) => chip.key === key);
+    const stays = activeChips(t, next, pipSize, sets).some((chip) => chip.key === key);
     onFiltersChange(next);
     if (!stays) {
       requestAnimationFrame(() => {
