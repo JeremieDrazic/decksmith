@@ -5,6 +5,7 @@ import { SearchablePopup } from '../../lib/searchable/searchable-popup/searchabl
 import { SearchableTrigger } from '../../lib/searchable/searchable-trigger/searchable-trigger';
 import type { SearchOption } from '../../lib/searchable/search-option.types';
 import { useSearchDraft } from '../../lib/searchable/use-search-draft/use-search-draft';
+import { useVirtualOptions } from '../../lib/searchable/use-virtual-options/use-virtual-options';
 
 export type { SearchOption } from '../../lib/searchable/search-option.types';
 
@@ -62,8 +63,10 @@ export function SearchableSelect({
   inline = false,
 }: SearchableSelectProps) {
   const { draft, popup, typeToOpen } = useSearchDraft();
+  const virtual = useVirtualOptions();
   const root = {
     ...draft,
+    ...virtual.root,
     items: options,
     value: options.find((option) => option.value === value) ?? null,
     disabled,
@@ -71,7 +74,14 @@ export function SearchableSelect({
       if (option !== null) onChange(option.value);
     },
   };
-  const list = { label, searchLabel, searchPlaceholder, emptyMessage, controlSize };
+  const list = {
+    label,
+    searchLabel,
+    searchPlaceholder,
+    emptyMessage,
+    controlSize,
+    virtualizerRef: virtual.virtualizerRef,
+  };
 
   if (inline) {
     return (

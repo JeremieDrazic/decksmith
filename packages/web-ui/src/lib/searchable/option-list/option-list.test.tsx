@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { SearchOption } from '../search-option.types';
 import { OptionList } from './option-list';
+import { stubLayout } from '../__fixtures__/stub-layout';
+
+stubLayout();
 
 afterEach(cleanup);
 
@@ -13,14 +16,21 @@ const OPTIONS: SearchOption[] = [
 ];
 
 function renderList(items: SearchOption[], multiple = false, value: SearchOption[] = []) {
-  const list = <OptionList emptyMessage="No matches" controlSize="md" label="Edition" />;
+  const list = (
+    <OptionList
+      emptyMessage="No matches"
+      controlSize="md"
+      label="Edition"
+      virtualizerRef={{ current: null }}
+    />
+  );
   return render(
     multiple ? (
-      <Combobox.Root items={items} inline open multiple defaultValue={value}>
+      <Combobox.Root items={items} virtualized inline open multiple defaultValue={value}>
         {list}
       </Combobox.Root>
     ) : (
-      <Combobox.Root items={items} inline open defaultValue={value.at(0) ?? null}>
+      <Combobox.Root items={items} virtualized inline open defaultValue={value.at(0) ?? null}>
         {list}
       </Combobox.Root>
     )

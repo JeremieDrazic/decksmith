@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { ModalLayerContext } from '../../floating/modal-layer-context';
 import { SearchablePopup } from './searchable-popup';
+import { stubLayout } from '../__fixtures__/stub-layout';
+
+stubLayout();
 
 afterEach(cleanup);
 
@@ -16,6 +19,7 @@ function renderPopup(inModal = false) {
           searchLabel="Search editions"
           emptyMessage="No matches"
           controlSize="md"
+          virtualizerRef={{ current: null }}
         />
       </Combobox.Root>
     </ModalLayerContext.Provider>

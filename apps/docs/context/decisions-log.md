@@ -4,6 +4,25 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-30] — `@tanstack/react-virtual` for the searchable option lists
+
+**Context:** the edition picker lists ~900 sets. Opening it mounted every option at once: ~210 ms on
+a desktop, ~670 ms with the CPU slowed 4× (a mid-range phone). The data was already cached; the cost
+was rendering.
+
+**Decision:** `OptionList` (shared by `SearchableSelect` and `SearchableMultiSelect`) is virtualized
+with `@tanstack/react-virtual` (a `packages/web-ui` dependency), following Base UI's documented
+virtualized combobox (`virtualized` on the Root, `useFilteredItems`, `index` on each item, scroll to
+the highlight). Opening now mounts ~20 rows: ~60 ms, ~170 ms at 4×. Approved by Jérémie. Rejected:
+showing only the newest ~100 editions until the user types (no dependency, but the full list can no
+longer be browsed); `React.memo` on the rows (Base UI's lighter option, fine up to ~1 000 items, but
+it does not remove the mount cost of the first open).
+
+**Impact:** every searchable selector, short lists included (one rendering path). jsdom tests stub
+the viewport size (`lib/searchable/__fixtures__/stub-layout.ts`), since jsdom has no layout.
+
+---
+
 ## [2026-12-29] — Base UI positioner variables: a scoped exception to "no `var(--…)`"
 
 **Context:** the floating popups (`DropdownMenu`, `ContextMenu`, `Select`, the `Searchable*` popup)

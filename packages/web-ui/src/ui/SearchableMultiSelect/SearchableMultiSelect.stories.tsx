@@ -320,6 +320,36 @@ export const EmptyOptions: Story = {
   },
 };
 
+// ─── LongList ─────────────────────────────────────────────────────────────────
+
+const LONG_OPTIONS: SearchOption[] = Array.from({ length: 900 }, (_, index) => ({
+  value: `set-${index}`,
+  label: `Edition ${index + 1}`,
+}));
+
+/**
+ * A thousand-row list (all the editions): it is virtualized, so only the rows near the viewport are
+ * mounted and the popup opens at once. Wrapping with the keyboard still reaches the last row.
+ */
+export const LongList: Story = {
+  args: { options: LONG_OPTIONS },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Editions' }));
+    const listbox = await body.findByRole('listbox');
+    const mounted = within(listbox).getAllByRole('option');
+    await expect(mounted.length).toBeLessThan(60);
+    // Each mounted row still tells assistive technology where it sits in the whole list.
+    await expect(mounted[0]).toHaveAttribute('aria-setsize', '900');
+    await userEvent.keyboard('{ArrowDown}{ArrowUp}{ArrowUp}');
+    await waitFor(() =>
+      expect(within(listbox).getByRole('option', { name: 'Edition 900' })).toHaveAttribute(
+        'data-highlighted'
+      )
+    );
+  },
+};
+
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-start gap-4">
