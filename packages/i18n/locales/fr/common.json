@@ -202,6 +202,11 @@
     "manaComparison": "Mana {{operator}} {{value}}",
     "manaCondition": "{{operator}} {{value}}",
     "filterCriterion": "{{criterion}} :",
+    "criterionWithOp": "{{criterion}} ({{op}})",
+    "matchOpInChip": {
+      "and": "tous",
+      "or": "au moins un"
+    },
     "openCardInfo": "Lire les informations de {{name}}",
     "viewDecks_one": "Voir le deck",
     "viewDecks_other": "Voir les {{count}} decks",
