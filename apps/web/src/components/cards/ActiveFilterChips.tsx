@@ -296,7 +296,15 @@ export function ActiveFilterChips({
       tabIndex={-1}
       role="group"
       aria-label={t('cardBrowser.activeFilters', { count: chips.length })}
-      className="flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-1.5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      className={
+        wide
+          ? 'flex w-full flex-wrap items-center gap-2 border-t border-border-subtle pt-1.5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus'
+          : // On a phone the chips scroll on one row instead of wrapping, so a few filters never
+            // push the results down the screen; each keeps its full width (`shrink-0`) and a
+            // focused chip scrolls itself into view. The padding keeps a chip's focus ring inside
+            // the scroll box, which clips anything past its edge.
+            'flex w-full snap-x scroll-px-1 items-center gap-2 overflow-x-auto overscroll-x-contain border-t border-border-subtle p-1 pt-1.5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&>*]:shrink-0 [&>*]:snap-start'
+      }
     >
       {chips.map((chip) => {
         const criterion = t('cardBrowser.filterCriterion', { criterion: chip.criterion });
