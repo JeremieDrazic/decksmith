@@ -1,6 +1,7 @@
 import { Queue, Worker } from 'bullmq';
 
 import { createRedisConnection } from '../redis.js';
+import { runScryfallSetSync } from '../scryfall-set-sync/run-scryfall-set-sync.js';
 import { runScryfallCardSync } from './run-scryfall-card-sync.js';
 
 const QUEUE_NAME = 'scryfall-card-sync';
@@ -56,6 +57,8 @@ export async function startScryfallCardSyncWorker(): Promise<ScryfallCardSyncHan
   const worker = new Worker(
     QUEUE_NAME,
     async () => {
+      // Sets first: the card sync's prints reference set codes the picker then names (ADR-0036).
+      await runScryfallSetSync();
       await runScryfallCardSync();
     },
     { connection: workerConnection }
