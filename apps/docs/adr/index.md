@@ -46,7 +46,7 @@ evolution history.
 | [0033](./0033-local-jwt-verification.md)                  | Local JWT Verification with getClaims                 | Active | 2026-12-01 |
 | [0034](./0034-loading-feedback-and-motion.md)             | Loading Feedback, Skeletons, and Mana Motion Language | Active | 2026-12-03 |
 | [0035](./0035-ssr-data-fetching-query-router-context.md)  | SSR Data-Fetching — Query in Router Context           | Active | 2026-12-22 |
-| [0036](./0036-set-reference-table.md)                     | Set Reference Table — Editions, Symbols and Grouping  | Draft  | 2026-12-30 |
+| [0036](./0036-set-reference-table.md)                     | Set Reference Table — Editions, Symbols and Grouping  | Active | 2026-12-30 |
 
 ---
 

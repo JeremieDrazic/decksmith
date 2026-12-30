@@ -1,7 +1,7 @@
 # ADR-0036: Set Reference Table — Editions, Symbols and Grouping
 
 **Last Updated:** 2026-12-30  
-**Status:** Draft  
+**Status:** Active  
 **Context:** Decksmith
 
 ---
@@ -137,6 +137,11 @@ colour later.
 - Proposed a `Set` reference table synced from Scryfall `/sets`, with icons stored as path data, for
   the edition symbols (#203), sub-edition grouping by `parent_set_code`, and the release year on the
   group (or set) label. Raised by Jérémie on 2026-12-29.
+
+### 2026-12-30: Approved
+
+- Jérémie approved the proposal as written; status moved to Active. Implementation follows in small
+  PRs: schema + migration → worker sync → service/DTO → `SetSymbol` → grouped picker + chip.
 
 ## References
 
