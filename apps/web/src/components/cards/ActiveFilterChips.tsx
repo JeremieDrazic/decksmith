@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, FilterChip, ManaSymbol, SheetStack, SheetStackRoot } from '@decksmith/web-ui';
 import type { FilterChipProps } from '@decksmith/web-ui';
 
+import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
 import type { CardSet } from '@decksmith/schema/card/sets';
 
 import type { CardFilterCriterion } from './card-filter-criterion.types';
@@ -96,7 +97,8 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
       symbol,
       manaTone,
       single = false,
-    }: Pick<ActiveChip, 'icon' | 'symbol' | 'manaTone'> & { single?: boolean } = {}
+      op,
+    }: Pick<ActiveChip, 'icon' | 'symbol' | 'manaTone'> & { single?: boolean; op?: MatchOp } = {}
   ) =>
     chips.push({
       // A criterion holds each value once, so the pair is a unique React key. A criterion shown as
@@ -104,7 +106,13 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
       // would remount the chip and close its editor under the user's typing.
       key: single ? id : `${id}-${value}`,
       id,
-      criterion: t(`cardBrowser.criteria.${id}`),
+      // From two values, the criterion names how they combine: "Keyword (all)".
+      criterion: op
+        ? t('cardBrowser.criterionWithOp', {
+            criterion: t(`cardBrowser.criteria.${id}`),
+            op: t(`cardBrowser.matchOpInChip.${op}`),
+          })
+        : t(`cardBrowser.criteria.${id}`),
       value,
       icon,
       symbol,
@@ -132,7 +140,16 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
   }
   const cardType = filters.cardType ?? [];
   if (cardType.length > 0) {
-    add('cardType', termsLabel(t, cardType), { ...filters, cardType: [] }, { single: true });
+    add(
+      'cardType',
+      termsLabel(t, cardType),
+      { ...filters, cardType: [] },
+      {
+        single: true,
+        // Card types combine with All unless the user picked Any.
+        op: cardType.length > 1 ? (filters.cardTypeOp ?? MatchOpSchema.enum.and) : undefined,
+      }
+    );
   }
   if (filters.oracle) {
     add('oracle', filters.oracle, { ...filters, oracle: undefined }, { single: true });
@@ -182,12 +199,17 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
   }
   // The any/all operator stays when a keyword goes: it is the user's choice.
   const keywords = filters.keywords ?? [];
+  // Keywords combine with Any unless the user picked All.
+  const keywordsOp =
+    keywords.length > 1 ? (filters.keywordsOp ?? MatchOpSchema.enum.or) : undefined;
   for (const keyword of keywords) {
     const rest = keywords.filter((value) => value !== keyword);
-    add('keyword', keyword, {
-      ...filters,
-      keywords: rest.length > 0 ? rest : undefined,
-    });
+    add(
+      'keyword',
+      keyword,
+      { ...filters, keywords: rest.length > 0 ? rest : undefined },
+      { op: keywordsOp }
+    );
   }
   return chips;
 }

@@ -269,14 +269,16 @@ export const WithCardType: Story = {
     },
   },
   // Card type shows one chip listing its terms verbatim, counts as a single filter, and
-  // its dismiss clears every term at once.
+  // its dismiss clears every term at once. From two terms its criterion names how they combine:
+  // All by default.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '1 active filter' })).toBeInTheDocument();
     await expect(canvas.getByText('Creature, Legendary')).toBeInTheDocument();
+    await expect(canvas.getByText('Card type (all):')).toBeInTheDocument();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove Card type: Creature, Legendary filter' })
+      canvas.getByRole('button', { name: 'Remove Card type (all): Creature, Legendary filter' })
     );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
@@ -317,14 +319,18 @@ export const WithKeywords: Story = {
     filters: { colors: [], identity: [], rarities: [], keywords: ['Flying', 'Trample'], sets: [] },
   },
   // Each keyword is its own chip (raw English value) and counts toward the group; removing
-  // one drops just that keyword, leaving the rest.
+  // one drops just that keyword, leaving the rest. From two keywords each criterion names how
+  // they combine: Any by default.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '2 active filters' })).toBeInTheDocument();
     await expect(canvas.getByText('Flying')).toBeInTheDocument();
     await expect(canvas.getByText('Trample')).toBeInTheDocument();
+    await expect(canvas.getAllByText('Keyword (any):')).toHaveLength(2);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Keyword: Flying filter' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Keyword (any): Flying filter' })
+    );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
       colors: [],
       identity: [],
@@ -333,6 +339,33 @@ export const WithKeywords: Story = {
       keywordsOp: undefined,
       sets: [],
     });
+  },
+};
+
+/**
+ * The operator the user picked shows in the criterion (`Keyword (all)`), and goes when one value
+ * is left: a single value has nothing to combine.
+ */
+export const WithKeywordOperator: Story = {
+  render: function Render(args) {
+    const [filters, setFilters] = useState<CardFilters>({
+      colors: [],
+      identity: [],
+      rarities: [],
+      keywords: ['Flying', 'Trample'],
+      keywordsOp: 'and',
+      sets: [],
+    });
+    return <ActiveFilterChips {...args} filters={filters} onFiltersChange={setFilters} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText('Keyword (all):')).toHaveLength(2);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove Keyword (all): Trample filter' })
+    );
+    await expect(canvas.getByText('Keyword:')).toBeInTheDocument();
+    await expect(canvas.queryByText('Keyword (all):')).not.toBeInTheDocument();
   },
 };
 
