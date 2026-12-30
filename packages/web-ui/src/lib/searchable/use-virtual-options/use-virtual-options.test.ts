@@ -1,14 +1,13 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { OptionVirtualizer } from '../option-virtualizer.types';
 import { useVirtualOptions } from './use-virtual-options';
 
 const OPTION = { value: 'fdn', label: 'Foundations' };
 
-/** A virtualizer stand-in: only what the highlight handler reads and calls. */
+/** The list's scroller, as the highlight handler sees it. */
 function fakeVirtualizer(count: number) {
-  return { options: { count }, scrollToIndex: vi.fn() };
+  return { optionCount: count, scrollToOption: vi.fn() };
 }
 
 function highlight(
@@ -29,27 +28,27 @@ describe('useVirtualOptions', () => {
   it('scrolls the list to an option highlighted on open', async () => {
     const { result } = renderHook(() => useVirtualOptions());
     const virtualizer = fakeVirtualizer(900);
-    result.current.virtualizerRef.current = virtualizer as unknown as OptionVirtualizer;
+    result.current.virtualizerRef.current = virtualizer;
     highlight(result.current, { reason: 'none', index: 420 });
     await Promise.resolve();
-    expect(virtualizer.scrollToIndex).toHaveBeenCalledWith(420, { align: 'end' });
+    expect(virtualizer.scrollToOption).toHaveBeenCalledWith(420, 'end');
   });
 
   it('never scrolls under the pointer', async () => {
     const { result } = renderHook(() => useVirtualOptions());
     const virtualizer = fakeVirtualizer(900);
-    result.current.virtualizerRef.current = virtualizer as unknown as OptionVirtualizer;
+    result.current.virtualizerRef.current = virtualizer;
     highlight(result.current, { reason: 'pointer', index: 899 });
     await Promise.resolve();
-    expect(virtualizer.scrollToIndex).not.toHaveBeenCalled();
+    expect(virtualizer.scrollToOption).not.toHaveBeenCalled();
   });
 
   it('ignores a cleared highlight, and a list not mounted yet', () => {
     const { result } = renderHook(() => useVirtualOptions());
     expect(() => highlight(result.current, { reason: 'none', index: 0 })).not.toThrow();
     const virtualizer = fakeVirtualizer(3);
-    result.current.virtualizerRef.current = virtualizer as unknown as OptionVirtualizer;
+    result.current.virtualizerRef.current = virtualizer;
     highlight(result.current, { reason: 'none', index: -1 }, undefined);
-    expect(virtualizer.scrollToIndex).not.toHaveBeenCalled();
+    expect(virtualizer.scrollToOption).not.toHaveBeenCalled();
   });
 });
