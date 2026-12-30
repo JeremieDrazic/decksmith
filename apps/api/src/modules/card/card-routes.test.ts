@@ -245,7 +245,7 @@ describe('GET /api/v1/cards/:oracleId/prints', () => {
 });
 
 describe('GET /api/v1/cards/sets', () => {
-  it('returns 200 with sets as { code, name }, newest-first', async () => {
+  it('returns 200 with each set detailed from the sets table, newest-first', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
       {
         setCode: 'lea',
@@ -253,16 +253,39 @@ describe('GET /api/v1/cards/sets', () => {
       },
       { setCode: 'm11', _max: { setName: 'Magic 2011', releasedAt: new Date('2010-07-16') } },
     ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
+      {
+        code: 'm11',
+        name: 'Magic 2011',
+        setType: 'core',
+        parentSetCode: null,
+        releasedAt: new Date('2010-07-16'),
+        iconViewBox: '0 0 32 32',
+        iconPaths: [{ d: 'M0 0h32v32z', evenOdd: false }],
+      },
+    ] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
-    const body = res.json<{ code: string; name: string }[]>();
 
     expect(res.statusCode).toBe(200);
     expect(res.headers['cache-control']).toBe('public, max-age=3600');
-    expect(body).toEqual([
-      { code: 'm11', name: 'Magic 2011' },
-      { code: 'lea', name: 'Limited Edition Alpha' },
+    expect(res.json()).toEqual([
+      {
+        code: 'm11',
+        name: 'Magic 2011',
+        setType: 'core',
+        parentCode: null,
+        releasedAt: '2010-07-16',
+        icon: { viewBox: '0 0 32 32', paths: [{ d: 'M0 0h32v32z', evenOdd: false }] },
+      },
+      {
+        code: 'lea',
+        name: 'Limited Edition Alpha',
+        setType: null,
+        parentCode: null,
+        releasedAt: '1993-08-05',
+        icon: null,
+      },
     ]);
   });
 

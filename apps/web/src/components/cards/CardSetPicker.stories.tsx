@@ -5,12 +5,9 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import '../../i18n';
 import { CardSetPicker } from './CardSetPicker';
+import { SAMPLE_CARD_SETS } from './card-sets.fixture';
 
-const SETS = [
-  { code: 'fdn', name: 'Foundations' },
-  { code: 'cmm', name: 'Commander Masters' },
-  { code: 'lea', name: 'Limited Edition Alpha' },
-];
+const SETS = SAMPLE_CARD_SETS;
 
 /** Stateful host so the combobox reflects the selection, as on the real page. */
 function Controlled({ wide = true, initial = [] }: { wide?: boolean; initial?: string[] }) {

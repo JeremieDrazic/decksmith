@@ -2,8 +2,14 @@ import type { PrismaCardFace, PrismaCardPrint } from '@decksmith/db';
 import type { CardFace, CardSearchResult, Legalities } from '@decksmith/schema/card/card';
 import type { CardImages, CardPrint, CardWithPrints } from '@decksmith/schema/card/card-print';
 import type { Prices } from '@decksmith/schema/card/prices';
+import type { CardSet } from '@decksmith/schema/card/sets';
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
-import type { AutocompleteRow, CardSearchRow, CardWithPrintsRecord } from '@decksmith/services';
+import type {
+  AutocompleteRow,
+  CardSearchRow,
+  CardSetRecord,
+  CardWithPrintsRecord,
+} from '@decksmith/services';
 
 /**
  * Why these casts: Prisma types array/JSON columns loosely — `String[]` and the
@@ -156,5 +162,23 @@ export function toCardWithPrints(record: CardWithPrintsRecord): CardWithPrints {
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
     prints: record.prints.map((print) => toCardPrint(print)),
+  };
+}
+
+/**
+ * Convert one set from `listCardSets` to the API DTO: the release date becomes a calendar date
+ * (`YYYY-MM-DD`, Scryfall's own precision; stored as midnight UTC), everything else passes through.
+ *
+ * @param record - A set from `listCardSets`
+ * @returns The set as the `/cards/sets` endpoint returns it
+ */
+export function toCardSet(record: CardSetRecord): CardSet {
+  return {
+    code: record.code,
+    name: record.name,
+    setType: record.setType,
+    parentCode: record.parentCode,
+    releasedAt: record.releasedAt ? record.releasedAt.toISOString().slice(0, 10) : null,
+    icon: record.icon,
   };
 }
