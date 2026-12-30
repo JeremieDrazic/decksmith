@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.1](https://github.com/JeremieDrazic/decksmith/compare/v1.20.0...v1.20.1) (2026-12-30)
+
+
+### Performance Improvements
+
+* **web:** the auth guard reuses a checked user for a minute ([#329](https://github.com/JeremieDrazic/decksmith/issues/329)) ([9b86f2e](https://github.com/JeremieDrazic/decksmith/commit/9b86f2e46b772cc811c82d8ef48db4b94d7681ca))
+
 ## [1.20.0](https://github.com/JeremieDrazic/decksmith/compare/v1.19.0...v1.20.0) (2026-12-30)
 
 
