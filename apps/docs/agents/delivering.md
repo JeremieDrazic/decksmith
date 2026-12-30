@@ -19,7 +19,7 @@
   `pnpm e2e` before opening the PR — so CI is not the first place a break shows. Journey tests run
   the assembled stack and need it up (`supabase start` + `pnpm dev:app`), so they are **not** in
   `pnpm verify` or the pre-commit hook; CI runs them in their own required job (#143 §6). See
-  [`apps/e2e/README.md`](../../e2e/README.md).
+  [`apps/e2e/README.md`](https://github.com/JeremieDrazic/decksmith/blob/main/apps/e2e/README.md).
 - Any UI you changed has been looked at in a browser or in Storybook.
 - The reviewers matching the diff have run (Claude Code: see
   [WORKFLOW.md](../../.claude/WORKFLOW.md)). Their findings are fixed or listed in the PR. An
