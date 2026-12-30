@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.0](https://github.com/JeremieDrazic/decksmith/compare/v1.19.0...v1.20.0) (2026-12-30)
+
+
+### Features
+
+* **web-ui:** group headings and a quiet detail in the searchable option lists ([#326](https://github.com/JeremieDrazic/decksmith/issues/326)) ([ccb854a](https://github.com/JeremieDrazic/decksmith/commit/ccb854ab1fa4bb5f8a59d879cd310ca2dc9fbee6))
+
 ## [1.19.0](https://github.com/JeremieDrazic/decksmith/compare/v1.18.0...v1.19.0) (2026-12-30)
 
 
