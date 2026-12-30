@@ -1,6 +1,6 @@
-# ADR-0028: Release & Versioning — semantic-release in the deploy pipeline
+# ADR-0028: Release & Versioning — release-please in the deploy pipeline
 
-**Last Updated:** 2026-07-29  
+**Last Updated:** 2026-12-30  
 **Status:** Active  
 **Context:** Decksmith
 
@@ -8,94 +8,100 @@
 
 ## Context
 
-Decksmith deploys on every push to `main` (CI → deploy, ADR-0026). Until now the only identifier of
-a deployment was the commit SHA — there was no human-readable version, no changelog, and no way to
-see, from the running app, which release is live. We already write conventional commits
-(`feat`/`fix`/`chore`…), so a version can be derived from them automatically.
+Decksmith used to deploy every push to `main` (CI → deploy, ADR-0026), identified only by its commit
+SHA. Conventional commits (`feat`/`fix`/`chore`…) were already the norm, so a version can be derived
+from them, shown in the running app, and written in the repository.
 
-The design constraint is the existing pipeline: `deploy.yml` is triggered by `workflow_run` on a
-successful CI run. Any versioning tool that commits or tags from CI must not loop back into CI, and
-must run early enough for the computed version to be baked into the images.
+Since #156 (2026-12-15), `main` is protected: every change goes through a pull request and three
+required checks. The first tool, semantic-release, committed the version bump **straight to `main`**
+from CI; the protection rejected that push, so every deploy failed at its first job and nothing
+shipped for two weeks. The versioning tool has to change the version **through a pull request**,
+like any other change.
 
 ## Current Decision
 
-Adopt **semantic-release** as a `release` job at the head of the deploy pipeline
-(`release → build-{api,web,statics} → deploy`).
+Adopt **release-please** (Google) as the `release` job at the head of the deploy pipeline
+(`release → build-{api,web,statics,worker,migrate} → deploy`), acting through a dedicated **GitHub
+App**.
 
-- **What it does:** derives the SemVer version from the conventional commits since the last tag
-  (`feat` → minor, `fix` → patch, `BREAKING CHANGE` → major), creates the **git tag** and a **GitHub
-  Release** with generated notes, and **bumps the root `package.json`** to the new version. Plugins:
-  `commit-analyzer`, `release-notes-generator`, `exec` (`pnpm pkg set version`), `github`, `git`.
-- **Root `package.json` bump:** the version is written to the **root** `package.json` only (the
-  workspace packages stay `0.0.0` — they are `private`, never published, so their `version` field is
-  irrelevant; the root serves as the repo's single human-readable version reference). This is a
-  deliberate reversal of the original tag-only design — see Evolution History.
-- **One `[skip ci]` commit:** writing the bump means semantic-release pushes a
-  `chore(release): x.y.z` commit to `main`. That commit carries `[skip ci]` in its message, so
-  GitHub skips the CI workflow for it — and since the deploy is gated on CI, the deploy does not
-  re-fire either. This is the standard, well-understood loop-breaker (`main` has no branch
-  protection, so the default `GITHUB_TOKEN` can push directly).
-- **Version propagation:** the `release` job exposes the version as a job output. The build jobs tag
-  the images with it (alongside the SHA) and bake it in via build-args — `APP_VERSION` for the API
-  (surfaced at `GET /api/version`) and `VITE_APP_VERSION` for the web (shown in the footer, mono
-  type). Deployment still pins the **SHA** in the server `.env` (`IMAGE_TAG`), so determinism is
-  unchanged; the version tag is an additional, human-readable reference.
-- **Fallback:** on a push with no releasable commits (e.g. docs-only), no new version is published;
-  the job stamps the latest existing tag instead (or `0.0.0` before the first release), so the app
-  always shows a coherent version.
+- **The release PR.** On each push to `main` that passed CI, release-please reads the conventional
+  commits since the last release (`feat` → minor, `fix` → patch, `!`/`BREAKING CHANGE` → major) and
+  opens or updates one pull request, `chore(main): release x.y.z`, which bumps the **root
+  `package.json`** and `.release-please-manifest.json` and prepends the notes to `CHANGELOG.md`.
+- **Automatic merge.** The job enables auto-merge on that PR (`gh pr merge --auto --squash`): it
+  merges itself once its required checks pass, under branch protection like any PR. A normal merge
+  therefore builds nothing; it only grows the pending release.
+- **The release.** When the release PR lands, release-please creates the **git tag** (`vX.Y.Z`) and
+  the **GitHub Release**, and the job sets `ship=true`: the build jobs tag the images with the
+  version (alongside the SHA) and bake it in (`APP_VERSION` → `GET /api/version`, `VITE_APP_VERSION`
+  → the web footer). The deploy still pins the tested **SHA** (`IMAGE_TAG`). A manual
+  `workflow_dispatch` redeploys the latest release.
+- **A GitHub App, not `GITHUB_TOKEN`.** GitHub starts no workflow for what `GITHUB_TOKEN` creates: a
+  release PR opened with it would never get its required checks, and its merge would never reach the
+  deploy. The `release` App acts like a person; its id and private key are the `RELEASE_APP_ID` /
+  `RELEASE_APP_PRIVATE_KEY` secrets, and the job itself has no `GITHUB_TOKEN` permission.
+- **Ship the tagged commit.** Build and deploy check out the commit the release is tagged at
+  (release-please's `sha`; on a manual dispatch, the latest tag's commit), never `main`'s HEAD, so
+  the tag, the images and `/api/version` always describe the same code.
+- **One-off setup.** Create a GitHub App with repository permissions **Contents**, **Pull requests**
+  and **Issues** (read and write; Issues because release-please creates its
+  `autorelease: pending/tagged` labels, and without them it never finds the merged PR to tag), no
+  webhook; install it on this repository only; store its id and private key as the two secrets;
+  enable **Allow auto-merge** in the repository settings.
+- **Root only.** Workspace packages are `private`, never published: their `version` stays `0.0.0`.
 
 ## Rationale
 
-- **Deterministic behavior** — releases are a pure function of the commit history; no manual version
-  bumping, no drift. The deploy still pins the exact tested SHA.
-- **Explicit data contracts** — the version is exposed through a stable endpoint (`/api/version`)
-  and the footer, not guessed.
-- **Single source of version truth** — the root `package.json` always reflects the latest release,
-  so the version is visible in the repo, not only in the tag list. The `[skip ci]` marker keeps the
-  CI-loop closed with a single, well-understood convention.
-- **Maintainability** — conventional commits were already the norm; this makes them load-bearing and
-  self-documenting via the generated release notes.
+- **The protection is never bypassed** — not even by a bot. The version changes through a PR that
+  passes the same checks as code (least privilege: the App can open and merge PRs, never push to
+  `main`).
+- **Deterministic behavior** — the version is a pure function of the commit history; the deploy
+  still pins the exact tested SHA.
+- **One readable version, in the repo** — root `package.json`, `CHANGELOG.md`, tag and GitHub
+  Release all agree, and the release PR shows what will ship before it ships.
 
 ## Trade-offs
 
 **Benefits:**
 
-- Automated SemVer + changelog + GitHub Releases from existing commit discipline.
-- Version visible in production (API endpoint + web footer) and in the image tags.
-- No CI loop, minimal permissions (the release job adds `contents`/`issues`/`pull-requests: write`
-  for tagging and PR/issue release comments; build/deploy jobs keep their least-privilege scopes).
+- `package.json` and a generated `CHANGELOG.md` follow the releases, with branch protection intact.
+- A deploy is a release: every production version has a tag, notes and a changelog entry.
+- No `[skip ci]` commit and no loop: the release PR is a PR, its merge is a normal push.
 
 **Costs:**
 
-- The deploy pipeline gains a job and a third-party action (`cycjimmy/semantic-release-action`,
-  SHA-pinned per the supply-chain policy).
-- A release is created on `main` HEAD; if `main` moves between the tested push and the release job,
-  the tag could sit on a slightly later commit than the deployed SHA (rare, low-impact for a solo
-  project).
+- A GitHub App to create and keep (its private key is a secret, to rotate if it leaks).
+- Shipping takes one more CI round: merge → release PR updated → its checks → auto-merge → deploy.
+- Two more third-party actions (`googleapis/release-please-action`,
+  `actions/create-github-app-token`), SHA-pinned per the supply-chain policy.
 
 **Risks:**
 
-- A malformed commit convention could mis-classify a bump (e.g. a breaking change not marked
-  `BREAKING CHANGE`). Mitigation: the history is auditable and tags are cheap to correct.
-- `@semantic-release/github` posting comments needs `issues`/`pull-requests: write`. Accepted for
-  the traceability benefit (PR ↔ shipped version); can be disabled later to drop those scopes.
-- The `chore(release)` commit pushes to `main`. If `main` ever gains branch protection requiring PRs
-  or status checks, the default `GITHUB_TOKEN` push would be rejected — a PAT or a protection
-  exception for the release bot would then be needed. Not an issue today (no protection).
+- A mis-labelled commit mis-classifies a bump. Mitigation: the release PR shows the version before
+  it ships, and can be edited (`Release-As: x.y.z` in a commit body).
+- If the release PR's checks fail (flaky e2e), nothing ships until they are re-run.
 
 ## Alternatives Considered
 
-- **Version = SHA only (status quo).** Simple, but no human-readable version, no changelog, no
-  release history. Rejected: the goal is precisely to surface a real version.
-- **Tag-only, no repo commit** (the original design). Sidesteps the CI loop by construction (CI
-  triggers on branches, not tags), but leaves the repo's `package.json` files stuck at `0.0.0` — the
-  version lives only in the tag list. Rejected on review: we want the version visible in the repo
-  itself (root `package.json`). The `[skip ci]` commit is a small, standard price for that.
-- **Bumping every workspace `package.json`.** Rejected: the packages are `private` and never
-  published, so their `version` is meaningless churn. Only the root is bumped.
-- **Manual tagging / CalVer.** Less tooling, but reintroduces manual bookkeeping and drift.
+- **Keep semantic-release, let its bot bypass the protection** (a PAT or an App on the bypass list).
+  Rejected: a powerful secret and a back door in the protection, for a commit nobody reviews.
+- **semantic-release tag-only** (no `package.json` write). Works under protection, but the version
+  lives only in the tag list; Jérémie wants `package.json` to follow the releases.
+- **release-please with `GITHUB_TOKEN`.** No App to create, but the release PR never gets its checks
+  and its merge never deploys (see above).
+- **Manual tagging / CalVer.** Manual bookkeeping and drift.
 
 ## Evolution History
+
+### 2026-12-30: release-please replaces semantic-release
+
+- semantic-release pushed `chore(release)` to `main`; since #156 the protection rejected it and
+  every deploy since 2026-12-15 failed at its `release` job (the "Risks" entry below had foreseen
+  it).
+- release-please opens a release PR (root `package.json`, manifest, `CHANGELOG.md`) that merges
+  itself once green; its merge creates the tag + GitHub Release and ships. Acts through a GitHub App
+  so its PR and merge trigger workflows. `.releaserc.json` removed.
+- A normal merge no longer deploys on its own: production moves at each release.
 
 ### 2026-07-29: Bump the root `package.json`
 
@@ -119,7 +125,7 @@ Adopt **semantic-release** as a `release` job at the head of the deploy pipeline
 ## References
 
 - ADR-0026: Reverse Proxy & Deployment Topology (the CI → deploy pipeline this extends)
-- `.releaserc.json` — semantic-release configuration
+- `release-please-config.json` + `.release-please-manifest.json` — release-please configuration
 - `.github/workflows/deploy.yml` — the `release` job + version propagation
 - `apps/api/src/plugins/version.ts` — the `/api/version` endpoint
 - Conventional Commits — the commit convention releases are derived from

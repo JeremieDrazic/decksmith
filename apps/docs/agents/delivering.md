@@ -3,7 +3,7 @@
 ## Before opening the pull request
 
 - One branch and one PR per feature. Never commit to `main`.
-- Conventional commits (`feat`, `fix`, `chore`…): semantic-release reads them.
+- Conventional commits (`feat`, `fix`, `chore`…): release-please reads them (ADR-0028).
 - **`pnpm verify` is green.** It is exactly what CI runs — the one command equal to CI (#143 §4):
   format, lint (walls + type-aware), the walls probe, the effects ratchet, dead code, duplication,
   typecheck, tests and the Storybook tests. Green locally means green in CI.
