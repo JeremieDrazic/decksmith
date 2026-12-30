@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
@@ -14,6 +14,7 @@ import {
 
 import { filterControlSize } from './filter-control-size';
 import { MatchOpControl } from './MatchOpControl';
+import { withSelectedOptions } from './with-selected-options/with-selected-options';
 
 const KEYWORD_PAGE_ID = 'keyword';
 
@@ -77,14 +78,17 @@ export function CardKeywordPicker({
   const fieldRef = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState('');
 
-  const options: SearchOption[] = keywords.map((keyword) => ({ value: keyword, label: keyword }));
+  // Built once per vocabulary, never per render (see CardSetPicker).
+  const listed = useMemo(
+    () => keywords.map((keyword): SearchOption => ({ value: keyword, label: keyword })),
+    [keywords]
+  );
   // Keep a selected keyword visible as a labelled option when it is not in the list yet (e.g. read
   // from the URL before the list has loaded) or names a value the list lacks.
-  for (const keyword of value) {
-    if (!keywords.includes(keyword)) {
-      options.push({ value: keyword, label: keyword });
-    }
-  }
+  const options = useMemo(
+    () => withSelectedOptions(listed, value, (keyword) => ({ value: keyword, label: keyword })),
+    [listed, value]
+  );
 
   // One picker for both shapes: the narrow sub-page renders it inline, the wide trigger opens it.
   const picker = (

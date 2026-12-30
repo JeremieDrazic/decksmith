@@ -1,6 +1,6 @@
 import { captureException } from '@sentry/react';
 import { createFileRoute, getRouteApi, Navigate, useLoaderData } from '@tanstack/react-router';
-import { useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -16,6 +16,7 @@ import {
   type CardSearchQuery,
   type CardSort,
 } from '@decksmith/schema/card/search';
+import type { CardSet } from '@decksmith/schema/card/sets';
 import { ColorSchema, FormatSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
@@ -31,6 +32,7 @@ import { CardsErrorState } from '../../../components/cards/CardsErrorState';
 import { CardSortControl } from '../../../components/cards/CardSortControl';
 import { CardsPagination } from '../../../components/cards/CardsPagination';
 import { resolvePageOverflow } from '../../../components/cards/resolve-page-overflow';
+import { searchToFilters } from '../../../components/cards/search-to-filters/search-to-filters';
 import { makePageHead } from '../../../lib/head/make-page-head';
 
 /** Results requested per page — fixed for v1 (no page-size picker yet). */
@@ -155,6 +157,10 @@ function toSearchParams(search: CardsSearch): CardSearchQuery {
 /** The UI's empty filter state — a Reset maps it through `filtersToSearchPatch`. */
 const EMPTY_FILTERS: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
 
+/** One empty list for the whole session: a `= []` default would be a new array on every render. */
+const NO_SETS: CardSet[] = [];
+const NO_KEYWORDS: string[] = [];
+
 const routeApi = getRouteApi('/_authenticated/cards/');
 
 function CardsPage() {
@@ -167,9 +173,9 @@ function CardsPage() {
   );
   // The set list for the edition filter — server data, fetched once and cached here
   // rather than drilled as a hook into the filter composers (which stay presentational).
-  const { data: sets = [] } = useCardSets();
+  const { data: sets = NO_SETS } = useCardSets();
   // The keyword vocabulary for the keyword filter — likewise server data fetched once here.
-  const { data: keywords = [] } = useCardKeywords();
+  const { data: keywords = NO_KEYWORDS } = useCardKeywords();
 
   // Focus target for keyboard users after a page change or a reset: without it focus
   // stays on the (now-unmounted or far-below) control that triggered the change.
@@ -179,18 +185,18 @@ function CardsPage() {
   // browsers would otherwise drop to <body>. Keep it synchronous; never move it behind an
   // effect or awaited navigation.
   const resultsRef = useRef<HTMLElement>(null);
-  const focusResults = (): void => {
+  const focusResults = useCallback((): void => {
     resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     resultsRef.current?.focus({ preventScroll: true });
-  };
+  }, []);
   // Clearing the last filter (or Reset) unmounts the chip group, so focus is moved here to
   // keep it off `document.body` (WCAG 2.4.3). Unlike a page change this is not navigation, so
   // it skips the smooth scroll and only nudges the region into view when it is off-screen —
   // the viewport does not jump when the user is already at the top (where the chips live).
-  const focusResultsAfterClear = (): void => {
+  const focusResultsAfterClear = useCallback((): void => {
     resultsRef.current?.scrollIntoView({ block: 'nearest' });
     resultsRef.current?.focus({ preventScroll: true });
-  };
+  }, []);
 
   // Choose the gallery grid (wide) or the mobile list, seeded from the shell's viewport
   // cookie on the server and corrected to the live viewport after hydration — the same
@@ -200,54 +206,55 @@ function CardsPage() {
   const isHydrated = useIsHydrated();
   const wide = isHydrated ? measured : initialWide;
 
-  const filters: CardFilters = {
-    colors: search.colors ?? [],
-    identity: search.identity ?? [],
-    rarities: search.rarities ?? [],
-    cmcMin: search.cmcMin,
-    cmcMax: search.cmcMax,
-    formats: search.formats,
-    sets: search.sets ?? [],
-    finishes: search.finishes,
-    cardType: search.cardType,
-    oracle: search.oracle,
-    keywords: search.keywords,
-    keywordsOp: search.keywordsOp,
-    cardTypeOp: search.cardTypeOp,
-  };
+  // Stable between two renders of the same URL (the router keeps `search` by identity), like every
+  // handler below: the memoised parts of the page (filter panel, chips, results) then re-render
+  // only for a change of their own.
+  const filters = useMemo(() => searchToFilters(search), [search]);
   const hasQuery = search.q !== undefined;
 
-  // Any criterion change returns to page 1; a page change keeps everything else.
-  const setQuery = (query: string): void => {
-    void navigate({
-      search: (prev) => ({ ...prev, q: query === '' ? undefined : query, page: 1 }),
-    });
-  };
+  // Any criterion change returns to page 1; a page change keeps everything else. Each handler
+  // derives the next URL from the previous one inside `navigate`, never from a value captured here.
+  const setQuery = useCallback(
+    (query: string): void => {
+      void navigate({
+        search: (prev) => ({ ...prev, q: query === '' ? undefined : query, page: 1 }),
+      });
+    },
+    [navigate]
+  );
   // One setter for the whole filter object: `filtersToSearchPatch` maps the UI's complete
   // filter state back onto the URL params (ADR-0018 § State Management — a new dimension maps
-  // itself there, never a new prop threaded through the tree). Any criterion change returns to
-  // page 1.
-  const setFilters = (next: CardFilters): void => {
-    void navigate({ search: (prev) => ({ ...prev, ...filtersToSearchPatch(next), page: 1 }) });
-  };
-  const setSort = (sort: CardSort): void => {
-    void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
-  };
-  const setPage = (page: number): void => {
-    void navigate({ search: (prev) => ({ ...prev, page }) });
-    focusResults();
-  };
+  // itself there, never a new prop threaded through the tree).
+  const setFilters = useCallback(
+    (next: CardFilters): void => {
+      void navigate({ search: (prev) => ({ ...prev, ...filtersToSearchPatch(next), page: 1 }) });
+    },
+    [navigate]
+  );
+  const setSort = useCallback(
+    (sort: CardSort): void => {
+      void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
+    },
+    [navigate]
+  );
+  const setPage = useCallback(
+    (page: number): void => {
+      void navigate({ search: (prev) => ({ ...prev, page }) });
+      focusResults();
+    },
+    [navigate, focusResults]
+  );
   // Reset = mapping the empty filter state through the same patch, so one function owns the
   // filter → URL mapping (no second list of params to keep in step).
-  const resetFilters = (): void => {
+  const resetFilters = useCallback((): void => {
     void navigate({
       search: (prev) => ({ ...prev, ...filtersToSearchPatch(EMPTY_FILTERS), page: 1 }),
     });
-  };
-  const clearAll = (): void => {
+  }, [navigate]);
+  const clearAll = useCallback((): void => {
     void navigate({ search: (prev) => ({ page: 1, sort: prev.sort }) });
     focusResults();
-  };
+  }, [navigate, focusResults]);
 
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
 

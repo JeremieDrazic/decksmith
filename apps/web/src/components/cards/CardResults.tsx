@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CardSearchResult } from '@decksmith/schema/card/card';
@@ -19,7 +20,13 @@ import { CardTile } from './CardTile';
  * @param results - The current page of card search results.
  * @param wide - Render the gallery grid (true) or the mobile list (false).
  */
-export function CardResults({ results, wide }: { results: CardSearchResult[]; wide: boolean }) {
+export const CardResults = memo(function CardResults({
+  results,
+  wide,
+}: {
+  results: CardSearchResult[];
+  wide: boolean;
+}) {
   const { t } = useTranslation('common');
 
   if (wide) {
@@ -39,4 +46,4 @@ export function CardResults({ results, wide }: { results: CardSearchResult[]; wi
       ))}
     </ul>
   );
-}
+});

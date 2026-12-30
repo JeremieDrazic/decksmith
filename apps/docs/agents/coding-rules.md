@@ -51,6 +51,40 @@ name says what it syncs; the hook gets a colocated test; and `pnpm effects:ratch
 (every effect in a `use-*` file, the total frozen at a budget). A PR that adds an effect raises that
 budget and says, in its **Learned** section, which rungs above it did not work and why.
 
+## Re-renders
+
+**A change re-renders the components that show it, and nothing else.** The incident behind this rule
+(2026-12-31, `/cards`): picking one edition rendered the whole page twice, about 1,300 component
+renders for one chip. The app shell, the twenty result tiles and the nine other filters were all
+rendered again, and the edition picker rebuilt its 1,000 options each time. Nothing was exotic: four
+ordinary habits stacked up. Each has its rule.
+
+1. **Subscribe to what you read, not to the whole.** A loader or a guard returns a new object on
+   every navigation, and a search-param change is a navigation. The router runs with
+   `defaultStructuralSharing: true`, so `useLoaderData`, `useRouteContext` and `useSearch` hand back
+   the previous value when the content is the same: never turn it off. When a component needs one
+   field, `select` it.
+2. **Build a list once per input, never per render.** Options, rows, anything mapped from server
+   data goes in a `useMemo` keyed on that data, or in a module constant when it is static. A new
+   array on each render makes the list re-process every item. A default such as `data = []` is also
+   a new array on each render: use a module-level empty constant.
+3. **The owner of a state gives stable handlers.** A handler derives the next state from the
+   previous one inside the updater (`navigate({ search: (prev) => … })`, `setState((prev) => …)`)
+   and is wrapped in `useCallback`. A handler that closes over the current state is a new function
+   on every render, and every child that receives it renders again. The same goes for a derived
+   object passed down (a filter state built from the URL): `useMemo` it.
+4. **`memo` goes on the boundary of an expensive subtree, and only with stable props.** A results
+   grid, a filter panel, a row of chips. A `memo` whose props change on every render does nothing,
+   and a `memo` on everything hides which boundaries matter: do not wrap a leaf that costs nothing.
+5. **Measure before saying it is done.** For a screen with an interaction (a filter, a picker, a
+   form), record that interaction in the React DevTools Profiler and read what rendered. A PR that
+   adds or changes such a screen gives the number in its **Learned** section, before and after when
+   it changes one. "It feels fast" is not a measure, and the development build is four to five times
+   slower than production: a waste nobody sees in production is the one felt all day in dev.
+
+Never hide a slow render behind optimistic UI, a transition or a deferred value. Those are for
+waiting on the network. A render that is slow because too much renders is fixed by rendering less.
+
 ## State ownership & prop drilling
 
 Put each piece of state in the home its _nature_ dictates

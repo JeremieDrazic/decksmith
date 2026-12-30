@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
@@ -9,6 +10,7 @@ import {
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
+import { withSelectedOptions } from './with-selected-options/with-selected-options';
 
 const EDITION_PAGE_ID = 'edition';
 
@@ -48,17 +50,19 @@ export function CardSetPicker({
 }) {
   const { t } = useTranslation('common');
 
-  const options: SearchOption[] = sets.map((cardSet) => ({
-    value: cardSet.code,
-    label: cardSet.name,
-  }));
+  // Built once per list, never per render: a new array on each render made the picker re-process
+  // its ~1,000 options on every pick.
+  const listed = useMemo(
+    () => sets.map((cardSet): SearchOption => ({ value: cardSet.code, label: cardSet.name })),
+    [sets]
+  );
   // Keep a selected code visible as a labelled option when it is not in the list yet (e.g. read from
   // the URL before the list has loaded) or names a code the list lacks.
-  for (const code of value) {
-    if (!sets.some((cardSet) => cardSet.code === code)) {
-      options.push({ value: code, label: code.toUpperCase() });
-    }
-  }
+  const options = useMemo(
+    () =>
+      withSelectedOptions(listed, value, (code) => ({ value: code, label: code.toUpperCase() })),
+    [listed, value]
+  );
 
   if (!wide) {
     return (

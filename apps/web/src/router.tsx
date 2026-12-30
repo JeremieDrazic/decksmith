@@ -31,6 +31,10 @@ export function getRouter() {
     // freshness authority (ADR-0035 §3).
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
+    // A loader or a guard returns a new object on every navigation, even with the same content.
+    // With structural sharing the route hooks hand back the previous one when nothing changed, so
+    // a layout does not re-render each time a child route changes its search params.
+    defaultStructuralSharing: true,
   });
 
   // Dehydrate query state on the server, hydrate on the client, stream queries resolved
