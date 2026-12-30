@@ -32,11 +32,11 @@ The app itself requires an account. Everything below is public.
 
 **Running system**
 
-|                                                                                                     |                                 |
-| --------------------------------------------------------------------------------------------------- | ------------------------------- |
-| [Health](https://decksmith.jerem.io/api/health) · [Version](https://decksmith.jerem.io/api/version) | Live endpoints                  |
-| [Releases](https://github.com/JeremieDrazic/decksmith/releases)                                     | Automated with semantic-release |
-| [Issues](https://github.com/JeremieDrazic/decksmith/issues)                                         | The working backlog             |
+|                                                                                                     |                               |
+| --------------------------------------------------------------------------------------------------- | ----------------------------- |
+| [Health](https://decksmith.jerem.io/api/health) · [Version](https://decksmith.jerem.io/api/version) | Live endpoints                |
+| [Releases](https://github.com/JeremieDrazic/decksmith/releases)                                     | Automated with release-please |
+| [Issues](https://github.com/JeremieDrazic/decksmith/issues)                                         | The working backlog           |
 
 <!-- TODO: add a screenshot of a generated A4 3x3 proxy sheet here once packages/pdf ships. -->
 

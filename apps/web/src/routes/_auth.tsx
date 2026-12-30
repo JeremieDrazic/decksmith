@@ -11,7 +11,7 @@ import { parseInternalRedirect } from '../lib/redirect/parse-internal-redirect';
 function AuthLayout() {
   useTranslation('common'); // subscribes to language changes so Trans re-renders on switch
 
-  // Baked in at build time (semantic-release version); absent in local dev.
+  // Baked in at build time (release-please version, ADR-0028); absent in local dev.
   const version = import.meta.env['VITE_APP_VERSION'];
 
   return (

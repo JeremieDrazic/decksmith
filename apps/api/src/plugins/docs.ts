@@ -21,7 +21,7 @@ export default fp(
         info: {
           title: 'Decksmith API',
           description: 'HTTP API for Decksmith — MTG deck & collection management.',
-          // TODO(#73): wire to the semantic-release version once the release system lands.
+          // TODO(#73): wire to the release version (APP_VERSION, ADR-0028).
           version: '0.0.0',
         },
       },

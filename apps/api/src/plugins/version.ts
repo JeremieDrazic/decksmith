@@ -4,7 +4,7 @@ import fp from 'fastify-plugin';
 /**
  * Exposes the deployed application version.
  *
- * APP_VERSION is baked into the image at build time (the semantic-release version,
+ * APP_VERSION is baked into the image at build time (the release-please version,
  * see the deploy workflow). Falls back to 'dev' locally where it isn't set.
  */
 export default fp(
