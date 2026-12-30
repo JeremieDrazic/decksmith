@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.1](https://github.com/JeremieDrazic/decksmith/compare/v1.16.0...v1.16.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **docs:** link the e2e README by URL, outside the VitePress site ([#311](https://github.com/JeremieDrazic/decksmith/issues/311)) ([f798ace](https://github.com/JeremieDrazic/decksmith/commit/f798ace7aac3e84344c20c2397f2e22944be51ed))
+
 ## [1.16.0](https://github.com/JeremieDrazic/decksmith/compare/v1.15.0...v1.16.0) (2026-12-30)
 
 
