@@ -1,5 +1,7 @@
+import type { RefObject } from 'react';
 import type { FIELD_CONTROL } from '../../field-control';
 import { OptionList } from '../option-list/option-list';
+import type { OptionVirtualizer } from '../option-virtualizer.types';
 import { SearchField } from '../search-field/search-field';
 
 type InlineSearchListProps = {
@@ -11,6 +13,8 @@ type InlineSearchListProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
+  /** From `useVirtualOptions`: joins the list's virtualizer to the Root. */
+  virtualizerRef: RefObject<OptionVirtualizer | null>;
 };
 
 /**
@@ -25,6 +29,7 @@ export function InlineSearchList({
   searchPlaceholder,
   emptyMessage,
   controlSize,
+  virtualizerRef,
 }: InlineSearchListProps) {
   // A column: the search stays, the list takes the rest of the height its parent
   // gives it (a sheet sub-page) and scrolls inside its own rounded well, scrollbar included.
@@ -45,6 +50,7 @@ export function InlineSearchList({
         label={label}
         emptyMessage={emptyMessage}
         controlSize={controlSize}
+        virtualizerRef={virtualizerRef}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 rounded-surface bg-surface p-1"
       />
     </div>

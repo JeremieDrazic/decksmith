@@ -5,6 +5,7 @@ import { InlineSearchList } from '../../lib/searchable/inline-search-list/inline
 import { SearchablePopup } from '../../lib/searchable/searchable-popup/searchable-popup';
 import type { SearchOption } from '../../lib/searchable/search-option.types';
 import { useSearchDraft } from '../../lib/searchable/use-search-draft/use-search-draft';
+import { useVirtualOptions } from '../../lib/searchable/use-virtual-options/use-virtual-options';
 
 export type SearchableMultiSelectProps = {
   /** ID of the form control: the trigger, or the search field when `inline`. */
@@ -65,18 +66,27 @@ export function SearchableMultiSelect({
   inline = false,
 }: SearchableMultiSelectProps) {
   const { draft, popup, typeToOpen } = useSearchDraft();
+  const virtual = useVirtualOptions();
   const selected = values
     .map((value) => options.find((option) => option.value === value))
     .filter((option): option is SearchOption => option !== undefined);
   const root = {
     ...draft,
+    ...virtual.root,
     multiple: true as const,
     items: options,
     value: selected,
     disabled,
     onValueChange: (next: SearchOption[]) => onChange(next.map((option) => option.value)),
   };
-  const list = { label, searchLabel, searchPlaceholder, emptyMessage, controlSize };
+  const list = {
+    label,
+    searchLabel,
+    searchPlaceholder,
+    emptyMessage,
+    controlSize,
+    virtualizerRef: virtual.virtualizerRef,
+  };
 
   if (inline) {
     return (

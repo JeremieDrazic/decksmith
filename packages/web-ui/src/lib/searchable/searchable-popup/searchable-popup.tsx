@@ -1,11 +1,12 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { useContext, type FocusEvent } from 'react';
+import { useContext, type FocusEvent, type RefObject } from 'react';
 import { cn } from '../../cn';
 import type { FIELD_CONTROL } from '../../field-control';
 import { POPUP_ANIMATION } from '../../floating/animations';
 import { LIST_MAX_HEIGHT } from '../../floating/list-max-height';
 import { ModalLayerContext } from '../../floating/modal-layer-context';
 import { OptionList } from '../option-list/option-list';
+import type { OptionVirtualizer } from '../option-virtualizer.types';
 import { SearchField } from '../search-field/search-field';
 
 type SearchablePopupProps = {
@@ -15,6 +16,8 @@ type SearchablePopupProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
+  /** From `useVirtualOptions`: joins the list's virtualizer to the Root. */
+  virtualizerRef: RefObject<OptionVirtualizer | null>;
   onSearchFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 };
 
@@ -31,6 +34,7 @@ export function SearchablePopup({
   emptyMessage,
   controlSize,
   onSearchFocus,
+  virtualizerRef,
 }: SearchablePopupProps) {
   const inModal = useContext(ModalLayerContext);
   return (
@@ -63,6 +67,7 @@ export function SearchablePopup({
             label={label}
             emptyMessage={emptyMessage}
             controlSize={controlSize}
+            virtualizerRef={virtualizerRef}
             // Height-bound, the list scrolls by itself in its own well (the surface tone inside the
             // raised popup), as the inline list does in a sheet sub-page.
             className={cn(

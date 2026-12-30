@@ -3,6 +3,9 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { InlineSearchList } from './inline-search-list';
+import { stubLayout } from '../__fixtures__/stub-layout';
+
+stubLayout();
 
 afterEach(cleanup);
 
@@ -17,6 +20,7 @@ function renderInline(options = OPTIONS, multiple = false) {
         searchLabel="Search editions"
         emptyMessage="No matches"
         controlSize="lg"
+        virtualizerRef={{ current: null }}
       />
     </Combobox.Root>
   );
