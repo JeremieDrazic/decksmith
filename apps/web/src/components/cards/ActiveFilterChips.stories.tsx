@@ -5,11 +5,9 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
+import { SAMPLE_CARD_SETS } from './card-sets.fixture';
 
-const SETS = [
-  { code: 'fdn', name: 'Foundations' },
-  { code: 'cmm', name: 'Commander Masters' },
-];
+const SETS = SAMPLE_CARD_SETS.slice(0, 2);
 const KEYWORDS = ['Flying', 'Trample', 'Haste'];
 
 const meta = {

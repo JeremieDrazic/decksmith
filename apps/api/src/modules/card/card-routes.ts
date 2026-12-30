@@ -27,6 +27,7 @@ import {
   toAutocompleteResult,
   toCardPrint,
   toCardSearchResult,
+  toCardSet,
   toCardWithPrints,
 } from './card-mapper.js';
 
@@ -88,11 +89,10 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (_request, reply) => {
-      // The contract still carries code + name only; the set details join it next.
       const sets = await listCardSets();
       return reply
         .header('cache-control', REFERENCE_LIST_CACHE_CONTROL)
-        .send(sets.map(({ code, name }) => ({ code, name })));
+        .send(sets.map((set) => toCardSet(set)));
     }
   );
 
