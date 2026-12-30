@@ -41,31 +41,24 @@ jobs:
     if:
       github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # No GITHUB_TOKEN write access: every write goes through the release GitHub App's token.
+    # No GITHUB_TOKEN write access: every write goes through RELEASE_TOKEN, a fine-grained personal
+    # access token (this repository only; contents, pull requests, issues — release-please creates
+    # its `autorelease:` labels — read and write). Not GITHUB_TOKEN: GitHub starts no workflow for
+    # what GITHUB_TOKEN creates, so the release PR would get no CI (its required checks would never
+    # report) and its merge would start no deploy. A personal token's actions trigger workflows.
     permissions: {}
     outputs:
       version: ${{ steps.resolve.outputs.version }}
       sha: ${{ steps.resolve.outputs.sha }}
       ship: ${{ steps.resolve.outputs.ship }}
     steps:
-      # A token of the "release" GitHub App (contents, pull requests, issues — release-please
-      # creates its `autorelease:` labels — on this repository only).
-      # Not GITHUB_TOKEN: GitHub starts no workflow for what GITHUB_TOKEN creates, so the release
-      # PR would get no CI (its required checks would never report) and its merge would start no
-      # deploy. The App's actions trigger workflows like a person's.
-      - id: app-token
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          app-id: ${{ secrets.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-
       # release-please reads the conventional commits since the last release and either opens or
       # updates the release PR (package.json version + CHANGELOG.md), or — when that PR has just
       # been merged — creates the tag and the GitHub Release. It never pushes to main.
       - id: release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ secrets.RELEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           target-branch: main
@@ -75,7 +68,7 @@ jobs:
       # release.
       - id: resolve
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           RELEASED: ${{ steps.release.outputs.release_created }}
           NEW_VERSION: ${{ steps.release.outputs.version }}
           NEW_SHA: ${{ steps.release.outputs.sha }}
@@ -102,11 +95,11 @@ jobs:
           echo "Version: ${version:-none} at ${sha:-none} — ship: $ship"
 
       # Merge the release PR on its own once its required checks pass, like any PR (branch
-      # protection decides, not this job). The App enables it, so the merge starts CI → Deploy.
+      # protection decides, not this job). Enabled with RELEASE_TOKEN, so the merge starts CI → Deploy.
       - name: Auto-merge the release PR
         if: steps.release.outputs.prs_created == 'true'
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           RELEASE_PR: ${{ steps.release.outputs.pr }}
         # Never blocks shipping: re-enabling it on an updated PR, or a PR already mergeable, can
         # make `gh` exit non-zero, and the release itself is already decided above.

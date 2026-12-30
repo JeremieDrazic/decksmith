@@ -21,8 +21,8 @@ like any other change.
 ## Current Decision
 
 Adopt **release-please** (Google) as the `release` job at the head of the deploy pipeline
-(`release → build-{api,web,statics,worker,migrate} → deploy`), acting through a dedicated **GitHub
-App**.
+(`release → build-{api,web,statics,worker,migrate} → deploy`), acting through a dedicated
+**fine-grained personal access token**.
 
 - **The release PR.** On each push to `main` that passed CI, release-please reads the conventional
   commits since the last release (`feat` → minor, `fix` → patch, `!`/`BREAKING CHANGE` → major) and
@@ -36,25 +36,24 @@ App**.
   version (alongside the SHA) and bake it in (`APP_VERSION` → `GET /api/version`, `VITE_APP_VERSION`
   → the web footer). The deploy still pins the tested **SHA** (`IMAGE_TAG`). A manual
   `workflow_dispatch` redeploys the latest release.
-- **A GitHub App, not `GITHUB_TOKEN`.** GitHub starts no workflow for what `GITHUB_TOKEN` creates: a
-  release PR opened with it would never get its required checks, and its merge would never reach the
-  deploy. The `release` App acts like a person; its id and private key are the `RELEASE_APP_ID` /
-  `RELEASE_APP_PRIVATE_KEY` secrets, and the job itself has no `GITHUB_TOKEN` permission.
+- **A personal token, not `GITHUB_TOKEN`.** GitHub starts no workflow for what `GITHUB_TOKEN`
+  creates: a release PR opened with it would never get its required checks, and its merge would
+  never reach the deploy. A fine-grained personal access token (`RELEASE_TOKEN` secret) acts like
+  its owner, so its PR and merge trigger workflows. The job itself has no `GITHUB_TOKEN` permission.
 - **Ship the tagged commit.** Build and deploy check out the commit the release is tagged at
   (release-please's `sha`; on a manual dispatch, the latest tag's commit), never `main`'s HEAD, so
   the tag, the images and `/api/version` always describe the same code.
-- **One-off setup.** Create a GitHub App with repository permissions **Contents**, **Pull requests**
-  and **Issues** (read and write; Issues because release-please creates its
-  `autorelease: pending/tagged` labels, and without them it never finds the merged PR to tag), no
-  webhook; install it on this repository only; store its id and private key as the two secrets;
-  enable **Allow auto-merge** in the repository settings.
+- **One-off setup.** Create a fine-grained personal access token limited to this repository, with
+  **Contents**, **Pull requests** and **Issues** read and write (Issues because release-please
+  creates its `autorelease: pending/tagged` labels, and without them it never finds the merged PR to
+  tag); store it as the `RELEASE_TOKEN` secret; enable **Allow auto-merge** in the repository
+  settings.
 - **Root only.** Workspace packages are `private`, never published: their `version` stays `0.0.0`.
 
 ## Rationale
 
 - **The protection is never bypassed** — not even by a bot. The version changes through a PR that
-  passes the same checks as code (least privilege: the App can open and merge PRs, never push to
-  `main`).
+  passes the same checks as code; the workflow never pushes to `main`.
 - **Deterministic behavior** — the version is a pure function of the commit history; the deploy
   still pins the exact tested SHA.
 - **One readable version, in the repo** — root `package.json`, `CHANGELOG.md`, tag and GitHub
@@ -70,16 +69,20 @@ App**.
 
 **Costs:**
 
-- A GitHub App to create and keep (its private key is a secret, to rotate if it leaks).
+- A personal token to create and renew at its expiry (a secret, to revoke if it leaks). The release
+  PRs appear under its owner's name.
 - Shipping takes one more CI round: merge → release PR updated → its checks → auto-merge → deploy.
-- Two more third-party actions (`googleapis/release-please-action`,
-  `actions/create-github-app-token`), SHA-pinned per the supply-chain policy.
+- One more third-party action (`googleapis/release-please-action`), SHA-pinned per the supply-chain
+  policy.
 
 **Risks:**
 
 - A mis-labelled commit mis-classifies a bump. Mitigation: the release PR shows the version before
   it ships, and can be edited (`Release-As: x.y.z` in a commit body).
 - If the release PR's checks fail (flaky e2e), nothing ships until they are re-run.
+- The token carries its owner's rights: an admin, and `main`'s protection does not apply to admins,
+  so a leaked token could push to `main`. Mitigation: scoped to this one repository and three
+  permissions, stored only as an Actions secret, used by one job.
 
 ## Alternatives Considered
 
@@ -87,8 +90,11 @@ App**.
   Rejected: a powerful secret and a back door in the protection, for a commit nobody reviews.
 - **semantic-release tag-only** (no `package.json` write). Works under protection, but the version
   lives only in the tag list; Jérémie wants `package.json` to follow the releases.
-- **release-please with `GITHUB_TOKEN`.** No App to create, but the release PR never gets its checks
-  and its merge never deploys (see above).
+- **release-please with `GITHUB_TOKEN`.** No secret to create, but the release PR never gets its
+  checks and its merge never deploys (see above).
+- **release-please with a GitHub App.** Not tied to a person, short-lived tokens: the cleanest
+  identity, but an App to create, install and keep, heavy for a one-person project. The swap is two
+  steps in the workflow if the project grows a team.
 - **Manual tagging / CalVer.** Manual bookkeeping and drift.
 
 ## Evolution History
@@ -99,8 +105,8 @@ App**.
   every deploy since 2026-12-15 failed at its `release` job (the "Risks" entry below had foreseen
   it).
 - release-please opens a release PR (root `package.json`, manifest, `CHANGELOG.md`) that merges
-  itself once green; its merge creates the tag + GitHub Release and ships. Acts through a GitHub App
-  so its PR and merge trigger workflows. `.releaserc.json` removed.
+  itself once green; its merge creates the tag + GitHub Release and ships. Acts through a
+  fine-grained personal token so its PR and merge trigger workflows. `.releaserc.json` removed.
 - A normal merge no longer deploys on its own: production moves at each release.
 
 ### 2026-07-29: Bump the root `package.json`
