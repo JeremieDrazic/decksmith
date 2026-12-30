@@ -183,6 +183,30 @@ model CardFace {
   @@map("card_faces")
 }
 
+/// One MTG set (edition), synced by the worker from Scryfall `/sets` (ADR-0036). Reference data:
+/// no user owns it and it can be rebuilt from Scryfall at any time. Named `MtgSet`, not `Set`, so
+/// the generated client type never shadows JavaScript's built-in `Set`. Keyed by Scryfall's code,
+/// a deliberate exception to the uuid-id convention: it is the value prints and `?sets=` already
+/// hold, so a uuid would only add a join.
+///
+/// `CardPrint.setCode` points here by value only, with no foreign key: the card dump and `/sets`
+/// sync in sequence, and a print must never fail to load because its set arrived later.
+model MtgSet {
+  code          String    @id // Scryfall set code, lowercase, e.g. "dsk" — what CardPrint.setCode and ?sets= hold
+  name          String
+  setType       String    @map("set_type") // "expansion" | "commander" | "token" | "promo"… (open-ended)
+  parentSetCode String?   @map("parent_set_code") // The main set of a satellite set ("dsc" → "dsk"); by value, no FK
+  releasedAt    DateTime? @map("released_at")
+  iconViewBox   String?   @map("icon_view_box") // The icon SVG's viewBox, e.g. "0 0 32 32"
+  iconPaths     String[]  @default([]) @map("icon_paths") // The `d` of each <path> of the icon — data, never markup; empty = no icon
+  iconSourceUri String?   @map("icon_source_uri") // Scryfall's icon_svg_uri: re-fetch the icon only when it changes
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("sets")
+}
+
 /// Bookkeeping for the worker's data-sync jobs (ADR-0031). One row per sync source
 /// ("default_cards", later "prices", "rulings"). Lets `scryfall-sync` skip a run when the
 /// upstream dump has not changed since the last successful sync (incremental sync).
