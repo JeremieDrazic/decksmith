@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   toAutocompleteResult,
+  toCardSet,
   toCardPrint,
   toCardSearchResult,
   toCardWithPrints,
@@ -225,5 +226,48 @@ describe('toCardWithPrints', () => {
 
   it('returns an empty faces array for single-face cards', () => {
     expect(toCardWithPrints(cardRecord).faces).toEqual([]);
+  });
+});
+
+describe('toCardSet', () => {
+  const ICON = { viewBox: '0 0 32 32', paths: [{ d: 'M0 0h32v32z', evenOdd: false }] };
+
+  it('turns the release date into a calendar date and keeps the rest', () => {
+    expect(
+      toCardSet({
+        code: 'pdsk',
+        name: 'Duskmourn: House of Horror Promos',
+        setType: 'promo',
+        parentCode: 'dsk',
+        releasedAt: new Date('2024-09-27T00:00:00Z'),
+        icon: ICON,
+      })
+    ).toEqual({
+      code: 'pdsk',
+      name: 'Duskmourn: House of Horror Promos',
+      setType: 'promo',
+      parentCode: 'dsk',
+      releasedAt: '2024-09-27',
+      icon: ICON,
+    });
+  });
+
+  it('takes the UTC calendar day of a date stored with a time', () => {
+    const late = { code: 'x', name: 'X', setType: null, parentCode: null, icon: null };
+    expect(toCardSet({ ...late, releasedAt: new Date('2024-09-27T23:30:00Z') }).releasedAt).toBe(
+      '2024-09-27'
+    );
+  });
+
+  it('keeps null details for a set the sync has not recorded', () => {
+    const unknown = {
+      code: 'lea',
+      name: 'LEA',
+      setType: null,
+      parentCode: null,
+      releasedAt: null,
+      icon: null,
+    };
+    expect(toCardSet(unknown)).toEqual(unknown);
   });
 });
