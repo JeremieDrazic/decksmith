@@ -42,10 +42,10 @@ normalisation of `/sets`), `apps/worker` (sync step), `packages/services` (`list
 | `code` (PK)     | `code`                | Natural key: the value `CardPrint.setCode` and `?sets=` use |
 | `name`          | `name`                |                                                             |
 | `setType`       | `set_type`            | `expansion`, `commander`, `token`, `promo`…                 |
-| `parentSetCode` | `parent_set_code`     | Nullable; self-reference to `Set.code`                      |
+| `parentSetCode` | `parent_set_code`     | Nullable; refers to `Set.code` by value (no FK)             |
 | `releasedAt`    | `released_at`         | Nullable date                                               |
 | `iconViewBox`   | from the icon SVG     | e.g. `0 0 32 32`                                            |
-| `iconPaths`     | from the icon SVG     | `String[]`: the `d` attribute of each `<path>`              |
+| `iconPaths`     | from the icon SVG     | JSONB `[{ d, evenOdd }]`: each `<path>` and its fill rule   |
 | `iconSourceUri` | `icon_svg_uri`        | To re-fetch the icon only when Scryfall changes it          |
 
 `CardPrint.setCode` stays a plain column. **No foreign key** to `Set`: the card dump and `/sets` are
@@ -54,13 +54,14 @@ arrived later.
 
 **2. Sync.** A `syncSets` step runs **before** the card dump in the existing daily job. It upserts
 every set (a few hundred rows, one `INSERT … ON CONFLICT`, as in #115). It downloads an icon SVG
-only when `iconSourceUri` changed. The step parses the SVG into `viewBox` + path `d` strings and
-keeps nothing else: no scripts, no attributes, no raw markup.
+only when `iconSourceUri` changed. The step parses the SVG into its `viewBox` and, per `<path>`, its
+`d` and its fill rule (its own `fill-rule`, else its group's, else `nonzero`). It keeps nothing
+else: no scripts, no other attributes, no raw markup.
 
 **3. Rendering the symbol.** A `SetSymbol` component in `packages/web-ui` renders
-`<svg viewBox><path d fill="currentColor"/></svg>` from those two fields. It inherits the colour of
-its text, like `ManaIcon`. The symbol is therefore readable in both themes, and can take a rarity
-colour later.
+`<svg viewBox><path d fill-rule fill="currentColor"/></svg>` from those fields. It inherits the
+colour of its text, like `ManaIcon`. The symbol is therefore readable in both themes, and can take a
+rarity colour later.
 
 **4. The `CardSet` DTO** grows to `{ code, name, setType, parentCode, releasedAt, icon }`.
 `listCardSets` reads `Set`, restricted to sets that have at least one print, newest first.
@@ -122,9 +123,9 @@ colour later.
 
 **Risks:**
 
-- **An icon using other shapes** (`<circle>`, `<polygon>`, transforms) would lose them. Mitigation:
-  the parser logs and skips anything that is not a path, and `SetSymbol` falls back to the set code.
-  The first sync reports how many icons hit that case, before the UI depends on it.
+- **An icon using other shapes** (`<circle>`, `<polygon>`, transforms) would lose them. Checked on
+  2026-12-30 over all 369 distinct Scryfall set icons: paths only, no transform. Should one appear,
+  the parser skips anything that is not a path, and `SetSymbol` falls back to the set code.
 - **A set without a parent in the table** (`parentSetCode` pointing to an unsynced set). Mitigation:
   no FK; the UI treats an unknown parent as "no parent".
 - **Deep nesting** (a child of a child). Grouping stays one level: a grandchild is grouped under its
@@ -142,6 +143,13 @@ colour later.
 
 - Jérémie approved the proposal as written; status moved to Active. Implementation follows in small
   PRs: schema + migration → worker sync → service/DTO → `SetSymbol` → grouped picker + chip.
+
+### 2026-12-30: Each path keeps its fill rule
+
+- Checking every Scryfall set icon before the sync showed that 44 of 369 use `fill-rule="evenodd"`,
+  the rule that makes inner shapes holes. It is set on a path or on its `<g>`, and one icon mixes
+  both. Path data alone would have filled those holes, so `iconPaths` became JSONB
+  `[{ d, evenOdd }]` instead of `String[]` (#306, before it merged). Still data, never markup.
 
 ## References
 
