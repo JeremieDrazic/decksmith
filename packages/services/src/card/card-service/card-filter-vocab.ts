@@ -1,4 +1,5 @@
 import { prisma } from '@decksmith/db';
+import { SetIconSchema, type SetIcon } from '@decksmith/schema/card/sets';
 
 // The distinct vocabularies that populate the `/cards` filter selects — the set/edition list and
 // the keyword list. Both are small, full-table aggregates read once and filtered client-side, so
@@ -6,20 +7,28 @@ import { prisma } from '@decksmith/db';
 // search query itself).
 
 /**
- * One MTG set cards have been printed in — the value {@link listCardSets} returns.
+ * One MTG set cards have been printed in — the value {@link listCardSets} returns. Everything but
+ * `code` and `name` comes from the `sets` reference table (ADR-0036) and is `null` for a set the
+ * sets sync has not recorded yet.
  */
-export type CardSetRecord = { code: string; name: string };
+export type CardSetRecord = {
+  code: string;
+  name: string;
+  setType: string | null;
+  parentCode: string | null;
+  releasedAt: Date | null;
+  icon: SetIcon | null;
+};
 
-/** A grouped set before its display name and order are resolved. */
-type SetGroup = { code: string; name: string | null; releasedAt: Date | null };
+/** A set before its order is resolved. */
+type SetSortKey = { code: string; releasedAt: Date | null };
 
 /**
- * Orders sets newest-first by most recent release, undated sets last, ties broken
- * by code — a stable, deterministic order for the filter list. Done in JS (the list
- * is a few hundred rows) rather than in the grouped query, whose aggregate `orderBy`
- * cannot express "nulls last" portably.
+ * Orders sets newest-first by release, undated sets last, ties broken by code — a stable,
+ * deterministic order for the filter list. Done in JS (the list is a few hundred rows) rather than
+ * in a query, whose `orderBy` cannot express "nulls last" portably.
  */
-function compareSetsNewestFirst(a: SetGroup, b: SetGroup): number {
+function compareSetsNewestFirst(a: SetSortKey, b: SetSortKey): number {
   const aTime = a.releasedAt?.getTime();
   const bTime = b.releasedAt?.getTime();
   if (aTime !== bTime) {
@@ -34,12 +43,37 @@ function compareSetsNewestFirst(a: SetGroup, b: SetGroup): number {
 }
 
 /**
- * Lists the distinct sets cards have been printed in, newest-first, for the
- * set/edition browse filter.
+ * `null` for an absent or empty string. An empty value from either source then falls through to
+ * the next one, so one blank column never makes the response schema (non-empty strings) reject
+ * the whole list.
+ */
+function blankToNull(value: string | null | undefined): string | null {
+  return value === undefined || value === null || value === '' ? null : value;
+}
+
+/**
+ * The stored set symbol, or `null` when there is none or it is malformed. `icon_paths` is JSONB
+ * written by the sets sync; it is validated here (with the contract's own schema, the one runtime
+ * source of the icon's shape) rather than trusted, so a corrupt row degrades to "no symbol"
+ * instead of failing the endpoint.
+ */
+function toSetIcon(viewBox: string | null, paths: unknown): SetIcon | null {
+  const parsed = SetIconSchema.safeParse({ viewBox, paths });
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Lists the distinct sets cards have been printed in, newest-first, for the set/edition browse
+ * filter, with what the `sets` table knows about each: name, type, parent set, release date and
+ * symbol (ADR-0036).
  *
- * Grouped by set code (the value the `?sets=` filter sends); the display name is
- * the set's recorded name, falling back to the uppercased code when the sync has
- * not stored one, so every entry has a label.
+ * The list is the sets that have prints (grouped by `card_prints.set_code`, the value the
+ * `?sets=` filter sends), so the filter never offers an empty edition; the `sets` table only adds
+ * details. There is no foreign key between the two (ADR-0036), so a print's set the sets sync has
+ * not recorded yet still appears, named from its prints (or its uppercased code) with `null`
+ * details. The release date is the set's own when recorded (a promo set's prints can be dated
+ * later than the set), else its latest print's. Two queries merged in JS, not a join: both lists
+ * are a few hundred rows.
  *
  * @returns The distinct sets, newest release first (undated last)
  */
@@ -48,15 +82,25 @@ export async function listCardSets(): Promise<CardSetRecord[]> {
     by: ['setCode'],
     _max: { setName: true, releasedAt: true },
   });
+  const known = await prisma.mtgSet.findMany({
+    where: { code: { in: groups.map((group) => group.setCode) } },
+  });
+  const byCode = new Map(known.map((set) => [set.code, set]));
 
   return groups
-    .map((group): SetGroup => ({
-      code: group.setCode,
-      name: group._max.setName,
-      releasedAt: group._max.releasedAt,
-    }))
-    .sort(compareSetsNewestFirst)
-    .map(({ code, name }) => ({ code, name: name ?? code.toUpperCase() }));
+    .map((group): CardSetRecord => {
+      const set = byCode.get(group.setCode);
+      return {
+        code: group.setCode,
+        name:
+          blankToNull(set?.name) ?? blankToNull(group._max.setName) ?? group.setCode.toUpperCase(),
+        setType: blankToNull(set?.setType),
+        parentCode: blankToNull(set?.parentSetCode),
+        releasedAt: set?.releasedAt ?? group._max.releasedAt,
+        icon: set ? toSetIcon(set.iconViewBox, set.iconPaths) : null,
+      };
+    })
+    .sort(compareSetsNewestFirst);
 }
 
 /** A keyword row as selected from the DB — one unnested keyword value. */

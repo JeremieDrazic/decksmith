@@ -88,10 +88,11 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (_request, reply) => {
-      // The service value already matches the DTO shape (code + name, no dates or
-      // Json to narrow), so there is nothing to map — the response schema validates.
+      // The contract still carries code + name only; the set details join it next.
       const sets = await listCardSets();
-      return reply.header('cache-control', REFERENCE_LIST_CACHE_CONTROL).send(sets);
+      return reply
+        .header('cache-control', REFERENCE_LIST_CACHE_CONTROL)
+        .send(sets.map(({ code, name }) => ({ code, name })));
     }
   );
 

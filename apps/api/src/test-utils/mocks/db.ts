@@ -36,6 +36,9 @@ export const prisma = {
     findMany: vi.fn(),
     groupBy: vi.fn(),
   },
+  mtgSet: {
+    findMany: vi.fn(),
+  },
   // Card search/autocomplete run raw SQL. The query never executes under test
   // (this is a mock), so tests set the resolved rows directly.
   $queryRaw: vi.fn(),
