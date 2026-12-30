@@ -380,6 +380,9 @@ export type { ManaSymbolProps } from './mtg/ManaSymbol';
 export { ManaCost } from './mtg/ManaCost';
 export type { ManaCostProps } from './mtg/ManaCost';
 
+export { SetSymbol } from './mtg/SetSymbol';
+export type { SetSymbolIcon, SetSymbolProps } from './mtg/SetSymbol';
+
 export { ColorIdentity } from './mtg/ColorIdentity';
 export type { ColorIdentityProps } from './mtg/ColorIdentity';
 
