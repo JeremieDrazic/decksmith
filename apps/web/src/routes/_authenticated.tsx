@@ -10,6 +10,7 @@ import {
   WIDE_COOKIE,
 } from '../components/shell/shell-cookie';
 import { $getMe } from '../lib/auth/get-me';
+import { getCachedMe } from '../lib/auth/get-cached-me/get-cached-me';
 
 // Reads the shell preferences server-side to seed the first paint with the right
 // frame. Mirrors the root loader's theme/language pattern.
@@ -38,8 +39,11 @@ function AuthenticatedLayout() {
 }
 
 export const Route = createFileRoute('/_authenticated')({
-  beforeLoad: async ({ location }) => {
-    const user = await $getMe();
+  // Every filter change on a child route is a navigation that re-runs this guard: the user is
+  // checked with the server at most once a minute, so the URL (and the chips it drives) commits at
+  // once instead of after a round trip.
+  beforeLoad: async ({ context, location }) => {
+    const user = await getCachedMe(context.queryClient, () => $getMe());
     if (!user) throw redirect({ to: '/login', search: { redirectTo: location.pathname } });
     return { user };
   },
