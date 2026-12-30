@@ -1,5 +1,5 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
 import { Check } from 'lucide-react';
 import {
   useCallback,
@@ -13,8 +13,9 @@ import type { FIELD_CONTROL } from '../../field-control';
 import { OPTION_HIGHLIGHT } from '../../floating/option-highlight';
 import { CONTROL_MIN_HEIGHT } from '../../sizing/control-min-height';
 import { CONTROL_TEXT } from '../../sizing/control-text';
-import type { OptionVirtualizer } from '../option-virtualizer.types';
-import type { SearchOption } from '../search-option.types';
+import { listRows } from '../list-rows/list-rows';
+import type { OptionScroller } from '../option-scroller.types';
+import type { SearchOption, SearchOptionGroup } from '../search-option.types';
 
 /** A row's height before it is measured: the control height of the size (a long label wraps taller). */
 const ROW_ESTIMATE = { xs: 24, sm: 32, md: 36, lg: 44 } as const;
@@ -28,8 +29,8 @@ type OptionListProps = {
   className?: string;
   /** Names the list when no popup does (inline mode). */
   label?: string;
-  /** Filled with the list's virtualizer, so the Root can scroll to a highlight (`useVirtualOptions`). */
-  virtualizerRef: RefObject<OptionVirtualizer | null>;
+  /** Filled with the list's scroller, so the Root can scroll to a highlight (`useVirtualOptions`). */
+  virtualizerRef: RefObject<OptionScroller | null>;
 };
 
 /**
@@ -49,10 +50,11 @@ function OptionRow({
 }: {
   option: SearchOption;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  /** Where the virtualizer places the row: its index in the filtered list, offset and size. */
+  /** Where the row sits: the option's index among the options, its row in the list, its offset. */
   position: {
     index: number;
     count: number;
+    row: number;
     style: CSSProperties;
     measure: (element: Element | null) => void;
   };
@@ -61,7 +63,8 @@ function OptionRow({
     <Combobox.Item
       value={option}
       index={position.index}
-      data-index={position.index}
+      // The virtualizer measures by row (headings included); Base UI indexes by option.
+      data-index={position.row}
       ref={position.measure}
       aria-setsize={position.count}
       aria-posinset={position.index + 1}
@@ -77,12 +80,55 @@ function OptionRow({
     >
       {option.icon}
       <span className="min-w-0 flex-1 break-words">{option.label}</span>
+      {option.detail ? <span className="shrink-0 text-text-muted">{option.detail}</span> : null}
       <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
         <Combobox.ItemIndicator>
           <Check className="size-4 text-accent-text" />
         </Combobox.ItemIndicator>
       </span>
     </Combobox.Item>
+  );
+}
+
+/** Places a virtual row: absolutely, at its offset in the spacer. */
+function rowStyle(start: number): CSSProperties {
+  return {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    transform: `translateY(${start}px)`,
+  };
+}
+
+/**
+ * A heading over a run of grouped options (a main edition over its sub-editions), in the menus'
+ * group-label style. Decorative for assistive technology: the options it heads carry their own full
+ * names, and a virtualized list cannot wrap a run in a `role="group"`.
+ */
+function GroupHeading({
+  group,
+  index,
+  style,
+  measure,
+}: {
+  group: SearchOptionGroup;
+  index: number;
+  style: CSSProperties;
+  measure: (element: Element | null) => void;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="option-group-heading"
+      data-index={index}
+      ref={measure}
+      style={style}
+      className="flex items-baseline gap-2 px-2 pt-2.5 pb-1 font-mono text-xs tracking-wide text-text-muted uppercase"
+    >
+      <span className="min-w-0 flex-1 truncate">{group.label}</span>
+      {group.detail ? <span className="shrink-0">{group.detail}</span> : null}
+    </div>
   );
 }
 
@@ -100,9 +146,10 @@ export function OptionList({
   virtualizerRef,
 }: OptionListProps) {
   const filtered = Combobox.useFilteredItems<SearchOption>();
+  const { rows, rowOfOption } = listRows(filtered);
   const scrollElement = useRef<HTMLDivElement | null>(null);
-  const virtualizer = useVirtualizer({
-    count: filtered.length,
+  const virtualizer: Virtualizer<HTMLDivElement, Element> = useVirtualizer({
+    count: rows.length,
     getScrollElement: () => scrollElement.current,
     estimateSize: () => ROW_ESTIMATE[controlSize],
     overscan: OVERSCAN,
@@ -110,7 +157,18 @@ export function OptionList({
     scrollPaddingStart: 4,
     scrollPaddingEnd: 4,
   });
-  useImperativeHandle(virtualizerRef, () => virtualizer, [virtualizer]);
+  // Base UI counts options; headings are rows too, so an option is scrolled to through its row.
+  useImperativeHandle(
+    virtualizerRef,
+    () => ({
+      optionCount: filtered.length,
+      scrollToOption: (index, align) => {
+        const row = rowOfOption[index];
+        if (row !== undefined) virtualizer.scrollToIndex(row, { align });
+      },
+    }),
+    [virtualizer, filtered.length, rowOfOption]
+  );
   // The popup mounts the list after the virtualizer exists: measure once it has a scroll element.
   const attachScrollElement = useCallback(
     (element: HTMLDivElement | null) => {
@@ -140,27 +198,31 @@ export function OptionList({
             className="relative w-full"
             style={{ height: virtualizer.getTotalSize() }}
           >
-            {virtualizer.getVirtualItems().map((row) => {
-              const option = filtered[row.index];
-              return option ? (
+            {virtualizer.getVirtualItems().map((virtualRow) => {
+              const row = rows[virtualRow.index];
+              if (!row) return null;
+              return row.kind === 'heading' ? (
+                <GroupHeading
+                  key={`group-${row.group.key}`}
+                  group={row.group}
+                  index={virtualRow.index}
+                  measure={virtualizer.measureElement}
+                  style={rowStyle(virtualRow.start)}
+                />
+              ) : (
                 <OptionRow
-                  key={option.value}
-                  option={option}
+                  key={row.option.value}
+                  option={row.option}
                   controlSize={controlSize}
                   position={{
                     index: row.index,
                     count: filtered.length,
+                    row: virtualRow.index,
                     measure: virtualizer.measureElement,
-                    style: {
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      transform: `translateY(${row.start}px)`,
-                    },
+                    style: rowStyle(virtualRow.start),
                   }}
                 />
-              ) : null;
+              );
             })}
           </div>
         ) : null}

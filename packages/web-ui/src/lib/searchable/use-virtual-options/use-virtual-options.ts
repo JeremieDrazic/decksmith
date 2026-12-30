@@ -2,14 +2,14 @@ import type { Combobox } from '@base-ui/react/combobox';
 import { useRef, type RefObject } from 'react';
 
 import { highlightScroll } from '../highlight-scroll/highlight-scroll';
-import type { OptionVirtualizer } from '../option-virtualizer.types';
+import type { OptionScroller } from '../option-scroller.types';
 import type { SearchOption } from '../search-option.types';
 
 type VirtualOptions = {
   /** Spread on `Combobox.Root`: the list is virtualized, and a highlight scrolls it. */
   root: Pick<Combobox.Root.Props<SearchOption>, 'virtualized' | 'onItemHighlighted'>;
-  /** Handed to the `OptionList`, which fills it with its virtualizer. */
-  virtualizerRef: RefObject<OptionVirtualizer | null>;
+  /** Handed to the `OptionList`, which fills it with its scroller. */
+  virtualizerRef: RefObject<OptionScroller | null>;
 };
 
 /**
@@ -20,18 +20,18 @@ type VirtualOptions = {
  * @returns The Root props, and the ref for the list.
  */
 export function useVirtualOptions(): VirtualOptions {
-  const virtualizerRef = useRef<OptionVirtualizer | null>(null);
+  const virtualizerRef = useRef<OptionScroller | null>(null);
   return {
     virtualizerRef,
     root: {
       virtualized: true,
       onItemHighlighted: (item, { reason, index }) => {
-        const virtualizer = virtualizerRef.current;
-        if (!item || !virtualizer) return;
-        const align = highlightScroll(reason, index, virtualizer.options.count);
+        const scroller = virtualizerRef.current;
+        if (!item || !scroller) return;
+        const align = highlightScroll(reason, index, scroller.optionCount);
         if (align) {
           // After Base UI has committed the highlight, so the scroll lands on the new row.
-          queueMicrotask(() => virtualizer.scrollToIndex(index, { align }));
+          queueMicrotask(() => scroller.scrollToOption(index, align));
         }
       },
     },

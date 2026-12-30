@@ -89,4 +89,27 @@ describe('OptionList', () => {
     const list = renderList(OPTIONS).getByRole('listbox');
     expect(list.className).not.toMatch(/overflow-|overscroll-/);
   });
+  it('heads a run of grouped options once, hidden from assistive technology', () => {
+    const group = { key: 'dsk', label: 'Duskmourn', detail: '2024' };
+    const view = renderList([
+      { value: 'dsk', label: 'Duskmourn', group },
+      { value: 'dsc', label: 'Duskmourn Commander', group },
+    ]);
+    const headings = view.container.querySelectorAll('[data-slot=option-group-heading]');
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.getAttribute('aria-hidden')).toBe('true');
+    expect(headings[0]?.textContent).toBe('Duskmourn2024');
+    // Headings are not options: Base UI still counts two.
+    expect(
+      view.getAllByRole('option').map((option) => option.getAttribute('aria-posinset'))
+    ).toEqual(['1', '2']);
+  });
+
+  it('shows an option detail after its label, before the check', () => {
+    const [option] = renderList([
+      { value: 'fdn', label: 'Foundations', detail: '2024' },
+    ]).getAllByRole('option');
+    expect(option?.textContent).toBe('Foundations2024');
+    expect(option?.lastElementChild?.getAttribute('aria-hidden')).toBe('true');
+  });
 });

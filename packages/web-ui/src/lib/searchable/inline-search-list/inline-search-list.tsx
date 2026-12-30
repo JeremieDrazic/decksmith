@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { FIELD_CONTROL } from '../../field-control';
 import { OptionList } from '../option-list/option-list';
-import type { OptionVirtualizer } from '../option-virtualizer.types';
+import type { OptionScroller } from '../option-scroller.types';
 import { SearchField } from '../search-field/search-field';
 
 type InlineSearchListProps = {
@@ -13,8 +13,8 @@ type InlineSearchListProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  /** From `useVirtualOptions`: joins the list's virtualizer to the Root. */
-  virtualizerRef: RefObject<OptionVirtualizer | null>;
+  /** From `useVirtualOptions`: joins the list's scroller to the Root. */
+  virtualizerRef: RefObject<OptionScroller | null>;
 };
 
 /**

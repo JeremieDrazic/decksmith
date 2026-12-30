@@ -320,6 +320,44 @@ export const EmptyOptions: Story = {
   },
 };
 
+// ─── Grouped ──────────────────────────────────────────────────────────────────
+
+const DUSKMOURN = { key: 'dsk', label: 'Duskmourn: House of Horror', detail: '2024' };
+
+const GROUPED_OPTIONS: SearchOption[] = [
+  { value: 'fdn', label: 'Foundations', detail: '2024' },
+  { value: 'dsk', label: 'Duskmourn: House of Horror', group: DUSKMOURN },
+  { value: 'dsc', label: 'Duskmourn Commander', group: DUSKMOURN },
+  { value: 'tdsk', label: 'Duskmourn Tokens', group: DUSKMOURN },
+  { value: 'blb', label: 'Bloomburrow', detail: '2024' },
+];
+
+/**
+ * Headings over runs of options (a main edition over its sub-editions) and a quiet detail (the
+ * year) on an option with no group. Headings are not options: the keyboard steps over them, and a
+ * chip shows the option's label only.
+ */
+export const Grouped: Story = {
+  args: { options: GROUPED_OPTIONS },
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Editions' }));
+    const listbox = await body.findByRole('listbox');
+    const heading = canvasElement.ownerDocument.querySelector('[data-slot=option-group-heading]');
+    await expect(heading).toHaveTextContent('Duskmourn: House of Horror2024');
+    await expect(heading).toHaveAttribute('aria-hidden', 'true');
+    // From Foundations, one step down lands on the first option under the heading.
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await waitFor(() =>
+      expect(
+        within(listbox).getByRole('option', { name: 'Duskmourn: House of Horror' })
+      ).toHaveAttribute('data-highlighted')
+    );
+    await userEvent.click(within(listbox).getByRole('option', { name: /^Foundations/ }));
+    await expect(args.onChange).toHaveBeenCalledWith(['fdn']);
+  },
+};
+
 // ─── LongList ─────────────────────────────────────────────────────────────────
 
 const LONG_OPTIONS: SearchOption[] = Array.from({ length: 900 }, (_, index) => ({

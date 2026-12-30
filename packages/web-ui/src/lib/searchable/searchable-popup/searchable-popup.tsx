@@ -6,7 +6,7 @@ import { POPUP_ANIMATION } from '../../floating/animations';
 import { LIST_MAX_HEIGHT } from '../../floating/list-max-height';
 import { ModalLayerContext } from '../../floating/modal-layer-context';
 import { OptionList } from '../option-list/option-list';
-import type { OptionVirtualizer } from '../option-virtualizer.types';
+import type { OptionScroller } from '../option-scroller.types';
 import { SearchField } from '../search-field/search-field';
 
 type SearchablePopupProps = {
@@ -16,8 +16,8 @@ type SearchablePopupProps = {
   searchPlaceholder?: string;
   emptyMessage: string;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  /** From `useVirtualOptions`: joins the list's virtualizer to the Root. */
-  virtualizerRef: RefObject<OptionVirtualizer | null>;
+  /** From `useVirtualOptions`: joins the list's scroller to the Root. */
+  virtualizerRef: RefObject<OptionScroller | null>;
   onSearchFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 };
 
