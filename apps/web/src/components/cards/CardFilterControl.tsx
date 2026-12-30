@@ -51,6 +51,8 @@ export function CardFilterControl({
   const { colors, identity, rarities } = filters;
   // Associate each visible heading with its control so the accessible name is "<label>,
   // <value>" without an sr-only duplicate of the heading.
+  // Every toggle group is named by its legend (aria-labelledby), one way for every field (#204).
+  const legendId = useId();
   const rarityLabelId = useId();
   const formatFieldId = useId();
   const editionFieldId = useId();
@@ -63,13 +65,14 @@ export function CardFilterControl({
     case 'color': {
       return (
         <FieldSet>
-          <FieldLegend>{t('cardBrowser.colorsLabel')}</FieldLegend>
+          <FieldLegend id={legendId}>{t('cardBrowser.colorsLabel')}</FieldLegend>
           <Text as="p" size="xs" tone="muted" className="leading-snug">
             {t('cardBrowser.colorsHelp')}
           </Text>
           <CardColorToggles
             colors={colors}
             onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
+            labelId={legendId}
           />
         </FieldSet>
       );
@@ -77,7 +80,7 @@ export function CardFilterControl({
     case 'identity': {
       return (
         <FieldSet>
-          <FieldLegend>{t('cardBrowser.criteria.identity')}</FieldLegend>
+          <FieldLegend id={legendId}>{t('cardBrowser.criteria.identity')}</FieldLegend>
           <Text as="p" id={identityHelpId} size="xs" tone="muted" className="leading-snug">
             {t('cardBrowser.identityHelp')}
           </Text>
@@ -85,6 +88,7 @@ export function CardFilterControl({
             identity={identity}
             onIdentityChange={(next) => onFiltersChange({ ...filters, identity: next })}
             describedBy={identityHelpId}
+            labelId={legendId}
           />
         </FieldSet>
       );
@@ -150,11 +154,12 @@ export function CardFilterControl({
     case 'finish': {
       return (
         <FieldSet>
-          <FieldLegend>{t('cardBrowser.criteria.finish')}</FieldLegend>
+          <FieldLegend id={legendId}>{t('cardBrowser.criteria.finish')}</FieldLegend>
           <CardFinishPicker
             finishes={filters.finishes ?? []}
             onFinishesChange={(next) => onFiltersChange({ ...filters, finishes: next })}
             wide={wide}
+            labelId={legendId}
           />
         </FieldSet>
       );

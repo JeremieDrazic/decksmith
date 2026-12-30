@@ -115,7 +115,7 @@ export const OperatorBeforePicking: Story = {
   render: () => <Controlled />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const operator = canvas.getByRole('toolbar', { name: 'Keyword match' });
+    const operator = canvas.getByRole('group', { name: 'Keyword match' });
     // "Any | All" alone says nothing; the description names what they choose between.
     await expect(operator).toHaveAccessibleDescription(
       'Matches cards with any or all of the selected keywords.'
@@ -138,7 +138,7 @@ export const OperatorBeforePicking: Story = {
     );
     // The popup has no operator of its own.
     await openPicker(canvasElement);
-    await expect(within(body.getByRole('dialog')).queryByRole('toolbar')).toBeNull();
+    await expect(within(body.getByRole('dialog')).queryByRole('group')).toBeNull();
     await userEvent.keyboard('{Escape}');
   },
 };
@@ -147,7 +147,7 @@ export const OperatorBeforePicking: Story = {
 export const MultipleSelected: Story = {
   render: () => <Controlled initial={['Flying', 'Trample']} />,
   play: async ({ canvasElement }) => {
-    const operator = within(canvasElement).getByRole('toolbar', { name: 'Keyword match' });
+    const operator = within(canvasElement).getByRole('group', { name: 'Keyword match' });
     await expect(within(operator).getByRole('button', { name: 'Any' })).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -178,7 +178,7 @@ export const Mobile: Story = {
     const canvas = within(canvasElement);
 
     // The operator is in the label row of the first page: switch it to All.
-    const all = within(canvas.getByRole('toolbar', { name: 'Keyword match' })).getByRole('button', {
+    const all = within(canvas.getByRole('group', { name: 'Keyword match' })).getByRole('button', {
       name: 'All',
     });
     await userEvent.click(all);
@@ -197,7 +197,7 @@ export const Mobile: Story = {
       'aria-selected',
       'true'
     );
-    await expect(canvas.queryByRole('toolbar', { name: 'Keyword match' })).toBeNull();
+    await expect(canvas.queryByRole('group', { name: 'Keyword match' })).toBeNull();
 
     // Back returns to the filters; the field still shows both, each removable from there.
     await userEvent.click(canvas.getByRole('button', { name: 'Back to filters' }));
@@ -256,7 +256,7 @@ export const Interaction: Story = {
     await userEvent.click(body.getByRole('option', { name: 'Flying' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['Flying']);
     const all = () =>
-      within(canvas.getByRole('toolbar', { name: 'Keyword match' })).getByRole('button', {
+      within(canvas.getByRole('group', { name: 'Keyword match' })).getByRole('button', {
         name: 'All',
       });
 

@@ -86,6 +86,29 @@ export const Color: Story = {
   },
 };
 
+/**
+ * The finish toggles are a group (pressed buttons, not a toolbar) named by the field's visible
+ * legend through `aria-labelledby`, the one naming rule of every toggle field (#204).
+ */
+export const Finish: Story = {
+  render: () => <Controlled criterion="finish" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('toolbar')).not.toBeInTheDocument();
+    // The fieldset is a group named by its legend too; the toggle group is the inner one.
+    const group = canvas
+      .getAllByRole('group', { name: 'Finish' })
+      .find((el) => el.matches('[data-slot=toggle-group]'));
+    if (!group) throw new Error('No finish toggle group');
+    const legend = canvas.getByText('Finish', { selector: 'legend, [data-slot=field-legend]' });
+    await expect(group).toHaveAttribute('aria-labelledby', legend.id);
+    await expect(group).not.toHaveAttribute('aria-label');
+    const foil = within(group).getByRole('button', { name: 'Foil' });
+    await userEvent.click(foil);
+    await expect(foil).toHaveAttribute('aria-pressed', 'true');
+  },
+};
+
 /** Each criterion renders its own control. */
 export const EveryCriterion: Story = {
   render: () => (
