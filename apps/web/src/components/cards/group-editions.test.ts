@@ -11,22 +11,20 @@ function set(
   return { code, name: code.toUpperCase(), setType: null, parentCode, releasedAt, icon: null };
 }
 
-/** The entries as "code", "code > group" or "code (year)", for readable assertions. */
+/** The entries as "code > group", for readable assertions. */
 function layout(sets: CardSet[]) {
-  return groupEditions(sets).map(({ set: entry, group, detail }) =>
-    group ? `${entry.code} > ${group.key}` : `${entry.code} (${detail ?? '-'})`
-  );
+  return groupEditions(sets).map(({ set: entry, group }) => `${entry.code} > ${group.key}`);
 }
 
 describe('groupEditions', () => {
-  it('heads a main edition over its sub-editions, and gives a lone edition its year', () => {
+  it('heads a main edition over its sub-editions, and a lone edition alone', () => {
     const sets = [
       set('dsc', 'dsk'),
       set('fdn', null, '2024-11-15'),
       set('dsk'),
       set('tdsk', 'dsk'),
     ];
-    expect(layout(sets)).toEqual(['fdn (2024)', 'dsk > dsk', 'dsc > dsk', 'tdsk > dsk']);
+    expect(layout(sets)).toEqual(['fdn > fdn', 'dsk > dsk', 'dsc > dsk', 'tdsk > dsk']);
   });
 
   it('names the group after its main edition, with its year', () => {
@@ -39,17 +37,18 @@ describe('groupEditions', () => {
       'm3c > m3c',
       'tm3c > m3c',
       'm3c2 > m3c',
-      'mh3 (2024)',
+      'mh3 > mh3',
     ]);
   });
 
   it('keeps a sub-edition whose parent has no prints as a lone edition', () => {
-    expect(layout([set('pdsk', 'dsk')])).toEqual(['pdsk (2024)']);
+    expect(layout([set('pdsk', 'dsk')])).toEqual(['pdsk > pdsk']);
   });
 
   it('survives a parent cycle and an unknown date', () => {
     expect(layout([set('a', 'b', null), set('b', 'a', null)])).toHaveLength(2);
-    expect(layout([set('lea', null, null)])).toEqual(['lea (-)']);
+    const [alpha] = groupEditions([set('lea', null, null)]);
+    expect(alpha?.group).toEqual({ key: 'lea', label: 'LEA', detail: undefined });
   });
 
   it('returns nothing for no editions', () => {

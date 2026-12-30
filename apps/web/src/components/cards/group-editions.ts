@@ -1,12 +1,10 @@
 import type { CardSet } from '@decksmith/schema/card/sets';
 
-/** One edition as the picker lists it: the set, and the heading or the year shown with it. */
+/** One edition as the picker lists it: the set, and the heading it sits under. */
 export type EditionEntry = {
   set: CardSet;
-  /** The heading this set sits under: its main edition, named, with its year. */
-  group?: { key: string; label: string; detail?: string };
-  /** The set's own year, for a set that heads no group and sits in none. */
-  detail?: string;
+  /** Its main edition, named, with its year: every edition has one, so the year is always there. */
+  group: { key: string; label: string; detail?: string };
 };
 
 /** Sub-edition chains are short (a set, its commander deck, that deck's tokens); this bounds a bad cycle. */
@@ -18,9 +16,9 @@ function yearOf(set: CardSet): string | undefined {
 }
 
 /**
- * Orders the editions for the picker, one level deep (ADR-0036 §5): a main edition with
- * sub-editions becomes a group headed by its name and year, listing the main edition first, then
- * its sub-editions; an edition with none stays a single entry with its year. A sub-edition joins
+ * Orders the editions for the picker, one level deep (ADR-0036 §5): every main edition heads a
+ * group, named with its year, listing the main edition first, then its sub-editions. An edition with
+ * none is a group of one, so the year always sits on the same line: the heading. A sub-edition joins
  * its topmost ancestor that is in the list (tokens of a commander deck sit under the main set); one
  * whose parent is absent (no prints) stands alone. Groups keep the list's order (newest first), at
  * their main edition's place.
@@ -53,13 +51,10 @@ export function groupEditions(sets: readonly CardSet[]): EditionEntry[] {
   const entries: EditionEntry[] = [];
   for (const set of sets) {
     if (rootOf(set) !== set) continue;
-    const members = children.get(set.code);
-    if (!members) {
-      entries.push({ set, detail: yearOf(set) });
-      continue;
-    }
     const group = { key: set.code, label: set.name, detail: yearOf(set) };
-    for (const member of [set, ...members]) entries.push({ set: member, group });
+    for (const member of [set, ...(children.get(set.code) ?? [])]) {
+      entries.push({ set: member, group });
+    }
   }
   return entries;
 }

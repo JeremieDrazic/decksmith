@@ -22,8 +22,8 @@ const EDITION_PAGE_ID = 'edition';
  * opening a sub-page that renders the same control `inline` (the search on top, the list below,
  * no floating popup) — the user ticks several editions and taps Back.
  *
- * Sub-editions are listed under their main edition, headed by its name and year; an edition with
- * none shows its year; each shows its symbol (ADR-0036 §5). Sets are filtered client-side by name
+ * Every main edition heads a group, named with its year, listing its sub-editions under it (a group
+ * of one when it has none); each edition shows its symbol (ADR-0036 §5). Sets are filtered client-side by name
  * and code; a card matches when it was printed in any of the
  * chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
  * the route and passed in, so this control stays provider-free and Storybook-testable. A selected
@@ -53,12 +53,11 @@ export function CardSetPicker({
   const { t } = useTranslation('common');
 
   // Sub-editions under their main edition, each with its symbol (ADR-0036).
-  const options: SearchOption[] = groupEditions(sets).map(({ set, group, detail }) => ({
+  const options: SearchOption[] = groupEditions(sets).map(({ set, group }) => ({
     value: set.code,
     label: set.name,
     icon: <SetSymbol icon={set.icon} code={set.code} />,
     group,
-    detail,
   }));
   // Keep a selected code visible as a labelled option when it is not in the list yet (e.g. read from
   // the URL before the list has loaded) or names a code the list lacks.
