@@ -253,6 +253,7 @@ describe('GET /api/v1/cards/sets', () => {
       },
       { setCode: 'm11', _max: { setName: 'Magic 2011', releasedAt: new Date('2010-07-16') } },
     ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
     const body = res.json<{ code: string; name: string }[]>();
@@ -267,6 +268,7 @@ describe('GET /api/v1/cards/sets', () => {
 
   it('returns 200 with an empty list when there are no prints', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
 

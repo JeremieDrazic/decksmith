@@ -15,50 +15,148 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('listCardSets', () => {
-  it('maps groups to { code, name } ordered newest-first, undated last', async () => {
+  const ICON_PATHS = [{ d: 'M0 0h32v32z', evenOdd: true }];
+  const DSK_ROW = {
+    code: 'dsk',
+    name: 'Duskmourn: House of Horror',
+    setType: 'expansion',
+    parentSetCode: null,
+    releasedAt: new Date('2024-09-27'),
+    iconViewBox: '0 0 32 32',
+    iconPaths: ICON_PATHS,
+  };
+
+  it('details each printed set from the sets table', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'old', _max: { setName: 'Old Set', releasedAt: new Date('1993-08-05') } },
-      { setCode: 'new', _max: { setName: 'New Set', releasedAt: new Date('2024-02-09') } },
-      { setCode: 'undated', _max: { setName: 'Undated Set', releasedAt: null } },
+      { setCode: 'dsk', _max: { setName: 'Duskmourn', releasedAt: new Date('2024-09-20') } },
+      { setCode: 'pdsk', _max: { setName: 'Duskmourn Promos', releasedAt: null } },
     ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
+      DSK_ROW,
+      {
+        ...DSK_ROW,
+        code: 'pdsk',
+        name: 'Duskmourn: House of Horror Promos',
+        setType: 'promo',
+        parentSetCode: 'dsk',
+      },
+    ] as never);
+
+    const result = await listCardSets();
+
+    expect(prisma.mtgSet.findMany).toHaveBeenCalledWith({
+      where: { code: { in: ['dsk', 'pdsk'] } },
+    });
+    expect(result).toEqual([
+      {
+        code: 'dsk',
+        name: 'Duskmourn: House of Horror',
+        setType: 'expansion',
+        parentCode: null,
+        releasedAt: new Date('2024-09-27'),
+        icon: { viewBox: '0 0 32 32', paths: ICON_PATHS },
+      },
+      {
+        code: 'pdsk',
+        name: 'Duskmourn: House of Horror Promos',
+        setType: 'promo',
+        parentCode: 'dsk',
+        releasedAt: new Date('2024-09-27'),
+        icon: { viewBox: '0 0 32 32', paths: ICON_PATHS },
+      },
+    ]);
+  });
+
+  it('keeps a printed set the sets sync has not recorded, named from its prints', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'new', _max: { setName: 'New Set', releasedAt: new Date('2024-02-09') } },
+      { setCode: 'lea', _max: { setName: null, releasedAt: new Date('1993-08-05') } },
+    ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     const result = await listCardSets();
 
     expect(result).toEqual([
-      { code: 'new', name: 'New Set' },
-      { code: 'old', name: 'Old Set' },
-      { code: 'undated', name: 'Undated Set' },
+      {
+        code: 'new',
+        name: 'New Set',
+        setType: null,
+        parentCode: null,
+        releasedAt: new Date('2024-02-09'),
+        icon: null,
+      },
+      {
+        code: 'lea',
+        name: 'LEA',
+        setType: null,
+        parentCode: null,
+        releasedAt: new Date('1993-08-05'),
+        icon: null,
+      },
     ]);
   });
 
-  it('falls back to the uppercased code when the set has no name', async () => {
+  it('drops a missing or malformed symbol to null', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'lea', _max: { setName: null, releasedAt: new Date('1993-08-05') } },
+      { setCode: 'dsk', _max: { setName: null, releasedAt: null } },
+      { setCode: 'fdn', _max: { setName: null, releasedAt: null } },
+    ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
+      { ...DSK_ROW, iconViewBox: null, iconPaths: [] },
+      { ...DSK_ROW, code: 'fdn', iconPaths: { not: 'an array' } },
     ] as never);
 
     const result = await listCardSets();
 
-    expect(result).toEqual([{ code: 'lea', name: 'LEA' }]);
+    expect(result.map((set) => set.icon)).toEqual([null, null]);
   });
 
-  it('breaks ties on identical release dates by code', async () => {
-    const sameDay = new Date('2024-02-09');
+  it('falls back past blank values from the sets table', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'zzz', _max: { setName: 'Zzz', releasedAt: sameDay } },
-      { setCode: 'aaa', _max: { setName: 'Aaa', releasedAt: sameDay } },
+      { setCode: 'dsk', _max: { setName: 'Duskmourn', releasedAt: null } },
     ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
+      { ...DSK_ROW, name: '', setType: '', parentSetCode: '' },
+    ] as never);
+
+    const [set] = await listCardSets();
+
+    expect(set).toMatchObject({ name: 'Duskmourn', setType: null, parentCode: null });
+  });
+
+  it('sorts by the set release date over its latest print date', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'dsk', _max: { setName: null, releasedAt: new Date('2025-06-01') } },
+      { setCode: 'fdn', _max: { setName: null, releasedAt: new Date('2024-11-15') } },
+    ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([DSK_ROW] as never);
 
     const result = await listCardSets();
 
-    expect(result.map((set) => set.code)).toEqual(['aaa', 'zzz']);
+    expect(result.map((set) => set.code)).toEqual(['fdn', 'dsk']);
+    expect(result[1]?.releasedAt).toEqual(new Date('2024-09-27'));
+  });
+
+  it('orders newest-first, undated last, ties by code', async () => {
+    const sameDay = new Date('2024-02-09');
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'undated', _max: { setName: 'Undated', releasedAt: null } },
+      { setCode: 'zzz', _max: { setName: 'Zzz', releasedAt: sameDay } },
+      { setCode: 'old', _max: { setName: 'Old', releasedAt: new Date('1993-08-05') } },
+      { setCode: 'aaa', _max: { setName: 'Aaa', releasedAt: sameDay } },
+    ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
+
+    const result = await listCardSets();
+
+    expect(result.map((set) => set.code)).toEqual(['aaa', 'zzz', 'old', 'undated']);
   });
 
   it('returns an empty list when there are no prints', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
-    const result = await listCardSets();
-
-    expect(result).toEqual([]);
+    expect(await listCardSets()).toEqual([]);
   });
 });
 
