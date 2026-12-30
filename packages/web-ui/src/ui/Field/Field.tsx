@@ -39,21 +39,26 @@ export function FieldGroup({ className, ...props }: FieldGroupProps) {
 
 // ─── Field ────────────────────────────────────────────────────────────────────
 
-const fieldVariants = cva(
-  ['group/field flex w-full gap-2', 'data-[invalid=true]:text-error-text'],
-  {
-    variants: {
-      orientation: {
-        vertical: 'flex-col *:not-[.sr-only]:w-full',
-        horizontal:
-          'flex-row items-center *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:items-start',
-      },
+const fieldVariants = cva(['group/field flex gap-2', 'data-[invalid=true]:text-error-text'], {
+  variants: {
+    orientation: {
+      vertical: 'flex-col *:not-[.sr-only]:w-full',
+      horizontal:
+        'flex-row items-center *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:items-start',
     },
-    defaultVariants: {
-      orientation: 'vertical',
+    inline: {
+      // A form field fills its column. An inline one sits among other controls (a header, a
+      // toolbar) and takes its content's width: `w-full` in a shrink-to-fit row would claim the
+      // whole row and squeeze its neighbours below their content.
+      false: 'w-full',
+      true: 'w-auto shrink-0',
     },
-  }
-);
+  },
+  defaultVariants: {
+    orientation: 'vertical',
+    inline: false,
+  },
+});
 
 export type FieldProps = React.ComponentProps<'div'> &
   VariantProps<typeof fieldVariants> & {
@@ -61,6 +66,12 @@ export type FieldProps = React.ComponentProps<'div'> &
     invalid?: boolean;
     /** Marks the field as disabled — cascades opacity to label and description. */
     disabled?: boolean;
+    /**
+     * Sits among other controls (a header, a toolbar) instead of in a form column: as wide as its
+     * content, never shrunk, instead of filling its container.
+     * @default false
+     */
+    inline?: boolean;
   };
 
 /**
@@ -82,6 +93,7 @@ export type FieldProps = React.ComponentProps<'div'> &
 export function Field({
   className,
   orientation = 'vertical',
+  inline = false,
   invalid,
   disabled,
   ...props
@@ -94,7 +106,7 @@ export function Field({
         data-orientation={orientation}
         data-invalid={invalid ? 'true' : undefined}
         data-disabled={disabled ? 'true' : undefined}
-        className={cn(fieldVariants({ orientation }), className)}
+        className={cn(fieldVariants({ orientation, inline }), className)}
         {...props}
       />
     </InField.Provider>
