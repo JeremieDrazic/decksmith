@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.18.0](https://github.com/JeremieDrazic/decksmith/compare/v1.17.0...v1.18.0) (2026-12-30)
+
+
+### Features
+
+* **services:** listCardSets reads the sets table (ADR-0036) ([#318](https://github.com/JeremieDrazic/decksmith/issues/318)) ([8588fa5](https://github.com/JeremieDrazic/decksmith/commit/8588fa53ac6359058ccf4ebb85746277f226cb09))
+
+
+### Bug Fixes
+
+* **web-ui:** Field inline, so the theme field stops squeezing the language select ([#320](https://github.com/JeremieDrazic/decksmith/issues/320)) ([42124d6](https://github.com/JeremieDrazic/decksmith/commit/42124d6d618d9e86ee2a3ed4fe0610855962f5c9))
+
 ## [1.17.0](https://github.com/JeremieDrazic/decksmith/compare/v1.16.2...v1.17.0) (2026-12-30)
 
 
