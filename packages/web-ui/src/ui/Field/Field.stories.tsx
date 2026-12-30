@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
 import { Input } from '../Input/Input';
+import { Switch } from '../Switch/Switch';
 import { Textarea } from '../Textarea/Textarea';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../InputGroup/InputGroup';
 import {
@@ -57,6 +58,34 @@ export const MutedBodyLabel: Story = {
     const canvas = within(canvasElement);
     const color = (text: string) => getComputedStyle(canvas.getByText(text)).color;
     await expect(color('Muted body label')).not.toBe(color('Default body label'));
+  },
+};
+
+// ─── Inline ───────────────────────────────────────────────────────────────────
+
+/**
+ * `inline`: a field among other controls in a row that sizes to its content (here a fixed-width
+ * header). It takes its own width, so the button beside it keeps its full width too.
+ */
+export const Inline: Story = {
+  render: () => (
+    <div className="flex w-max items-center gap-3">
+      <Field orientation="horizontal" inline>
+        <FieldLabel variant="body" tone="muted" htmlFor="inline-switch">
+          Dark mode
+        </FieldLabel>
+        <Switch id="inline-switch" />
+      </Field>
+      <Input aria-label="Neighbour control" className="w-40" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The neighbour (shrinkable, like any field control: min-w-0) keeps its own width. Without
+    // `inline`, the field's w-full claims the whole row and squeezes it.
+    const neighbour = canvas.getByRole('textbox', { name: 'Neighbour control' });
+    await expect(neighbour.getBoundingClientRect().width).toBe(160);
+    await expect(canvas.getByRole('switch', { name: 'Dark mode' })).toBeInTheDocument();
   },
 };
 

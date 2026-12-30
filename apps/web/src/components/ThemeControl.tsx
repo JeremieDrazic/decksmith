@@ -11,7 +11,7 @@ export function ThemeControl() {
   const label = theme === 'dark' ? t('theme.dark') : t('theme.light');
 
   return (
-    <Field orientation="horizontal" className="items-center">
+    <Field orientation="horizontal" inline>
       <FieldLabel variant="body" tone="muted">
         {label}
       </FieldLabel>
