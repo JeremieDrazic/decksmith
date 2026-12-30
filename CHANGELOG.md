@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.2](https://github.com/JeremieDrazic/decksmith/compare/v1.16.1...v1.16.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **web:** one React copy in the SSR server (trace react, do not inline it) ([#313](https://github.com/JeremieDrazic/decksmith/issues/313)) ([c2fd9f8](https://github.com/JeremieDrazic/decksmith/commit/c2fd9f8c482be41f34c9000af323db69f674fd3f))
+
 ## [1.16.1](https://github.com/JeremieDrazic/decksmith/compare/v1.16.0...v1.16.1) (2026-12-30)
 
 
