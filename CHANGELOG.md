@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.4](https://github.com/JeremieDrazic/decksmith/compare/v1.20.3...v1.20.4) (2026-12-31)
+
+
+### Performance Improvements
+
+* **web:** the sections of /cards render only for their own change ([#336](https://github.com/JeremieDrazic/decksmith/issues/336)) ([22c5f4a](https://github.com/JeremieDrazic/decksmith/commit/22c5f4a7a2a9b61f163e6b2d433ba2b6fb87e18f))
+
 ## [1.20.3](https://github.com/JeremieDrazic/decksmith/compare/v1.20.2...v1.20.3) (2026-12-31)
 
 
