@@ -1,7 +1,8 @@
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 
@@ -28,6 +29,9 @@ export default defineConfig({
       },
     }),
     react(),
+    // React Compiler (ADR-0037): memoises components and hooks at build time. Client bundles only;
+    // `pnpm compiler:ratchet` fails if it starts skipping components.
+    babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     // Keep React out of the server bundle: nitro inlines `import 'react'`, but a CommonJS
     // dependency (`use-sync-external-store`, under Base UI's Select) still loads React with a

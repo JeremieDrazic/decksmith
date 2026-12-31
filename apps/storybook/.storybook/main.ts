@@ -2,7 +2,9 @@ import { createRequire } from 'node:module';
 import { mergeConfig } from 'vite';
 import type { StorybookConfig } from '@storybook/react-vite';
 
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
+import { reactCompilerPreset } from '@vitejs/plugin-react';
 
 const require = createRequire(import.meta.url);
 
@@ -31,6 +33,9 @@ const config: StorybookConfig = {
   viteFinal: (viteConfig) => {
     viteConfig.plugins ??= [];
     viteConfig.plugins.push(tailwindcss());
+    // The same React Compiler pass as apps/web (ADR-0037), so the interaction tests run the code
+    // the app ships.
+    viteConfig.plugins.push(babel({ presets: [reactCompilerPreset()] }));
     // Dual packages (@decksmith/domain, …) expose a "source" export condition pointing at their
     // TS source alongside the compiled "import" → dist. Storybook never builds those packages, so
     // resolve them from source; without this, Vite hits the dist entry (absent) and fails.

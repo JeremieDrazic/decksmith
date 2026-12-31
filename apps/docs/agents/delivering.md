@@ -5,8 +5,9 @@
 - One branch and one PR per feature. Never commit to `main`.
 - Conventional commits (`feat`, `fix`, `chore`…): release-please reads them (ADR-0028).
 - **`pnpm verify` is green.** It is exactly what CI runs — the one command equal to CI (#143 §4):
-  format, lint (walls + type-aware), the walls probe, the effects ratchet, dead code, duplication,
-  typecheck, tests and the Storybook tests. Green locally means green in CI.
+  format, lint (walls + type-aware), the walls probe, the effects, design-system and React Compiler
+  ratchets, dead code, duplication, typecheck, tests and the Storybook tests. Green locally means
+  green in CI.
 - **`pnpm review` has run** on the branch (uncommitted work included). It is the pre-PR diff check:
   it refuses the certain (size over the limit, a new source file with no test, a new component with
   no story) and lists the judgement calls (a dependency added, a new effect, the spread across
