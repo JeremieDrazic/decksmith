@@ -11,8 +11,9 @@ const NONE: never[] = [];
  * `filtersToSearchPatch`. The always-rendered multiple choices (colours, identity, rarities,
  * editions) get the same empty array when absent; every other dimension stays absent.
  *
- * The route calls it inside a `useMemo` keyed on the search object, so the filter state keeps its
- * identity between two renders of the same URL and the filter composers can skip them.
+ * The route passes it as the `select` of `useSearch`: with the router's structural sharing the
+ * filter state keeps its identity until a filter changes, so a page, sort or query change does
+ * not render the filter composers.
  *
  * @param search - The validated search params (their non-filter fields are ignored).
  * @returns The complete filter state.

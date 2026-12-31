@@ -779,6 +779,15 @@ On `/cards`, picking an edition rendered about 1,300 components for one chip. Th
   show its chip in dev and 12 to 24 ms in a production build. The waste was real in both; only dev
   made it felt. Never close such a report with "it is the dev build".
 
+- **`useMemo(() => derive(search), [search])` is stable only between two renders of the same URL.**
+  Any other param (page, sort, query) rebuilds it, and every `memo` fed by it renders. Select the
+  derived value from the router instead: `useSearch({ select: derive })`. Structural sharing gives
+  back the previous object, and the previous sub-arrays, while their content is the same. Changing
+  page then went from 146 component renders to 38.
+- **The route component is the one place that must render on every change**, twice with
+  `keepPreviousData`. What it renders directly decides the cost of everything: its sections are the
+  first `memo` boundaries, before any leaf.
+
 **How to count renders.** The React DevTools Profiler (record, click, read the flame graph) is
 enough by hand. In a script, define `window.__REACT_DEVTOOLS_GLOBAL_HOOK__` before React loads
 (Playwright's `addInitScript`) with an `onCommitFiberRoot` that walks the committed tree: a fiber

@@ -1,6 +1,6 @@
 import { captureException } from '@sentry/react';
 import { createFileRoute, getRouteApi, Navigate, useLoaderData } from '@tanstack/react-router';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -207,10 +207,10 @@ function CardsPage() {
   const isHydrated = useIsHydrated();
   const wide = isHydrated ? measured : initialWide;
 
-  // Stable between two renders of the same URL (the router keeps `search` by identity), like every
-  // handler below: the memoised parts of the page (filter panel, chips, results) then re-render
-  // only for a change of their own.
-  const filters = useMemo(() => searchToFilters(search), [search]);
+  // Selected with the router's structural sharing: the filter state keeps its identity until a
+  // filter changes, so a page, sort or query change leaves the filter composers alone. Every
+  // handler below is stable too; the memoised sections then render only for a change of their own.
+  const filters = routeApi.useSearch({ select: searchToFilters });
   const hasQuery = search.q !== undefined;
 
   // Any criterion change returns to page 1; a page change keeps everything else. Each handler
