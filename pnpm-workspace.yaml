@@ -3,15 +3,20 @@ packages:
   - packages/*
 
 catalog:
+  '@babel/core': ^7.29.7 # runs the React Compiler (ADR-0037). Stay on 7: under Babel 8 the compiler 1.0 silently skips every component with a default prop value
   '@fastify/cors': ^11.3.0
   '@fastify/sensible': ^6.0.6
   '@playwright/test': ^1.62.1 # journey test runner (apps/e2e); pinned with `playwright` so browsers never drift
+  '@rolldown/plugin-babel': ^0.3.2 # the Babel pass that runs the React Compiler in Vite 8 (apps/web + Storybook)
   '@supabase/supabase-js': ^2.117.2
   '@tanstack/react-query': ^5.104.1 # cross-package (apps/web + query + test-utils) — cataloged so it can never dedupe-drift again
   '@testing-library/react': ^16.3.3
+  '@types/babel__core': ^7.20.5
   '@types/node': ^26.6.6
   '@types/react': ^19.3.0
   '@types/react-dom': ^19.3.0
+  '@vitejs/plugin-react': ^6.4.0 # 6.4 is the first to accept @rolldown/plugin-babel 0.3
+  babel-plugin-react-compiler: ^1.0.0 # ADR-0037
   dotenv: ^17.4.2
   fastify: ^5.12.6
   fastify-plugin: ^6.0.0

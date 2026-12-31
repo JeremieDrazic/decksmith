@@ -4,6 +4,23 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-31] — The React Compiler is adopted (ADR-0037)
+
+**Context:** after the hand fixes below, an edition pick on `/cards` still re-rendered 196
+components, about 120 of them for nothing: a component that renders rebuilds all its JSX, and every
+child that is not a `memo` renders too. The entry below rejected the compiler as a replacement for
+the patch contract.
+
+**Decision:** adopted as a complement, not a replacement: see
+[ADR-0037](../adr/0037-react-compiler.md). Three build dependencies (`babel-plugin-react-compiler`,
+`@rolldown/plugin-babel`, `@babel/core` 7), and `pnpm compiler:ratchet` in `pnpm verify`. Approved
+by Jérémie. Rejected: the experimental Rust port (one dependency, to revisit when stable); Babel 8
+(the compiler 1.0 silently skips every component with a default prop value).
+
+**Impact:** the same pick re-renders 120 components. The reason given below still holds: the
+compiler does not fix a handler that closes over the whole state, nor a value that travels through
+components that do not show it.
+
 ## [2026-12-31] — Browse filters come back up as a patch
 
 **Context:** one filter pick on `/cards` rendered the whole page twice (~1,300 component renders).

@@ -40,6 +40,9 @@ The mechanisms:
 - **Design-system overrides ratchet** — `pnpm ds:ratchet` refuses a `className` on a DS primitive
   whose look the DS owns (`ToggleGroupItem`, `Toggle`, `FieldLabel`, `FieldLegend`) in `apps/web`;
   the few older ones are listed with their reason and may only shrink.
+- **React Compiler ratchet** — `pnpm compiler:ratchet` fails when the compiler skips a component or
+  hook, which it otherwise does without a word; the known skips are listed with their reason and may
+  only shrink (ADR-0037).
 - **Reference examples** — one exemplary file per kind of thing, in `references.md`. Agents imitate
   the code around them; pointing them at the model prevents more drift than any list of rules.
 - **Generic tools** — type-aware lint, Knip (dead code), jscpd (duplication ratchet), the size
