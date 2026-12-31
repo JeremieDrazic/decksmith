@@ -1,3 +1,15 @@
+/** One formatter per locale: building an `Intl.NumberFormat` costs about 25 times a `format`. */
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function eurFormatter(locale: string): Intl.NumberFormat {
+  let formatter = formatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
+    formatters.set(locale, formatter);
+  }
+  return formatter;
+}
+
 /**
  * Format a Cardmarket EUR price (a decimal string like "1.50", as the API sends it) as a
  * locale-aware currency string — "€1.50" in English, "1,50 €" in French. Returns `null`
@@ -16,5 +28,5 @@ export function formatEur(value: string | null, locale: string): string | null {
   if (Number.isNaN(amount)) {
     return null;
   }
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(amount);
+  return eurFormatter(locale).format(amount);
 }
