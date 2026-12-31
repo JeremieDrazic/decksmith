@@ -758,3 +758,30 @@ The root `@decksmith/storybook#typecheck` task now runs without cache. Keep that
 cache inputs cover the full cross-package TypeScript graph; a warm cached result does not prove a
 new story typechecks. The browser test runner executes valid JavaScript even when a story has a
 TypeScript error, so passing interaction tests cannot replace this check.
+
+## Re-renders — one filter click rendered the whole page twice (2026-12-31)
+
+On `/cards`, picking an edition rendered about 1,300 components for one chip. The rules are in
+`agents/coding-rules.md` § Re-renders; this entry keeps the traps and the way to see them.
+
+- **A search-param change is a navigation.** It re-runs every parent `beforeLoad` and loader, and
+  each returns a new object. Without `defaultStructuralSharing: true` on the router, `useLoaderData`
+  and `useRouteContext` then return a new reference with the same content, and the layout re-renders
+  its whole subtree. The option is set in `apps/web/src/router.tsx`.
+- **A `useQuery` with `keepPreviousData` renders its consumer twice per change**: once when the key
+  changes (previous data, `isPlaceholderData`), once when the data arrives. Everything that is not
+  memoised below that consumer renders twice too.
+- **`const { data = [] } = useQuery(…)` is a new array on every render** until the data is there.
+  Use a module-level empty constant.
+- **A list component re-processes all its items when its `items` array is new.** Base UI's
+  `Combobox` did it for 1,000 editions on each pick, because the options were mapped in the render.
+- **The development build exaggerates, it does not invent.** The same click took 45 to 130 ms to
+  show its chip in dev and 12 to 24 ms in a production build. The waste was real in both; only dev
+  made it felt. Never close such a report with "it is the dev build".
+
+**How to count renders.** The React DevTools Profiler (record, click, read the flame graph) is
+enough by hand. In a script, define `window.__REACT_DEVTOOLS_GLOBAL_HOOK__` before React loads
+(Playwright's `addInitScript`) with an `onCommitFiberRoot` that walks the committed tree: a fiber
+with the `PerformedWork` flag (`flags & 1`) and an `alternate` is a component that rendered in this
+commit, and a fiber whose `child` is the same object as its alternate's was skipped with its whole
+subtree. In a dev build each fiber also carries `actualDuration`, the time its subtree took.

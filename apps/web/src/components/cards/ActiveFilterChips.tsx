@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { Gem } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, FilterChip, ManaSymbol, SheetStack, SheetStackRoot } from '@decksmith/web-ui';
@@ -231,7 +231,7 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
  * @param wide - The seeded viewport shape: the chips' size, and a popover editor (wide) or a
  *   bottom sheet (narrow).
  */
-export function ActiveFilterChips({
+export const ActiveFilterChips = memo(function ActiveFilterChips({
   filters,
   onFiltersChange,
   onReset,
@@ -362,4 +362,4 @@ export function ActiveFilterChips({
       </Button>
     </div>
   );
-}
+});

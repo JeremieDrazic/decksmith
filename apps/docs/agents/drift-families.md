@@ -29,6 +29,7 @@ This file is two things:
 | Forgotten states        | No loading, empty or error state                                                  | Stories for every state, review                       |
 | Silent dependencies     | A package added without a decision                                                | Knip, `pnpm review`                                   |
 | Crossed boundaries      | Prisma in the web app, business logic in a route                                  | Architecture walls (`pnpm walls:prove`)               |
+| Wasted renders          | A click that renders components showing nothing new                               | Re-render rules, a Profiler measure in the PR, review |
 
 The mechanisms:
 
@@ -65,6 +66,24 @@ nothing outside React.
 render → an event handler → an effect last, only to sync with something outside React), effects
 confined to named `use-*` hooks, and `pnpm effects:ratchet` freezing the count. Filed in
 `context/pitfalls/frontend.md` as well.
+
+### Wasted renders — one filter click rendered the whole page twice (2026-12-31)
+
+**What happened:** on `/cards`, picking an edition took a visible moment before its chip appeared.
+Jérémie reported it; the first answer blamed the development build, and he refused it. Counting the
+renders showed about 1,300 component renders per pick: the whole page once for the URL change and
+once more when the results arrived. Four causes stacked up. The authenticated layout re-rendered the
+app shell on every search-param change (the router handed it a new, identical object). The edition
+picker rebuilt its 1,000 options on each render. The route built a new filter object and new
+handlers on each render, so nothing below could skip. And no subtree was memoised, so the result
+tiles rendered again with the same data.
+
+**The rule it became:** `coding-rules.md` § Re-renders (subscribe to what you read, build a list
+once per input, stable handlers from the owner of the state, `memo` on expensive boundaries with
+stable props, measure before saying it is done). The router now runs with
+`defaultStructuralSharing: true`. No machine rule yet: a linter cannot see a wasted render, so the
+family is held by the rule, the measure a PR must give, and the review. Filed in
+`context/pitfalls/frontend.md` with the way to count renders.
 
 ### Inconsistency — the same control patched differently in one panel (2026-12-29)
 
