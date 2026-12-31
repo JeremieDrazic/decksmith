@@ -4,6 +4,26 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2026-12-31] — Browse filters come back up as a patch
+
+**Context:** one filter pick on `/cards` rendered the whole page twice (~1,300 component renders).
+After the first fix (#332) the nine filters the user had not touched still rendered on each pick:
+every control rebuilt the whole next state from the copy it held
+(`onFiltersChange({ ...filters, sets: next })`), so its handler was new on every render and a
+control that skipped a render would have written stale fields back.
+
+**Decision:** the filter value object still goes down whole (2026-12-23 entry below), but a change
+comes back up as a patch: `onFiltersChange({ sets: next })`. The route merges it into the filters of
+the previous URL (`applyFiltersPatch`, inside `navigate`'s updater), and the pickers are `memo`
+boundaries fed by stable handlers (`filterChangeHandlers`). Approved by Jérémie. Rejected: a custom
+`memo` comparator per criterion (it would skip renders while the closure stayed stale); one
+component per criterion with its own `useCallback` (ten new files for the same result); the React
+Compiler (a build dependency, and it cannot fix a handler that closes over the whole state).
+
+**Impact:** `coding-rules.md` § Re-renders, rule 3. A pick now renders 400 to 580 components (the
+new results included), down from 1,270 to 1,530. A reset still replaces the state: a patch never
+clears a field it does not name.
+
 ## [2026-12-30] — `@tanstack/react-virtual` for the searchable option lists
 
 **Context:** the edition picker lists ~900 sets. Opening it mounted every option at once: ~210 ms on

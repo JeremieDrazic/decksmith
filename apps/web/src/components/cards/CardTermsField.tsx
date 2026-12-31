@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { memo, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
@@ -53,7 +53,7 @@ function hasTerm(terms: string[], term: string): boolean {
  * @param wide - The seeded viewport shape (from the route), so the control never flashes
  *   the mobile size on a desktop reload.
  */
-export function CardTermsField({
+export const CardTermsField = memo(function CardTermsField({
   kind,
   terms,
   onTermsChange,
@@ -175,4 +175,4 @@ export function CardTermsField({
       />
     </Field>
   );
-}
+});

@@ -21,6 +21,7 @@ import { ColorSchema, FormatSchema, RaritySchema } from '@decksmith/schema/primi
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
+import { applyFiltersPatch } from '../../../components/cards/apply-filters-patch/apply-filters-patch';
 import type { CardFilters } from '../../../components/cards/card-filters.types';
 import { filtersToSearchPatch } from '../../../components/cards/filters-to-search-patch/filters-to-search-patch';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
@@ -222,12 +223,12 @@ function CardsPage() {
     },
     [navigate]
   );
-  // One setter for the whole filter object: `filtersToSearchPatch` maps the UI's complete
-  // filter state back onto the URL params (ADR-0018 § State Management — a new dimension maps
-  // itself there, never a new prop threaded through the tree).
+  // One setter for every filter: a control sends the fields it changes, `applyFiltersPatch` merges
+  // them into the previous URL's filters (ADR-0018 § State Management — a new dimension maps itself
+  // there, never a new prop threaded through the tree).
   const setFilters = useCallback(
-    (next: CardFilters): void => {
-      void navigate({ search: (prev) => ({ ...prev, ...filtersToSearchPatch(next), page: 1 }) });
+    (patch: Partial<CardFilters>): void => {
+      void navigate({ search: (prev) => applyFiltersPatch(prev, patch) });
     },
     [navigate]
   );

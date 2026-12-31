@@ -36,7 +36,7 @@ const CRITERIA: CardFilterCriterion[] = [
  * Purely presentational; the caller owns the URL and resets page to 1 on change.
  *
  * @param filters - The active filter state (colours, rarity, …).
- * @param onFiltersChange - Called with the next filter state.
+ * @param onFiltersChange - Called with the fields that changed (a patch), never the whole state.
  * @param sets - The set list for the edition picker (server data the route fetches).
  * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
@@ -50,7 +50,7 @@ export const CardFilterControls = memo(function CardFilterControls({
   wide,
 }: {
   filters: CardFilters;
-  onFiltersChange: (filters: CardFilters) => void;
+  onFiltersChange: (patch: Partial<CardFilters>) => void;
   sets: CardSet[];
   keywords: string[];
   wide: boolean;

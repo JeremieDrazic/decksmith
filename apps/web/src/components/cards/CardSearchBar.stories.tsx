@@ -26,7 +26,7 @@ function Controlled({
       query={query}
       onSearch={setQuery}
       filters={filters}
-      onFiltersChange={setFilters}
+      onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
       onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
       onEmptied={() => {}}
       resultCount={128}

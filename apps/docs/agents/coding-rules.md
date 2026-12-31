@@ -68,11 +68,14 @@ ordinary habits stacked up. Rules 1 to 4 answer one each; rule 5 is how to see t
    data goes in a `useMemo` keyed on that data, or in a module constant when it is static. A new
    array on each render makes the list re-process every item. A default such as `data = []` is also
    a new array on each render: use a module-level empty constant.
-3. **The owner of a state gives stable handlers.** A handler derives the next state from the
-   previous one inside the updater (`navigate({ search: (prev) => … })`, `setState((prev) => …)`)
-   and is wrapped in `useCallback`. A handler that closes over the current state is a new function
-   on every render, and every child that receives it renders again. The same goes for a derived
-   object passed down (a filter state built from the URL): `useMemo` it.
+3. **The owner of a state gives stable handlers, and a child sends back only what it changes.** A
+   handler derives the next state from the previous one inside the updater
+   (`navigate({ search: (prev) => … })`, `setState((prev) => …)`) and is wrapped in `useCallback`. A
+   child that edits one field of a grouped state sends that field as a patch
+   (`onFiltersChange({ sets: next })`), never the whole state rebuilt from the copy it was given
+   (`{ ...filters, sets: next }`): that closure is new on every render, and a child that skipped a
+   render would write stale fields back. A derived object passed down (a filter state built from the
+   URL) goes in a `useMemo`, and its empty values are module constants.
 4. **`memo` goes on the boundary of an expensive subtree, and only with stable props.** A results
    grid, a filter panel, a row of chips. A `memo` whose props change on every render does nothing,
    and a `memo` on everything hides which boundaries matter: do not wrap a leaf that costs nothing.
@@ -103,9 +106,10 @@ to hand:
 When passing a feature's data down its own subtree, the smell to avoid is **signature bloat** — the
 same handful of components each growing `foo, onFooChange, bar, onBarChange, …` as the feature gains
 fields. The fix is **one grouped value object + callbacks**, drilled as a single prop, _not_ a
-context. Keep the leaf components presentational (props in, callbacks out) so they stay
-Storybook-testable without a provider. A cohesive object drilled ≤ 4 levels is fine and preferred to
-a context. Reach for a React context only for cross-cutting, rarely-changing, widely-read values
-(theme, auth, locale) or a scoped feature reducer; when you do, split value / dispatch or memoize so
-a change does not re-render every consumer. No new client-state library beyond ADR-0018's Zustand
-without an ADR.
+context. The object goes down whole; a change comes back up as a patch of the fields it touches (see
+[Re-renders](#re-renders), rule 3). Keep the leaf components presentational (props in, callbacks
+out) so they stay Storybook-testable without a provider. A cohesive object drilled ≤ 4 levels is
+fine and preferred to a context. Reach for a React context only for cross-cutting, rarely-changing,
+widely-read values (theme, auth, locale) or a scoped feature reducer; when you do, split value /
+dispatch or memoize so a change does not re-render every consumer. No new client-state library
+beyond ADR-0018's Zustand without an ADR.

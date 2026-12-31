@@ -14,6 +14,10 @@ describe('searchToFilters', () => {
     });
   });
 
+  it('gives two different URLs the same empty array, so an untouched control keeps its value', () => {
+    expect(searchToFilters({ sets: ['fdn'] }).colors).toBe(searchToFilters({ oracle: 'x' }).colors);
+  });
+
   it('carries every filter param of the URL', () => {
     const search = {
       colors: ['R' as const],

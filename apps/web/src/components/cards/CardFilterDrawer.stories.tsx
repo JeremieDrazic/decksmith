@@ -37,7 +37,7 @@ function Controlled({
   return (
     <CardFilterDrawer
       filters={filters}
-      onFiltersChange={setFilters}
+      onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
       onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
       resultCount={128}
       sets={SETS}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
@@ -57,7 +57,7 @@ const EVERGREEN_KEYWORDS = [
  * @param id - Control id: the trigger, named by the field's own "Keyword" label (wide), or the
  *   sub-page's search field (narrow).
  */
-export function CardKeywordPicker({
+export const CardKeywordPicker = memo(function CardKeywordPicker({
   value,
   op,
   keywords,
@@ -187,4 +187,4 @@ export function CardKeywordPicker({
       </SheetStackPage>
     </>
   );
-}
+});

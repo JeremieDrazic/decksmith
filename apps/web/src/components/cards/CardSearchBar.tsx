@@ -1,4 +1,5 @@
 import { Palette } from 'lucide-react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -18,6 +19,7 @@ import { CardColorToggles } from './CardColorToggles';
 import { CardFilterDrawer } from './CardFilterDrawer';
 import { CardRarityPicker } from './CardRarityPicker';
 import { CardSearchField } from './CardSearchField';
+import { filterChangeHandlers } from './filter-change-handlers/filter-change-handlers';
 
 /**
  * The browse field: text search, responsive filter access and active-filter chips in
@@ -32,7 +34,7 @@ import { CardSearchField } from './CardSearchField';
  * @param query - The committed search query.
  * @param onSearch - Commits a new query.
  * @param filters - The active filter state (colours, rarity, …).
- * @param onFiltersChange - Called with the next filter state.
+ * @param onFiltersChange - Called with the fields that changed (a patch), never the whole state.
  * @param onReset - Clears every filter.
  * @param onEmptied - Called when clearing the last active filter chip (or Reset) empties the
  *   chip group; the route moves focus to the results region so it never falls to the body.
@@ -57,7 +59,7 @@ export function CardSearchBar({
   query: string;
   onSearch: (query: string) => void;
   filters: CardFilters;
-  onFiltersChange: (filters: CardFilters) => void;
+  onFiltersChange: (patch: Partial<CardFilters>) => void;
   onReset: () => void;
   onEmptied: () => void;
   resultCount: number;
@@ -67,6 +69,7 @@ export function CardSearchBar({
 }) {
   const { t } = useTranslation('common');
   const { colors, rarities } = filters;
+  const change = useMemo(() => filterChangeHandlers(onFiltersChange), [onFiltersChange]);
 
   const drawer = (
     <CardFilterDrawer
@@ -115,14 +118,14 @@ export function CardSearchBar({
                   <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
                   <CardColorToggles
                     colors={colors}
-                    onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
+                    onColorsChange={change.colors}
                     className="min-w-0"
                   />
                 </PopoverContent>
               </Popover>
               <CardRarityPicker
                 rarities={rarities}
-                onRaritiesChange={(next) => onFiltersChange({ ...filters, rarities: next })}
+                onRaritiesChange={change.rarities}
                 wide={wide}
                 className="w-44"
               />

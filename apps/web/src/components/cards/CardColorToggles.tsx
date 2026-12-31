@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ColorSchema, type Color } from '@decksmith/schema/primitives/enums';
@@ -20,7 +21,7 @@ import { ManaSymbol, ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
  * @param className - Optional wrapper class (e.g. `min-w-0` so the group wraps inside a
  *   constrained popover).
  */
-export function CardColorToggles({
+export const CardColorToggles = memo(function CardColorToggles({
   colors,
   onColorsChange,
   labelId,
@@ -68,4 +69,4 @@ export function CardColorToggles({
       </ToggleGroup>
     </div>
   );
-}
+});
