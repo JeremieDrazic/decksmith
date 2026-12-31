@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.5](https://github.com/JeremieDrazic/decksmith/compare/v1.20.4...v1.20.5) (2026-12-31)
+
+
+### Performance Improvements
+
+* **web:** one EUR formatter per locale, and the filter drawer as a section ([#339](https://github.com/JeremieDrazic/decksmith/issues/339)) ([35bed54](https://github.com/JeremieDrazic/decksmith/commit/35bed5477f8ea12c65d18b366381572d7fd05f00))
+
 ## [1.20.4](https://github.com/JeremieDrazic/decksmith/compare/v1.20.3...v1.20.4) (2026-12-31)
 
 
