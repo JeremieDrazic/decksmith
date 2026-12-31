@@ -1,5 +1,5 @@
 import { SlidersHorizontal, X } from 'lucide-react';
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -38,7 +38,7 @@ import { CardFilterControls } from './CardFilterControls';
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the trigger and drawer side never flash the mobile shape on a desktop reload.
  */
-export function CardFilterDrawer({
+export const CardFilterDrawer = memo(function CardFilterDrawer({
   filters,
   onFiltersChange,
   onReset,
@@ -153,4 +153,4 @@ export function CardFilterDrawer({
       </DrawerContent>
     </Drawer>
   );
-}
+});

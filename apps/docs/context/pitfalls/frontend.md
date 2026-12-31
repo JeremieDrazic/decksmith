@@ -780,6 +780,14 @@ On `/cards`, picking an edition rendered about 1,300 components for one chip. Th
   `start`) and let the row build its own style. In a list whose items read their own state from a
   store (Base UI's `Combobox.Item` reads selected and highlighted itself), a memoised row then
   renders only when it is the one that changed: a pick went from 21 rows rendered to none.
+- **Building an `Intl` formatter costs about 25 times a `format` call.** `formatEur` built a
+  `NumberFormat` per tile per render. Keep one formatter per locale in a module `Map`. The very
+  first formatter of a page also loads its locale data, about 15 ms once, in whichever render asks
+  first: it shows up as one slow commit in a profile and never again.
+- **A render count does not say where the time goes.** Count first (it finds the waste), then read
+  the self time per component (a fiber's `actualDuration` minus its children's). Opening the filter
+  panel is 290 mounts and no wasted re-render; changing page is twenty new tiles. Mounting what the
+  user asked to see is the work, not a waste.
 - **The development build exaggerates, it does not invent.** The same click took 45 to 130 ms to
   show its chip in dev and 12 to 24 ms in a production build. The waste was real in both; only dev
   made it felt. Never close such a report with "it is the dev build".
@@ -792,6 +800,14 @@ On `/cards`, picking an edition rendered about 1,300 components for one chip. Th
 - **The route component is the one place that must render on every change**, twice with
   `keepPreviousData`. What it renders directly decides the cost of everything: its sections are the
   first `memo` boundaries, before any leaf.
+
+**Where the floor is.** On `/cards` after the re-render work (#332 onwards), a filter change
+renders: the route component, twice (the URL changed, then the data arrived); the control that
+changed; the chip row; the result tiles that changed; the router's own match components; and Base
+UI's roots for the open popup. The ten criterion wrappers of the filter panel still render (a
+fieldset and a legend each, under 1 ms for all ten in dev). Removing them would take a comparator or
+a component per criterion: more code than the render it saves. Stop when what is left is the work
+asked for, or costs less than the code that would remove it.
 
 **How to count renders.** The React DevTools Profiler (record, click, read the flame graph) is
 enough by hand. In a script, define `window.__REACT_DEVTOOLS_GLOBAL_HOOK__` before React loads

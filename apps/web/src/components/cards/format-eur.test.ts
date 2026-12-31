@@ -19,6 +19,12 @@ describe('formatEur', () => {
     expect(formatEur('2', 'en')).toBe('€2.00');
   });
 
+  it('keeps each locale its own format when called in turn', () => {
+    expect(formatEur('3', 'en')).toBe('€3.00');
+    expect(formatEur('3', 'fr')).toMatch(/3,00/);
+    expect(formatEur('3', 'en')).toBe('€3.00');
+  });
+
   it('returns null for an unknown (null) price', () => {
     expect(formatEur(null, 'en')).toBeNull();
   });
