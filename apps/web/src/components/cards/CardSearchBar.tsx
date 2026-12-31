@@ -1,5 +1,5 @@
 import { Palette } from 'lucide-react';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -44,7 +44,7 @@ import { filterChangeHandlers } from './filter-change-handlers/filter-change-han
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the bar never flashes the mobile shape on a desktop reload.
  */
-export function CardSearchBar({
+export const CardSearchBar = memo(function CardSearchBar({
   query,
   onSearch,
   filters,
@@ -148,4 +148,4 @@ export function CardSearchBar({
       </InputGroup>
     </div>
   );
-}
+});

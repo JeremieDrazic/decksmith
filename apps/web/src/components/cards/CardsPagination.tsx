@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, IconButton, Text } from '@decksmith/web-ui';
@@ -16,7 +17,7 @@ import { getPageWindow } from './page-window';
  * @param pageSize - Results per page (for the range summary).
  * @param onPageChange - Commits a new page.
  */
-export function CardsPagination({
+export const CardsPagination = memo(function CardsPagination({
   page,
   pageCount,
   totalCount,
@@ -103,4 +104,4 @@ export function CardsPagination({
       </div>
     </nav>
   );
-}
+});

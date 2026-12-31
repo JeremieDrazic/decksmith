@@ -63,7 +63,9 @@ ordinary habits stacked up. Rules 1 to 4 answer one each; rule 5 is how to see t
    every navigation, and a search-param change is a navigation. The router runs with
    `defaultStructuralSharing: true`, so `useLoaderData`, `useRouteContext` and `useSearch` hand back
    the previous value when the content is the same: never turn it off. When a component needs one
-   field, `select` it.
+   field, `select` it. A value derived from the URL is selected the same way
+   (`useSearch({ select: searchToFilters })`): it keeps its identity until its own content changes,
+   where a `useMemo` keyed on the whole search would rebuild it on every page or sort change.
 2. **Build a list once per input, never per render.** Options, rows, anything mapped from server
    data goes in a `useMemo` keyed on that data, or in a module constant when it is static. A new
    array on each render makes the list re-process every item. A default such as `data = []` is also
@@ -76,9 +78,12 @@ ordinary habits stacked up. Rules 1 to 4 answer one each; rule 5 is how to see t
    (`{ ...filters, sets: next }`): that closure is new on every render, and a child that skipped a
    render would write stale fields back. A derived object passed down (a filter state built from the
    URL) goes in a `useMemo`, and its empty values are module constants.
-4. **`memo` goes on the boundary of an expensive subtree, and only with stable props.** A results
-   grid, a filter panel, a row of chips. A `memo` whose props change on every render does nothing,
-   and a `memo` on everything hides which boundaries matter: do not wrap a leaf that costs nothing.
+4. **`memo` goes on the boundary of an expensive subtree, and only with stable props.** The first
+   boundaries are the sections of a page: a route component that owns the URL and the query state
+   renders on every change of either, so each section directly under it (search bar, sort, results,
+   pagination) is a `memo` and renders only for its own inputs. Below that, a filter panel, a row of
+   chips, a row of a long list. A `memo` whose props change on every render does nothing, and a
+   `memo` on everything hides which boundaries matter: do not wrap a leaf that costs nothing.
 5. **Measure before saying it is done.** For a screen with an interaction (a filter, a picker, a
    form), record that interaction in the React DevTools Profiler and read what rendered. A PR that
    adds or changes such a screen gives the number in its **Learned** section, before and after when
