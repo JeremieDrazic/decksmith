@@ -94,6 +94,18 @@ new app never starts against a half-migrated database.
 > with the same image tag won't retry it (compose sees no config change). Force a fresh run:
 > `cd ~/apps/decksmith && docker compose rm -f migrate && docker compose up -d`.
 
+### The deploy removes the images of earlier deploys
+
+Each deploy pulls five new images, about 2 GB. Until 2026-12-31 nothing removed the old ones: the
+disk filled up (365 images, 73 GB), the `migrate` container failed with `ENOSPC`, and `api` and
+`worker` never started. The deploy job now ends with a step that removes every Decksmith image not
+tagged with the deployed commit. It touches no other project's image, and an older version is pulled
+again from GHCR if a rollback needs it.
+
+The step runs after the restart. If the disk is already full before the pull, the deploy fails first
+and the step never runs: free the space once by hand (`docker image prune -a -f`), then re-run the
+deploy.
+
 ## One-time setup (run by Jérémie, with production credentials)
 
 > **Order matters — do this BEFORE merging the PR that introduces this flow.** Once merged, the

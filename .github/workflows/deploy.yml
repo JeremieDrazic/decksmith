@@ -331,3 +331,27 @@ jobs:
             docker compose up -d
         env:
           IMAGE_TAG: ${{ needs.release.outputs.sha }}
+
+      # Each deploy pulls five new images (about 2 GB) and nothing removed the old ones: on
+      # 2026-12-31 the disk was full (365 images, 73 GB), the migration could not run and the API
+      # stayed down. A step of its own, after the restart: if it fails, the job goes red but the
+      # new version is already serving. Scoped to this project's images, so the other projects on
+      # the server keep theirs; an older version is pulled again from GHCR if a rollback needs it.
+      - name: Remove the images of earlier deploys
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: IMAGE_TAG
+          script: |
+            set -euo pipefail
+            : "${IMAGE_TAG:?IMAGE_TAG is empty}"
+            df -h /
+            docker image ls --filter 'reference=ghcr.io/jeremiedrazic/decksmith-*' \
+              --format '{{.Repository}}:{{.Tag}}' \
+              | { grep -v -e ":${IMAGE_TAG}\$" -e ':<none>$' || true; } \
+              | xargs --no-run-if-empty docker image rm
+            df -h /
+        env:
+          IMAGE_TAG: ${{ needs.release.outputs.sha }}
