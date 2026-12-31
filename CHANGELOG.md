@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.2](https://github.com/JeremieDrazic/decksmith/compare/v1.20.1...v1.20.2) (2026-12-31)
+
+
+### Performance Improvements
+
+* **web:** a filter change on /cards re-renders half as much, and the re-render rules ([#332](https://github.com/JeremieDrazic/decksmith/issues/332)) ([c65cec3](https://github.com/JeremieDrazic/decksmith/commit/c65cec35b2186eae53b7b8533032720a535e5ed0))
+
 ## [1.20.1](https://github.com/JeremieDrazic/decksmith/compare/v1.20.0...v1.20.1) (2026-12-30)
 
 
