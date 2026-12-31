@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.6](https://github.com/JeremieDrazic/decksmith/compare/v1.20.5...v1.20.6) (2026-12-31)
+
+
+### Performance Improvements
+
+* **web:** compile components with the React Compiler (ADR-0037) ([#342](https://github.com/JeremieDrazic/decksmith/issues/342)) ([a185be6](https://github.com/JeremieDrazic/decksmith/commit/a185be6e31e4bcdc9540312c597363dd5d0f0052))
+
 ## [1.20.5](https://github.com/JeremieDrazic/decksmith/compare/v1.20.4...v1.20.5) (2026-12-31)
 
 
