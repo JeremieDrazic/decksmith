@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FieldLegend, FieldSet, Text } from '@decksmith/web-ui';
@@ -17,6 +17,10 @@ import { CardOracleField } from './CardOracleField';
 import { CardRarityPicker } from './CardRarityPicker';
 import { CardSetPicker } from './CardSetPicker';
 import { CardTermsField } from './CardTermsField';
+import { filterChangeHandlers } from './filter-change-handlers/filter-change-handlers';
+
+/** The one empty list for an optional multiple choice with nothing selected (stable identity). */
+const NONE: never[] = [];
 
 /**
  * The control that edits one filter criterion — the same in the filter panel
@@ -27,7 +31,7 @@ import { CardTermsField } from './CardTermsField';
  *
  * @param criterion - Which criterion to render.
  * @param filters - The active filter state.
- * @param onFiltersChange - Called with the next filter state.
+ * @param onFiltersChange - Called with the fields that changed (a patch), never the whole state.
  * @param sets - The set list for the edition picker (server data the route fetches).
  * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
  * @param wide - The seeded viewport shape (from the route), not a local media query.
@@ -42,13 +46,16 @@ export function CardFilterControl({
 }: {
   criterion: CardFilterCriterion;
   filters: CardFilters;
-  onFiltersChange: (filters: CardFilters) => void;
+  onFiltersChange: (patch: Partial<CardFilters>) => void;
   sets: CardSet[];
   keywords: string[];
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
   const { colors, identity, rarities } = filters;
+  // Stable handlers: with a stable `onFiltersChange`, a control whose value did not change skips
+  // the render another filter caused.
+  const change = useMemo(() => filterChangeHandlers(onFiltersChange), [onFiltersChange]);
   // Associate each visible heading with its control so the accessible name is "<label>,
   // <value>" without an sr-only duplicate of the heading.
   // Every toggle group is named by its legend (aria-labelledby), one way for every field (#204).
@@ -69,11 +76,7 @@ export function CardFilterControl({
           <Text as="p" size="xs" tone="muted" className="leading-snug">
             {t('cardBrowser.colorsHelp')}
           </Text>
-          <CardColorToggles
-            colors={colors}
-            onColorsChange={(next) => onFiltersChange({ ...filters, colors: next })}
-            labelId={legendId}
-          />
+          <CardColorToggles colors={colors} onColorsChange={change.colors} labelId={legendId} />
         </FieldSet>
       );
     }
@@ -86,7 +89,7 @@ export function CardFilterControl({
           </Text>
           <CardIdentityToggles
             identity={identity}
-            onIdentityChange={(next) => onFiltersChange({ ...filters, identity: next })}
+            onIdentityChange={change.identity}
             describedBy={identityHelpId}
             labelId={legendId}
           />
@@ -98,9 +101,7 @@ export function CardFilterControl({
         <CardManaValueFilter
           cmcMin={filters.cmcMin}
           cmcMax={filters.cmcMax}
-          onChange={(range) =>
-            onFiltersChange({ ...filters, cmcMin: range.cmcMin, cmcMax: range.cmcMax })
-          }
+          onChange={change.mana}
           wide={wide}
         />
       );
@@ -111,7 +112,7 @@ export function CardFilterControl({
           <FieldLegend id={rarityLabelId}>{t('cardBrowser.rarity')}</FieldLegend>
           <CardRarityPicker
             rarities={rarities}
-            onRaritiesChange={(next) => onFiltersChange({ ...filters, rarities: next })}
+            onRaritiesChange={change.rarities}
             wide={wide}
             labelId={rarityLabelId}
           />
@@ -126,8 +127,8 @@ export function CardFilterControl({
               SheetStackRow, so the heading would double it. */}
           {wide ? <FieldLegend>{t('cardBrowser.format')}</FieldLegend> : null}
           <CardFormatPicker
-            formats={filters.formats ?? []}
-            onFormatsChange={(next) => onFiltersChange({ ...filters, formats: next })}
+            formats={filters.formats ?? NONE}
+            onFormatsChange={change.formats}
             wide={wide}
             id={formatFieldId}
           />
@@ -143,7 +144,7 @@ export function CardFilterControl({
           {wide ? <FieldLegend>{t('cardBrowser.criteria.edition')}</FieldLegend> : null}
           <CardSetPicker
             value={filters.sets}
-            onChange={(next) => onFiltersChange({ ...filters, sets: next })}
+            onChange={change.sets}
             sets={sets}
             wide={wide}
             id={editionFieldId}
@@ -156,8 +157,8 @@ export function CardFilterControl({
         <FieldSet>
           <FieldLegend id={legendId}>{t('cardBrowser.criteria.finish')}</FieldLegend>
           <CardFinishPicker
-            finishes={filters.finishes ?? []}
-            onFinishesChange={(next) => onFiltersChange({ ...filters, finishes: next })}
+            finishes={filters.finishes ?? NONE}
+            onFinishesChange={change.finishes}
             wide={wide}
             labelId={legendId}
           />
@@ -168,37 +169,27 @@ export function CardFilterControl({
       return (
         <CardTermsField
           kind="cardType"
-          terms={filters.cardType ?? []}
-          onTermsChange={(next) => onFiltersChange({ ...filters, cardType: next })}
+          terms={filters.cardType ?? NONE}
+          onTermsChange={change.cardType}
           op={filters.cardTypeOp}
-          onOpChange={(next) => onFiltersChange({ ...filters, cardTypeOp: next })}
+          onOpChange={change.cardTypeOp}
           wide={wide}
         />
       );
     }
     case 'oracle': {
-      return (
-        <CardOracleField
-          oracle={filters.oracle}
-          onOracleChange={(next) =>
-            onFiltersChange({ ...filters, oracle: next === '' ? undefined : next })
-          }
-          wide={wide}
-        />
-      );
+      return <CardOracleField oracle={filters.oracle} onOracleChange={change.oracle} wide={wide} />;
     }
     case 'keyword': {
       return (
         <CardKeywordPicker
-          value={filters.keywords ?? []}
+          value={filters.keywords ?? NONE}
           op={filters.keywordsOp}
           keywords={keywords}
-          // `filtersToSearchPatch` canonicalises the operator at the URL boundary (dropped
-          // below two keywords, `or` never written), so the handlers just set their value.
-          onChange={(next) =>
-            onFiltersChange({ ...filters, keywords: next.length > 0 ? next : undefined })
-          }
-          onOpChange={(next) => onFiltersChange({ ...filters, keywordsOp: next })}
+          // `filtersToSearchPatch` canonicalises the operator at the URL boundary (`or` never
+          // written), so the handlers just set their value.
+          onChange={change.keywords}
+          onOpChange={change.keywordsOp}
           wide={wide}
           id={keywordFieldId}
         />

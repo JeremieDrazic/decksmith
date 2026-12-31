@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RaritySchema, type Rarity } from '@decksmith/schema/primitives/enums';
@@ -34,7 +34,7 @@ import { filterControlSize } from './filter-control-size';
  *   full panel passes its heading). Without it the Select names itself via an sr-only
  *   label, so the inline control still announces "Rarity".
  */
-export function CardRarityPicker({
+export const CardRarityPicker = memo(function CardRarityPicker({
   rarities,
   onRaritiesChange,
   wide,
@@ -114,4 +114,4 @@ export function CardRarityPicker({
       </Select>
     </div>
   );
-}
+});

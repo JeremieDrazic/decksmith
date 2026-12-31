@@ -22,7 +22,7 @@ function Controlled({ wide = true }: { wide?: boolean }) {
   return (
     <CardFilterControls
       filters={filters}
-      onFiltersChange={setFilters}
+      onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
       sets={SETS}
       keywords={KEYWORDS}
       wide={wide}

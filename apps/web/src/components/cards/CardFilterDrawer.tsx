@@ -30,7 +30,7 @@ import { CardFilterControls } from './CardFilterControls';
  * announces the live result count.
  *
  * @param filters - The active filter state (colours, rarity, …).
- * @param onFiltersChange - Called with the next filter state.
+ * @param onFiltersChange - Called with the fields that changed (a patch), never the whole state.
  * @param onReset - Clears every filter.
  * @param resultCount - The number of results the current filters produce.
  * @param sets - The set list for the edition picker (server data the route fetches).
@@ -48,7 +48,7 @@ export function CardFilterDrawer({
   wide,
 }: {
   filters: CardFilters;
-  onFiltersChange: (filters: CardFilters) => void;
+  onFiltersChange: (patch: Partial<CardFilters>) => void;
   onReset: () => void;
   resultCount: number;
   sets: CardSet[];

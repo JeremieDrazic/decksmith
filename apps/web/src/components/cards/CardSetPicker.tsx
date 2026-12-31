@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
@@ -35,7 +35,7 @@ const EDITION_PAGE_ID = 'edition';
  * @param id - Control id: the trigger, paired with the caller's visible "Edition" label (wide), or
  *   the sub-page's search field (narrow).
  */
-export function CardSetPicker({
+export const CardSetPicker = memo(function CardSetPicker({
   value,
   onChange,
   sets,
@@ -116,4 +116,4 @@ export function CardSetPicker({
       onChange={onChange}
     />
   );
-}
+});

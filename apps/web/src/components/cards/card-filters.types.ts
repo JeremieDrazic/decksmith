@@ -12,6 +12,11 @@ import type { Color, Format, Rarity } from '@decksmith/schema/primitives/enums';
  * route maps it back through `navigate`; it is never stored in a context or a client
  * store.
  *
+ * It travels down whole and comes back up as a **patch**: a control calls `onFiltersChange` with
+ * only the fields it changes (`{ sets: next }`), and the route merges that into the filters of the
+ * previous URL (`applyFiltersPatch`). A control never rebuilds the whole state from the copy it
+ * was given.
+ *
  * Field convention: the always-rendered multi-selects (`colors`, `identity`, `rarities`, `sets`) are
  * required arrays with `[]` as their empty state; every other dimension is optional, where
  * absent/`undefined` means "no filter" (including the optional array `cardType`). So a

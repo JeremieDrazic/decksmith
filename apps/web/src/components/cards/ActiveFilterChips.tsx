@@ -77,7 +77,7 @@ type ActiveChip = {
   icon?: ReactNode;
   symbol?: ReactNode;
   manaTone?: FilterChipProps['manaTone'];
-  next: CardFilters;
+  patch: Partial<CardFilters>;
 };
 
 /**
@@ -91,7 +91,7 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
   const add = (
     id: Exclude<CardFilterCriterion, 'mana'>,
     value: string,
-    next: CardFilters,
+    patch: Partial<CardFilters>,
     {
       icon,
       symbol,
@@ -117,12 +117,12 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
       icon,
       symbol,
       manaTone,
-      next,
+      patch,
     });
   const { colors, identity, rarities, sets } = filters;
   for (const color of colors) {
-    const next = { ...filters, colors: colors.filter((value) => value !== color) };
-    add('color', t(`cardBrowser.colors.${color}`), next, {
+    const patch = { colors: colors.filter((value) => value !== color) };
+    add('color', t(`cardBrowser.colors.${color}`), patch, {
       symbol: <ManaSymbol symbol={color} size={pipSize} />,
       manaTone: color,
     });
@@ -136,14 +136,14 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
       </span>
     );
     const names = identity.map((color) => t(`cardBrowser.colors.${color}`)).join(', ');
-    add('identity', names, { ...filters, identity: [] }, { symbol: pips, single: true });
+    add('identity', names, { identity: [] }, { symbol: pips, single: true });
   }
   const cardType = filters.cardType ?? [];
   if (cardType.length > 0) {
     add(
       'cardType',
       termsLabel(t, cardType),
-      { ...filters, cardType: [] },
+      { cardType: [] },
       {
         single: true,
         // Card types combine with All unless the user picked Any.
@@ -152,12 +152,12 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
     );
   }
   if (filters.oracle) {
-    add('oracle', filters.oracle, { ...filters, oracle: undefined }, { single: true });
+    add('oracle', filters.oracle, { oracle: undefined }, { single: true });
   }
   // A gem in the rarity's colour, as in the reviewed exploration.
   for (const rarity of rarities) {
-    const next = { ...filters, rarities: rarities.filter((item) => item !== rarity) };
-    add('rarity', t(`cardBrowser.rarities.${rarity}`), next, {
+    const patch = { rarities: rarities.filter((item) => item !== rarity) };
+    add('rarity', t(`cardBrowser.rarities.${rarity}`), patch, {
       icon: <Gem className={RARITY_GEM[rarity]} />,
     });
   }
@@ -171,18 +171,17 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
         operator: t(`cardBrowser.manaOperators.${mana.operator}`),
         value: mana.value,
       }),
-      next: { ...filters, cmcMin: undefined, cmcMax: undefined },
+      patch: { cmcMin: undefined, cmcMax: undefined },
     });
   }
   const formats = filters.formats ?? [];
   for (const format of formats) {
-    const next = { ...filters, formats: formats.filter((item) => item !== format) };
-    add('format', t(`cardBrowser.formats.${format}`), next);
+    const patch = { formats: formats.filter((item) => item !== format) };
+    add('format', t(`cardBrowser.formats.${format}`), patch);
   }
   // One chip per edition (uppercased code, e.g. "FDN"); the full name lives in the picker.
   for (const code of sets) {
     add('edition', code.toUpperCase(), {
-      ...filters,
       sets: sets.filter((item) => item !== code),
     });
   }
@@ -193,7 +192,6 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
       defaultValue: finish,
     });
     add('finish', label, {
-      ...filters,
       finishes: finishes.filter((item) => item !== finish),
     });
   }
@@ -204,12 +202,7 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
     keywords.length > 1 ? (filters.keywordsOp ?? MatchOpSchema.enum.or) : undefined;
   for (const keyword of keywords) {
     const rest = keywords.filter((value) => value !== keyword);
-    add(
-      'keyword',
-      keyword,
-      { ...filters, keywords: rest.length > 0 ? rest : undefined },
-      { op: keywordsOp }
-    );
+    add('keyword', keyword, { keywords: rest.length > 0 ? rest : undefined }, { op: keywordsOp });
   }
   return chips;
 }
@@ -221,7 +214,8 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
  * filter is active.
  *
  * @param filters - The active filter state (colours, rarity, …).
- * @param onFiltersChange - Called with the next filter state; a removal drops that one filter.
+ * @param onFiltersChange - Called with the fields that changed (a patch); a removal drops that one
+ *   filter.
  * @param onReset - Clears every filter.
  * @param onEmptied - Called when a removal (or reset) clears the last active filter, so the
  *   group is about to unmount. The route moves focus to the results region, since the group
@@ -241,7 +235,7 @@ export const ActiveFilterChips = memo(function ActiveFilterChips({
   wide,
 }: {
   filters: CardFilters;
-  onFiltersChange: (filters: CardFilters) => void;
+  onFiltersChange: (patch: Partial<CardFilters>) => void;
   onReset: () => void;
   onEmptied: () => void;
   sets: CardSet[];
@@ -260,21 +254,22 @@ export const ActiveFilterChips = memo(function ActiveFilterChips({
   // while chips remain, but on the results region (via `onEmptied`) when this was the last
   // filter, because the group itself is about to unmount. Both run synchronously before the
   // re-render, like the route's page-change focus move.
-  const removeFilter = (next: CardFilters): void => {
-    if (isCardFiltersEmpty(next)) {
+  const removeFilter = (patch: Partial<CardFilters>): void => {
+    if (isCardFiltersEmpty({ ...filters, ...patch })) {
       onEmptied();
     } else {
       groupRef.current?.focus();
     }
-    onFiltersChange(next);
+    onFiltersChange(patch);
   };
 
   // An edit made in a chip's own editor can remove that chip (its last value unticked). Its popup
   // and trigger then unmount and focus would fall to the page, so once the popup is gone (the next
   // frame, when the row is no longer inert behind it) park focus as a removal does (WCAG 2.4.3).
-  const editFilter = (key: string, next: CardFilters): void => {
+  const editFilter = (key: string, patch: Partial<CardFilters>): void => {
+    const next = { ...filters, ...patch };
     const stays = activeChips(t, next, pipSize).some((chip) => chip.key === key);
-    onFiltersChange(next);
+    onFiltersChange(patch);
     if (!stays) {
       requestAnimationFrame(() => {
         if (isCardFiltersEmpty(next)) {
@@ -313,7 +308,7 @@ export const ActiveFilterChips = memo(function ActiveFilterChips({
           <CardFilterControl
             criterion={chip.id}
             filters={filters}
-            onFiltersChange={(next) => editFilter(chip.key, next)}
+            onFiltersChange={(patch) => editFilter(chip.key, patch)}
             sets={sets}
             keywords={keywords}
             wide={wide}
@@ -342,7 +337,7 @@ export const ActiveFilterChips = memo(function ActiveFilterChips({
             }
             closeLabel={t('actions.close')}
             sheet={!wide}
-            onRemove={() => removeFilter(chip.next)}
+            onRemove={() => removeFilter(chip.patch)}
             removeLabel={t('cardBrowser.removeFilter', { filter })}
           />
         );

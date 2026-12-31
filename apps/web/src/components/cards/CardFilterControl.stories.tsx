@@ -32,7 +32,7 @@ function Controlled({
     <CardFilterControl
       criterion={criterion}
       filters={filters}
-      onFiltersChange={setFilters}
+      onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
       sets={SETS}
       keywords={KEYWORDS}
       wide={wide}

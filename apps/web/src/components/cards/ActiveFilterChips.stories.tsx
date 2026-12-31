@@ -54,20 +54,10 @@ export const Interaction: Story = {
     await expect(canvas.getByRole('group', { name: '3 active filters' })).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Color: Blue filter' }));
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: ['R'],
-      identity: [],
-      rarities: ['mythic'],
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ colors: ['R'] });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Rarity: Mythic filter' }));
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: ['U', 'R'],
-      identity: [],
-      rarities: [],
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ rarities: [] });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
     await expect(args.onReset).toHaveBeenCalledOnce();
@@ -82,7 +72,13 @@ export const Interaction: Story = {
 export const EditsInPlace: Story = {
   render: function Render(args) {
     const [filters, setFilters] = useState<CardFilters>(args.filters);
-    return <ActiveFilterChips {...args} filters={filters} onFiltersChange={setFilters} />;
+    return (
+      <ActiveFilterChips
+        {...args}
+        filters={filters}
+        onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+      />
+    );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -156,12 +152,7 @@ export const WithIdentity: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Remove Color identity: Red, Green filter' })
     );
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ identity: [] });
   },
 };
 
@@ -178,12 +169,8 @@ export const WithManaValue: Story = {
       canvas.getByRole('button', { name: 'Remove Mana value: At least 4 filter' })
     );
     await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
       cmcMin: undefined,
       cmcMax: undefined,
-      sets: [],
     });
   },
 };
@@ -203,13 +190,7 @@ export const WithFormat: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Remove Playable in: Commander filter' })
     );
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      formats: ['modern'],
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ formats: ['modern'] });
   },
 };
 
@@ -224,12 +205,7 @@ export const WithSets: Story = {
     await expect(canvas.getByText('CMM')).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Edition: FDN filter' }));
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      sets: ['cmm'],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ sets: ['cmm'] });
   },
 };
 
@@ -246,13 +222,7 @@ export const WithFinish: Story = {
     await expect(canvas.getByText('Etched')).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Finish: Foil filter' }));
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      finishes: ['etched'],
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ finishes: ['etched'] });
   },
 };
 
@@ -278,13 +248,7 @@ export const WithCardType: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Remove Card type (all): Creature, Legendary filter' })
     );
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      cardType: [],
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ cardType: [] });
   },
 };
 
@@ -302,13 +266,7 @@ export const WithOracle: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Remove Oracle text: draw a card filter' })
     );
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      oracle: undefined,
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ oracle: undefined });
   },
 };
 
@@ -329,14 +287,7 @@ export const WithKeywords: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Remove Keyword (any): Flying filter' })
     );
-    await expect(args.onFiltersChange).toHaveBeenCalledWith({
-      colors: [],
-      identity: [],
-      rarities: [],
-      keywords: ['Trample'],
-      keywordsOp: undefined,
-      sets: [],
-    });
+    await expect(args.onFiltersChange).toHaveBeenCalledWith({ keywords: ['Trample'] });
   },
 };
 
@@ -354,7 +305,13 @@ export const WithKeywordOperator: Story = {
       keywordsOp: 'and',
       sets: [],
     });
-    return <ActiveFilterChips {...args} filters={filters} onFiltersChange={setFilters} />;
+    return (
+      <ActiveFilterChips
+        {...args}
+        filters={filters}
+        onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+      />
+    );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -380,7 +337,7 @@ export const FocusAfterRemoval: Story = {
     return (
       <ActiveFilterChips
         filters={filters}
-        onFiltersChange={setFilters}
+        onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
         onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
         onEmptied={args.onEmptied}
         sets={SETS}
@@ -430,7 +387,7 @@ function ClearingHost({ initial }: { initial: CardFilters }) {
     <>
       <ActiveFilterChips
         filters={filters}
-        onFiltersChange={setFilters}
+        onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
         onReset={() => setFilters(empty)}
         onEmptied={() => resultsRef.current?.focus()}
         sets={SETS}
