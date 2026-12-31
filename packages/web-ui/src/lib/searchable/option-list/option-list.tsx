@@ -2,8 +2,10 @@ import { Combobox } from '@base-ui/react/combobox';
 import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
 import { Check } from 'lucide-react';
 import {
+  memo,
   useCallback,
   useImperativeHandle,
+  useMemo,
   useRef,
   type CSSProperties,
   type RefObject,
@@ -33,42 +35,58 @@ type OptionListProps = {
   virtualizerRef: RefObject<OptionScroller | null>;
 };
 
-/**
- * The matching options of a searchable selector, plus its always-mounted empty live region. It must
- * render inside a Base UI `Combobox.Root` whose items are {@link SearchOption}s.
- *
- * Single and multiple choice share one row: the option's icon leads (it identifies the option), and
- * a selected option shows a check at the trailing edge (it is state). The check slot keeps its width
- * when empty, so a label never shifts when ticked. The listbox's `aria-multiselectable` (set by the
- * Root) is what tells assistive technology several can be chosen.
+/** Where a virtual row sits: its index among the rows, its offset, and the virtualizer's measurer. */
+type RowPlace = {
+  row: number;
+  start: number;
+  measure: (element: Element | null) => void;
+};
 
+/** Places a virtual row: absolutely, at its offset in the spacer. */
+function rowStyle(start: number): CSSProperties {
+  return {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    transform: `translateY(${start}px)`,
+  };
+}
+
+/**
+ * One option. Single and multiple choice share this row: the option's icon leads (it identifies the
+ * option), and a selected option shows a check at the trailing edge (it is state). The check slot
+ * keeps its width when empty, so a label never shifts when ticked. The listbox's
+ * `aria-multiselectable` (set by the Root) is what tells assistive technology several can be chosen.
+ *
+ * Memoised, with flat props: Base UI's item reads its own selected and highlighted state, so a pick
+ * or a move of the highlight renders the one or two rows it concerns, never the whole visible list.
  */
-function OptionRow({
+const OptionRow = memo(function OptionRow({
   option,
   controlSize,
-  position,
-}: {
+  index,
+  count,
+  row,
+  start,
+  measure,
+}: RowPlace & {
   option: SearchOption;
   controlSize: keyof typeof FIELD_CONTROL.sizes;
-  /** Where the row sits: the option's index among the options, its row in the list, its offset. */
-  position: {
-    index: number;
-    count: number;
-    row: number;
-    style: CSSProperties;
-    measure: (element: Element | null) => void;
-  };
+  /** The option's index among the options (Base UI's index), and how many there are. */
+  index: number;
+  count: number;
 }) {
   return (
     <Combobox.Item
       value={option}
-      index={position.index}
+      index={index}
       // The virtualizer measures by row (headings included); Base UI indexes by option.
-      data-index={position.row}
-      ref={position.measure}
-      aria-setsize={position.count}
-      aria-posinset={position.index + 1}
-      style={position.style}
+      data-index={row}
+      ref={measure}
+      aria-setsize={count}
+      aria-posinset={index + 1}
+      style={rowStyle(start)}
       className={cn(
         'relative flex cursor-default items-center gap-2 rounded-interactive px-2 text-text outline-none select-none',
         CONTROL_MIN_HEIGHT[controlSize],
@@ -88,49 +106,33 @@ function OptionRow({
       </span>
     </Combobox.Item>
   );
-}
-
-/** Places a virtual row: absolutely, at its offset in the spacer. */
-function rowStyle(start: number): CSSProperties {
-  return {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    transform: `translateY(${start}px)`,
-  };
-}
+});
 
 /**
  * A heading over a run of grouped options (a main edition over its sub-editions), in the menus'
  * group-label style. Decorative for assistive technology: the options it heads carry their own full
  * names, and a virtualized list cannot wrap a run in a `role="group"`.
  */
-function GroupHeading({
+const GroupHeading = memo(function GroupHeading({
   group,
-  index,
-  style,
+  row,
+  start,
   measure,
-}: {
-  group: SearchOptionGroup;
-  index: number;
-  style: CSSProperties;
-  measure: (element: Element | null) => void;
-}) {
+}: RowPlace & { group: SearchOptionGroup }) {
   return (
     <div
       aria-hidden="true"
       data-slot="option-group-heading"
-      data-index={index}
+      data-index={row}
       ref={measure}
-      style={style}
+      style={rowStyle(start)}
       className="flex items-baseline gap-2 px-2 pt-2.5 pb-1 font-mono text-xs tracking-wide text-text-muted uppercase"
     >
       <span className="min-w-0 flex-1 truncate">{group.label}</span>
       {group.detail ? <span className="shrink-0">{group.detail}</span> : null}
     </div>
   );
-}
+});
 
 /**
  * The list of matching options, virtualized: only the rows near the viewport are mounted, so a
@@ -146,7 +148,8 @@ export function OptionList({
   virtualizerRef,
 }: OptionListProps) {
   const filtered = Combobox.useFilteredItems<SearchOption>();
-  const { rows, rowOfOption } = listRows(filtered);
+  // Laid out once per filtered list: the rows keep their identity, so the memoised rows can skip.
+  const { rows, rowOfOption } = useMemo(() => listRows(filtered), [filtered]);
   const scrollElement = useRef<HTMLDivElement | null>(null);
   const virtualizer: Virtualizer<HTMLDivElement, Element> = useVirtualizer({
     count: rows.length,
@@ -201,26 +204,21 @@ export function OptionList({
             {virtualizer.getVirtualItems().map((virtualRow) => {
               const row = rows[virtualRow.index];
               if (!row) return null;
+              const place = {
+                row: virtualRow.index,
+                start: virtualRow.start,
+                measure: virtualizer.measureElement,
+              };
               return row.kind === 'heading' ? (
-                <GroupHeading
-                  key={`group-${row.group.key}`}
-                  group={row.group}
-                  index={virtualRow.index}
-                  measure={virtualizer.measureElement}
-                  style={rowStyle(virtualRow.start)}
-                />
+                <GroupHeading key={`group-${row.group.key}`} group={row.group} {...place} />
               ) : (
                 <OptionRow
                   key={row.option.value}
                   option={row.option}
                   controlSize={controlSize}
-                  position={{
-                    index: row.index,
-                    count: filtered.length,
-                    row: virtualRow.index,
-                    measure: virtualizer.measureElement,
-                    style: rowStyle(virtualRow.start),
-                  }}
+                  index={row.index}
+                  count={filtered.length}
+                  {...place}
                 />
               );
             })}

@@ -775,6 +775,11 @@ On `/cards`, picking an edition rendered about 1,300 components for one chip. Th
   Use a module-level empty constant.
 - **A list component re-processes all its items when its `items` array is new.** Base UI's
   `Combobox` did it for 1,000 editions on each pick, because the options were mapped in the render.
+- **An object or a function built in a `map` defeats the `memo` of every row.**
+  `position={{ index, style }}` is a new object per row per render. Pass flat primitives (`index`,
+  `start`) and let the row build its own style. In a list whose items read their own state from a
+  store (Base UI's `Combobox.Item` reads selected and highlighted itself), a memoised row then
+  renders only when it is the one that changed: a pick went from 21 rows rendered to none.
 - **The development build exaggerates, it does not invent.** The same click took 45 to 130 ms to
   show its chip in dev and 12 to 24 ms in a production build. The waste was real in both; only dev
   made it felt. Never close such a report with "it is the dev build".
