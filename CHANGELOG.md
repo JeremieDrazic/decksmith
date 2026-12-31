@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.3](https://github.com/JeremieDrazic/decksmith/compare/v1.20.2...v1.20.3) (2026-12-31)
+
+
+### Performance Improvements
+
+* **web:** a filter sends back only what it changes, so the others skip the render ([#334](https://github.com/JeremieDrazic/decksmith/issues/334)) ([9b88bc1](https://github.com/JeremieDrazic/decksmith/commit/9b88bc1b928b1c9f95bdebd71c55b5bc2b1ce098))
+
 ## [1.20.2](https://github.com/JeremieDrazic/decksmith/compare/v1.20.1...v1.20.2) (2026-12-31)
 
 
