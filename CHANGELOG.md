@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.1](https://github.com/JeremieDrazic/decksmith/compare/v1.24.0...v1.24.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **web-ui:** the rows of a searchable popup are placed once, not twice ([#378](https://github.com/JeremieDrazic/decksmith/issues/378)) ([3ef0ce9](https://github.com/JeremieDrazic/decksmith/commit/3ef0ce969c4863342673af9911134a8d03e88a8d))
+
 ## [1.24.0](https://github.com/JeremieDrazic/decksmith/compare/v1.23.1...v1.24.0) (2027-01-01)
 
 
