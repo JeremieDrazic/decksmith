@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.2](https://github.com/JeremieDrazic/decksmith/compare/v1.24.1...v1.24.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **services:** a search shows the print that matches its edition, rarity and finish filters ([#380](https://github.com/JeremieDrazic/decksmith/issues/380)) ([ba9acdc](https://github.com/JeremieDrazic/decksmith/commit/ba9acdca524b4f6e3f8b5754169a9ae09a597e86))
+
 ## [1.24.1](https://github.com/JeremieDrazic/decksmith/compare/v1.24.0...v1.24.1) (2027-01-01)
 
 
