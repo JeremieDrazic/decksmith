@@ -90,6 +90,33 @@ export const Mobile: Story = {
 };
 
 /**
+ * A selected code the list does not know (a hand-edited URL): it stays selected and labelled by its
+ * code, under a heading of its own rather than under the last edition's.
+ */
+export const UnknownEdition: Story = {
+  args: { value: ['xyz'], sets: SETS },
+  render: (args) => <CardSetPicker {...args} />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('combobox', { name: 'Edition' });
+    await expect(trigger).toHaveTextContent('XYZ');
+    await userEvent.click(trigger);
+    const body = within(document.body);
+    const search = await body.findByRole('combobox', { name: 'Search editions' });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.type(search, 'xyz');
+    await expect(await body.findByRole('option', { name: 'XYZ' })).toBeVisible();
+    // It heads a group of its own, with no year: it belongs to no edition of the list.
+    await waitFor(() =>
+      expect(
+        [...document.querySelectorAll('[data-slot=option-group-heading]')].map(
+          (heading) => heading.textContent
+        )
+      ).toEqual(['XYZ'])
+    );
+  },
+};
+
+/**
  * A set is selected (e.g. from the URL) before the list has loaded. The trigger still shows
  * the code rather than dropping the selection silently.
  */
@@ -132,6 +159,20 @@ export const Interaction: Story = {
     await userEvent.click(trigger);
     const search = await body.findByRole('combobox', { name: 'Search editions' });
     await waitFor(() => expect(search).toHaveFocus());
+    // Once the popup has finished opening (the virtual list mounts its rows a commit later).
+    await waitFor(() =>
+      expect(body.getByRole('option', { name: 'Foundations Jumpstart' })).toBeVisible()
+    );
+    // Every edition heads a group with its year: Foundations over its sub-editions, a lone
+    // edition alone.
+    await waitFor(() =>
+      expect(
+        [...document.querySelectorAll('[data-slot=option-group-heading]')].map(
+          (heading) => heading.textContent
+        )
+      ).toEqual(['Foundations2024', 'Commander Masters2023', 'Limited Edition Alpha1993'])
+    );
+    await expect(body.getByRole('option', { name: 'Commander Masters' })).toBeVisible();
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
 
