@@ -193,7 +193,8 @@ export const Mobile: Story = {
     );
 
     // Both are checked in the list; the sub-page has no operator, only the search and the list.
-    await expect(canvas.getByRole('option', { name: 'Flying' })).toHaveAttribute(
+    // The list is virtualized: its rows mount one commit after the sub-page, so wait for them.
+    await expect(await canvas.findByRole('option', { name: 'Flying' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
