@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { noop } from '@decksmith/utils';
+
 import '../../i18n';
+import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
 import { CardSearchBar } from './CardSearchBar';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
@@ -21,14 +24,26 @@ function Controlled({
 }) {
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<CardFilters>(initial);
+  const patch = (next: Partial<CardFilters>) => setFilters((prev) => ({ ...prev, ...next }));
+  const reset = () => setFilters({ colors: [], identity: [], rarities: [], sets: [] });
   return (
     <CardSearchBar
       query={query}
       onSearch={setQuery}
       filters={filters}
-      onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-      onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
-      onEmptied={() => {}}
+      onFiltersChange={patch}
+      onReset={reset}
+      chips={
+        <ActiveFilterChips
+          filters={filters}
+          onFiltersChange={patch}
+          onReset={reset}
+          onEmptied={noop}
+          sets={SETS}
+          keywords={KEYWORDS}
+          wide={wide}
+        />
+      }
       resultCount={128}
       sets={SETS}
       keywords={KEYWORDS}
@@ -47,7 +62,7 @@ const meta = {
     filters: { colors: [], identity: [], rarities: [], sets: [] },
     onFiltersChange: () => {},
     onReset: () => {},
-    onEmptied: () => {},
+    chips: null,
     resultCount: 0,
     sets: SETS,
     keywords: KEYWORDS,

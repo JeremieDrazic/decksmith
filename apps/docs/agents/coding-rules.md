@@ -118,3 +118,27 @@ fine and preferred to a context. Reach for a React context only for cross-cuttin
 widely-read values (theme, auth, locale) or a scoped feature reducer; when you do, split value /
 dispatch or memoize so a change does not re-render every consumer. No new client-state library
 beyond ADR-0018's Zustand without an ADR.
+
+## Connected components
+
+Props down is the default, and it stays the default. It stops being right in one case: a value that
+changes often crosses a **shell** that does not show it. A search bar, a drawer or a layout that
+only passes the filters on still renders on every filter change, to reach the one component that
+displays them. Then the component that shows the value subscribes to its source itself, below the
+shell (decided 2027-01-01, on `/cards`).
+
+1. **The presentational component does not change.** Props in, callbacks out, stories without a
+   provider. It is still where the markup, the rules and the states live.
+2. **The connected component is a thin wrapper next to it**, in the feature's `connected/` folder,
+   named `Connected<Name>`. It reads its slice of the source (`cardsRoute.useSearch({ select })`, a
+   query hook), takes its handlers from the feature's shared hook (`useCardFilterActions`), and
+   renders the presentational component. No markup, no rule, no state of its own.
+3. **The shell takes it as a slot**: a `ReactNode` prop (`chips={<ConnectedActiveFilterChips />}`),
+   filled by the route. The shell no longer receives the value, so it no longer renders for it.
+4. **It has stories**, on the feature's route decorator (`withCardsRoute`): a router in memory with
+   the app's own search validation, and a stub API client. A `play` asserts what a click wrote to
+   the URL, by pointer and by keyboard.
+5. **A `packages/web-ui` brick never reads a source.** No router, no query, no store in the design
+   system. When a brick must follow a source, a wrapper in the app subscribes it.
+6. **Only where a profile shows it.** Connect a component when a shell renders for a value it only
+   passes on. A leaf that gets its props from a parent that renders anyway gains nothing.
