@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.0](https://github.com/JeremieDrazic/decksmith/compare/v1.23.1...v1.24.0) (2027-01-01)
+
+
+### Features
+
+* **web:** edition symbols in the picker and in the filter chips ([#375](https://github.com/JeremieDrazic/decksmith/issues/375)) ([28f23f4](https://github.com/JeremieDrazic/decksmith/commit/28f23f4a78439052034c47a141c7b1b780b00de4))
+
 ## [1.23.1](https://github.com/JeremieDrazic/decksmith/compare/v1.23.0...v1.23.1) (2027-01-01)
 
 
