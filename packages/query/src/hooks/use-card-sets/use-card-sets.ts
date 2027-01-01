@@ -17,7 +17,8 @@ export const cardSetsKeys = {
 /**
  * How long the sets list stays fresh client-side. It only changes when the daily
  * Scryfall sync runs, so an hour avoids refetching as the user opens the filter
- * repeatedly (the endpoint is HTTP-cached for the same reason).
+ * repeatedly. A fetch after that is a revalidation: the API answers `304` with no body
+ * when the list has not changed.
  */
 const SETS_STALE_TIME_MS = 60 * 60 * 1000;
 

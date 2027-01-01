@@ -124,6 +124,54 @@ describe('cards.getSets', () => {
   });
 });
 
+describe('cards.getSetSymbol', () => {
+  const SYMBOL = { viewBox: '0 0 32 32', paths: [{ d: 'M0 0h32v32z', evenOdd: true }] };
+
+  it('asks for the symbol at the address of its version', async () => {
+    let asked = '';
+    server.use(
+      http.get(`${BASE_URL}/api/v1/cards/sets/dsk/symbol`, ({ request }) => {
+        asked = new URL(request.url).search;
+        return HttpResponse.json(SYMBOL);
+      })
+    );
+
+    const result = await cards.getSetSymbol('dsk', '3f2a9c1b07de');
+
+    expect(result).toEqual(SYMBOL);
+    expect(asked).toBe('?v=3f2a9c1b07de');
+  });
+
+  it('keeps a code that is not a plain word inside its path segment', async () => {
+    let asked = '';
+    server.use(
+      http.get(`${BASE_URL}/api/v1/cards/sets/:code/symbol`, ({ request }) => {
+        asked = new URL(request.url).pathname;
+        return HttpResponse.json(SYMBOL);
+      })
+    );
+
+    await cards.getSetSymbol('a/b', '3f2a9c1b07de');
+
+    expect(asked).toBe('/api/v1/cards/sets/a%2Fb/symbol');
+  });
+
+  it('rejects with the API error code when the set has no symbol', async () => {
+    server.use(
+      http.get(`${BASE_URL}/api/v1/cards/sets/zzz/symbol`, () =>
+        HttpResponse.json(
+          { statusCode: 404, code: 'SET_SYMBOL_NOT_FOUND', message: 'Set symbol not found' },
+          { status: 404 }
+        )
+      )
+    );
+
+    await expect(cards.getSetSymbol('zzz', '3f2a9c1b07de')).rejects.toMatchObject({
+      code: 'SET_SYMBOL_NOT_FOUND',
+    });
+  });
+});
+
 describe('cards.getKeywords', () => {
   it('fetches the keywords list and returns the flat array', async () => {
     server.use(
