@@ -1,21 +1,13 @@
-import { Palette } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  Button,
-  InputGroup,
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@decksmith/web-ui';
+import { InputGroup } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
 import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
-import { CardColorToggles } from './CardColorToggles';
+import { CardColorsPopover } from './CardColorsPopover';
 import { CardFilterDrawer } from './CardFilterDrawer';
 import { CardRarityPicker } from './CardRarityPicker';
 import { CardSearchField } from './CardSearchField';
@@ -95,34 +87,7 @@ export const CardSearchBar = memo(function CardSearchBar({
         {wide ? (
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden items-center gap-2 @min-[43rem]/search:flex">
-              <Popover>
-                <PopoverTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      startIcon={<Palette />}
-                      size="sm"
-                      // Selected-colour count in the accessible name, so AT announces
-                      // "Colours, 2 selected" without relying on the chips elsewhere.
-                      aria-label={
-                        colors.length > 0
-                          ? t('cardBrowser.colorsWithCount', { count: colors.length })
-                          : t('cardBrowser.colorsLabel')
-                      }
-                    />
-                  }
-                >
-                  <span className="hidden sm:inline">{t('cardBrowser.colorsLabel')}</span>
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1rem)] p-3">
-                  <PopoverTitle>{t('cardBrowser.colorsLabel')}</PopoverTitle>
-                  <CardColorToggles
-                    colors={colors}
-                    onColorsChange={change.colors}
-                    className="min-w-0"
-                  />
-                </PopoverContent>
-              </Popover>
+              <CardColorsPopover colors={colors} onColorsChange={change.colors} />
               <CardRarityPicker
                 rarities={rarities}
                 onRaritiesChange={change.rarities}
