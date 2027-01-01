@@ -17,6 +17,10 @@ import { CardTile } from './CardTile';
  * so a single layout is rendered — server and client agree on the first paint (no
  * flash) and there is no duplicated result in the DOM.
  *
+ * A `memo` by hand: the page renders it inside the conditional that picks between the loading,
+ * error, empty and ready states, which the compiler caches as one value. Without it the twenty
+ * tiles render again when the page only dims them for a load (coding-rules.md § Re-renders, rule 4).
+ *
  * @param results - The current page of card search results.
  * @param wide - Render the gallery grid (true) or the mobile list (false).
  */

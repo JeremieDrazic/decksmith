@@ -1,5 +1,4 @@
 import { ArrowUpDown, CalendarDays, CaseSensitive, Check, Gem, Sparkles } from 'lucide-react';
-import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CardSortSchema, type CardSort } from '@decksmith/schema/card/search';
@@ -39,7 +38,7 @@ const SORT_ICONS: Record<CardSort, typeof Check> = {
  * @param hasQuery - Whether a text query is active (gates `relevance`).
  * @param onChange - Commits a new sort criterion.
  */
-export const CardSortControl = memo(function CardSortControl({
+export function CardSortControl({
   value,
   hasQuery,
   onChange,
@@ -89,4 +88,4 @@ export const CardSortControl = memo(function CardSortControl({
       </ResponsiveMenuContent>
     </ResponsiveMenu>
   );
-});
+}

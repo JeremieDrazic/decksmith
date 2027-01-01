@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { memo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { IconButton, InputGroupAddon, InputGroupInput } from '@decksmith/web-ui';
@@ -19,7 +19,7 @@ import { IconButton, InputGroupAddon, InputGroupInput } from '@decksmith/web-ui'
  * @param value - The committed query currently in the URL.
  * @param onSearch - Commits a new query (trimmed; empty string browses all).
  */
-export const CardSearchField = memo(function CardSearchField({
+export function CardSearchField({
   value,
   onSearch,
 }: {
@@ -91,4 +91,4 @@ export const CardSearchField = memo(function CardSearchField({
       )}
     </div>
   );
-});
+}

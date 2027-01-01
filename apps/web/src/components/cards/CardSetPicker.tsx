@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
@@ -35,7 +35,7 @@ const EDITION_PAGE_ID = 'edition';
  * @param id - Control id: the trigger, paired with the caller's visible "Edition" label (wide), or
  *   the sub-page's search field (narrow).
  */
-export const CardSetPicker = memo(function CardSetPicker({
+export function CardSetPicker({
   value,
   onChange,
   sets,
@@ -51,7 +51,9 @@ export const CardSetPicker = memo(function CardSetPicker({
   const { t } = useTranslation('common');
 
   // Built once per list, never per render: a new array on each render made the picker re-process
-  // its ~1,000 options on every pick.
+  // its ~1,000 options on every pick. Kept by hand: the compiler caches a value together with the
+  // call it is handed to, so without this `useMemo` it rebuilds the list on every pick
+  // (coding-rules.md § Re-renders, rule 2).
   const listed = useMemo(
     () => sets.map((cardSet): SearchOption => ({ value: cardSet.code, label: cardSet.name })),
     [sets]
@@ -116,4 +118,4 @@ export const CardSetPicker = memo(function CardSetPicker({
       onChange={onChange}
     />
   );
-});
+}

@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FieldLegend, FieldSet, Text } from '@decksmith/web-ui';
@@ -55,7 +55,7 @@ export function CardFilterControl({
   const { colors, identity, rarities } = filters;
   // Stable handlers: with a stable `onFiltersChange`, a control whose value did not change skips
   // the render another filter caused.
-  const change = useMemo(() => filterChangeHandlers(onFiltersChange), [onFiltersChange]);
+  const change = filterChangeHandlers(onFiltersChange);
   // Associate each visible heading with its control so the accessible name is "<label>,
   // <value>" without an sr-only duplicate of the heading.
   // Every toggle group is named by its legend (aria-labelledby), one way for every field (#204).

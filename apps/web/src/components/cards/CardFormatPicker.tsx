@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FormatSchema, type Format } from '@decksmith/schema/primitives/enums';
@@ -34,7 +33,7 @@ const FORMAT_PAGE_ID = 'format';
  * @param id - Control id: the trigger, paired with the caller's visible "Format" heading (wide), or
  *   the sub-page's search field (narrow).
  */
-export const CardFormatPicker = memo(function CardFormatPicker({
+export function CardFormatPicker({
   formats,
   onFormatsChange,
   wide,
@@ -91,4 +90,4 @@ export const CardFormatPicker = memo(function CardFormatPicker({
   }
 
   return <SearchableMultiSelect {...select} />;
-});
+}

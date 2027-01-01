@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -91,7 +91,7 @@ function toManaRange(
  * @param wide - The seeded viewport shape (from the route), not a local media query, so the
  *   operator control never flashes the mobile shape on a desktop reload.
  */
-export const CardManaValueFilter = memo(function CardManaValueFilter({
+export function CardManaValueFilter({
   cmcMin,
   cmcMax,
   onChange,
@@ -204,4 +204,4 @@ export const CardManaValueFilter = memo(function CardManaValueFilter({
       </div>
     </FieldSet>
   );
-});
+}

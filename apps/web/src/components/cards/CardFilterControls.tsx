@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SheetStack, SheetStackRoot } from '@decksmith/web-ui';
@@ -42,7 +41,7 @@ const CRITERIA: CardFilterCriterion[] = [
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the rarity control never flashes the mobile shape on a desktop reload.
  */
-export const CardFilterControls = memo(function CardFilterControls({
+export function CardFilterControls({
   filters,
   onFiltersChange,
   sets,
@@ -82,4 +81,4 @@ export const CardFilterControls = memo(function CardFilterControls({
       <SheetStackRoot>{controls}</SheetStackRoot>
     </SheetStack>
   );
-});
+}

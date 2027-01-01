@@ -23,6 +23,11 @@ type CardFilterActions = {
  * Reset maps the empty filter state through the same patch as any change, so one function owns
  * the filter → URL mapping (no second list of params to keep in step).
  *
+ * The two `useCallback` are kept by hand. They are also what makes the compiler take this hook: it
+ * compiles a hook only when it finds a hook call in it, and does not count `cardsRoute.useNavigate()`
+ * as one (an object in camelCase). Without them both functions are new on every render and every
+ * filter control renders on every change (coding-rules.md § Re-renders, rule 3).
+ *
  * @returns Stable `setFilters` and `resetFilters`.
  */
 export function useCardFilterActions(): CardFilterActions {
