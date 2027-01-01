@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.9](https://github.com/JeremieDrazic/decksmith/compare/v1.20.8...v1.20.9) (2027-01-01)
+
+
+### Performance Improvements
+
+* **web:** a connected filter drawer for /cards ([#353](https://github.com/JeremieDrazic/decksmith/issues/353)) ([96dba57](https://github.com/JeremieDrazic/decksmith/commit/96dba57693c977950e4d7ceb184d4828dd6a62a9))
+
 ## [1.20.8](https://github.com/JeremieDrazic/decksmith/compare/v1.20.7...v1.20.8) (2027-01-01)
 
 
