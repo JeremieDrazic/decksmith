@@ -2,7 +2,7 @@ import type { CardAutocompleteResponse } from '@decksmith/schema/card/autocomple
 import type { CardPrint, CardPrintSort, CardWithPrints } from '@decksmith/schema/card/card-print';
 import type { CardKeywordsResponse } from '@decksmith/schema/card/keywords';
 import type { CardSearchQuery, CardSearchResponse } from '@decksmith/schema/card/search';
-import type { CardSetsResponse } from '@decksmith/schema/card/sets';
+import type { CardSetsResponse, SetSymbol } from '@decksmith/schema/card/sets';
 import { toQueryString } from '@decksmith/utils';
 
 import type { Fetcher } from '../../fetcher/fetcher.js';
@@ -59,10 +59,25 @@ export function createCardsModule(fetcher: Fetcher) {
      * List the distinct sets cards have been printed in (for the set/edition
      * filter). A flat list, newest-first; no pagination.
      *
-     * @returns Every set as `{ code, name }`.
+     * @returns Every set, with its type, parent, release date and symbol version.
      */
     getSets: (): Promise<CardSetsResponse> =>
       fetcher({ method: 'GET', path: '/api/v1/cards/sets' }),
+
+    /**
+     * Get the symbol of one set, as path data to draw (ADR-0036). The version is part of the
+     * address: the API lets the browser keep the answer for ever, and a changed symbol has
+     * another version, so another address.
+     *
+     * @param code - The set's code, e.g. "dsk".
+     * @param version - The set's `symbolVersion`, from the sets list.
+     * @returns The symbol's viewBox and paths.
+     */
+    getSetSymbol: (code: string, version: string): Promise<SetSymbol> =>
+      fetcher({
+        method: 'GET',
+        path: `/api/v1/cards/sets/${encodeURIComponent(code)}/symbol${toQueryString({ v: version })}`,
+      }),
 
     /**
      * List the distinct keyword abilities cards carry (for the keyword filter). A flat,
