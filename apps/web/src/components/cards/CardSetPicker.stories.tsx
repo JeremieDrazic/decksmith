@@ -6,6 +6,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import '../../i18n';
 import { CardSetPicker } from './CardSetPicker';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
+import { withCardsApi } from './connected/with-cards-api.fixture';
 
 const SETS = SAMPLE_CARD_SETS;
 
@@ -20,7 +21,9 @@ const meta = {
   component: CardSetPicker,
   parameters: { layout: 'padded', controls: { disable: true } },
   args: { id: 'edition', value: [], onChange: fn(), sets: SETS, wide: true },
+  // The edition symbols fetch their own drawing: a query cache and a stub API client.
   decorators: [
+    withCardsApi,
     (Story) => (
       <div className="max-w-xs">
         <Story />
@@ -173,6 +176,14 @@ export const Interaction: Story = {
       ).toEqual(['Foundations2024', 'Commander Masters2023', 'Limited Edition Alpha1993'])
     );
     await expect(body.getByRole('option', { name: 'Commander Masters' })).toBeVisible();
+    // Each edition leads with its symbol, drawn once fetched; Alpha has none and shows its code.
+    const drawn = body.getByRole('option', { name: 'Foundations Jumpstart' });
+    await waitFor(() => expect(drawn.querySelector('[data-slot=set-symbol] path')).not.toBeNull());
+    await expect(
+      body
+        .getByRole('option', { name: 'Limited Edition Alpha' })
+        .querySelector('[data-slot=set-symbol]')
+    ).toHaveTextContent('LEA');
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
 

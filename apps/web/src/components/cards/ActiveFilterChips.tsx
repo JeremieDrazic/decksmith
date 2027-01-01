@@ -13,6 +13,7 @@ import type { CardSet } from '@decksmith/schema/card/sets';
 import type { CardFilterCriterion } from './card-filter-criterion.types';
 import type { CardFilters } from './card-filters.types';
 import { CardFilterControl } from './CardFilterControl';
+import { ConnectedSetSymbol } from './connected/ConnectedSetSymbol';
 import { filterControlSize } from './filter-control-size';
 import { isCardFiltersEmpty } from './is-card-filters-empty';
 
@@ -86,7 +87,12 @@ type ActiveChip = {
  * type (terms) and Oracle text (free text) give one chip that clears the dimension. `pipSize` sizes
  * the mana pips to the chip.
  */
-function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): ActiveChip[] {
+function activeChips(
+  t: TFunction,
+  filters: CardFilters,
+  pipSize: 'xs' | 'sm',
+  cardSets: readonly CardSet[]
+): ActiveChip[] {
   const chips: ActiveChip[] = [];
   const add = (
     id: Exclude<CardFilterCriterion, 'mana'>,
@@ -179,11 +185,19 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
     const patch = { formats: formats.filter((item) => item !== format) };
     add('format', t(`cardBrowser.formats.${format}`), patch);
   }
-  // One chip per edition (uppercased code, e.g. "FDN"); the full name lives in the picker.
+  // One chip per edition: its symbol and its uppercased code (e.g. "FDN"); the full name lives in
+  // the picker. The code is the chip's text, so the symbol is decorative, and an edition without
+  // a symbol (or not in the list) gets none rather than its code twice.
   for (const code of sets) {
-    add('edition', code.toUpperCase(), {
-      sets: sets.filter((item) => item !== code),
-    });
+    const version = cardSets.find((cardSet) => cardSet.code === code)?.symbolVersion ?? null;
+    add(
+      'edition',
+      code.toUpperCase(),
+      { sets: sets.filter((item) => item !== code) },
+      version === null
+        ? undefined
+        : { symbol: <ConnectedSetSymbol code={code} version={version} size={pipSize} /> }
+    );
   }
   // An unknown finish from a hand-edited URL falls back to the raw string.
   const finishes = filters.finishes ?? [];
@@ -220,7 +234,8 @@ function activeChips(t: TFunction, filters: CardFilters, pipSize: 'xs' | 'sm'): 
  * @param onEmptied - Called when a removal (or reset) clears the last active filter, so the
  *   group is about to unmount. The route moves focus to the results region, since the group
  *   can no longer hold it and focus would otherwise fall to `document.body` (WCAG 2.4.3).
- * @param sets - The set list for the edition editor (server data the route fetches).
+ * @param sets - The set list, for the edition chips' symbols and the edition editor (server data
+ *   the route fetches).
  * @param keywords - The keyword vocabulary for the keyword editor (server data the route fetches).
  * @param wide - The seeded viewport shape: the chips' size, and a popover editor (wide) or a
  *   bottom sheet (narrow).
@@ -245,7 +260,7 @@ export function ActiveFilterChips({
   const { t } = useTranslation('common');
   // A pip one step below the chip's 16px icons in a 32px chip (a filled disc reads larger).
   const pipSize = wide ? 'xs' : 'sm';
-  const chips = activeChips(t, filters, pipSize);
+  const chips = activeChips(t, filters, pipSize, sets);
   // When a chip's remove button unmounts, move focus to the group rather than letting it fall
   // to the document body (WCAG 2.4.3). Focusing before the removal keeps the group focused
   // while the remaining chips re-render.
@@ -268,7 +283,7 @@ export function ActiveFilterChips({
   // frame, when the row is no longer inert behind it) park focus as a removal does (WCAG 2.4.3).
   const editFilter = (key: string, patch: Partial<CardFilters>): void => {
     const next = { ...filters, ...patch };
-    const stays = activeChips(t, next, pipSize).some((chip) => chip.key === key);
+    const stays = activeChips(t, next, pipSize, sets).some((chip) => chip.key === key);
     onFiltersChange(patch);
     if (!stays) {
       requestAnimationFrame(() => {

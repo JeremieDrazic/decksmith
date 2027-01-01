@@ -6,6 +6,7 @@ import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
+import { withCardsApi } from './connected/with-cards-api.fixture';
 
 const SETS = SAMPLE_CARD_SETS.slice(0, 2);
 const KEYWORDS = ['Flying', 'Trample', 'Haste'];
@@ -23,6 +24,8 @@ const meta = {
     keywords: KEYWORDS,
     wide: true,
   },
+  // The edition symbols fetch their own drawing: a query cache and a stub API client.
+  decorators: [withCardsApi],
 } satisfies Meta<typeof ActiveFilterChips>;
 
 export default meta;
@@ -196,13 +199,17 @@ export const WithFormat: Story = {
 
 export const WithSets: Story = {
   args: { filters: { colors: [], identity: [], rarities: [], sets: ['fdn', 'cmm'] } },
-  // Each selected edition is its own chip (uppercased code); both count toward the group
-  // label, and a dismiss removes just that one, leaving the other.
+  // Each selected edition is its own chip (its symbol, then its uppercased code); both count
+  // toward the group label, and a dismiss removes just that one, leaving the other.
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: '2 active filters' })).toBeInTheDocument();
     await expect(canvas.getByText('FDN')).toBeInTheDocument();
     await expect(canvas.getByText('CMM')).toBeInTheDocument();
+    // Each chip leads with its edition's symbol, drawn once fetched.
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('[data-slot=set-symbol] path')).toHaveLength(2)
+    );
 
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Edition: FDN filter' }));
     await expect(args.onFiltersChange).toHaveBeenCalledWith({ sets: ['cmm'] });

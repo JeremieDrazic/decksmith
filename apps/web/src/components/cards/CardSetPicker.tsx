@@ -9,6 +9,7 @@ import {
   SheetStackRow,
 } from '@decksmith/web-ui';
 
+import { ConnectedSetSymbol } from './connected/ConnectedSetSymbol';
 import { filterControlSize } from './filter-control-size';
 import { groupEditions } from './group-editions';
 import { withSelectedOptions } from './with-selected-options/with-selected-options';
@@ -25,10 +26,12 @@ const EDITION_PAGE_ID = 'edition';
  *
  * Every main edition heads a group, named with its year, listing its sub-editions under it (a
  * group of one when it has none; ADR-0036 §5). Sets are filtered client-side by name and code; a
- * card matches when it was printed in any of the chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
- * the route and passed in, so this control stays provider-free and Storybook-testable. A selected
- * code absent from the list (read from the URL before it loads, or unknown) gets a synthetic option
- * so the chip/row stays labelled. The caller owns the URL and resets page to 1 on change.
+ * card matches when it was printed in any of the chosen editions (the API ORs them). The set list
+ * (server data) is fetched once by the route and passed in. Each edition shown draws its symbol,
+ * which fetches its own drawing ({@link ConnectedSetSymbol}): a story of this control needs the
+ * `withCardsApi` decorator. A selected code absent from the list (read from the URL before it
+ * loads, or unknown) gets a synthetic option so the chip/row stays labelled. The caller owns the
+ * URL and resets page to 1 on change.
  *
  * @param value - Selected set codes (empty for all editions).
  * @param onChange - Called with the next list of set codes.
@@ -58,10 +61,11 @@ export function CardSetPicker({
   // (coding-rules.md § Re-renders, rule 2).
   const listed = useMemo(
     () =>
-      // Sub-editions under their main edition (ADR-0036 §5).
+      // Sub-editions under their main edition, each with its symbol (ADR-0036 §5).
       groupEditions(sets).map(({ set, group }): SearchOption => ({
         value: set.code,
         label: set.name,
+        icon: <ConnectedSetSymbol code={set.code} version={set.symbolVersion} />,
         group,
       })),
     [sets]
