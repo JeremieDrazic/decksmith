@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
+
 import { prisma } from '@decksmith/db';
-import { SetIconSchema, type SetIcon } from '@decksmith/schema/card/sets';
 
 // The distinct vocabularies that populate the `/cards` filter selects — the set/edition list and
 // the keyword list. Both are small, full-table aggregates read once and filtered client-side, so
@@ -17,7 +18,7 @@ export type CardSetRecord = {
   setType: string | null;
   parentCode: string | null;
   releasedAt: Date | null;
-  icon: SetIcon | null;
+  symbolVersion: string | null;
 };
 
 /** A set before its order is resolved. */
@@ -51,21 +52,26 @@ function blankToNull(value: string | null | undefined): string | null {
   return value === undefined || value === null || value === '' ? null : value;
 }
 
+/** Length of a symbol version: enough hex digits of the digest to tell two symbols apart. */
+const SYMBOL_VERSION_LENGTH = 12;
+
 /**
- * The stored set symbol, or `null` when there is none or it is malformed. `icon_paths` is JSONB
- * written by the sets sync; it is validated here (with the contract's own schema, the one runtime
- * source of the icon's shape) rather than trusted, so a corrupt row degrades to "no symbol"
- * instead of failing the endpoint.
+ * The version of a set's stored symbol, or `null` when it has none. The sets sync records
+ * `icon_source_uri` (Scryfall's own versioned address of the icon) only with a symbol it could
+ * parse, and fetches a symbol again only when that address changes: the address therefore says
+ * both whether there is a symbol and which one. It is hashed so the contract carries a short opaque
+ * token and not a provider's URL.
  */
-function toSetIcon(viewBox: string | null, paths: unknown): SetIcon | null {
-  const parsed = SetIconSchema.safeParse({ viewBox, paths });
-  return parsed.success ? parsed.data : null;
+function toSymbolVersion(iconSourceUri: string | null | undefined): string | null {
+  const uri = blankToNull(iconSourceUri);
+  if (uri === null) return null;
+  return createHash('sha256').update(uri).digest('hex').slice(0, SYMBOL_VERSION_LENGTH);
 }
 
 /**
  * Lists the distinct sets cards have been printed in, newest-first, for the set/edition browse
  * filter, with what the `sets` table knows about each: name, type, parent set, release date and
- * symbol (ADR-0036).
+ * the version of its symbol (ADR-0036).
  *
  * The list is the sets that have prints (grouped by `card_prints.set_code`, the value the
  * `?sets=` filter sends), so the filter never offers an empty edition; the `sets` table only adds
@@ -82,8 +88,17 @@ export async function listCardSets(): Promise<CardSetRecord[]> {
     by: ['setCode'],
     _max: { setName: true, releasedAt: true },
   });
+  // The symbols themselves are not read: 1.8 MB of path data that the list does not send.
   const known = await prisma.mtgSet.findMany({
     where: { code: { in: groups.map((group) => group.setCode) } },
+    select: {
+      code: true,
+      name: true,
+      setType: true,
+      parentSetCode: true,
+      releasedAt: true,
+      iconSourceUri: true,
+    },
   });
   const byCode = new Map(known.map((set) => [set.code, set]));
 
@@ -97,7 +112,7 @@ export async function listCardSets(): Promise<CardSetRecord[]> {
         setType: blankToNull(set?.setType),
         parentCode: blankToNull(set?.parentSetCode),
         releasedAt: set?.releasedAt ?? group._max.releasedAt,
-        icon: set ? toSetIcon(set.iconViewBox, set.iconPaths) : null,
+        symbolVersion: toSymbolVersion(set?.iconSourceUri),
       };
     })
     .sort(compareSetsNewestFirst);

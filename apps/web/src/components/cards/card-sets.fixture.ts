@@ -1,7 +1,7 @@
 import type { CardSet } from '@decksmith/schema/card/sets';
 
-/** A square placeholder symbol: real path data, no network, enough to draw a set symbol. */
-const SQUARE_ICON = { viewBox: '0 0 32 32', paths: [{ d: 'M4 4h24v24H4z', evenOdd: false }] };
+/** A symbol version, as the API gives it: an opaque token. */
+const SYMBOL_VERSION = '3f2a9c1b07de';
 
 /** Sample editions for the stories, newest first, in the `/cards/sets` response shape. */
 export const SAMPLE_CARD_SETS: CardSet[] = [
@@ -11,7 +11,7 @@ export const SAMPLE_CARD_SETS: CardSet[] = [
     setType: 'core',
     parentCode: null,
     releasedAt: '2024-11-15',
-    icon: SQUARE_ICON,
+    symbolVersion: SYMBOL_VERSION,
   },
   {
     code: 'cmm',
@@ -19,7 +19,7 @@ export const SAMPLE_CARD_SETS: CardSet[] = [
     setType: 'masters',
     parentCode: null,
     releasedAt: '2023-08-04',
-    icon: SQUARE_ICON,
+    symbolVersion: SYMBOL_VERSION,
   },
   {
     code: 'lea',
@@ -27,6 +27,6 @@ export const SAMPLE_CARD_SETS: CardSet[] = [
     setType: 'core',
     parentCode: null,
     releasedAt: '1993-08-05',
-    icon: null,
+    symbolVersion: null,
   },
 ];

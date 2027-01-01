@@ -260,8 +260,7 @@ describe('GET /api/v1/cards/sets', () => {
         setType: 'core',
         parentSetCode: null,
         releasedAt: new Date('2010-07-16'),
-        iconViewBox: '0 0 32 32',
-        iconPaths: [{ d: 'M0 0h32v32z', evenOdd: false }],
+        iconSourceUri: 'https://svgs.scryfall.io/sets/m11.svg?1727668800',
       },
     ] as never);
 
@@ -277,7 +276,7 @@ describe('GET /api/v1/cards/sets', () => {
         setType: 'core',
         parentCode: null,
         releasedAt: '2010-07-16',
-        icon: { viewBox: '0 0 32 32', paths: [{ d: 'M0 0h32v32z', evenOdd: false }] },
+        symbolVersion: expect.stringMatching(/^[0-9a-f]{12}$/) as string,
       },
       {
         code: 'lea',
@@ -285,7 +284,7 @@ describe('GET /api/v1/cards/sets', () => {
         setType: null,
         parentCode: null,
         releasedAt: '1993-08-05',
-        icon: null,
+        symbolVersion: null,
       },
     ]);
   });
