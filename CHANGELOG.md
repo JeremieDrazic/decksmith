@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.10](https://github.com/JeremieDrazic/decksmith/compare/v1.20.9...v1.20.10) (2027-01-01)
+
+
+### Performance Improvements
+
+* **web:** the search bar of /cards is a shell, its quick filters read the URL ([#356](https://github.com/JeremieDrazic/decksmith/issues/356)) ([57c85ff](https://github.com/JeremieDrazic/decksmith/commit/57c85ff2e7f120658ed980d1d925d01ab4c593c1))
+
 ## [1.20.9](https://github.com/JeremieDrazic/decksmith/compare/v1.20.8...v1.20.9) (2027-01-01)
 
 
