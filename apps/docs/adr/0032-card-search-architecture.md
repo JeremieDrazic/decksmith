@@ -151,17 +151,21 @@ endpoints, never a cross-domain SQL union.
 - Full-text via generated `tsvector` + GIN; exact index DDL and offset-vs-keyset pagination to be
   finalized in implementation.
 
-### 2027-01-02: The displayed print follows the edition filter
+### 2027-01-02: The displayed print follows the print-level filters
 
 - A search row shows one print of its card (image, set, rarity, price). It was always the most
-  recent one. With an edition filter that was misleading: the filter matches a card printed in the
-  edition at any time, so a search for Lorwyn (2007) showed Ponder under its 2026 reprint, in
-  another edition and at that reprint's price.
-- Now, when editions are filtered on, the displayed print is the most recent one **in those
-  editions**; without an edition filter, still the most recent of all. Only the `ORDER BY` of the
+  recent one. With a filter on a print-level attribute that was misleading: the filter matches a
+  card that has such a print at any time, so a search for Lorwyn (2007) showed Ponder under its 2026
+  reprint, in another edition and at that reprint's price; a search for mythic cards showed a rare
+  reprint.
+- Now the displayed print is the most recent one **that matches the edition, rarity and finish
+  filters**; without any of them, still the most recent of all. Only the `ORDER BY` of the
   displayed-print subquery changes: the search stays one row per card, on one table.
-- Not changed: the rarity and finish filters are also print-level attributes matched on the card's
-  aggregates, so a card filtered on `mythic` may still display a print of another rarity.
+- The three are compared in that order (edition, then rarity, then finish). The order matters only
+  for what this ADR already accepts: the filters read independent aggregates, so "Lorwyn + mythic"
+  matches a card that is common in Lorwyn and mythic elsewhere. No single print of that card is
+  both; the row then shows its Lorwyn print.
+- Not changed: the price shown is the print's regular EUR price, also under a foil filter.
 
 ## References
 

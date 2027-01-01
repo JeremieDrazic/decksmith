@@ -227,6 +227,29 @@ describe('searchCards', () => {
 
     const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
     expect(dataQuery).toContain('(set_code = ANY(');
+    expect(dataQuery).not.toContain('(rarity = ANY(');
+  });
+
+  it('puts a print of a filtered rarity or finish first, after the edition', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ count: 0n }] as never);
+
+    await searchCards({
+      page: 1,
+      limit: 20,
+      sets: ['lrw'],
+      rarities: ['mythic'],
+      finishes: ['foil'],
+    });
+
+    const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    const edition = dataQuery.indexOf('(set_code = ANY(');
+    const rarity = dataQuery.indexOf('(rarity = ANY(');
+    const finish = dataQuery.indexOf('(finishes && ');
+    expect(edition).toBeGreaterThan(-1);
+    expect(rarity).toBeGreaterThan(edition);
+    expect(finish).toBeGreaterThan(rarity);
   });
 
   it('picks the newest print when no edition is filtered on', async () => {

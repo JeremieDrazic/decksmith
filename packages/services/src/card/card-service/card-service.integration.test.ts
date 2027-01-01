@@ -258,7 +258,7 @@ function displayedPrint(row: CardSearchRow | undefined) {
   };
 }
 
-describe('searchCards — displayed print with an edition filter', () => {
+describe('searchCards — displayed print with a print-level filter', () => {
   it('shows the print of the edition filtered on, not the newest one', async () => {
     const { rows } = await searchCards(
       search({ query: TOKEN.image, sets: [EXPECTED_OLDER_PRINT.set_code] })
@@ -278,6 +278,35 @@ describe('searchCards — displayed print with an edition filter', () => {
     );
 
     expect(rows[0]?.image_url).toBe(EXPECTED_NEWEST_IMAGE);
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
+  });
+
+  it('shows the print of the rarity filtered on', async () => {
+    const { rows } = await searchCards(
+      search({ query: TOKEN.image, rarities: [EXPECTED_OLDER_PRINT.rarity] })
+    );
+
+    expect(rows[0]?.image_url).toBe(EXPECTED_OLDER_IMAGE);
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_OLDER_PRINT);
+  });
+
+  it('shows the print that has the finish filtered on', async () => {
+    // Only the older print is foil.
+    const { rows } = await searchCards(search({ query: TOKEN.image, finishes: ['foil'] }));
+
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_OLDER_PRINT);
+  });
+
+  it('lets the edition decide when no print matches both the edition and the rarity', async () => {
+    // The card matches (each filter is met by one of its prints), but no single print is both.
+    const { rows } = await searchCards(
+      search({
+        query: TOKEN.image,
+        sets: [EXPECTED_NEWEST_PRINT.set_code],
+        rarities: [EXPECTED_OLDER_PRINT.rarity],
+      })
+    );
+
     expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
   });
 
