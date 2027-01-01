@@ -28,6 +28,11 @@ The reference components in [references.md](./references.md) meet this standard;
   2. **The callback fires** when it should, and **does not** when it should not (disabled, loading).
   3. **The accessible result** is correct: the `aria-*` state (`aria-checked`, `aria-expanded`,
      `aria-describedby`…), the role, and the accessible name — not just a visual class.
+- **A `play` waits for what it acts on.** A popup moves focus to its field a moment after it opens,
+  and a virtualized list mounts its rows one commit after its container. Type a key only once the
+  field has focus (`waitFor(() => expect(field).toHaveFocus())`), and reach a row with `findBy…`,
+  never `getBy…`. A step that skips the wait passes when the story runs alone and fails once the
+  modules are warm: in file order, or in CI (2026-12-31: `main` went red on a release commit).
 - **Anything that opens** (overlay, menu, sheet): focus moves in, `Escape` closes, focus returns to
   the trigger, and the background is inert.
 - **Anything responsive**: a story at phone width as well as desktop. Set the width with

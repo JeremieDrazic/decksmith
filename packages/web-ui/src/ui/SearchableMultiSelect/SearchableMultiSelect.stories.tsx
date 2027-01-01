@@ -341,7 +341,8 @@ export const Grouped: Story = {
   args: { options: GROUPED_OPTIONS },
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Editions' }));
+    // Focus is in the search field before a key is typed: earlier, the key goes to the trigger.
+    await openByPointer(within(canvasElement).getByRole('combobox', { name: 'Editions' }));
     const listbox = await body.findByRole('listbox');
     const heading = canvasElement.ownerDocument.querySelector('[data-slot=option-group-heading]');
     await expect(heading).toHaveTextContent('Duskmourn: House of Horror2024');
@@ -373,7 +374,7 @@ export const LongList: Story = {
   args: { options: LONG_OPTIONS },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Editions' }));
+    await openByPointer(within(canvasElement).getByRole('combobox', { name: 'Editions' }));
     const listbox = await body.findByRole('listbox');
     const mounted = within(listbox).getAllByRole('option');
     await expect(mounted.length).toBeLessThan(60);
