@@ -278,10 +278,11 @@ function buildOrderBy(sort: CardSort, query: string | undefined): Prisma.Sql {
 /**
  * A raw card search row as selected from the DB (snake_case, plain domain
  * value). The `print_*`/`image_url`/`eur` columns are the displayed print —
- * the most-recent printing (ADR-0032) — projected onto the row so the grid
- * never fetches a card's prints one by one. They are nullable because the join
- * is a LEFT JOIN (defensive: a card should always have a print). The `apps/api`
- * mapper turns the row into a `CardSearchResult`.
+ * the most-recent printing, or the most-recent one that matches the edition,
+ * rarity and finish filters (ADR-0032, {@link buildPrintOrder}) — projected
+ * onto the row so the grid never fetches a card's prints one by one. They are
+ * nullable because the join is a LEFT JOIN (defensive: a card should always
+ * have a print). The `apps/api` mapper turns the row into a `CardSearchResult`.
  */
 export type CardSearchRow = {
   oracle_id: string;
@@ -306,8 +307,42 @@ export type CardSearchResultSet = {
 };
 
 /**
+ * Orders a card's prints to pick the one a search row displays: the most recent.
+ *
+ * Edition, rarity and finish belong to a print, and their filters match a card
+ * that has such a print, at any time. So with one of these filters, a print that
+ * matches it comes first: without this a search for Lorwyn (2007) showed each
+ * card under its latest reprint, in another edition and at that reprint's
+ * price, and a search for mythic cards showed a rare reprint. Right cards, wrong
+ * picture.
+ *
+ * The three are compared in that order: a print of a filtered edition wins over
+ * one that only has the rarity, which wins over one that only has the finish.
+ * `IS TRUE` because a comparison with NULL is NULL, which sorts before `true`.
+ *
+ * @param params - The search query; only its print-level filters are read
+ * @returns The ORDER BY fragment of the displayed-print subquery
+ */
+function buildPrintOrder(
+  params: Pick<CardSearchQuery, 'sets' | 'rarities' | 'finishes'>
+): Prisma.Sql {
+  const matchesFirst: Prisma.Sql[] = [];
+  if (params.sets?.length) {
+    matchesFirst.push(Prisma.sql`(set_code = ANY(${params.sets}::text[])) IS TRUE DESC`);
+  }
+  if (params.rarities?.length) {
+    matchesFirst.push(Prisma.sql`(rarity = ANY(${params.rarities}::text[])) IS TRUE DESC`);
+  }
+  if (params.finishes?.length) {
+    matchesFirst.push(Prisma.sql`(finishes && ${params.finishes}::text[]) IS TRUE DESC`);
+  }
+  return Prisma.join([...matchesFirst, Prisma.sql`released_at DESC NULLS LAST, id`], ', ');
+}
+
+/**
  * Searches cards (single-table, ADR-0032): one grid-ready row per matching card
- * with the most-recent print's image, plus the total match count for pagination.
+ * with its displayed print's image ({@link buildPrintOrder}), plus the total
+ * match count for pagination.
  *
  * Sort defaults to relevance when a query is present, otherwise released
  * (newest-first); see {@link resolveSort}. Both queries share the same WHERE
@@ -320,6 +355,7 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
   const where = buildSearchWhere(params);
   const sort = resolveSort(params.sort, params.query !== undefined);
   const orderBy = buildOrderBy(sort, params.query);
+  const printOrder = buildPrintOrder(params);
   const offset = (params.page - 1) * params.limit;
 
   const [rows, [{ count }]] = await Promise.all([
@@ -335,7 +371,7 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
         SELECT id, set_code, set_name, collector_number, rarity, image_uris, prices
         FROM card_prints
         WHERE oracle_id = c.oracle_id
-        ORDER BY released_at DESC NULLS LAST, id
+        ORDER BY ${printOrder}
         LIMIT 1
       ) recent ON true
       ${where}

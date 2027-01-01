@@ -42,6 +42,9 @@ export const KEYWORDS = {
 
 const NEW_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-new.png';
 const OLD_PRINT_IMAGE = 'https://scryfall.test/brindlebeast-old.png';
+/** The editions of the image card's two prints; the card is in both. */
+const NEW_PRINT_SET = 'new';
+const OLD_PRINT_SET = 'old';
 
 type CardSeed = {
   oracleId: string;
@@ -132,8 +135,17 @@ const CARDS: CardSeed[] = [
   { oracleId: 'itest-pag-b', name: 'Plixnar Beta', cmc: 4 },
   { oracleId: 'itest-pag-c', name: 'Plixnar Gamma', cmc: 4 },
 
-  // Image join: one card, two prints (below) with different release dates.
-  { oracleId: 'itest-img', name: 'Brindlebeast Prime', cmc: 6, colors: ['G'] },
+  // Image join: one card, two prints (below) with different release dates. Its card-level
+  // aggregates hold what either print has, as the sync would compute them.
+  {
+    oracleId: 'itest-img',
+    name: 'Brindlebeast Prime',
+    cmc: 6,
+    colors: ['G'],
+    sets: [OLD_PRINT_SET, NEW_PRINT_SET],
+    rarities: ['common', 'mythic'],
+    finishes: ['nonfoil', 'foil'],
+  },
 
   // Autocomplete: trigram substring on the name; positions differ for the ORDER BY.
   { oracleId: 'itest-ac-1', name: 'Snurfle Alpha', cmc: 2 },
@@ -190,12 +202,14 @@ type PrintSeed = {
   setCode?: string;
   setName?: string;
   rarity?: string;
+  finishes?: string[];
   prices?: Record<string, string>;
 };
 
 // One print per card (a card without a print is unrealistic), plus a second, newer print for the
 // image card so the newest-print image join has something to pick. The two image-card prints carry
-// distinct set / rarity / price so the displayed-print projection can be proven to pick the newest.
+// distinct set / rarity / price, and only the older one is foil, so the displayed-print projection
+// can be proven to pick the newest, or the one that matches an edition, rarity or finish filter.
 const PRINTS: PrintSeed[] = [
   ...CARDS.map((c, i) => ({
     scryfallId: `itest-print-${String(i)}`,
@@ -208,9 +222,10 @@ const PRINTS: PrintSeed[] = [
     collectorNumber: '100',
     releasedAt: new Date('2020-01-01'),
     imageUris: { front: { normal: OLD_PRINT_IMAGE } },
-    setCode: 'old',
+    setCode: OLD_PRINT_SET,
     setName: 'Brindle Classic',
     rarity: 'common',
+    finishes: ['nonfoil', 'foil'],
     prices: { eur: '1.00' },
   },
   {
@@ -219,7 +234,7 @@ const PRINTS: PrintSeed[] = [
     collectorNumber: '101',
     releasedAt: new Date('2023-06-01'),
     imageUris: { front: { normal: NEW_PRINT_IMAGE } },
-    setCode: 'new',
+    setCode: NEW_PRINT_SET,
     setName: 'Brindle Remastered',
     rarity: 'mythic',
     prices: { eur: '9.99' },
@@ -231,11 +246,23 @@ export const EXPECTED_NEWEST_IMAGE = NEW_PRINT_IMAGE;
 
 /** The displayed-print projection the search row should carry for the image card (its newest print). */
 export const EXPECTED_NEWEST_PRINT = {
-  set_code: 'new',
+  set_code: NEW_PRINT_SET,
   set_name: 'Brindle Remastered',
   collector_number: '101',
   rarity: 'mythic',
   eur: '9.99',
+} as const;
+
+/** The image URL of the image card's older print, displayed when a filter matches only it. */
+export const EXPECTED_OLDER_IMAGE = OLD_PRINT_IMAGE;
+
+/** The displayed-print projection of the image card's older print. */
+export const EXPECTED_OLDER_PRINT = {
+  set_code: OLD_PRINT_SET,
+  set_name: 'Brindle Classic',
+  collector_number: '100',
+  rarity: 'common',
+  eur: '1.00',
 } as const;
 
 /** Deletes only this fixture's rows (prints first — `onDelete: Restrict` on the card relation). */
@@ -277,7 +304,7 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       setName: p.setName ?? null,
       collectorNumber: p.collectorNumber,
       rarity: p.rarity ?? 'common',
-      finishes: ['nonfoil'],
+      finishes: p.finishes ?? ['nonfoil'],
       prices: p.prices ?? {},
       releasedAt: p.releasedAt ?? null,
       imageUris: p.imageUris ?? undefined,
