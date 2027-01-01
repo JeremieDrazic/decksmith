@@ -38,6 +38,7 @@ export const prisma = {
   },
   mtgSet: {
     findMany: vi.fn(),
+    findUnique: vi.fn(),
   },
   // Card search/autocomplete run raw SQL. The query never executes under test
   // (this is a mock), so tests set the resolved rows directly.

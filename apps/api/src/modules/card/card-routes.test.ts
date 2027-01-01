@@ -339,6 +339,99 @@ describe('GET /api/v1/cards/sets', () => {
   });
 });
 
+describe('GET /api/v1/cards/sets/:code/symbol.svg', () => {
+  const SOURCE = 'https://svgs.scryfall.io/sets/dsk.svg?1727668800';
+  const SYMBOL_URL = '/api/v1/cards/sets/dsk/symbol.svg';
+  const symbolRow = {
+    iconViewBox: '0 0 32 32',
+    iconPaths: [{ d: 'M0 0h32v32z', evenOdd: true }],
+    iconSourceUri: SOURCE,
+  };
+
+  /** The version the sets list gives for the set whose symbol comes from `SOURCE`. */
+  async function currentVersion(): Promise<string> {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'dsk', _max: { setName: 'Duskmourn', releasedAt: null } },
+    ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
+      { code: 'dsk', name: 'Duskmourn', iconSourceUri: SOURCE },
+    ] as never);
+    const list = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
+    const [set] = list.json<{ symbolVersion: string }[]>();
+    return set?.symbolVersion ?? '';
+  }
+
+  it('serves the symbol as an SVG, kept for ever when asked with the version of the list', async () => {
+    const version = await currentVersion();
+    vi.mocked(prisma.mtgSet.findUnique).mockResolvedValue(symbolRow as never);
+
+    const response = await asGuest(getApp(), 'GET', `${SYMBOL_URL}?v=${version}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-type']).toBe('image/svg+xml; charset=utf-8');
+    expect(response.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(response.body).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+        '<path d="M0 0h32v32z" fill-rule="evenodd"/></svg>'
+    );
+    expect(prisma.mtgSet.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { code: 'dsk' } })
+    );
+  });
+
+  it('serves it without keeping it when the version is absent or is not the current one', async () => {
+    vi.mocked(prisma.mtgSet.findUnique).mockResolvedValue(symbolRow as never);
+
+    const bare = await asGuest(getApp(), 'GET', SYMBOL_URL);
+    const older = await asGuest(getApp(), 'GET', `${SYMBOL_URL}?v=000000000000`);
+
+    expect(bare.statusCode).toBe(200);
+    expect(bare.headers['cache-control']).toBe('no-cache');
+    expect(older.statusCode).toBe(200);
+    expect(older.headers['cache-control']).toBe('no-cache');
+  });
+
+  it('returns 404 SET_SYMBOL_NOT_FOUND for an unknown set, and for a set without a symbol', async () => {
+    vi.mocked(prisma.mtgSet.findUnique).mockResolvedValue(null);
+    const unknown = await asGuest(getApp(), 'GET', SYMBOL_URL);
+    vi.mocked(prisma.mtgSet.findUnique).mockResolvedValue({
+      iconViewBox: null,
+      iconPaths: [],
+      iconSourceUri: null,
+    } as never);
+    const bare = await asGuest(getApp(), 'GET', SYMBOL_URL);
+
+    expect(unknown.statusCode).toBe(404);
+    expect(unknown.json()).toMatchObject({ code: 'SET_SYMBOL_NOT_FOUND' });
+    expect(unknown.headers['cache-control']).toBeUndefined();
+    expect(bare.statusCode).toBe(404);
+  });
+
+  it('rejects a code that is not a set code, without reading the database', async () => {
+    const response = await asGuest(getApp(), 'GET', '/api/v1/cards/sets/DSK%2F..%2Fx/symbol.svg');
+
+    expect(response.statusCode).toBe(400);
+    expect(prisma.mtgSet.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('counts the symbols apart from the other routes', async () => {
+    vi.mocked(prisma.mtgSet.findUnique).mockResolvedValue(symbolRow as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
+
+    const before = await asGuest(getApp(), 'GET', '/api/v1/cards/keywords');
+    const symbol = await asGuest(getApp(), 'GET', SYMBOL_URL);
+    const after = await asGuest(getApp(), 'GET', '/api/v1/cards/keywords');
+
+    expect(symbol.headers['x-ratelimit-limit']).toBe('1200');
+    expect(before.headers['x-ratelimit-limit']).toBe('100');
+    expect(Number(after.headers['x-ratelimit-remaining'])).toBe(
+      Number(before.headers['x-ratelimit-remaining']) - 1
+    );
+  });
+});
+
 describe('GET /api/v1/cards/keywords', () => {
   it('returns 200 with the flat keyword list, to revalidate before each use', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
