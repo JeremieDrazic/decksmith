@@ -297,9 +297,31 @@ describe('searchCards — displayed print with a print-level filter', () => {
     expect(displayedPrint(rows[0])).toEqual(EXPECTED_OLDER_PRINT);
   });
 
-  it('lets the edition decide when no print matches both the edition and the rarity', async () => {
-    // The card matches (each filter is met by one of its prints), but no single print is both.
-    const { rows } = await searchCards(
+  it('shows the one print that meets two print-level filters together', async () => {
+    const { rows, total } = await searchCards(
+      search({
+        query: TOKEN.image,
+        sets: [EXPECTED_OLDER_PRINT.set_code],
+        rarities: [EXPECTED_OLDER_PRINT.rarity],
+        finishes: ['foil'],
+      })
+    );
+
+    expect(total).toBe(1);
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_OLDER_PRINT);
+  });
+
+  it('keeps the newest print when the filter is on another criterion', async () => {
+    const { rows } = await searchCards(search({ query: TOKEN.image, colors: ['G'] }));
+
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
+  });
+});
+
+describe('searchCards — two print-level filters need one print that meets both', () => {
+  // The image card is in both editions and has both rarities, each on a different print.
+  it('drops a card whose edition and rarity come from two different prints', async () => {
+    const { rows, total } = await searchCards(
       search({
         query: TOKEN.image,
         sets: [EXPECTED_NEWEST_PRINT.set_code],
@@ -307,13 +329,29 @@ describe('searchCards — displayed print with a print-level filter', () => {
       })
     );
 
-    expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
+    expect(rows).toEqual([]);
+    expect(total).toBe(0);
   });
 
-  it('keeps the newest print when the filter is on another criterion', async () => {
-    const { rows } = await searchCards(search({ query: TOKEN.image, colors: ['G'] }));
+  it('drops a card whose rarity and finish come from two different prints', async () => {
+    // Only the older, common print is foil.
+    const { total } = await searchCards(
+      search({ query: TOKEN.image, rarities: [EXPECTED_NEWEST_PRINT.rarity], finishes: ['foil'] })
+    );
 
-    expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
+    expect(total).toBe(0);
+  });
+
+  it('keeps it when one of several values of each filter is met by the same print', async () => {
+    const { total } = await searchCards(
+      search({
+        query: TOKEN.image,
+        sets: [EXPECTED_NEWEST_PRINT.set_code, 'zzz'],
+        rarities: [EXPECTED_OLDER_PRINT.rarity, EXPECTED_NEWEST_PRINT.rarity],
+      })
+    );
+
+    expect(total).toBe(1);
   });
 });
 
