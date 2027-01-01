@@ -13,9 +13,9 @@ import { signIn } from '../src/sign-in.js';
 // only the fixture, measured 72, 84 and 45. The margin covers that difference.
 //
 // Opening the edition picker was added on 2027-01-02, when its rows were found to be placed twice
-// (about 200 renders; 74 since). Its rows must not render at all while it opens. 30 of the 74 are
-// the 15 visible edition symbols drawing themselves as their drawing arrives; the fixture's
-// editions have no symbol, so CI counts fewer.
+// (about 200 renders; 74 since). Its rows must not render at all while it opens. 30 of the 74 were
+// the 15 edition symbols in view drawing themselves as their drawing arrived, which CI's fixture
+// does not have: the measure is a second opening, 44 both locally and in CI.
 //
 // The ceilings are not targets. Each is the count measured when the budget was last set, plus
 // MARGIN for the little that may differ between two machines. A pull request that needs to raise
@@ -24,7 +24,7 @@ import { signIn } from '../src/sign-in.js';
 const MARGIN = 5;
 const BUDGET = {
   /** Opening the edition picker in the Filters drawer. */
-  openPicker: 74 + MARGIN,
+  openPicker: 44 + MARGIN,
   /** Picking a first edition in the Filters drawer. */
   firstEdition: 72 + MARGIN,
   /** Adding a second edition to the first. */
@@ -69,11 +69,18 @@ test('a filter change on /cards renders within its budget', async ({ page }) => 
 
   const showResults = page.getByRole('button', { name: /^Show \d+ card/ });
   const editionSearch = page.getByRole('combobox', { name: 'Search editions' });
-  const opening = await countRenders(page, async () => {
+  const openPicker = async () => {
     await page.getByRole('combobox', { name: 'Edition', exact: true }).click();
     await expect(editionSearch).toBeFocused();
     await expect(page.getByRole('option').first()).toBeVisible();
-  });
+  };
+  // A first opening fetches the drawings of the edition symbols in view, and each symbol renders
+  // as its drawing arrives: as many renders as the database has symbols there, none in CI. The
+  // second opening has them in cache, and counts the same everywhere.
+  await openPicker();
+  await page.keyboard.press('Escape');
+  await expect(editionSearch).toBeHidden();
+  const opening = await countRenders(page, openPicker);
   expectWithinBudget(opening, BUDGET.openPicker, 'opening the edition picker');
 
   // Typing in the picker's search is not part of the measure: only the pick is.
