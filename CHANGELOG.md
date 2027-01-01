@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.0](https://github.com/JeremieDrazic/decksmith/compare/v1.20.11...v1.21.0) (2027-01-01)
+
+
+### Features
+
+* **services:** read the symbol of one set, with its version ([#365](https://github.com/JeremieDrazic/decksmith/issues/365)) ([16412ce](https://github.com/JeremieDrazic/decksmith/commit/16412ce25a85dff738d2ccb1e3bd074e3c127af1))
+
 ## [1.20.11](https://github.com/JeremieDrazic/decksmith/compare/v1.20.10...v1.20.11) (2027-01-01)
 
 
