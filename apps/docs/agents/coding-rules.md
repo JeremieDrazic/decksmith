@@ -88,7 +88,10 @@ ordinary habits stacked up. Rules 1 to 4 answer one each; rule 5 is how to see t
    form), record that interaction in the React DevTools Profiler and read what rendered. A PR that
    adds or changes such a screen gives the number in its **Learned** section, before and after when
    it changes one. "It feels fast" is not a measure, and the development build is four to five times
-   slower than production: a waste nobody sees in production is the one felt all day in dev.
+   slower than production: a waste nobody sees in production is the one felt all day in dev. A
+   screen whose renders were brought down keeps them with a **render budget** in its journey: the
+   counts become ceilings and CI fails above them (`apps/e2e/README.md` § Render budgets). Nothing
+   else does: a render regression breaks no test and no type.
 
 Never hide a slow render behind optimistic UI, a transition or a deferred value. Those are for
 waiting on the network. A render that is slow because too much renders is fixed by rendering less.
