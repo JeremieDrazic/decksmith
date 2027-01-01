@@ -42,7 +42,7 @@ evolution history.
 | [0029](./0029-multi-face-card-modeling.md)                | Multi-Face Card Modeling & Scryfall Fields            | Active | 2026-07-30 |
 | [0030](./0030-worker-database-access.md)                  | Worker Database Access — Prisma Direct                | Active | 2026-08-09 |
 | [0031](./0031-job-queue-bullmq-redis.md)                  | Job Queue — BullMQ + Self-Hosted Redis                | Active | 2026-08-09 |
-| [0032](./0032-card-search-architecture.md)                | Card Search Architecture                              | Active | 2026-08-10 |
+| [0032](./0032-card-search-architecture.md)                | Card Search Architecture                              | Active | 2027-01-02 |
 | [0033](./0033-local-jwt-verification.md)                  | Local JWT Verification with getClaims                 | Active | 2026-12-01 |
 | [0034](./0034-loading-feedback-and-motion.md)             | Loading Feedback, Skeletons, and Mana Motion Language | Active | 2026-12-03 |
 | [0035](./0035-ssr-data-fetching-query-router-context.md)  | SSR Data-Fetching — Query in Router Context           | Active | 2026-12-22 |

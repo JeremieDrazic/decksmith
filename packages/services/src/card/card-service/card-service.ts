@@ -278,8 +278,9 @@ function buildOrderBy(sort: CardSort, query: string | undefined): Prisma.Sql {
 /**
  * A raw card search row as selected from the DB (snake_case, plain domain
  * value). The `print_*`/`image_url`/`eur` columns are the displayed print —
- * the most-recent printing (ADR-0032) — projected onto the row so the grid
- * never fetches a card's prints one by one. They are nullable because the join
+ * the most-recent printing, or the most-recent one in the editions being
+ * filtered on (ADR-0032, {@link buildPrintOrder}) — projected onto the row so
+ * the grid never fetches a card's prints one by one. They are nullable because the join
  * is a LEFT JOIN (defensive: a card should always have a print). The `apps/api`
  * mapper turns the row into a `CardSearchResult`.
  */
@@ -306,8 +307,27 @@ export type CardSearchResultSet = {
 };
 
 /**
+ * Orders a card's prints to pick the one a search row displays: the most recent.
+ *
+ * With an edition filter, a print of one of those editions comes first. The
+ * filter matches a card printed in the edition at any time, so without this a
+ * search for Lorwyn (2007) showed each card under its latest reprint, in another
+ * edition, with that reprint's price: right cards, wrong picture.
+ *
+ * @param sets - The editions being filtered on, if any
+ * @returns The ORDER BY fragment of the displayed-print subquery
+ */
+function buildPrintOrder(sets: string[] | undefined): Prisma.Sql {
+  const newestFirst = Prisma.sql`released_at DESC NULLS LAST, id`;
+  return sets?.length
+    ? Prisma.sql`(set_code = ANY(${sets}::text[])) DESC, ${newestFirst}`
+    : newestFirst;
+}
+
+/**
  * Searches cards (single-table, ADR-0032): one grid-ready row per matching card
- * with the most-recent print's image, plus the total match count for pagination.
+ * with its displayed print's image ({@link buildPrintOrder}), plus the total
+ * match count for pagination.
  *
  * Sort defaults to relevance when a query is present, otherwise released
  * (newest-first); see {@link resolveSort}. Both queries share the same WHERE
@@ -320,6 +340,7 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
   const where = buildSearchWhere(params);
   const sort = resolveSort(params.sort, params.query !== undefined);
   const orderBy = buildOrderBy(sort, params.query);
+  const printOrder = buildPrintOrder(params.sets);
   const offset = (params.page - 1) * params.limit;
 
   const [rows, [{ count }]] = await Promise.all([
@@ -335,7 +356,7 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
         SELECT id, set_code, set_name, collector_number, rarity, image_uris, prices
         FROM card_prints
         WHERE oracle_id = c.oracle_id
-        ORDER BY released_at DESC NULLS LAST, id
+        ORDER BY ${printOrder}
         LIMIT 1
       ) recent ON true
       ${where}

@@ -1,6 +1,6 @@
 # ADR-0032: Card Search Architecture
 
-**Last Updated:** 2026-08-10  
+**Last Updated:** 2027-01-02  
 **Status:** Active  
 **Context:** Decksmith
 
@@ -150,6 +150,18 @@ endpoints, never a cross-domain SQL union.
   denormalization (stays on `CardPrint`).
 - Full-text via generated `tsvector` + GIN; exact index DDL and offset-vs-keyset pagination to be
   finalized in implementation.
+
+### 2027-01-02: The displayed print follows the edition filter
+
+- A search row shows one print of its card (image, set, rarity, price). It was always the most
+  recent one. With an edition filter that was misleading: the filter matches a card printed in the
+  edition at any time, so a search for Lorwyn (2007) showed Ponder under its 2026 reprint, in
+  another edition and at that reprint's price.
+- Now, when editions are filtered on, the displayed print is the most recent one **in those
+  editions**; without an edition filter, still the most recent of all. Only the `ORDER BY` of the
+  displayed-print subquery changes: the search stays one row per card, on one table.
+- Not changed: the rarity and finish filters are also print-level attributes matched on the card's
+  aggregates, so a card filtered on `mythic` may still display a print of another rarity.
 
 ## References
 

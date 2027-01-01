@@ -218,6 +218,29 @@ describe('searchCards', () => {
     expect(dataQuery).not.toContain('keywords @> ');
   });
 
+  it('puts a print of a filtered edition first when picking the displayed print', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ count: 0n }] as never);
+
+    await searchCards({ page: 1, limit: 20, sets: ['lrw'] });
+
+    const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    expect(dataQuery).toContain('(set_code = ANY(');
+  });
+
+  it('picks the newest print when no edition is filtered on', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ count: 0n }] as never);
+
+    await searchCards({ page: 1, limit: 20, sets: [] });
+
+    const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    expect(dataQuery).not.toContain('set_code = ANY(');
+    expect(dataQuery).toContain('released_at DESC NULLS LAST, id');
+  });
+
   it('combines keywords with `@>` (contains all) when keywordsOp is AND', async () => {
     vi.mocked(prisma.$queryRaw)
       .mockResolvedValueOnce([])

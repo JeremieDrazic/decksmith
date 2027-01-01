@@ -158,7 +158,8 @@ export type CardSearchQuery = z.infer<typeof CardSearchQuerySchema>;
 
 /**
  * Card search response — a page of card search results (grid-ready items:
- * name, mana cost, type line, colours, and the most-recent print's image).
+ * name, mana cost, type line, colours, and the displayed print's image: the
+ * most-recent print, or the most-recent one in the editions filtered on).
  */
 export const CardSearchResponseSchema = makePaginatedSchema(CardSearchResultSchema);
 export type CardSearchResponse = z.infer<typeof CardSearchResponseSchema>;

@@ -14,11 +14,13 @@ import type { CardSearchQuery } from '@decksmith/schema/card/search';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { listCardKeywords } from './card-filter-vocab.js';
-import { autocompleteCards, searchCards } from './card-service.js';
+import { autocompleteCards, searchCards, type CardSearchRow } from './card-service.js';
 import {
   cleanCardFixture,
   EXPECTED_NEWEST_IMAGE,
   EXPECTED_NEWEST_PRINT,
+  EXPECTED_OLDER_IMAGE,
+  EXPECTED_OLDER_PRINT,
   KEYWORDS,
   seedCardFixture,
   TOKEN,
@@ -245,6 +247,47 @@ describe('searchCards — pagination', () => {
   });
 });
 
+/** The displayed-print columns of a search row. */
+function displayedPrint(row: CardSearchRow | undefined) {
+  return {
+    set_code: row?.set_code,
+    set_name: row?.set_name,
+    collector_number: row?.collector_number,
+    rarity: row?.rarity,
+    eur: row?.eur,
+  };
+}
+
+describe('searchCards — displayed print with an edition filter', () => {
+  it('shows the print of the edition filtered on, not the newest one', async () => {
+    const { rows } = await searchCards(
+      search({ query: TOKEN.image, sets: [EXPECTED_OLDER_PRINT.set_code] })
+    );
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.image_url).toBe(EXPECTED_OLDER_IMAGE);
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_OLDER_PRINT);
+  });
+
+  it('shows the newest print among several editions filtered on', async () => {
+    const { rows } = await searchCards(
+      search({
+        query: TOKEN.image,
+        sets: [EXPECTED_OLDER_PRINT.set_code, EXPECTED_NEWEST_PRINT.set_code],
+      })
+    );
+
+    expect(rows[0]?.image_url).toBe(EXPECTED_NEWEST_IMAGE);
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
+  });
+
+  it('keeps the newest print when the filter is on another criterion', async () => {
+    const { rows } = await searchCards(search({ query: TOKEN.image, colors: ['G'] }));
+
+    expect(displayedPrint(rows[0])).toEqual(EXPECTED_NEWEST_PRINT);
+  });
+});
+
 describe('searchCards — newest-print projection (LATERAL join)', () => {
   it('projects the most recently released print: image, set, rarity and EUR price', async () => {
     const { rows } = await searchCards(search({ query: TOKEN.image }));
@@ -253,12 +296,6 @@ describe('searchCards — newest-print projection (LATERAL join)', () => {
     const row = rows[0];
     expect(row?.image_url).toBe(EXPECTED_NEWEST_IMAGE);
     expect(row?.print_id).toEqual(expect.any(String));
-    expect({
-      set_code: row?.set_code,
-      set_name: row?.set_name,
-      collector_number: row?.collector_number,
-      rarity: row?.rarity,
-      eur: row?.eur,
-    }).toEqual(EXPECTED_NEWEST_PRINT);
+    expect(displayedPrint(row)).toEqual(EXPECTED_NEWEST_PRINT);
   });
 });
