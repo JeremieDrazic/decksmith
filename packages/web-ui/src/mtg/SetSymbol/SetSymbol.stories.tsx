@@ -84,6 +84,30 @@ export const Fallback: Story = {
   },
 };
 
+/**
+ * The symbol is being fetched: the same square, empty, with its accessible name already there.
+ * The code is not shown in the meantime.
+ */
+export const Pending: Story = {
+  args: { icon: null, pending: true, code: 'dsk' },
+  play: async ({ canvasElement }) => {
+    const square = within(canvasElement).getByRole('img', { name: 'Duskmourn: House of Horror' });
+    await expect(square).toBeEmptyDOMElement();
+    await expect(square).not.toHaveTextContent('DSK');
+    const box = square.getBoundingClientRect();
+    await expect(box.width).toBe(box.height);
+    await expect(box.width).toBeGreaterThan(0);
+  },
+};
+
+/** Once the symbol is there it is drawn, whatever `pending` still says. */
+export const PendingWithSymbol: Story = {
+  args: { pending: true },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-slot=set-symbol] path')).not.toBeNull();
+  },
+};
+
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-6">
