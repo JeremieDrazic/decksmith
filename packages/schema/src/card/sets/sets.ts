@@ -14,6 +14,26 @@ import { z } from 'zod';
 
 import { DateSchema } from '../../primitives/common.js';
 
+/** Four numbers: `min-x min-y width height`. */
+const VIEW_BOX = /^-?[\d.]+(?:[\s,]+-?[\d.]+){3}$/;
+
+/** SVG path data: its command letters, numbers and separators, and nothing else. */
+const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz\d\s,.eE+-]+$/;
+
+/**
+ * A set symbol as the sets sync stores it (ADR-0036): the SVG's viewBox and, per `<path>`, its
+ * path data and whether it fills with the even-odd rule (the rule that makes inner shapes holes).
+ * Data, never markup: a value that is not a viewBox or path data is refused, so a symbol that
+ * passes can be drawn and kept. It is not part of any response: the symbol route reads it and draws an SVG
+ * from it (`GET /api/v1/cards/sets/:code/symbol.svg`).
+ */
+export const SetSymbolSchema = z.object({
+  /** SVG viewBox, four numbers, e.g. "0 0 32 32". */
+  viewBox: z.string().regex(VIEW_BOX),
+  paths: z.array(z.object({ d: z.string().regex(PATH_DATA), evenOdd: z.boolean() })).min(1),
+});
+export type SetSymbol = z.infer<typeof SetSymbolSchema>;
+
 /**
  * One MTG set: its lowercase Scryfall code (the value sent back as `?sets=…`), a display name, and
  * what the `sets` reference table knows about it (ADR-0036). `name` falls back to the uppercased

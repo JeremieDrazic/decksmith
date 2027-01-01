@@ -39,6 +39,7 @@ export const prisma = {
   },
   mtgSet: {
     findMany: vi.fn(),
+    findUnique: vi.fn(),
   },
   $queryRaw: vi.fn(),
 };

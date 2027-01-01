@@ -75,3 +75,6 @@ export const RATE_LIMITED = 'RATE_LIMITED';
 
 /** The requested card (by oracle ID) does not exist. */
 export const CARD_NOT_FOUND = 'CARD_NOT_FOUND';
+
+/** The requested set has no symbol: the set is unknown, or its symbol was never recorded. */
+export const SET_SYMBOL_NOT_FOUND = 'SET_SYMBOL_NOT_FOUND';
