@@ -12,6 +12,8 @@ import { makeContainsPattern } from '@decksmith/utils';
 
 import { ServiceError } from '../../errors.js';
 
+import { printMatches } from './print-matches.js';
+
 /**
  * A card with all its prints and faces — the value `getCardWithPrints` returns.
  *
@@ -192,6 +194,16 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
   if (params.finishes?.length) {
     conditions.push(Prisma.sql`finishes && ${params.finishes}::text[]`);
   }
+  // The three conditions above read lists kept on the card (ADR-0032): its editions, its
+  // rarities, its finishes. Each is exact alone, and index-backed. Together they are not: a card
+  // common in Lorwyn and rare elsewhere has both "lrw" and "rare". So two or more of them also
+  // ask for one print that meets them all.
+  const matches = printMatches(params);
+  if (matches.length > 1) {
+    conditions.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM card_prints p WHERE p.oracle_id = c.oracle_id AND ${Prisma.join(matches, ' AND ')})`
+    );
+  }
   if (params.identity?.length) {
     // Subset (the Commander sense): a card matches when its colour identity is contained
     // by the selected colours; colourless cards (empty identity) fit any selection. `C`
@@ -307,36 +319,20 @@ export type CardSearchResultSet = {
 };
 
 /**
- * Orders a card's prints to pick the one a search row displays: the most recent.
+ * Orders a card's prints (`card_prints p`) to pick the one a search row displays: the most recent.
  *
- * Edition, rarity and finish belong to a print, and their filters match a card
- * that has such a print, at any time. So with one of these filters, a print that
- * matches it comes first: without this a search for Lorwyn (2007) showed each
- * card under its latest reprint, in another edition and at that reprint's
- * price, and a search for mythic cards showed a rare reprint. Right cards, wrong
- * picture.
- *
- * The three are compared in that order: a print of a filtered edition wins over
- * one that only has the rarity, which wins over one that only has the finish.
+ * Edition, rarity and finish belong to a print, so with one of these filters a print that matches
+ * it comes first: without this a search for Lorwyn (2007) showed each card under its latest
+ * reprint, in another edition and at that reprint's price. With several, {@link buildSearchWhere}
+ * has kept only the cards with one print that meets them all, and that print sorts first here.
  * `IS TRUE` because a comparison with NULL is NULL, which sorts before `true`.
  *
  * @param params - The search query; only its print-level filters are read
  * @returns The ORDER BY fragment of the displayed-print subquery
  */
-function buildPrintOrder(
-  params: Pick<CardSearchQuery, 'sets' | 'rarities' | 'finishes'>
-): Prisma.Sql {
-  const matchesFirst: Prisma.Sql[] = [];
-  if (params.sets?.length) {
-    matchesFirst.push(Prisma.sql`(set_code = ANY(${params.sets}::text[])) IS TRUE DESC`);
-  }
-  if (params.rarities?.length) {
-    matchesFirst.push(Prisma.sql`(rarity = ANY(${params.rarities}::text[])) IS TRUE DESC`);
-  }
-  if (params.finishes?.length) {
-    matchesFirst.push(Prisma.sql`(finishes && ${params.finishes}::text[]) IS TRUE DESC`);
-  }
-  return Prisma.join([...matchesFirst, Prisma.sql`released_at DESC NULLS LAST, id`], ', ');
+function buildPrintOrder(params: CardSearchQuery): Prisma.Sql {
+  const matchesFirst = printMatches(params).map((match) => Prisma.sql`(${match}) IS TRUE DESC`);
+  return Prisma.join([...matchesFirst, Prisma.sql`p.released_at DESC NULLS LAST, p.id`], ', ');
 }
 
 /**
@@ -368,9 +364,9 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
         recent.prices ->> 'eur' AS eur
       FROM cards c
       LEFT JOIN LATERAL (
-        SELECT id, set_code, set_name, collector_number, rarity, image_uris, prices
-        FROM card_prints
-        WHERE oracle_id = c.oracle_id
+        SELECT p.id, p.set_code, p.set_name, p.collector_number, p.rarity, p.image_uris, p.prices
+        FROM card_prints p
+        WHERE p.oracle_id = c.oracle_id
         ORDER BY ${printOrder}
         LIMIT 1
       ) recent ON true

@@ -71,6 +71,13 @@ is a weak use case; "show all cards in set X" is naturally a _print/browse_ quer
 separate feature once a `Set` entity exists. We **do not** denormalize prices (volatile, per-print,
 range-based — they stay on `CardPrint`).
 
+**One print for several print-level filters** (amended 2027-01-02, see Evolution History). A list on
+the card answers one print-level filter exactly: "printed in Lorwyn", "printed at rare". Two of them
+together do not say that the same print is both. So when two or more of the edition, rarity and
+finish filters are active, the search also requires one `CardPrint` that meets them all (an `EXISTS`
+on `card_prints`, after the array conditions, which stay and stay index-backed). With a single
+print-level filter the search still reads `cards` alone.
+
 **3. Full-text via a generated `tsvector` column + GIN; prefix autocomplete separately indexed.**
 
 Card search filters resolve against `cards` alone: `tsvector` GIN for text; array overlap (GIN) for
@@ -161,11 +168,22 @@ endpoints, never a cross-domain SQL union.
 - Now the displayed print is the most recent one **that matches the edition, rarity and finish
   filters**; without any of them, still the most recent of all. Only the `ORDER BY` of the
   displayed-print subquery changes: the search stays one row per card, on one table.
-- The three are compared in that order (edition, then rarity, then finish). The order matters only
-  for what this ADR already accepts: the filters read independent aggregates, so "Lorwyn + mythic"
-  matches a card that is common in Lorwyn and mythic elsewhere. No single print of that card is
-  both; the row then shows its Lorwyn print.
+- The three are compared in that order (edition, then rarity, then finish).
 - Not changed: the price shown is the print's regular EUR price, also under a foil filter.
+
+### 2027-01-02: Several print-level filters need one print that meets them all
+
+- The filters read independent lists on the card, so "Lorwyn + rare" matched a card that is common
+  in Lorwyn and rare in another edition: 100 cards, of which 80 are rare in Lorwyn (local data).
+  "Mythic + foil" matched 2,750 cards, 2,731 with a print that is both.
+- With two or more of the edition, rarity and finish filters, the search now also requires one print
+  that meets them all. The initial decision weighed this `EXISTS` against the lists and kept the
+  lists for a single-table query; they are still what makes one filter fast and what narrows the
+  cards before the `EXISTS` runs.
+- Cost, measured on the local database (35,289 cards): the page query is unchanged (0.6 ms); the
+  count query pays one index probe per card the lists let through. "Lorwyn + rare": 0.95 → 1.4 ms.
+  The broadest combination, "common + nonfoil" (12,296 cards): 30 → 110 ms.
+- The displayed print is then the one that meets them all: it sorts first in the order above.
 
 ## References
 

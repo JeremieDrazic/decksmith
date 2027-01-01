@@ -226,42 +226,42 @@ describe('searchCards', () => {
     await searchCards({ page: 1, limit: 20, sets: ['lrw'] });
 
     const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
-    expect(dataQuery).toContain('(set_code = ANY(');
-    expect(dataQuery).not.toContain('(rarity = ANY(');
+    expect(dataQuery).toContain('p.set_code = ANY(');
+    expect(dataQuery).toContain(') IS TRUE DESC');
+    // One print-level filter is exact on the card's own list: no print is looked for.
+    expect(dataQuery).not.toContain('EXISTS (SELECT 1 FROM card_prints p');
   });
 
-  it('puts a print of a filtered rarity or finish first, after the edition', async () => {
+  it('asks for one print that meets two print-level filters together, in both queries', async () => {
     vi.mocked(prisma.$queryRaw)
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ count: 0n }] as never);
 
-    await searchCards({
-      page: 1,
-      limit: 20,
-      sets: ['lrw'],
-      rarities: ['mythic'],
-      finishes: ['foil'],
-    });
+    await searchCards({ page: 1, limit: 20, sets: ['lrw'], rarities: ['rare'] });
 
-    const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
-    const edition = dataQuery.indexOf('(set_code = ANY(');
-    const rarity = dataQuery.indexOf('(rarity = ANY(');
-    const finish = dataQuery.indexOf('(finishes && ');
-    expect(edition).toBeGreaterThan(-1);
-    expect(rarity).toBeGreaterThan(edition);
-    expect(finish).toBeGreaterThan(rarity);
+    const [dataQuery, countQuery] = vi
+      .mocked(prisma.$queryRaw)
+      .mock.calls.map((call) => JSON.stringify(call));
+    for (const query of [dataQuery, countQuery]) {
+      expect(query).toContain(
+        'EXISTS (SELECT 1 FROM card_prints p WHERE p.oracle_id = c.oracle_id AND '
+      );
+      expect(query).toContain('p.set_code = ANY(');
+      expect(query).toContain('p.rarity = ANY(');
+    }
   });
 
-  it('picks the newest print when no edition is filtered on', async () => {
+  it('picks the newest print when no print-level filter is active', async () => {
     vi.mocked(prisma.$queryRaw)
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ count: 0n }] as never);
 
-    await searchCards({ page: 1, limit: 20, sets: [] });
+    await searchCards({ page: 1, limit: 20, sets: [], colors: ['G'] });
 
     const dataQuery = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
-    expect(dataQuery).not.toContain('set_code = ANY(');
-    expect(dataQuery).toContain('released_at DESC NULLS LAST, id');
+    expect(dataQuery).not.toContain('p.set_code = ANY(');
+    expect(dataQuery).not.toContain('IS TRUE DESC');
+    expect(dataQuery).toContain('p.released_at DESC NULLS LAST, p.id');
   });
 
   it('combines keywords with `@>` (contains all) when keywordsOp is AND', async () => {
