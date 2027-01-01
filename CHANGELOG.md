@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.7](https://github.com/JeremieDrazic/decksmith/compare/v1.20.6...v1.20.7) (2027-01-01)
+
+
+### Performance Improvements
+
+* **web:** the colours popover of the search bar is its own component ([#345](https://github.com/JeremieDrazic/decksmith/issues/345)) ([6e433e6](https://github.com/JeremieDrazic/decksmith/commit/6e433e64f31c06d84ebd505d78dbfe2fdc98e557))
+
 ## [1.20.6](https://github.com/JeremieDrazic/decksmith/compare/v1.20.5...v1.20.6) (2026-12-31)
 
 
