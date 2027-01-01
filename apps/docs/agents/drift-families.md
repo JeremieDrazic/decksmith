@@ -82,11 +82,13 @@ handlers on each render, so nothing below could skip. And no subtree was memoise
 tiles rendered again with the same data.
 
 **The rule it became:** `coding-rules.md` § Re-renders (subscribe to what you read, build a list
-once per input, stable handlers from the owner of the state, `memo` on expensive boundaries with
-stable props, measure before saying it is done). The router now runs with
-`defaultStructuralSharing: true`. No machine rule yet: a linter cannot see a wasted render, so the
-family is held by the rule, the measure a PR must give, and the review. Filed in
-`context/pitfalls/frontend.md` with the way to count renders.
+once per input, stable handlers from the owner of the state, small components with narrow props,
+measure before saying it is done), then § Connected components and § Building a screen once the
+first fixes proved not to be enough. The router runs with `defaultStructuralSharing: true` and the
+React Compiler writes the memoisation (ADR-0037). **The machine rule** is a render budget: a journey
+counts the renders of three filter changes on `/cards` and CI fails above their ceilings
+(`apps/e2e/tests/render-budget.spec.ts`). A linter cannot see a wasted render; a count can. Filed in
+`context/pitfalls/frontend.md` with the way to count renders and what is left.
 
 ### Inconsistency — the same control patched differently in one panel (2026-12-29)
 

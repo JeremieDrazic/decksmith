@@ -799,15 +799,59 @@ On `/cards`, picking an edition rendered about 1,300 components for one chip. Th
   page then went from 146 component renders to 38.
 - **The route component is the one place that must render on every change**, twice with
   `keepPreviousData`. What it renders directly decides the cost of everything: its sections are the
-  first `memo` boundaries, before any leaf.
+  first components to keep small, before any leaf.
+- **A value that crosses a component renders it.** The filters went from the route through the
+  search bar and the drawer's layout to the controls: about thirty components rendered for a value
+  they only passed on. No `memo` and no compiler removes that path; the part that shows the value
+  reading it itself does (`coding-rules.md` § Connected components). An edition pick went from 101
+  renders to 72.
+- **`keepPreviousData` is kept per observer, not per query.** A component that mounts during a load
+  has no previous data to show. The drawer's "Show N cards" read the count only while open, and
+  showed "Show 0 cards" when opened during a load. The reader now stays mounted above the drawer.
 
-**Where the floor is.** On `/cards` after the re-render work (#332 onwards), a filter change
-renders: the route component, twice (the URL changed, then the data arrived); the control that
-changed; the chip row; the result tiles that changed; the router's own match components; and Base
-UI's roots for the open popup. The ten criterion wrappers of the filter panel still render (a
-fieldset and a legend each, under 1 ms for all ten in dev). Removing them would take a comparator or
-a component per criterion: more code than the render it saves. Stop when what is left is the work
-asked for, or costs less than the code that would remove it.
+**What the compiler does not do.** The React Compiler ([ADR-0037](../../adr/0037-react-compiler.md))
+writes the memoisation, but three shapes of code defeat it. Each was found by removing a
+hand-written `memo` / `useMemo` / `useCallback` and counting.
+
+- **An element inside a conditional is cached with the whole conditional.**
+  `isPending ? <Skeleton /> : isError ? <ErrorState /> : <div inert={isPlaceholderData}><CardResults … /></div>`
+  is one cache entry, keyed on every input of every branch. `CardResults` was rebuilt, and rendered,
+  each time the page only dimmed it. It keeps a `memo` by hand.
+- **A value is cached together with the call it is handed to.** `const listed = sets.map(toOption)`
+  then `withSelectedOptions(listed, value)`: the compiler cannot know the function leaves `listed`
+  alone, so both live in one entry keyed on `sets` and `value`, and the 1,000 options were rebuilt
+  on every pick (72 renders became 85). The list keeps its own `useMemo`.
+- **A hook is compiled only if the compiler finds a hook call in it**, and it counts `useX()` and
+  `Pascal.useX()`, not `cardsRoute.useNavigate()`. `useCardFilterActions` was compiled only because
+  it called `useCallback`; without it the hook was left as written, its two handlers were new on
+  every render, and an edition pick rendered 184 components instead of 72. A hook that returns
+  handlers keeps `useCallback`. `pnpm compiler:ratchet` does not see this case: it lists what the
+  compiler refuses, not what it never considers (#360).
+
+**What is left on `/cards`, and why it stays.** One edition picked in the Filters drawer renders 72
+components (it was about 1,300 on 2026-12-31, 196 after the hand fixes, 120 with the compiler, 72
+with the connected parts):
+
+| What renders                                             | Count | Why                                                               |
+| -------------------------------------------------------- | ----- | ----------------------------------------------------------------- |
+| The edition picker and Base UI's combobox                | 16    | They show the pick.                                               |
+| The router's own components (`Match…`, `CatchBoundary`)  | 16    | A search-param change is a navigation. Not ours to change.        |
+| The count: Filters badge, live status, the footer button | 15    | They show the new count, some twice (the load starts, then ends). |
+| The filter panel's dispatcher                            | 12    | See below.                                                        |
+| The results                                              | 7     | The grid dims, then shows the new tiles.                          |
+| The page and the count's reader                          | 4     | Twice each: the URL changed, then the data arrived.               |
+| The chip row                                             | 2     | It shows the new chip.                                            |
+
+The dispatcher is the one accepted waste. `CardFilterControl` is a short `switch` on the criterion;
+it receives the whole filter state, so its ten instances all render for one change, and nine of them
+only to find their own control has nothing new (the control below is skipped). Together they take
+about 0.1 ms in the development build. Removing them needs either a typed value per criterion or a
+map from criterion to fields that must stay in step with the `switch`: more code, and a stale
+control the day the map is wrong. Stop when what is left is the work asked for, or costs less than
+the code that would remove it, and write the cost down.
+
+The other interactions, same build: a second edition 93, a keyword suggestion 109, a colour in the
+panel 121 (mostly Base UI's toggle group rendering its items), a chip removed 54, the next page 32.
 
 **How to count renders.** The React DevTools Profiler (record, click, read the flame graph) is
 enough by hand. In a script, define `window.__REACT_DEVTOOLS_GLOBAL_HOOK__` before React loads
@@ -815,3 +859,6 @@ enough by hand. In a script, define `window.__REACT_DEVTOOLS_GLOBAL_HOOK__` befo
 with the `PerformedWork` flag (`flags & 1`) and an `alternate` is a component that rendered in this
 commit, and a fiber whose `child` is the same object as its alternate's was skipped with its whole
 subtree. In a dev build each fiber also carries `actualDuration`, the time its subtree took.
+`apps/e2e/src/render-counter.ts` is that script, ready to use in a journey
+(`countRenders(page, act)`), and `apps/e2e/tests/render-budget.spec.ts` turns three counts of
+`/cards` into ceilings that CI enforces.

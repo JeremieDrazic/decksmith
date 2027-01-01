@@ -1,6 +1,6 @@
 # ADR-0037: React Compiler — Memoisation at Build Time
 
-**Last Updated:** 2026-12-31  
+**Last Updated:** 2027-01-01  
 **Status:** Active  
 **Context:** Decksmith
 
@@ -82,6 +82,18 @@ These three limits were measured in the trial. They are why the design rules sta
 3. **It does not compile what breaks the Rules of React**, and some libraries are not compatible
    (TanStack Virtual). Those components are left as written.
 
+Three more were measured on 2027-01-01, when the hand-written memoisation of `/cards` was removed.
+Each leaves one `memo`, `useMemo` or `useCallback` in the code, with a comment:
+
+4. **An element inside a conditional is cached with the whole conditional**, keyed on every input of
+   every branch. A component written in one branch keeps a `memo`.
+5. **A value is cached together with the call it is handed to**: the compiler cannot know the
+   function leaves it alone. A list built, then passed to a helper with a second input, keeps its
+   own `useMemo`.
+6. **A hook is compiled only if the compiler finds a hook call in it**, and a method on an object in
+   camelCase (`cardsRoute.useNavigate()`) is not one for it. A hook that returns handlers keeps
+   `useCallback`. The ratchet does not see this case (#360).
+
 ### Alternatives considered
 
 - **Hand memoisation only.** Reaching the same numbers needs a `memo` on about every component.
@@ -132,7 +144,21 @@ These three limits were measured in the trial. They are why the design rules sta
 - Five known skips at adoption: the virtualised option list (TanStack Virtual), `TiltMark`, and
   three hooks that predate the compiler.
 - The existing `memo`, `useMemo` and `useCallback` are left in place. `coding-rules.md` § Re-renders
-  is revised in a follow-up pull request; until then it holds as written.
+  is revised in a follow-up pull request; until then it holds as written (done on 2027-01-01, see
+  below).
+
+### 2027-01-01: the hand-written memoisation is removed where the compiler does it
+
+- On `/cards`, 16 `memo` wrappers, six `useCallback` and two `useMemo` are removed, with the same
+  render counts before and after on ten interactions (#359).
+- Three more limits are measured (4 to 6 above). What stays by hand: the `memo` of `CardResults` and
+  `CardsPagination`, the `useMemo` of the two long pickers, the `useCallback` of
+  `useCardFilterActions`.
+- `coding-rules.md` § Re-renders, rules 2 to 4, now say: none by default, and when one is written by
+  hand.
+- A render budget in the journeys (#358) is what shows that a removal is safe, and that the compiler
+  is still doing its part.
+- `packages/web-ui` keeps its existing memoisation: no budget covers its components one by one.
 
 ## References
 
