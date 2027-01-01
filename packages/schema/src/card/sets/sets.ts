@@ -24,8 +24,8 @@ const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz\d\s,.eE+-]+$/;
  * A set symbol as the sets sync stores it (ADR-0036): the SVG's viewBox and, per `<path>`, its
  * path data and whether it fills with the even-odd rule (the rule that makes inner shapes holes).
  * Data, never markup: a value that is not a viewBox or path data is refused, so a symbol that
- * passes can be drawn and kept. It is not part of any response: the symbol route reads it and draws an SVG
- * from it (`GET /api/v1/cards/sets/:code/symbol.svg`).
+ * passes can be drawn and kept. It is the response of `GET /api/v1/cards/sets/:code/symbol`: a
+ * client draws its own `<svg>` from it, in the colour of its text.
  */
 export const SetSymbolSchema = z.object({
   /** SVG viewBox, four numbers, e.g. "0 0 32 32". */
