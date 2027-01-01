@@ -132,6 +132,19 @@ export const Interaction: Story = {
     await userEvent.click(trigger);
     const search = await body.findByRole('combobox', { name: 'Search editions' });
     await waitFor(() => expect(search).toHaveFocus());
+    // Every edition heads a group with its year: Foundations over its sub-editions, a lone
+    // edition alone.
+    const headings = [...document.querySelectorAll('[data-slot=option-group-heading]')];
+    await expect(headings.map((heading) => heading.textContent)).toEqual([
+      'Foundations2024',
+      'Commander Masters2023',
+      'Limited Edition Alpha1993',
+    ]);
+    // Once the popup has finished opening.
+    await waitFor(() =>
+      expect(body.getByRole('option', { name: 'Foundations Jumpstart' })).toBeVisible()
+    );
+    await expect(body.getByRole('option', { name: 'Commander Masters' })).toBeVisible();
     await userEvent.click(body.getByRole('option', { name: 'Foundations' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['fdn']);
 

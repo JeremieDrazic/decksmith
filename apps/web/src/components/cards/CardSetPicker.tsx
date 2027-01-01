@@ -10,6 +10,7 @@ import {
 } from '@decksmith/web-ui';
 
 import { filterControlSize } from './filter-control-size';
+import { groupEditions } from './group-editions';
 import { withSelectedOptions } from './with-selected-options/with-selected-options';
 
 const EDITION_PAGE_ID = 'edition';
@@ -22,15 +23,16 @@ const EDITION_PAGE_ID = 'edition';
  * opening a sub-page that renders the same control `inline` (the search on top, the list below,
  * no floating popup) — the user ticks several editions and taps Back.
  *
- * Sets are filtered client-side by name and code; a card matches when it was printed in any of the
- * chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
+ * Every main edition heads a group, named with its year, listing its sub-editions under it (a
+ * group of one when it has none; ADR-0036 §5). Sets are filtered client-side by name and code; a
+ * card matches when it was printed in any of the chosen editions (the API ORs them). Presentational: the set list (server data) is fetched once by
  * the route and passed in, so this control stays provider-free and Storybook-testable. A selected
  * code absent from the list (read from the URL before it loads, or unknown) gets a synthetic option
  * so the chip/row stays labelled. The caller owns the URL and resets page to 1 on change.
  *
  * @param value - Selected set codes (empty for all editions).
  * @param onChange - Called with the next list of set codes.
- * @param sets - The available sets ({ code, name }); empty while the list loads.
+ * @param sets - The available sets, newest first; empty while the list loads.
  * @param wide - The seeded viewport shape (sizes the control; no media query).
  * @param id - Control id: the trigger, paired with the caller's visible "Edition" label (wide), or
  *   the sub-page's search field (narrow).
@@ -55,7 +57,13 @@ export function CardSetPicker({
   // call it is handed to, so without this `useMemo` it rebuilds the list on every pick
   // (coding-rules.md § Re-renders, rule 2).
   const listed = useMemo(
-    () => sets.map((cardSet): SearchOption => ({ value: cardSet.code, label: cardSet.name })),
+    () =>
+      // Sub-editions under their main edition (ADR-0036 §5).
+      groupEditions(sets).map(({ set, group }): SearchOption => ({
+        value: set.code,
+        label: set.name,
+        group,
+      })),
     [sets]
   );
   // Keep a selected code visible as a labelled option when it is not in the list yet (e.g. read from
