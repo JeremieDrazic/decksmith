@@ -8,6 +8,7 @@ import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
 import { StoryFilterPanel } from './card-filter-panel.fixture';
 import type { CardFilters } from './card-filters.types';
+import { CardQuickFilters } from './CardQuickFilters';
 import { CardSearchBar } from './CardSearchBar';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
 
@@ -31,8 +32,13 @@ function Controlled({
     <CardSearchBar
       query={query}
       onSearch={setQuery}
-      filters={filters}
-      onFiltersChange={patch}
+      quickFilters={
+        <CardQuickFilters
+          colors={filters.colors}
+          rarities={filters.rarities}
+          onFiltersChange={patch}
+        />
+      }
       filterPanel={
         <StoryFilterPanel filters={filters} onFiltersChange={patch} onReset={reset} wide={wide} />
       }
@@ -59,8 +65,7 @@ const meta = {
   args: {
     query: '',
     onSearch: () => {},
-    filters: { colors: [], identity: [], rarities: [], sets: [] },
-    onFiltersChange: () => {},
+    quickFilters: null,
     filterPanel: null,
     chips: null,
     wide: true,

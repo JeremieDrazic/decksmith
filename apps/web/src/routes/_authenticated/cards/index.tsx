@@ -13,7 +13,7 @@ import { getCardResultsStatus } from '../../../components/cards/card-results-sta
 import { cardsRoute } from '../../../components/cards/connected/cards-route';
 import { ConnectedActiveFilterChips } from '../../../components/cards/connected/ConnectedActiveFilterChips';
 import { ConnectedCardFilterDrawer } from '../../../components/cards/connected/ConnectedCardFilterDrawer';
-import { useCardFilterActions } from '../../../components/cards/connected/use-card-filter-actions/use-card-filter-actions';
+import { ConnectedCardQuickFilters } from '../../../components/cards/connected/ConnectedCardQuickFilters';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
 import { CardSearchBar } from '../../../components/cards/CardSearchBar';
@@ -23,7 +23,6 @@ import { CardSortControl } from '../../../components/cards/CardSortControl';
 import { CardsPagination } from '../../../components/cards/CardsPagination';
 import { PAGE_SIZE } from '../../../components/cards/page-size';
 import { resolvePageOverflow } from '../../../components/cards/resolve-page-overflow';
-import { searchToFilters } from '../../../components/cards/search-to-filters/search-to-filters';
 import { toSearchParams } from '../../../components/cards/to-search-params/to-search-params';
 import { validateCardsSearch } from '../../../components/cards/validate-cards-search/validate-cards-search';
 import { makePageHead } from '../../../lib/head/make-page-head';
@@ -65,10 +64,8 @@ function CardsPage() {
   const isHydrated = useIsHydrated();
   const wide = isHydrated ? measured : initialWide;
 
-  // Selected with the router's structural sharing: the filter state keeps its identity until a
-  // filter changes, so a page, sort or query change leaves the filter composers alone. Every
-  // handler below is stable too; the memoised sections then render only for a change of their own.
-  const filters = cardsRoute.useSearch({ select: searchToFilters });
+  // The filters are not read here: the parts of the bar that show them read the URL themselves
+  // (`components/cards/connected/`), so a filter change reaches them without passing by the bar.
   const hasQuery = search.q !== undefined;
 
   // Any criterion change returns to page 1; a page change keeps everything else. Each handler
@@ -81,9 +78,6 @@ function CardsPage() {
     },
     [navigate]
   );
-  // The filter setters are shared with the connected components below the bar (one mapping from a
-  // filter change to the URL, in `useCardFilterActions`).
-  const { setFilters } = useCardFilterActions();
   const setSort = useCallback(
     (sort: CardSort): void => {
       void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
@@ -145,8 +139,7 @@ function CardsPage() {
         <CardSearchBar
           query={search.q ?? ''}
           onSearch={setQuery}
-          filters={filters}
-          onFiltersChange={setFilters}
+          quickFilters={<ConnectedCardQuickFilters />}
           filterPanel={<ConnectedCardFilterDrawer wide={wide} />}
           chips={<ConnectedActiveFilterChips onEmptied={focusResultsAfterClear} wide={wide} />}
           wide={wide}
