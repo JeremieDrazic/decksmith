@@ -1,9 +1,8 @@
-import { SlidersHorizontal, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  Badge,
   Button,
   Drawer,
   DrawerBody,
@@ -14,13 +13,15 @@ import {
   DrawerTitle,
   DrawerTrigger,
   IconButton,
-  Text,
 } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
 import type { CardFilters } from './card-filters.types';
 import { CardFilterControls } from './CardFilterControls';
+import { CardFilterResultStatus } from './CardFilterResultStatus';
+import { CardFiltersTrigger } from './CardFiltersTrigger';
+import { countActiveFilters } from './count-active-filters/count-active-filters';
 
 /**
  * The "Filters" entry point, mirroring the reviewed reference (`BrowserFilterPanel`):
@@ -56,64 +57,20 @@ export const CardFilterDrawer = memo(function CardFilterDrawer({
   wide: boolean;
 }) {
   const { t } = useTranslation('common');
-  const hasManaFilter = filters.cmcMin !== undefined || filters.cmcMax !== undefined;
-  const activeCount =
-    filters.colors.length +
-    (filters.identity.length > 0 ? 1 : 0) +
-    (filters.cardType && filters.cardType.length > 0 ? 1 : 0) +
-    (filters.oracle ? 1 : 0) +
-    filters.rarities.length +
-    (hasManaFilter ? 1 : 0) +
-    (filters.formats ?? []).length +
-    filters.sets.length +
-    (filters.finishes ?? []).length +
-    (filters.keywords?.length ?? 0);
+  const activeCount = countActiveFilters(filters);
   // Resetting unmounts the Reset button (active count hits zero); move focus to the
   // always-present confirm button so it never falls to the document body (WCAG 2.4.3).
   const showResultsRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Drawer side={wide ? 'right' : 'bottom'}>
-      <DrawerTrigger
-        render={
-          <Button
-            variant="secondary"
-            startIcon={<SlidersHorizontal />}
-            // The active count lives in the accessible name (not an aria-hidden badge or a
-            // patchily-supported aria-description), so AT announces "Filters, 2 active filters".
-            aria-label={
-              activeCount > 0
-                ? t('cardBrowser.filtersWithCount', { count: activeCount })
-                : t('cardBrowser.filters')
-            }
-            size="sm"
-            touch
-            className="relative shrink-0 px-3"
-          />
-        }
-      >
-        <span className={wide ? '' : 'sr-only'}>{t('cardBrowser.filters')}</span>
-        {activeCount > 0 ? (
-          <Badge
-            variant="count"
-            size="sm"
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-1 -right-1 ring-2 ring-surface"
-          >
-            {activeCount}
-          </Badge>
-        ) : null}
-      </DrawerTrigger>
+      <DrawerTrigger render={<CardFiltersTrigger activeCount={activeCount} wide={wide} />} />
       <DrawerContent closeLabel={t('actions.close')} showCloseButton={false}>
         {/* On a sub-page its breadcrumb ("Filters › Keyword") takes this bar's place, and the count
             stays in the Show button below. */}
         <DrawerHeader>
           <DrawerTitle>{t('cardBrowser.filters')}</DrawerTitle>
-          <Text role="status" className="sr-only">
-            {resultCount === 0
-              ? t('cardBrowser.noResults')
-              : t('cardBrowser.resultCount', { count: resultCount })}
-          </Text>
+          <CardFilterResultStatus resultCount={resultCount} />
           {wide ? (
             <DrawerClose
               render={
