@@ -52,8 +52,22 @@ describe('groupEditions', () => {
     expect(layout([set('pdsk', 'dsk')])).toEqual(['pdsk > pdsk']);
   });
 
-  it('survives a parent cycle and an unknown date', () => {
-    expect(layout([set('a', 'b', null), set('b', 'a', null)])).toHaveLength(2);
+  it('leaves the members of a parent cycle, and a set that leads into one, standing alone', () => {
+    expect(layout([set('a', 'b'), set('b', 'a'), set('c', 'a')])).toEqual([
+      'a > a',
+      'b > b',
+      'c > c',
+    ]);
+  });
+
+  it('loses no edition in a chain of any length', () => {
+    const chain = Array.from({ length: 12 }, (_, index) =>
+      set(`s${String(index)}`, index === 0 ? null : `s${String(index - 1)}`)
+    );
+    expect(layout(chain)).toEqual(chain.map((entry) => `${entry.code} > s0`));
+  });
+
+  it('gives an edition without a date a heading without a year', () => {
     const [alpha] = groupEditions([set('lea', null, null)]);
     expect(alpha?.group).toEqual({ key: 'lea', label: 'LEA', detail: undefined });
   });

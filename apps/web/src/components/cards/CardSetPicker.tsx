@@ -70,7 +70,12 @@ export function CardSetPicker({
   // the URL before the list has loaded) or names a code the list lacks.
   const options = useMemo(
     () =>
-      withSelectedOptions(listed, value, (code) => ({ value: code, label: code.toUpperCase() })),
+      // Its own group, like every edition: without one it would sit under the last heading.
+      withSelectedOptions(listed, value, (code) => ({
+        value: code,
+        label: code.toUpperCase(),
+        group: { key: code, label: code.toUpperCase() },
+      })),
     [listed, value]
   );
 

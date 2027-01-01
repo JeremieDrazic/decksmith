@@ -7,9 +7,6 @@ export type EditionEntry = {
   group: { key: string; label: string; detail?: string };
 };
 
-/** Sub-edition chains are short (a set, its commander deck, that deck's tokens); this bounds a bad cycle. */
-const MAX_DEPTH = 8;
-
 /** The calendar year of a `YYYY-MM-DD` date, or nothing when the date is unknown. */
 function yearOf(set: CardSet): string | undefined {
   return set.releasedAt?.slice(0, 4);
@@ -28,18 +25,18 @@ function yearOf(set: CardSet): string | undefined {
  */
 export function groupEditions(sets: readonly CardSet[]): EditionEntry[] {
   const byCode = new Map(sets.map((set) => [set.code, set]));
-  // A parent cycle (bad data) would hide its members; a set caught in one stands alone.
+  // A parent cycle (bad data) would hide its members: a set whose chain reaches one stands alone.
+  // The sets already met bound the walk, so it ends on any data.
   const rootOf = (set: CardSet): CardSet => {
     const seen = new Set([set]);
     let current = set;
-    for (let depth = 0; depth < MAX_DEPTH; depth++) {
+    while (true) {
       const parent = current.parentCode ? byCode.get(current.parentCode) : undefined;
       if (!parent) return current;
       if (seen.has(parent)) return set;
       seen.add(parent);
       current = parent;
     }
-    return current;
   };
 
   const children = new Map<string, CardSet[]>();
