@@ -156,3 +156,33 @@ shell (decided 2027-01-01, on `/cards`).
    system. When a brick must follow a source, a wrapper in the app subscribes it.
 6. **Only where a profile shows it.** Connect a component when a shell renders for a value it only
    passes on. A leaf that gets its props from a parent that renders anyway gains nothing.
+
+## Building a screen
+
+The three sections above (Re-renders, State ownership, Connected components) were each written after
+a measure on `/cards`. Read together they are a way to build a screen, in this order. A screen built
+this way needs no re-render work afterwards; the numbers and the traps behind each step are in
+[frontend.md](../context/pitfalls/frontend.md) § Re-renders.
+
+1. **List the parts, and for each part the values it shows.** That list is its props. A value a part
+   does not show does not go through it.
+2. **Give each value its home** (State ownership), and read it where it is shown, as the smallest
+   slice that does the job: `useSearch({ select })`, one field of a query result.
+3. **The route component owns the layout and the page's query, nothing else.** It renders on every
+   change, twice when the query keeps its previous data. What it renders directly is the cost of
+   every change: sections, each its own component, each with only the props it shows.
+4. **A shell takes slots.** A bar, a drawer, a layout that only arranges things takes `ReactNode`
+   slots, filled by the route with the connected parts. No value travels through it.
+5. **Writes come from one hook per feature** (`useCardFilterActions`): each handler derives the next
+   state from the previous one in the updater, and a control sends back only the field it changed.
+6. **A value shown inside something that mounts on demand is read by something that stays mounted.**
+   `keepPreviousData` is kept per observer: a count read only by the content of a drawer shows
+   nothing when the drawer opens during a load. A small provider above the drawer reads it, and the
+   parts inside take it from there (`ResultCountProvider`).
+7. **No `memo`, `useMemo` or `useCallback` by default.** The compiler writes them. The cases where
+   one is still written by hand are in Re-renders, rules 2 to 4.
+8. **Measure, then freeze.** Count the renders of the screen's main interactions (rule 5), and put
+   the counts in a render budget in its journey.
+9. **Stop at the work that was asked for.** What is left should be the components that show the
+   change and the libraries' own. A render that costs less than the code that would remove it stays,
+   and is written down with its cost.
