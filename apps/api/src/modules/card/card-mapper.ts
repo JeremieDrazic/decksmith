@@ -179,6 +179,6 @@ export function toCardSet(record: CardSetRecord): CardSet {
     setType: record.setType,
     parentCode: record.parentCode,
     releasedAt: record.releasedAt ? record.releasedAt.toISOString().slice(0, 10) : null,
-    icon: record.icon,
+    symbolVersion: record.symbolVersion,
   };
 }

@@ -15,16 +15,16 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('listCardSets', () => {
-  const ICON_PATHS = [{ d: 'M0 0h32v32z', evenOdd: true }];
   const DSK_ROW = {
     code: 'dsk',
     name: 'Duskmourn: House of Horror',
     setType: 'expansion',
     parentSetCode: null,
     releasedAt: new Date('2024-09-27'),
-    iconViewBox: '0 0 32 32',
-    iconPaths: ICON_PATHS,
+    iconSourceUri: 'https://svgs.scryfall.io/sets/dsk.svg?1727668800',
   };
+  /** A short lowercase hex token. */
+  const VERSION = /^[0-9a-f]{12}$/;
 
   it('details each printed set from the sets table', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
@@ -44,8 +44,17 @@ describe('listCardSets', () => {
 
     const result = await listCardSets();
 
+    // The symbols' path data is never read for the list.
     expect(prisma.mtgSet.findMany).toHaveBeenCalledWith({
       where: { code: { in: ['dsk', 'pdsk'] } },
+      select: {
+        code: true,
+        name: true,
+        setType: true,
+        parentSetCode: true,
+        releasedAt: true,
+        iconSourceUri: true,
+      },
     });
     expect(result).toEqual([
       {
@@ -54,7 +63,7 @@ describe('listCardSets', () => {
         setType: 'expansion',
         parentCode: null,
         releasedAt: new Date('2024-09-27'),
-        icon: { viewBox: '0 0 32 32', paths: ICON_PATHS },
+        symbolVersion: expect.stringMatching(VERSION) as string,
       },
       {
         code: 'pdsk',
@@ -62,7 +71,7 @@ describe('listCardSets', () => {
         setType: 'promo',
         parentCode: 'dsk',
         releasedAt: new Date('2024-09-27'),
-        icon: { viewBox: '0 0 32 32', paths: ICON_PATHS },
+        symbolVersion: expect.stringMatching(VERSION) as string,
       },
     ]);
   });
@@ -83,7 +92,7 @@ describe('listCardSets', () => {
         setType: null,
         parentCode: null,
         releasedAt: new Date('2024-02-09'),
-        icon: null,
+        symbolVersion: null,
       },
       {
         code: 'lea',
@@ -91,24 +100,41 @@ describe('listCardSets', () => {
         setType: null,
         parentCode: null,
         releasedAt: new Date('1993-08-05'),
-        icon: null,
+        symbolVersion: null,
       },
     ]);
   });
 
-  it('drops a missing or malformed symbol to null', async () => {
+  it('versions a symbol by its source address, and gives none to a set without one', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
       { setCode: 'dsk', _max: { setName: null, releasedAt: null } },
+      { setCode: 'pdsk', _max: { setName: null, releasedAt: null } },
       { setCode: 'fdn', _max: { setName: null, releasedAt: null } },
+      { setCode: 'lea', _max: { setName: null, releasedAt: null } },
+      { setCode: 'leb', _max: { setName: null, releasedAt: null } },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
-      { ...DSK_ROW, iconViewBox: null, iconPaths: [] },
-      { ...DSK_ROW, code: 'fdn', iconPaths: { not: 'an array' } },
+      DSK_ROW,
+      // A child set shares its parent's symbol: same address, same version.
+      { ...DSK_ROW, code: 'pdsk' },
+      // The same file, changed at the source: another version.
+      {
+        ...DSK_ROW,
+        code: 'fdn',
+        iconSourceUri: 'https://svgs.scryfall.io/sets/dsk.svg?1730000000',
+      },
+      { ...DSK_ROW, code: 'lea', iconSourceUri: null },
+      { ...DSK_ROW, code: 'leb', iconSourceUri: '' },
     ] as never);
 
-    const result = await listCardSets();
+    const sets = await listCardSets();
+    const versions = new Map(sets.map((set) => [set.code, set.symbolVersion]));
 
-    expect(result.map((set) => set.icon)).toEqual([null, null]);
+    expect(versions.get('dsk')).toMatch(VERSION);
+    expect(versions.get('pdsk')).toBe(versions.get('dsk'));
+    expect(versions.get('fdn')).not.toBe(versions.get('dsk'));
+    expect(versions.get('lea')).toBeNull();
+    expect(versions.get('leb')).toBeNull();
   });
 
   it('falls back past blank values from the sets table', async () => {

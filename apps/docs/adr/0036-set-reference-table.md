@@ -1,6 +1,6 @@
 # ADR-0036: Set Reference Table — Editions, Symbols and Grouping
 
-**Last Updated:** 2026-12-30  
+**Last Updated:** 2027-01-01  
 **Status:** Active  
 **Context:** Decksmith
 
@@ -63,8 +63,13 @@ else: no scripts, no other attributes, no raw markup.
 colour of its text, like `ManaIcon`. The symbol is therefore readable in both themes, and can take a
 rarity colour later.
 
-**4. The `CardSet` DTO** grows to `{ code, name, setType, parentCode, releasedAt, icon }`.
-`listCardSets` reads `Set`, restricted to sets that have at least one print, newest first.
+**4. The `CardSet` DTO** is `{ code, name, setType, parentCode, releasedAt, symbolVersion }`.
+`listCardSets` reads `Set`, restricted to sets that have at least one print, newest first. The list
+does **not** carry the symbols (amended 2027-01-01, see Evolution History): `symbolVersion` is a
+short opaque token, a digest of `iconSourceUri`, `null` for a set without a symbol. It changes
+exactly when the sync would fetch the symbol again, so a client may keep a symbol for as long as its
+version is the same. The list is sent with `Cache-Control: no-cache` and an `ETag`: a client keeps
+it, and asks before each use whether it changed.
 
 **5. Grouping in the picker** (`apps/web`, a display concern): one level, keyed by `parentSetCode`.
 
@@ -150,6 +155,23 @@ rarity colour later.
   the rule that makes inner shapes holes. It is set on a path or on its `<g>`, and one icon mixes
   both. Path data alone would have filled those holes, so `iconPaths` became JSONB
   `[{ d, evenOdd }]` instead of `String[]` (#306, before it merged). Still data, never markup.
+
+### 2027-01-01: The list no longer carries the symbols
+
+- **Measured** once the symbols were in the response (#322): `/cards/sets` weighed 1.85 MB, against
+  0.11 MB before, uncompressed. 1.7 MB of it was the path data of 897 symbols, sent in one piece to
+  a picker that shows about twenty rows, and on `main` no screen drew a symbol yet. Only 337 of the
+  897 are distinct: a child set shares its parent's symbol. Raised by Jérémie, who doubted the
+  design on 2026-12-30.
+- **Decided by Jérémie**, between serving each symbol on its own and compressing the response (about
+  0.37 MB, all symbols still sent at once): symbols are served one by one.
+- **Done here:** the DTO's `icon` becomes `symbolVersion`; `listCardSets` no longer reads the path
+  data; the list is 0.13 MB. The table does not change.
+- **The list is revalidated**, not cached for an hour: `Cache-Control: no-cache` and an `ETag`, also
+  on `/cards/keywords`. With `max-age=3600` a browser showed the previous shape of the list for up
+  to an hour after a release.
+- **Still to decide:** how a client gets one symbol and draws it. Decision 3 (a `SetSymbol` drawn
+  from path data, in the text colour) stands until then, and no endpoint serves a symbol yet.
 
 ## References
 
