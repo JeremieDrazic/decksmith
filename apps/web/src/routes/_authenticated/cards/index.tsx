@@ -2,7 +2,6 @@ import { captureException } from '@sentry/react';
 import { createFileRoute, getRouteApi, Navigate, useLoaderData } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
 import {
   cardSearchQueryOptions,
@@ -10,19 +9,14 @@ import {
   useCardSearch,
   useCardSets,
 } from '@decksmith/query';
-import {
-  CardSortSchema,
-  MatchOpSchema,
-  type CardSearchQuery,
-  type CardSort,
-} from '@decksmith/schema/card/search';
+import type { CardSort } from '@decksmith/schema/card/search';
 import type { CardSet } from '@decksmith/schema/card/sets';
-import { ColorSchema, FormatSchema, RaritySchema } from '@decksmith/schema/primitives/enums';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
 import { applyFiltersPatch } from '../../../components/cards/apply-filters-patch/apply-filters-patch';
 import type { CardFilters } from '../../../components/cards/card-filters.types';
+import type { CardsSearch } from '../../../components/cards/cards-search.types';
 import { filtersToSearchPatch } from '../../../components/cards/filters-to-search-patch/filters-to-search-patch';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
 import { CardResults } from '../../../components/cards/CardResults';
@@ -32,128 +26,12 @@ import { CardsEmptyState } from '../../../components/cards/CardsEmptyState';
 import { CardsErrorState } from '../../../components/cards/CardsErrorState';
 import { CardSortControl } from '../../../components/cards/CardSortControl';
 import { CardsPagination } from '../../../components/cards/CardsPagination';
+import { PAGE_SIZE } from '../../../components/cards/page-size';
 import { resolvePageOverflow } from '../../../components/cards/resolve-page-overflow';
 import { searchToFilters } from '../../../components/cards/search-to-filters/search-to-filters';
+import { toSearchParams } from '../../../components/cards/to-search-params/to-search-params';
+import { validateCardsSearch } from '../../../components/cards/validate-cards-search/validate-cards-search';
 import { makePageHead } from '../../../lib/head/make-page-head';
-
-/** Results requested per page — fixed for v1 (no page-size picker yet). */
-const PAGE_SIZE = 20;
-
-/**
- * URL search-param contract for `/cards`. The URL is the single source of truth
- * for the browse state, so every field is reconstructable from the link alone.
- */
-const cardsSearchSchema = z.object({
-  /** Full-text query. Short name in the URL (`?q=`), mapped to `query` for the API. */
-  q: z.string().trim().min(1).optional(),
-  /** Colour filter, e.g. `?colors=R,U` (array in the URL, CSV'd by the api-client). */
-  colors: z.array(ColorSchema).optional(),
-  /** Colour-identity filter (subset), e.g. `?identity=R,G` or `?identity=C` (colourless). */
-  identity: z.array(ColorSchema).optional(),
-  /** Rarity filter, e.g. `?rarities=rare,mythic`. */
-  rarities: z.array(RaritySchema).optional(),
-  /** Inclusive mana-value bounds, e.g. `?cmcMin=3&cmcMax=3` (exactly 3). */
-  cmcMin: z.coerce.number().int().nonnegative().optional(),
-  cmcMax: z.coerce.number().int().nonnegative().optional(),
-  /** Format legality, e.g. `?formats=commander` — keeps cards legal in any of these. */
-  formats: z.array(FormatSchema).optional(),
-  /** Set/edition filter, e.g. `?sets=fdn` (array in the URL, CSV'd by the api-client). */
-  sets: z.array(z.string().trim().min(1)).optional(),
-  /** Finish filter, e.g. `?finishes=foil` (array in the URL, CSV'd by the api-client). */
-  finishes: z.array(z.string().trim().min(1)).optional(),
-  /** Card-type terms, e.g. `?cardType=legendary,creature` (array in the URL), per `cardTypeOp`. */
-  cardType: z.array(z.string().trim().min(1)).optional(),
-  /** Oracle-text query, e.g. `?oracle=draw a card` — one free-text substring (not a list). */
-  oracle: z.string().trim().min(1).optional(),
-  /** Keyword-ability filter, e.g. `?keywords=Flying,Trample` (array in the URL, CSV'd). */
-  keywords: z.array(z.string().trim().min(1)).optional(),
-  /** How keywords combine: `and` = all. Absent reads as any (OR); kept even below two keywords. */
-  keywordsOp: MatchOpSchema.optional(),
-  /** Card-type operator, written only as `or` (absent = and). */
-  cardTypeOp: MatchOpSchema.optional(),
-  /** Sort order. Absent = the service resolves the default (relevance if `q`, else newest). */
-  sort: CardSortSchema.optional(),
-  /** 1-based page number. Defaults to the first page. */
-  page: z.coerce.number().int().min(1).default(1),
-});
-
-type CardsSearch = z.infer<typeof cardsSearchSchema>;
-
-/**
- * Parses one search field in isolation, falling back to undefined when it is absent or
- * malformed. Field-by-field parsing is what lets one bad param drop only itself instead
- * of resetting the whole browse state.
- */
-function parseField<S extends z.ZodType>(schema: S, value: unknown): z.infer<S> | undefined {
-  const result = schema.safeParse(value);
-  return result.success ? result.data : undefined;
-}
-
-/**
- * Validates and normalises the raw URL search params. Each field is parsed on its own,
- * so a partly-malformed URL keeps its valid parts; two normalisations then keep the
- * URL, the UI and the API query in agreement:
- * - the multiple-choice arrays (rarity, finish, set/edition, keywords) are deduped, so a
- *   hand-edited `?sets=fdn&sets=fdn` cannot render two same-key chips;
- * - `sort=relevance` without a query cannot rank anything, so it is dropped (the service
- *   then applies its newest-first default), matching `resolveCardSort`.
- */
-function validateCardsSearch(search: Record<string, unknown>): CardsSearch {
-  const shape = cardsSearchSchema.shape;
-  const q = parseField(shape.q, search['q']);
-  const sort = parseField(shape.sort, search['sort']);
-  // Multi-select edition: dedupe a hand-edited `?sets=fdn&sets=fdn` so a repeated code
-  // cannot render two same-key chips or inflate the active-filter count.
-  const sets = parseField(shape.sets, search['sets']);
-  const rarities = parseField(shape.rarities, search['rarities']);
-  const finishes = parseField(shape.finishes, search['finishes']);
-  const formats = parseField(shape.formats, search['formats']);
-  // Same dedupe for the multi-select keyword filter.
-  const rawKeywords = parseField(shape.keywords, search['keywords']);
-  const keywords = rawKeywords ? [...new Set(rawKeywords)] : undefined;
-  return {
-    q,
-    colors: parseField(shape.colors, search['colors']),
-    identity: parseField(shape.identity, search['identity']),
-    rarities: rarities ? [...new Set(rarities)] : undefined,
-    cmcMin: parseField(shape.cmcMin, search['cmcMin']),
-    cmcMax: parseField(shape.cmcMax, search['cmcMax']),
-    formats: formats ? [...new Set(formats)] : undefined,
-    sets: sets ? [...new Set(sets)] : undefined,
-    finishes: finishes ? [...new Set(finishes)] : undefined,
-    cardType: parseField(shape.cardType, search['cardType']),
-    oracle: parseField(shape.oracle, search['oracle']),
-    keywords,
-    // Kept with any number of keywords: it can be set before picking, and acts from the second.
-    keywordsOp: parseField(shape.keywordsOp, search['keywordsOp']),
-    cardTypeOp: parseField(shape.cardTypeOp, search['cardTypeOp']),
-    sort: sort === CardSortSchema.enum.relevance && q === undefined ? undefined : sort,
-    page: parseField(shape.page, search['page']) ?? 1,
-  };
-}
-
-/** Maps the validated URL search-state onto the API's query contract. */
-function toSearchParams(search: CardsSearch): CardSearchQuery {
-  return {
-    query: search.q,
-    colors: search.colors,
-    identity: search.identity,
-    rarities: search.rarities,
-    cmcMin: search.cmcMin,
-    cmcMax: search.cmcMax,
-    formats: search.formats,
-    sets: search.sets,
-    finishes: search.finishes,
-    cardType: search.cardType,
-    oracle: search.oracle,
-    keywords: search.keywords,
-    keywordsOp: search.keywordsOp,
-    cardTypeOp: search.cardTypeOp,
-    sort: search.sort,
-    page: search.page,
-    limit: PAGE_SIZE,
-  };
-}
 
 /** The UI's empty filter state — a Reset maps it through `filtersToSearchPatch`. */
 const EMPTY_FILTERS: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
