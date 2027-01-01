@@ -9,8 +9,8 @@ import { signIn } from '../src/sign-in.js';
 // pull request instead of being felt by a user.
 //
 // The counts are the same on a development and on a production build, and from one run to the
-// next (72, 87 and 45 when the budget was set). The data is the fixture's, so it is the same
-// locally and in CI.
+// next: 72, 87 and 45 against the local database when the budget was set. CI, whose database holds
+// only the fixture, measured 72, 84 and 45. The margin covers that difference.
 //
 // The ceilings are not targets. Each is the count measured when the budget was last set, plus
 // MARGIN for the little that may differ between two machines. A pull request that needs to raise

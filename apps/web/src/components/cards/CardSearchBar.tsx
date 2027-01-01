@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { InputGroup } from '@decksmith/web-ui';
@@ -26,7 +26,7 @@ import { CardSearchField } from './CardSearchField';
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the bar never flashes the mobile shape on a desktop reload.
  */
-export const CardSearchBar = memo(function CardSearchBar({
+export function CardSearchBar({
   query,
   onSearch,
   quickFilters,
@@ -65,4 +65,4 @@ export const CardSearchBar = memo(function CardSearchBar({
       </InputGroup>
     </div>
   );
-});
+}

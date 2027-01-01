@@ -11,6 +11,8 @@ import { getPageWindow } from './page-window';
  * of page buttons ({@link getPageWindow}) plus previous/next, and a range summary.
  * Hidden when there is a single page.
  *
+ * A `memo` by hand, for the same reason as `CardResults`.
+ *
  * @param page - Current 1-based page.
  * @param pageCount - Total number of pages.
  * @param totalCount - Total number of matching cards (for the range summary).

@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 
 import type { CardFilters } from './card-filters.types';
@@ -27,7 +25,7 @@ export function CardQuickFilters({
   rarities: Rarity[];
   onFiltersChange: (patch: Partial<CardFilters>) => void;
 }) {
-  const change = useMemo(() => filterChangeHandlers(onFiltersChange), [onFiltersChange]);
+  const change = filterChangeHandlers(onFiltersChange);
   return (
     <>
       <CardColorsPopover colors={colors} onColorsChange={change.colors} />

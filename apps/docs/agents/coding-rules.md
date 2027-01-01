@@ -67,23 +67,34 @@ ordinary habits stacked up. Rules 1 to 4 answer one each; rule 5 is how to see t
    (`useSearch({ select: searchToFilters })`): it keeps its identity until its own content changes,
    where a `useMemo` keyed on the whole search would rebuild it on every page or sort change.
 2. **Build a list once per input, never per render.** Options, rows, anything mapped from server
-   data goes in a `useMemo` keyed on that data, or in a module constant when it is static. A new
-   array on each render makes the list re-process every item. A default such as `data = []` is also
-   a new array on each render: use a module-level empty constant.
+   data is built once per change of that data, or is a module constant when it is static. A new
+   array on each render makes the list re-process every item. In a compiled component the compiler
+   does it ([ADR-0037](../adr/0037-react-compiler.md)), with one exception that takes a `useMemo` by
+   hand: a list that is then handed to a function (`withSelectedOptions(listed, value)`). The
+   compiler cannot know the function leaves the list alone, so it caches the two as one value and
+   rebuilds the list whenever the other input changes. A default such as `data = []` is also a new
+   array on each render: use a module-level empty constant.
 3. **The owner of a state gives stable handlers, and a child sends back only what it changes.** A
    handler derives the next state from the previous one inside the updater
-   (`navigate({ search: (prev) => … })`, `setState((prev) => …)`) and is wrapped in `useCallback`. A
-   child that edits one field of a grouped state sends that field as a patch
-   (`onFiltersChange({ sets: next })`), never the whole state rebuilt from the copy it was given
-   (`{ ...filters, sets: next }`): that closure is new on every render, and a child that skipped a
-   render would write stale fields back. A derived object passed down (a filter state built from the
-   URL) goes in a `useMemo`, and its empty values are module constants.
-4. **`memo` goes on the boundary of an expensive subtree, and only with stable props.** The first
-   boundaries are the sections of a page: a route component that owns the URL and the query state
-   renders on every change of either, so each section directly under it (search bar, sort, results,
-   pagination) is a `memo` and renders only for its own inputs. Below that, a filter panel, a row of
-   chips, a row of a long list. A `memo` whose props change on every render does nothing, and a
-   `memo` on everything hides which boundaries matter: do not wrap a leaf that costs nothing.
+   (`navigate({ search: (prev) => … })`, `setState((prev) => …)`), so it depends on nothing that
+   changes. In a component, the compiler then keeps its identity: no `useCallback`. A hook that
+   returns handlers wraps them in `useCallback` by hand: it is the hook's contract, and the compiler
+   takes a hook only when it finds a hook call in it, which `cardsRoute.useNavigate()` is not for it
+   (it counts `useX()` and `Pascal.useX()`). A child that edits one field of a grouped state sends
+   that field as a patch (`onFiltersChange({ sets: next })`), never the whole state rebuilt from the
+   copy it was given (`{ ...filters, sets: next }`): a child that skipped a render would write stale
+   fields back. A derived object passed down (a filter state built from the URL) is selected from
+   its source (rule 1), and its empty values are module constants.
+4. **Small components with narrow props, and `memo` by hand only where a measure asks for it.** The
+   compiler gives every compiled component what `memo` gave, so a `memo` written on each component
+   says nothing: write none by default. What lets the compiler skip is the shape of the code: a
+   route component that owns the URL and the query state renders on every change of either, so each
+   section under it (search bar, sort, results, pagination) is its own component with only the props
+   it shows. One case takes a `memo` by hand: an element written inside a conditional
+   (`isPending ? <Skeleton /> : isError ? <ErrorState /> : <Results />`) is cached with the whole
+   conditional, and rebuilt when any input of any branch changes. A `memo`, a `useMemo` or a
+   `useCallback` kept by hand has a comment that says which of these cases it is, and the render
+   budget (rule 5) is what shows that it is still needed.
 5. **Measure before saying it is done.** For a screen with an interaction (a filter, a picker, a
    form), record that interaction in the React DevTools Profiler and read what rendered. A PR that
    adds or changes such a screen gives the number in its **Learned** section, before and after when

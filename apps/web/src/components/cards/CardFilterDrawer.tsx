@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { memo, type ReactElement, type ReactNode } from 'react';
+import { type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -32,7 +32,7 @@ import {
  * @param wide - The seeded viewport shape (from the route), not a local media query, so
  *   the drawer's side never flashes the mobile shape on a desktop reload.
  */
-export const CardFilterDrawer = memo(function CardFilterDrawer({
+export function CardFilterDrawer({
   trigger,
   status,
   footer,
@@ -69,4 +69,4 @@ export const CardFilterDrawer = memo(function CardFilterDrawer({
       </DrawerContent>
     </Drawer>
   );
-});
+}

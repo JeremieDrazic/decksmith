@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MatchOpSchema, type MatchOp } from '@decksmith/schema/card/search';
@@ -57,7 +57,7 @@ const EVERGREEN_KEYWORDS = [
  * @param id - Control id: the trigger, named by the field's own "Keyword" label (wide), or the
  *   sub-page's search field (narrow).
  */
-export const CardKeywordPicker = memo(function CardKeywordPicker({
+export function CardKeywordPicker({
   value,
   op,
   keywords,
@@ -78,7 +78,7 @@ export const CardKeywordPicker = memo(function CardKeywordPicker({
   const fieldRef = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState('');
 
-  // Built once per vocabulary, never per render (see CardSetPicker).
+  // Built once per vocabulary, never per render, and kept by hand (see CardSetPicker).
   const listed = useMemo(
     () => keywords.map((keyword): SearchOption => ({ value: keyword, label: keyword })),
     [keywords]
@@ -187,4 +187,4 @@ export const CardKeywordPicker = memo(function CardKeywordPicker({
       </SheetStackPage>
     </>
   );
-});
+}

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { memo, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -40,7 +40,7 @@ const APPLY_DELAY_MS = 300;
  * @param wide - The seeded viewport shape (from the route), so the control never flashes the
  *   mobile size on a desktop reload.
  */
-export const CardOracleField = memo(function CardOracleField({
+export function CardOracleField({
   oracle,
   onOracleChange,
   wide,
@@ -126,4 +126,4 @@ export const CardOracleField = memo(function CardOracleField({
       </InputGroup>
     </Field>
   );
-});
+}

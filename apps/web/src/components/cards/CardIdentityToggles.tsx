@@ -1,5 +1,4 @@
 import { Check } from 'lucide-react';
-import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ColorSchema, type Color } from '@decksmith/schema/primitives/enums';
@@ -23,7 +22,7 @@ import { ManaSymbol, ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
  *   group names itself.
  * @param className - Optional wrapper class.
  */
-export const CardIdentityToggles = memo(function CardIdentityToggles({
+export function CardIdentityToggles({
   identity,
   onIdentityChange,
   describedBy,
@@ -82,4 +81,4 @@ export const CardIdentityToggles = memo(function CardIdentityToggles({
       </ToggleGroup>
     </div>
   );
-});
+}

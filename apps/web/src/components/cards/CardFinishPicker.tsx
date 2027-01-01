@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ToggleGroup, ToggleGroupItem } from '@decksmith/web-ui';
@@ -28,7 +27,7 @@ const FINISH_OPTIONS = ['nonfoil', 'foil', 'etched'] as const;
  * @param labelId - Id of the visible heading naming the group (`aria-labelledby`); without one the
  *   group names itself.
  */
-export const CardFinishPicker = memo(function CardFinishPicker({
+export function CardFinishPicker({
   finishes,
   onFinishesChange,
   wide,
@@ -63,4 +62,4 @@ export const CardFinishPicker = memo(function CardFinishPicker({
       ))}
     </ToggleGroup>
   );
-});
+}

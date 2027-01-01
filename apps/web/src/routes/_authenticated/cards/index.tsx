@@ -1,6 +1,6 @@
 import { captureException } from '@sentry/react';
 import { createFileRoute, Navigate, useLoaderData } from '@tanstack/react-router';
-import { useCallback, useRef } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cardSearchQueryOptions, useCardSearch } from '@decksmith/query';
@@ -43,18 +43,18 @@ function CardsPage() {
   // browsers would otherwise drop to <body>. Keep it synchronous; never move it behind an
   // effect or awaited navigation.
   const resultsRef = useRef<HTMLElement>(null);
-  const focusResults = useCallback((): void => {
+  const focusResults = (): void => {
     resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     resultsRef.current?.focus({ preventScroll: true });
-  }, []);
+  };
   // Clearing the last filter (or Reset) unmounts the chip group, so focus is moved here to
   // keep it off `document.body` (WCAG 2.4.3). Unlike a page change this is not navigation, so
   // it skips the smooth scroll and only nudges the region into view when it is off-screen —
   // the viewport does not jump when the user is already at the top (where the chips live).
-  const focusResultsAfterClear = useCallback((): void => {
+  const focusResultsAfterClear = (): void => {
     resultsRef.current?.scrollIntoView({ block: 'nearest' });
     resultsRef.current?.focus({ preventScroll: true });
-  }, []);
+  };
 
   // Choose the gallery grid (wide) or the mobile list, seeded from the shell's viewport
   // cookie on the server and corrected to the live viewport after hydration — the same
@@ -70,31 +70,22 @@ function CardsPage() {
 
   // Any criterion change returns to page 1; a page change keeps everything else. Each handler
   // derives the next URL from the previous one inside `navigate`, never from a value captured here.
-  const setQuery = useCallback(
-    (query: string): void => {
-      void navigate({
-        search: (prev) => ({ ...prev, q: query === '' ? undefined : query, page: 1 }),
-      });
-    },
-    [navigate]
-  );
-  const setSort = useCallback(
-    (sort: CardSort): void => {
-      void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
-    },
-    [navigate]
-  );
-  const setPage = useCallback(
-    (page: number): void => {
-      void navigate({ search: (prev) => ({ ...prev, page }) });
-      focusResults();
-    },
-    [navigate, focusResults]
-  );
-  const clearAll = useCallback((): void => {
+  const setQuery = (query: string): void => {
+    void navigate({
+      search: (prev) => ({ ...prev, q: query === '' ? undefined : query, page: 1 }),
+    });
+  };
+  const setSort = (sort: CardSort): void => {
+    void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
+  };
+  const setPage = (page: number): void => {
+    void navigate({ search: (prev) => ({ ...prev, page }) });
+    focusResults();
+  };
+  const clearAll = (): void => {
     void navigate({ search: (prev) => ({ page: 1, sort: prev.sort }) });
     focusResults();
-  }, [navigate, focusResults]);
+  };
 
   const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
 
