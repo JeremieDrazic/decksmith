@@ -6,6 +6,7 @@ import { noop } from '@decksmith/utils';
 
 import '../../i18n';
 import { ActiveFilterChips } from './ActiveFilterChips';
+import { StoryFilterPanel } from './card-filter-panel.fixture';
 import type { CardFilters } from './card-filters.types';
 import { CardSearchBar } from './CardSearchBar';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
@@ -32,7 +33,9 @@ function Controlled({
       onSearch={setQuery}
       filters={filters}
       onFiltersChange={patch}
-      onReset={reset}
+      filterPanel={
+        <StoryFilterPanel filters={filters} onFiltersChange={patch} onReset={reset} wide={wide} />
+      }
       chips={
         <ActiveFilterChips
           filters={filters}
@@ -44,9 +47,6 @@ function Controlled({
           wide={wide}
         />
       }
-      resultCount={128}
-      sets={SETS}
-      keywords={KEYWORDS}
       wide={wide}
     />
   );
@@ -61,11 +61,8 @@ const meta = {
     onSearch: () => {},
     filters: { colors: [], identity: [], rarities: [], sets: [] },
     onFiltersChange: () => {},
-    onReset: () => {},
+    filterPanel: null,
     chips: null,
-    resultCount: 0,
-    sets: SETS,
-    keywords: KEYWORDS,
     wide: true,
   },
   decorators: [

@@ -5,20 +5,10 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Color, Format } from '@decksmith/schema/primitives/enums';
 
 import '../../i18n';
+import { StoryFilterPanel } from './card-filter-panel.fixture';
 import type { CardFilters } from './card-filters.types';
-import { CardFilterControls } from './CardFilterControls';
 import { CardFilterDrawer } from './CardFilterDrawer';
-import { CardFilterFooter } from './CardFilterFooter';
-import { CardFilterResultStatus } from './CardFilterResultStatus';
 import { CardFiltersTrigger } from './CardFiltersTrigger';
-import { SAMPLE_CARD_SETS } from './card-sets.fixture';
-import { countActiveFilters } from './count-active-filters/count-active-filters';
-
-const SETS = SAMPLE_CARD_SETS.slice(0, 2);
-
-const KEYWORDS = ['Flying', 'Trample', 'Haste'];
-
-const RESULT_COUNT = 128;
 
 /**
  * Stateful host: the drawer is a shell, so the story fills its slots with the presentational
@@ -44,28 +34,13 @@ function Controlled({
     cmcMax: initialCmc,
     formats: initialFormat,
   });
-  const activeCount = countActiveFilters(filters);
   return (
-    <CardFilterDrawer
-      trigger={<CardFiltersTrigger activeCount={activeCount} wide={wide} />}
-      status={<CardFilterResultStatus resultCount={RESULT_COUNT} />}
-      footer={
-        <CardFilterFooter
-          activeCount={activeCount}
-          resultCount={RESULT_COUNT}
-          onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
-        />
-      }
+    <StoryFilterPanel
+      filters={filters}
+      onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+      onReset={() => setFilters({ colors: [], identity: [], rarities: [], sets: [] })}
       wide={wide}
-    >
-      <CardFilterControls
-        filters={filters}
-        onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-        sets={SETS}
-        keywords={KEYWORDS}
-        wide={wide}
-      />
-    </CardFilterDrawer>
+    />
   );
 }
 

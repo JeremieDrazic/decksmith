@@ -3,14 +3,8 @@ import { createFileRoute, Navigate, useLoaderData } from '@tanstack/react-router
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  cardSearchQueryOptions,
-  useCardKeywords,
-  useCardSearch,
-  useCardSets,
-} from '@decksmith/query';
+import { cardSearchQueryOptions, useCardSearch } from '@decksmith/query';
 import type { CardSort } from '@decksmith/schema/card/search';
-import type { CardSet } from '@decksmith/schema/card/sets';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
@@ -18,6 +12,7 @@ import type { CardsSearch } from '../../../components/cards/cards-search.types';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
 import { cardsRoute } from '../../../components/cards/connected/cards-route';
 import { ConnectedActiveFilterChips } from '../../../components/cards/connected/ConnectedActiveFilterChips';
+import { ConnectedCardFilterDrawer } from '../../../components/cards/connected/ConnectedCardFilterDrawer';
 import { useCardFilterActions } from '../../../components/cards/connected/use-card-filter-actions/use-card-filter-actions';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
@@ -33,10 +28,6 @@ import { toSearchParams } from '../../../components/cards/to-search-params/to-se
 import { validateCardsSearch } from '../../../components/cards/validate-cards-search/validate-cards-search';
 import { makePageHead } from '../../../lib/head/make-page-head';
 
-/** One empty list for the whole session: a `= []` default would be a new array on every render. */
-const NO_SETS: CardSet[] = [];
-const NO_KEYWORDS: string[] = [];
-
 function CardsPage() {
   const { t } = useTranslation('common');
   const search = cardsRoute.useSearch();
@@ -45,12 +36,6 @@ function CardsPage() {
   const { data, isPending, isError, isPlaceholderData, refetch } = useCardSearch(
     toSearchParams(search)
   );
-  // The set list for the edition filter — server data, fetched once and cached here
-  // rather than drilled as a hook into the filter composers (which stay presentational).
-  const { data: sets = NO_SETS } = useCardSets();
-  // The keyword vocabulary for the keyword filter — likewise server data fetched once here.
-  const { data: keywords = NO_KEYWORDS } = useCardKeywords();
-
   // Focus target for keyboard users after a page change or a reset: without it focus
   // stays on the (now-unmounted or far-below) control that triggered the change.
   // Order matters: callers run focusResults() synchronously in the handler, before the
@@ -98,7 +83,7 @@ function CardsPage() {
   );
   // The filter setters are shared with the connected components below the bar (one mapping from a
   // filter change to the URL, in `useCardFilterActions`).
-  const { setFilters, resetFilters } = useCardFilterActions();
+  const { setFilters } = useCardFilterActions();
   const setSort = useCallback(
     (sort: CardSort): void => {
       void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
@@ -162,11 +147,8 @@ function CardsPage() {
           onSearch={setQuery}
           filters={filters}
           onFiltersChange={setFilters}
-          onReset={resetFilters}
+          filterPanel={<ConnectedCardFilterDrawer wide={wide} />}
           chips={<ConnectedActiveFilterChips onEmptied={focusResultsAfterClear} wide={wide} />}
-          resultCount={data?.total ?? 0}
-          sets={sets}
-          keywords={keywords}
           wide={wide}
         />
 
