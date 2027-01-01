@@ -23,6 +23,8 @@ import {
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
+import { revalidateOnSend } from '../../utils/revalidate-on-send/revalidate-on-send.js';
+
 import {
   toAutocompleteResult,
   toCardPrint,
@@ -32,13 +34,6 @@ import {
 } from './card-mapper.js';
 
 const OracleIdParamsSchema = z.object({ oracleId: UuidSchema });
-
-/**
- * Cache header for the reference-list endpoints (sets, keywords): they only change
- * when the daily Scryfall sync runs, and each is a full-table aggregate, so a public
- * one-hour cache spares the DB repeated scans on these public, unauthenticated endpoints.
- */
-const REFERENCE_LIST_CACHE_CONTROL = 'public, max-age=3600';
 
 /**
  * Card domain routes — read-only, public (MTG reference data, not user-owned).
@@ -87,12 +82,13 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         response: { 200: CardSetsResponseSchema },
       },
+      // A reference list: kept by the client, never shown stale. With a plain `max-age` a browser
+      // showed the previous shape of the list for up to an hour after a release.
+      onSend: revalidateOnSend,
     },
     async (_request, reply) => {
       const sets = await listCardSets();
-      return reply
-        .header('cache-control', REFERENCE_LIST_CACHE_CONTROL)
-        .send(sets.map((set) => toCardSet(set)));
+      return reply.send(sets.map((set) => toCardSet(set)));
     }
   );
 
@@ -102,11 +98,13 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         response: { 200: CardKeywordsResponseSchema },
       },
+      // A reference list, like the sets.
+      onSend: revalidateOnSend,
     },
     async (_request, reply) => {
       // A flat list of the distinct keyword values — nothing to map.
       const keywords = await listCardKeywords();
-      return reply.header('cache-control', REFERENCE_LIST_CACHE_CONTROL).send(keywords);
+      return reply.send(keywords);
     }
   );
 

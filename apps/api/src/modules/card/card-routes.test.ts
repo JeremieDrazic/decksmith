@@ -268,7 +268,8 @@ describe('GET /api/v1/cards/sets', () => {
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
 
     expect(res.statusCode).toBe(200);
-    expect(res.headers['cache-control']).toBe('public, max-age=3600');
+    expect(res.headers['cache-control']).toBe('no-cache');
+    expect(res.headers.etag).toMatch(/^"[\w-]+"$/);
     expect(res.json()).toEqual([
       {
         code: 'm11',
@@ -289,6 +290,45 @@ describe('GET /api/v1/cards/sets', () => {
     ]);
   });
 
+  it('answers 304 with no body to a client that holds the current list', async () => {
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
+      { setCode: 'm11', _max: { setName: 'Magic 2011', releasedAt: new Date('2010-07-16') } },
+    ] as never);
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
+    const url = '/api/v1/cards/sets';
+    const first = await asGuest(getApp(), 'GET', url);
+    const etag = String(first.headers.etag);
+
+    const same = await getApp().inject({ method: 'GET', url, headers: { 'if-none-match': etag } });
+
+    expect(same.statusCode).toBe(304);
+    expect(same.body).toBe('');
+    expect(same.headers.etag).toBe(etag);
+    expect(same.headers['cache-control']).toBe('no-cache');
+  });
+
+  it('sends the list again when it changed since the client cached it', async () => {
+    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValueOnce([
+      { setCode: 'm11', _max: { setName: 'Magic 2011', releasedAt: new Date('2010-07-16') } },
+    ] as never);
+    const url = '/api/v1/cards/sets';
+    const first = await asGuest(getApp(), 'GET', url);
+    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValueOnce([
+      { setCode: 'm12', _max: { setName: 'Magic 2012', releasedAt: new Date('2011-07-15') } },
+    ] as never);
+
+    const changed = await getApp().inject({
+      method: 'GET',
+      url,
+      headers: { 'if-none-match': String(first.headers.etag) },
+    });
+
+    expect(changed.statusCode).toBe(200);
+    expect(changed.headers.etag).not.toBe(first.headers.etag);
+    expect(changed.json<{ code: string }[]>().map((set) => set.code)).toEqual(['m12']);
+  });
+
   it('returns 200 with an empty list when there are no prints', async () => {
     vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
@@ -301,7 +341,7 @@ describe('GET /api/v1/cards/sets', () => {
 });
 
 describe('GET /api/v1/cards/keywords', () => {
-  it('returns 200 with the flat keyword list and a cache header', async () => {
+  it('returns 200 with the flat keyword list, to revalidate before each use', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
       { keyword: 'Flying' },
       { keyword: 'Trample' },
@@ -310,7 +350,16 @@ describe('GET /api/v1/cards/keywords', () => {
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/keywords');
 
     expect(res.statusCode).toBe(200);
-    expect(res.headers['cache-control']).toBe('public, max-age=3600');
+    expect(res.headers['cache-control']).toBe('no-cache');
     expect(res.json()).toEqual(['Flying', 'Trample']);
+
+    const same = await getApp().inject({
+      method: 'GET',
+      url: '/api/v1/cards/keywords',
+      headers: { 'if-none-match': String(res.headers.etag) },
+    });
+
+    expect(same.statusCode).toBe(304);
+    expect(same.body).toBe('');
   });
 });

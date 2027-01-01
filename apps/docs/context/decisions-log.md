@@ -4,6 +4,23 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2027-01-01] — Reference lists are revalidated, not cached for an hour
+
+**Context:** `/cards/sets` and `/cards/keywords` were sent with
+`Cache-Control: public, max-age=3600`. After a release that changed the shape of the sets list, a
+browser kept showing the previous shape for up to an hour, with no way to know.
+
+**Decision:** both are sent with `Cache-Control: no-cache` and an `ETag`. The client keeps the list
+and asks before each use whether it changed: a `304` with no body when it did not, the new list at
+once when it did. Done by a route-level `onSend` hook of about twenty lines (`revalidateOnSend`),
+which digests the serialised body. Not added: `@fastify/etag`, the official plugin that does the
+same. It is the natural choice if more routes need it; for two routes a dependency was not worth
+asking for. Jérémie may swap it.
+
+**Impact:** each load of `/cards` now reaches the API for the two lists (about 50 ms and 20 ms
+locally, one aggregate query each) where a warm browser cache answered alone. The client's own
+`staleTime` still avoids a request on each navigation inside a session.
+
 ## [2027-01-01] — Connected components below the shells of `/cards`
 
 **Context:** with the compiler on, an edition pick on `/cards` still re-rendered about 100
