@@ -91,4 +91,28 @@ describe('useSetSymbol', () => {
     expect(result.current.data).toBeUndefined();
     expect(requests).toBe(1);
   });
+
+  it('keeps a failure for the next reader, which neither asks again nor goes back to pending', async () => {
+    let requests = 0;
+    server.use(
+      http.get(SYMBOL_URL, () => {
+        requests += 1;
+        return HttpResponse.json(null, { status: 404 });
+      })
+    );
+    const wrapper = createWrapper();
+
+    const first = renderHook(() => useSetSymbol('dsk', VERSION), { wrapper });
+    await waitFor(() => expect(first.result.current.isError).toBe(true));
+    first.unmount();
+    // A row of a virtual list scrolled out and back: a new reader of the same symbol.
+    const second = renderHook(() => useSetSymbol('dsk', VERSION), { wrapper });
+
+    expect(second.result.current.isError).toBe(true);
+    expect(second.result.current.isPending).toBe(false);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
+    expect(requests).toBe(1);
+  });
 });

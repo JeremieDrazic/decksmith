@@ -9,8 +9,10 @@ import { useApiClient } from '../../context/context.js';
  * A symbol never changes under its version, so it is fetched once and kept for the life of the
  * page (`staleTime` and `gcTime` without end): a row scrolled out of a long list and back shows its
  * symbol at once. All the symbols together weigh well under a megabyte. A set without a symbol
- * (`version` is `null`) asks for nothing, and a failed request is not retried: the caller shows the
- * set code instead, and the next mount asks again.
+ * (`version` is `null`) asks for nothing. A failed request is not retried and its failure is kept
+ * too (`retryOnMount: false`): the caller shows the set code instead, and a row that comes back
+ * into view does not ask again, which would blank its square each time. The query's defaults still
+ * ask again when the window regains focus or the network comes back.
  *
  * @param code - The set's code, e.g. "dsk"
  * @param version - The set's `symbolVersion` from the sets list, or `null` when it has no symbol
@@ -26,5 +28,6 @@ export function useSetSymbol(code: string, version: string | null): UseQueryResu
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false,
+    retryOnMount: false,
   });
 }
