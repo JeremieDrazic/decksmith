@@ -58,10 +58,19 @@ only when `iconSourceUri` changed. The step parses the SVG into its `viewBox` an
 `d` and its fill rule (its own `fill-rule`, else its group's, else `nonzero`). It keeps nothing
 else: no scripts, no other attributes, no raw markup.
 
-**3. Rendering the symbol.** A `SetSymbol` component in `packages/web-ui` renders
-`<svg viewBox><path d fill-rule fill="currentColor"/></svg>` from those fields. It inherits the
-colour of its text, like `ManaIcon`. The symbol is therefore readable in both themes, and can take a
-rarity colour later.
+**3. Serving and drawing the symbol** (amended 2027-01-01, see Evolution History). The API draws
+each symbol as an SVG file at its own address,
+`GET /api/v1/cards/sets/:code/symbol.svg?v=<version>`. The file holds the stored `<path>` elements
+and nothing else, each value escaped. Asked for with the set's current `symbolVersion`, it is sent
+with `Cache-Control: public, max-age=31536000, immutable`: a browser fetches a symbol once and keeps
+it. Asked for without a version, or with an older one, it is served with `no-cache`. A set without a
+symbol answers `404 SET_SYMBOL_NOT_FOUND`.
+
+A `SetSymbol` component in `packages/web-ui` draws the file as a **CSS mask** over a box filled with
+the current text colour (`bg-current`). The symbol therefore inherits the colour of its text, like
+`ManaIcon`: it is readable in both themes, and can take a rarity colour later. The mask needs the
+file's address in an inline style; this is a scoped exception to the no-arbitrary-style rule,
+recorded in `coding-rules.md`.
 
 **4. The `CardSet` DTO** is `{ code, name, setType, parentCode, releasedAt, symbolVersion }`.
 `listCardSets` reads `Set`, restricted to sets that have at least one print, newest first. The list
@@ -98,9 +107,20 @@ it, and asks before each use whether it changed.
 - **`<img src={icon_svg_uri}>` from Scryfall's CDN.** No storage, but the icons are black SVGs and
   an `<img>` cannot be recoloured: invisible on the dark theme, and no rarity colour. Every page
   would also depend on a third-party host at render time.
-- **CSS `mask-image: url(…)` with `bg-current`.** It does recolour the icon, but needs the URL in
-  inline style, which goes against the no-`var()` / no-arbitrary-style rule in components. It still
-  depends on the third-party host at render time.
+- **CSS `mask-image: url(…)` with `bg-current`, on Scryfall's file.** It does recolour the icon, but
+  needs the URL in inline style, which goes against the no-`var()` / no-arbitrary-style rule in
+  components. It still depends on the third-party host at render time. (Rejected in 2026-12; the
+  mask came back on 2027-01-01 over a file our own API serves, see Evolution History.)
+- **Path data inside the sets list, drawn inline** (the first version of decisions 3 and 4). Clean
+  to draw, but the list weighed 1.85 MB. Replaced on 2027-01-01.
+- **One SVG sprite for all symbols**, drawn with `<use href="sprite.svg#code">`: the text colour
+  with no mask and no inline style. But 687 KB for the 369 distinct symbols (300 KB compressed),
+  fetched whole for a picker that shows twenty rows, and fetched again whenever one symbol changes.
+  An external `<use>` also needs the file on the page's own origin, which is true in production and
+  not in development or in the journey tests (web on one port, API on another).
+- **Path data per symbol as JSON**, drawn by the inline `SetSymbol`. It keeps the first rendering,
+  but needs a request and a state update per visible row, and the code shows for a moment before
+  each symbol arrives.
 - **Store the raw SVG markup and inject it.** It recolours and works offline, but brings third-party
   markup into the DOM through `dangerouslySetInnerHTML`. That is an XSS surface for no gain over
   path data.
@@ -172,6 +192,23 @@ it, and asks before each use whether it changed.
   to an hour after a release.
 - **Still to decide:** how a client gets one symbol and draws it. Decision 3 (a `SetSymbol` drawn
   from path data, in the text colour) stands until then, and no endpoint serves a symbol yet.
+
+### 2027-01-01: One file per symbol, drawn as a CSS mask
+
+- **Decided by Jérémie** among three ways to get and draw one symbol: a file per symbol drawn as a
+  CSS mask, path data per symbol as JSON drawn inline, and one sprite for all symbols (his own
+  proposal, measured: see Alternatives considered). The file per symbol is the lightest (about 1.3
+  KB each, about twenty on a first display of the picker) and works the same in development and in
+  production.
+- **The cost accepted:** one inline style in `SetSymbol` for the file's address, as a scoped
+  exception. The mask-image alternative had been rejected for that reason in the first version.
+- **Done here:** the route `GET /cards/sets/:code/symbol.svg` (decision 3). A mask is fetched
+  without credentials and needs CORS when the API is on another origin: the API's CORS setup covers
+  it. The symbols have a rate limit of their own (1,200 a minute), so a scroll through the whole
+  list does not use up the budget of the other routes. The `SetSymbol` component follows in its own
+  change.
+- A child set shares its parent's symbol but has its own address: the same drawing can be fetched
+  under two codes. Accepted: a symbol is about 1.3 KB and is fetched once.
 
 ## References
 
