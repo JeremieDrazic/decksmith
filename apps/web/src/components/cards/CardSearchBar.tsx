@@ -1,11 +1,10 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { InputGroup } from '@decksmith/web-ui';
 
 import type { CardSet } from '@decksmith/schema/card/sets';
 
-import { ActiveFilterChips } from './ActiveFilterChips';
 import type { CardFilters } from './card-filters.types';
 import { CardColorsPopover } from './CardColorsPopover';
 import { CardFilterDrawer } from './CardFilterDrawer';
@@ -28,8 +27,8 @@ import { filterChangeHandlers } from './filter-change-handlers/filter-change-han
  * @param filters - The active filter state (colours, rarity, …).
  * @param onFiltersChange - Called with the fields that changed (a patch), never the whole state.
  * @param onReset - Clears every filter.
- * @param onEmptied - Called when clearing the last active filter chip (or Reset) empties the
- *   chip group; the route moves focus to the results region so it never falls to the body.
+ * @param chips - The active-filter chips, as a slot. The route fills it with the connected chips,
+ *   which read the filters themselves (coding-rules.md § Connected components).
  * @param resultCount - The number of results the current criteria produce.
  * @param sets - The set list for the edition picker (server data the route fetches).
  * @param keywords - The keyword vocabulary for the keyword picker (server data the route fetches).
@@ -42,7 +41,7 @@ export const CardSearchBar = memo(function CardSearchBar({
   filters,
   onFiltersChange,
   onReset,
-  onEmptied,
+  chips,
   resultCount,
   sets,
   keywords,
@@ -53,7 +52,7 @@ export const CardSearchBar = memo(function CardSearchBar({
   filters: CardFilters;
   onFiltersChange: (patch: Partial<CardFilters>) => void;
   onReset: () => void;
-  onEmptied: () => void;
+  chips: ReactNode;
   resultCount: number;
   sets: CardSet[];
   keywords: string[];
@@ -101,15 +100,7 @@ export const CardSearchBar = memo(function CardSearchBar({
           <div className="shrink-0">{drawer}</div>
         )}
 
-        <ActiveFilterChips
-          filters={filters}
-          onFiltersChange={onFiltersChange}
-          onReset={onReset}
-          onEmptied={onEmptied}
-          sets={sets}
-          keywords={keywords}
-          wide={wide}
-        />
+        {chips}
       </InputGroup>
     </div>
   );

@@ -17,6 +17,7 @@ import { apiClient } from '../../../lib/api-client';
 import type { CardsSearch } from '../../../components/cards/cards-search.types';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
 import { cardsRoute } from '../../../components/cards/connected/cards-route';
+import { ConnectedActiveFilterChips } from '../../../components/cards/connected/ConnectedActiveFilterChips';
 import { useCardFilterActions } from '../../../components/cards/connected/use-card-filter-actions/use-card-filter-actions';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
@@ -162,7 +163,7 @@ function CardsPage() {
           filters={filters}
           onFiltersChange={setFilters}
           onReset={resetFilters}
-          onEmptied={focusResultsAfterClear}
+          chips={<ConnectedActiveFilterChips onEmptied={focusResultsAfterClear} wide={wide} />}
           resultCount={data?.total ?? 0}
           sets={sets}
           keywords={keywords}

@@ -4,6 +4,24 @@ Micro-decisions that don't warrant a full ADR. Ordered newest-first.
 
 ---
 
+## [2027-01-01] — Connected components below the shells of `/cards`
+
+**Context:** with the compiler on, an edition pick on `/cards` still re-rendered about 100
+components. The filters and the result count go down as props through the search bar and the filter
+drawer, so both shells render on every change to reach the few components that show it. Splitting
+the page into `memo` sections was tried first and gained nothing: it subscribes above the shells.
+
+**Decision:** a component that shows an often-changing value subscribes to it itself, below the
+shell, through a thin `Connected<Name>` wrapper in `components/cards/connected/`. The shell takes it
+as a slot. The presentational components stay as they are, and a connected component has stories on
+a route decorator (`withCardsRoute`: a memory router with the app's search validation, a stub API
+client). A `web-ui` brick never reads a source; an app wrapper subscribes it. Rules in
+`coding-rules.md` § Connected components. Approved by Jérémie. Rejected: a React context for the
+filters (every consumer renders on every change); leaving the connected parts without stories.
+
+**Impact:** measured in a spike, the same pick goes from 100 to 66 re-renders, with no measurable
+change in time on this screen. The pattern is set for the deck builder, whose shells are heavier.
+
 ## [2026-12-31] — The React Compiler is adopted (ADR-0037)
 
 **Context:** after the hand fixes below, an edition pick on `/cards` still re-rendered 196
