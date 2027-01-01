@@ -29,3 +29,29 @@ production.
 In CI the journeys run as their own required job on a fresh Supabase stack, building and starting
 the servers themselves. On failure the Playwright trace, screenshots and HTML report are kept as
 artefacts.
+
+## Render budgets
+
+`tests/render-budget.spec.ts` counts what React renders for a few filter changes on `/cards` and
+fails above a ceiling. It exists because a render regression breaks nothing: on 2026-12-31 one
+edition pick rendered about 1,300 components with every check green.
+
+`src/render-counter.ts` does the counting, and any journey can use it:
+
+```ts
+await installRenderCounter(page); // before the first navigation
+const count = await countRenders(page, async () => {
+  await page.getByRole('option', { name: 'Zqtest Set B' }).click();
+  await expect(showResults).toHaveText('Show 1 card'); // end on the visible result
+});
+expect(count.rerenders, count.byComponent).toBeLessThanOrEqual(CEILING);
+```
+
+It registers as React's DevTools hook, so it works on the production build CI runs, and it gives the
+same counts there as on the development build. On a failure the message lists the components that
+rendered; their names are readable against `pnpm dev:app` and minified in CI, so reproduce locally
+to read them.
+
+A ceiling is the count measured when it was set, plus a small margin. Raising one is a decision: the
+pull request says why in its Learned section. Lowering a count lowers its ceiling in the same pull
+request.
