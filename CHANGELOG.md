@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.0](https://github.com/JeremieDrazic/decksmith/compare/v1.21.0...v1.22.0) (2027-01-01)
+
+
+### Features
+
+* **api:** a set symbol is served as path data, not as an SVG file ([#368](https://github.com/JeremieDrazic/decksmith/issues/368)) ([dd491d5](https://github.com/JeremieDrazic/decksmith/commit/dd491d58da34ef0ebadbc2e7403c981cdaee8dc4))
+
 ## [1.21.0](https://github.com/JeremieDrazic/decksmith/compare/v1.20.11...v1.21.0) (2027-01-01)
 
 
