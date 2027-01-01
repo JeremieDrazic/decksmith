@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.0](https://github.com/JeremieDrazic/decksmith/compare/v1.22.0...v1.23.0) (2027-01-01)
+
+
+### Features
+
+* **web-ui:** SetSymbol has a pending state ([#371](https://github.com/JeremieDrazic/decksmith/issues/371)) ([295873a](https://github.com/JeremieDrazic/decksmith/commit/295873abb1bb344c2c4bc65eaa94ce688c8ba647))
+
 ## [1.22.0](https://github.com/JeremieDrazic/decksmith/compare/v1.21.0...v1.22.0) (2027-01-01)
 
 
