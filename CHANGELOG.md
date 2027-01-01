@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.1](https://github.com/JeremieDrazic/decksmith/compare/v1.23.0...v1.23.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **query:** a set symbol that failed is not asked again on each mount ([#373](https://github.com/JeremieDrazic/decksmith/issues/373)) ([90bd3be](https://github.com/JeremieDrazic/decksmith/commit/90bd3be4293083bcf383652e1273b160a773b795))
+
 ## [1.23.0](https://github.com/JeremieDrazic/decksmith/compare/v1.22.0...v1.23.0) (2027-01-01)
 
 
