@@ -1,5 +1,5 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
+import { measureElement, useVirtualizer, type Virtualizer } from '@tanstack/react-virtual';
 import { Check } from 'lucide-react';
 import {
   memo,
@@ -16,11 +16,15 @@ import { OPTION_HIGHLIGHT } from '../../floating/option-highlight';
 import { CONTROL_MIN_HEIGHT } from '../../sizing/control-min-height';
 import { CONTROL_TEXT } from '../../sizing/control-text';
 import { listRows } from '../list-rows/list-rows';
+import { measureFloatingRow } from '../measure-floating-row/measure-floating-row';
 import type { OptionScroller } from '../option-scroller.types';
 import type { SearchOption, SearchOptionGroup } from '../search-option.types';
 
 /** A row's height before it is measured: the control height of the size (a long label wraps taller). */
 const ROW_ESTIMATE = { xs: 24, sm: 32, md: 36, lg: 44 } as const;
+
+/** A group heading's height, the same at every size: its padding and one line of `text-xs`. */
+const HEADING_ESTIMATE = 30;
 
 /** Rows rendered beyond the viewport on each side, so a fast scroll never shows a blank. */
 const OVERSCAN = 12;
@@ -31,6 +35,8 @@ type OptionListProps = {
   className?: string;
   /** Names the list when no popup does (inline mode). */
   label?: string;
+  /** The list sits in a floating popup, which gets its width after the first commit. */
+  floating?: boolean;
   /** Filled with the list's scroller, so the Root can scroll to a highlight (`useVirtualOptions`). */
   virtualizerRef: RefObject<OptionScroller | null>;
 };
@@ -145,6 +151,7 @@ export function OptionList({
   controlSize,
   className,
   label,
+  floating = false,
   virtualizerRef,
 }: OptionListProps) {
   const filtered = Combobox.useFilteredItems<SearchOption>();
@@ -154,7 +161,11 @@ export function OptionList({
   const virtualizer: Virtualizer<HTMLDivElement, Element> = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollElement.current,
-    estimateSize: () => ROW_ESTIMATE[controlSize],
+    // Exact for a heading and for a one-line option: the rows are then placed once, not twice.
+    estimateSize: (row) =>
+      rows[row]?.kind === 'heading' ? HEADING_ESTIMATE : ROW_ESTIMATE[controlSize],
+    // In a popup, a row is not measured before the popup has its width (`measureFloatingRow`).
+    measureElement: floating ? measureFloatingRow : measureElement,
     overscan: OVERSCAN,
     // The listbox's own padding (p-1): a row scrolled to an edge keeps it.
     scrollPaddingStart: 4,
