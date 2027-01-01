@@ -5,12 +5,17 @@ import { signIn } from '../src/sign-in.js';
 
 // A render budget for the filters of /cards. On 2026-12-31 one edition pick rendered about 1,300
 // components, and nothing had noticed: every check was green. This journey counts what React
-// renders for three filter changes and fails above a ceiling, so the next such regression fails a
-// pull request instead of being felt by a user.
+// renders for a few filter interactions and fails above a ceiling, so the next such regression
+// fails a pull request instead of being felt by a user.
 //
 // The counts are the same on a development and on a production build, and from one run to the
 // next: 72, 87 and 45 against the local database when the budget was set. CI, whose database holds
 // only the fixture, measured 72, 84 and 45. The margin covers that difference.
+//
+// Opening the edition picker was added on 2027-01-02, when its rows were found to be placed twice
+// (about 200 renders; 74 since). Its rows must not render at all while it opens. 30 of the 74 were
+// the 15 edition symbols in view drawing themselves as their drawing arrived, which CI's fixture
+// does not have: the measure is a second opening, 44 both locally and in CI.
 //
 // The ceilings are not targets. Each is the count measured when the budget was last set, plus
 // MARGIN for the little that may differ between two machines. A pull request that needs to raise
@@ -18,6 +23,8 @@ import { signIn } from '../src/sign-in.js';
 // (coding-rules.md § Re-renders).
 const MARGIN = 5;
 const BUDGET = {
+  /** Opening the edition picker in the Filters drawer. */
+  openPicker: 44 + MARGIN,
   /** Picking a first edition in the Filters drawer. */
   firstEdition: 72 + MARGIN,
   /** Adding a second edition to the first. */
@@ -62,7 +69,19 @@ test('a filter change on /cards renders within its budget', async ({ page }) => 
 
   const showResults = page.getByRole('button', { name: /^Show \d+ card/ });
   const editionSearch = page.getByRole('combobox', { name: 'Search editions' });
-  await page.getByRole('combobox', { name: 'Edition', exact: true }).click();
+  const openPicker = async () => {
+    await page.getByRole('combobox', { name: 'Edition', exact: true }).click();
+    await expect(editionSearch).toBeFocused();
+    await expect(page.getByRole('option').first()).toBeVisible();
+  };
+  // A first opening fetches the drawings of the edition symbols in view, and each symbol renders
+  // as its drawing arrives: as many renders as the database has symbols there, none in CI. The
+  // second opening has them in cache, and counts the same everywhere.
+  await openPicker();
+  await page.keyboard.press('Escape');
+  await expect(editionSearch).toBeHidden();
+  const opening = await countRenders(page, openPicker);
+  expectWithinBudget(opening, BUDGET.openPicker, 'opening the edition picker');
 
   // Typing in the picker's search is not part of the measure: only the pick is.
   await editionSearch.pressSequentially('Zqtest Set B');
