@@ -7,9 +7,14 @@ import type { CardSet } from '@decksmith/schema/card/sets';
 
 import type { CardFilters } from './card-filters.types';
 import { CardColorsPopover } from './CardColorsPopover';
+import { CardFilterControls } from './CardFilterControls';
 import { CardFilterDrawer } from './CardFilterDrawer';
+import { CardFilterFooter } from './CardFilterFooter';
+import { CardFilterResultStatus } from './CardFilterResultStatus';
+import { CardFiltersTrigger } from './CardFiltersTrigger';
 import { CardRarityPicker } from './CardRarityPicker';
 import { CardSearchField } from './CardSearchField';
+import { countActiveFilters } from './count-active-filters/count-active-filters';
 import { filterChangeHandlers } from './filter-change-handlers/filter-change-handlers';
 
 /**
@@ -62,16 +67,25 @@ export const CardSearchBar = memo(function CardSearchBar({
   const { colors, rarities } = filters;
   const change = useMemo(() => filterChangeHandlers(onFiltersChange), [onFiltersChange]);
 
+  const activeCount = countActiveFilters(filters);
+
   const drawer = (
     <CardFilterDrawer
-      filters={filters}
-      onFiltersChange={onFiltersChange}
-      onReset={onReset}
-      resultCount={resultCount}
-      sets={sets}
-      keywords={keywords}
+      trigger={<CardFiltersTrigger activeCount={activeCount} wide={wide} />}
+      status={<CardFilterResultStatus resultCount={resultCount} />}
+      footer={
+        <CardFilterFooter activeCount={activeCount} resultCount={resultCount} onReset={onReset} />
+      }
       wide={wide}
-    />
+    >
+      <CardFilterControls
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        sets={sets}
+        keywords={keywords}
+        wide={wide}
+      />
+    </CardFilterDrawer>
   );
 
   return (
