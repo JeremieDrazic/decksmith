@@ -1,5 +1,5 @@
 import { captureException } from '@sentry/react';
-import { createFileRoute, getRouteApi, Navigate, useLoaderData } from '@tanstack/react-router';
+import { createFileRoute, Navigate, useLoaderData } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,11 +14,10 @@ import type { CardSet } from '@decksmith/schema/card/sets';
 import { BREAKPOINTS, Heading, Text, useIsHydrated, useMediaQuery } from '@decksmith/web-ui';
 
 import { apiClient } from '../../../lib/api-client';
-import { applyFiltersPatch } from '../../../components/cards/apply-filters-patch/apply-filters-patch';
-import type { CardFilters } from '../../../components/cards/card-filters.types';
 import type { CardsSearch } from '../../../components/cards/cards-search.types';
-import { filtersToSearchPatch } from '../../../components/cards/filters-to-search-patch/filters-to-search-patch';
 import { getCardResultsStatus } from '../../../components/cards/card-results-status';
+import { cardsRoute } from '../../../components/cards/connected/cards-route';
+import { useCardFilterActions } from '../../../components/cards/connected/use-card-filter-actions/use-card-filter-actions';
 import { CardResults } from '../../../components/cards/CardResults';
 import { CardResultsSkeleton } from '../../../components/cards/CardResultsSkeleton';
 import { CardSearchBar } from '../../../components/cards/CardSearchBar';
@@ -33,19 +32,14 @@ import { toSearchParams } from '../../../components/cards/to-search-params/to-se
 import { validateCardsSearch } from '../../../components/cards/validate-cards-search/validate-cards-search';
 import { makePageHead } from '../../../lib/head/make-page-head';
 
-/** The UI's empty filter state — a Reset maps it through `filtersToSearchPatch`. */
-const EMPTY_FILTERS: CardFilters = { colors: [], identity: [], rarities: [], sets: [] };
-
 /** One empty list for the whole session: a `= []` default would be a new array on every render. */
 const NO_SETS: CardSet[] = [];
 const NO_KEYWORDS: string[] = [];
 
-const routeApi = getRouteApi('/_authenticated/cards/');
-
 function CardsPage() {
   const { t } = useTranslation('common');
-  const search = routeApi.useSearch();
-  const navigate = routeApi.useNavigate();
+  const search = cardsRoute.useSearch();
+  const navigate = cardsRoute.useNavigate();
 
   const { data, isPending, isError, isPlaceholderData, refetch } = useCardSearch(
     toSearchParams(search)
@@ -88,7 +82,7 @@ function CardsPage() {
   // Selected with the router's structural sharing: the filter state keeps its identity until a
   // filter changes, so a page, sort or query change leaves the filter composers alone. Every
   // handler below is stable too; the memoised sections then render only for a change of their own.
-  const filters = routeApi.useSearch({ select: searchToFilters });
+  const filters = cardsRoute.useSearch({ select: searchToFilters });
   const hasQuery = search.q !== undefined;
 
   // Any criterion change returns to page 1; a page change keeps everything else. Each handler
@@ -101,15 +95,9 @@ function CardsPage() {
     },
     [navigate]
   );
-  // One setter for every filter: a control sends the fields it changes, `applyFiltersPatch` merges
-  // them into the previous URL's filters (ADR-0018 § State Management — a new dimension maps itself
-  // there, never a new prop threaded through the tree).
-  const setFilters = useCallback(
-    (patch: Partial<CardFilters>): void => {
-      void navigate({ search: (prev) => applyFiltersPatch(prev, patch) });
-    },
-    [navigate]
-  );
+  // The filter setters are shared with the connected components below the bar (one mapping from a
+  // filter change to the URL, in `useCardFilterActions`).
+  const { setFilters, resetFilters } = useCardFilterActions();
   const setSort = useCallback(
     (sort: CardSort): void => {
       void navigate({ search: (prev) => ({ ...prev, sort, page: 1 }) });
@@ -123,13 +111,6 @@ function CardsPage() {
     },
     [navigate, focusResults]
   );
-  // Reset = mapping the empty filter state through the same patch, so one function owns the
-  // filter → URL mapping (no second list of params to keep in step).
-  const resetFilters = useCallback((): void => {
-    void navigate({
-      search: (prev) => ({ ...prev, ...filtersToSearchPatch(EMPTY_FILTERS), page: 1 }),
-    });
-  }, [navigate]);
   const clearAll = useCallback((): void => {
     void navigate({ search: (prev) => ({ page: 1, sort: prev.sort }) });
     focusResults();
