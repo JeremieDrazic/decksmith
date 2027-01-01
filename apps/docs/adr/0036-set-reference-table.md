@@ -58,19 +58,18 @@ only when `iconSourceUri` changed. The step parses the SVG into its `viewBox` an
 `d` and its fill rule (its own `fill-rule`, else its group's, else `nonzero`). It keeps nothing
 else: no scripts, no other attributes, no raw markup.
 
-**3. Serving and drawing the symbol** (amended 2027-01-01, see Evolution History). The API draws
-each symbol as an SVG file at its own address,
-`GET /api/v1/cards/sets/:code/symbol.svg?v=<version>`. The file holds the stored `<path>` elements
-and nothing else, each value escaped. Asked for with the set's current `symbolVersion`, it is sent
-with `Cache-Control: public, max-age=31536000, immutable`: a browser fetches a symbol once and keeps
+**3. Serving and drawing the symbol** (amended 2027-01-01, see Evolution History). The API serves
+each symbol on its own, as data: `GET /api/v1/cards/sets/:code/symbol?v=<version>` returns
+`{ viewBox, paths: [{ d, evenOdd }] }`. Asked for with the set's current `symbolVersion`, it is sent
+with `Cache-Control: public, max-age=31536000, immutable`: a client fetches a symbol once and keeps
 it. Asked for without a version, or with an older one, it is served with `no-cache`. A set without a
 symbol answers `404 SET_SYMBOL_NOT_FOUND`.
 
-A `SetSymbol` component in `packages/web-ui` draws the file as a **CSS mask** over a box filled with
-the current text colour (`bg-current`). The symbol therefore inherits the colour of its text, like
-`ManaIcon`: it is readable in both themes, and can take a rarity colour later. The mask needs the
-file's address in an inline style; this is a scoped exception to the no-arbitrary-style rule,
-recorded in `coding-rules.md`.
+A `SetSymbol` component in `packages/web-ui` renders
+`<svg viewBox><path d fill-rule fill="currentColor"/></svg>` from those fields. It inherits the
+colour of its text, like `ManaIcon`. The symbol is therefore readable in both themes, and can take a
+rarity colour later. The component reads no source (a `web-ui` brick never does): the app fetches
+the symbol of each row it shows and hands it over.
 
 **4. The `CardSet` DTO** is `{ code, name, setType, parentCode, releasedAt, symbolVersion }`.
 `listCardSets` reads `Set`, restricted to sets that have at least one print, newest first. The list
@@ -107,20 +106,19 @@ it, and asks before each use whether it changed.
 - **`<img src={icon_svg_uri}>` from Scryfall's CDN.** No storage, but the icons are black SVGs and
   an `<img>` cannot be recoloured: invisible on the dark theme, and no rarity colour. Every page
   would also depend on a third-party host at render time.
-- **CSS `mask-image: url(…)` with `bg-current`, on Scryfall's file.** It does recolour the icon, but
-  needs the URL in inline style, which goes against the no-`var()` / no-arbitrary-style rule in
-  components. It still depends on the third-party host at render time. (Rejected in 2026-12; the
-  mask came back on 2027-01-01 over a file our own API serves, see Evolution History.)
-- **Path data inside the sets list, drawn inline** (the first version of decisions 3 and 4). Clean
-  to draw, but the list weighed 1.85 MB. Replaced on 2027-01-01.
+- **CSS `mask-image: url(…)` with `bg-current`.** It does recolour the icon, but needs the URL in
+  inline style, which goes against the no-`var()` / no-arbitrary-style rule in components. On
+  Scryfall's file it also depends on a third-party host at render time. Tried on 2027-01-01 over a
+  file served by our own API, and dropped the same day (see Evolution History).
+- **Path data inside the sets list** (the first version of decision 4). One request, but the list
+  weighed 1.85 MB. Replaced on 2027-01-01.
 - **One SVG sprite for all symbols**, drawn with `<use href="sprite.svg#code">`: the text colour
-  with no mask and no inline style. But 687 KB for the 369 distinct symbols (300 KB compressed),
-  fetched whole for a picker that shows twenty rows, and fetched again whenever one symbol changes.
-  An external `<use>` also needs the file on the page's own origin, which is true in production and
-  not in development or in the journey tests (web on one port, API on another).
-- **Path data per symbol as JSON**, drawn by the inline `SetSymbol`. It keeps the first rendering,
-  but needs a request and a state update per visible row, and the code shows for a moment before
-  each symbol arrives.
+  with no inline style. But 687 KB for the 369 distinct symbols (300 KB compressed), fetched whole
+  for a picker that shows twenty rows, and fetched again whenever one symbol changes. An external
+  `<use>` also needs the file on the page's own origin, which is true in production and not in
+  development or in the journey tests (web on one port, API on another).
+- **Bundle the symbols with the app, like the mana icons.** The mana icons are about fifteen and
+  never change; there are 369 distinct set symbols, 687 KB, and new ones with every set.
 - **Store the raw SVG markup and inject it.** It recolours and works offline, but brings third-party
   markup into the DOM through `dangerouslySetInnerHTML`. That is an XSS surface for no gain over
   path data.
@@ -193,22 +191,26 @@ it, and asks before each use whether it changed.
 - **Still to decide:** how a client gets one symbol and draws it. Decision 3 (a `SetSymbol` drawn
   from path data, in the text colour) stands until then, and no endpoint serves a symbol yet.
 
-### 2027-01-01: One file per symbol, drawn as a CSS mask
+### 2027-01-01: One request per symbol, drawn as a real SVG
 
-- **Decided by Jérémie** among three ways to get and draw one symbol: a file per symbol drawn as a
-  CSS mask, path data per symbol as JSON drawn inline, and one sprite for all symbols (his own
-  proposal, measured: see Alternatives considered). The file per symbol is the lightest (about 1.3
-  KB each, about twenty on a first display of the picker) and works the same in development and in
-  production.
-- **The cost accepted:** one inline style in `SetSymbol` for the file's address, as a scoped
-  exception. The mask-image alternative had been rejected for that reason in the first version.
-- **Done here:** the route `GET /cards/sets/:code/symbol.svg` (decision 3). A mask is fetched
-  without credentials and needs CORS when the API is on another origin: the API's CORS setup covers
-  it. The symbols have a rate limit of their own (1,200 a minute), so a scroll through the whole
-  list does not use up the budget of the other routes. The `SetSymbol` component follows in its own
-  change.
+- **Decided by Jérémie**, in two steps the same day. First a file per symbol drawn as a CSS mask,
+  chosen over path data per symbol and over one sprite for all symbols (his own proposal, measured:
+  see Alternatives considered). The route was built and the mask checked in a browser (24 real
+  symbols, both themes, API on another port than the page). Then, seeing it: he prefers real SVG
+  elements, like the other icons. The mask was dropped before any component used it.
+- **What the two had in common**, and why the change was cheap: one small request per symbol (a
+  median of about 1.3 KB of path data, about twenty on a first display of the picker), kept for ever
+  under its version, and an empty square while it loads. The difference is who loads it: the browser
+  alone for a mask, a query of the app for path data.
+- **What the real SVG keeps:** decision 3's rendering as first written, the existing `SetSymbol` and
+  its stories, and no inline style. **Its cost:** a request handled in JavaScript and a render per
+  visible row when its symbol arrives.
+- **Done here:** the route `GET /cards/sets/:code/symbol` returns the path data (it returned an SVG
+  file for a few hours, #366). The stored symbol is validated before it is sent: a real viewBox,
+  path commands and numbers only. The symbols have a rate limit of their own (1,200 a minute), so a
+  scroll through the whole list does not use up the budget of the other routes.
 - A child set shares its parent's symbol but has its own address: the same drawing can be fetched
-  under two codes. Accepted: a symbol is about 1.3 KB and is fetched once.
+  under two codes. Accepted: a symbol is small and is fetched once.
 
 ## References
 

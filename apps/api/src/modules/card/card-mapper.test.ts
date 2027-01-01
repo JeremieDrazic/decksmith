@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   toAutocompleteResult,
   toCardSet,
+  toSetSymbol,
   toCardPrint,
   toCardSearchResult,
   toCardWithPrints,
@@ -269,5 +270,33 @@ describe('toCardSet', () => {
       symbolVersion: null,
     };
     expect(toCardSet(unknown)).toEqual(unknown);
+  });
+});
+
+describe('toSetSymbol', () => {
+  const paths = [
+    { d: 'M0 0h32v32z', evenOdd: true },
+    { d: 'M4 4h8v8z', evenOdd: false },
+  ];
+
+  it('keeps the viewBox and every path with its fill rule', () => {
+    expect(toSetSymbol({ viewBox: '0 0 32 32', paths, version: '3f2a9c1b07de' })).toEqual({
+      viewBox: '0 0 32 32',
+      paths,
+    });
+  });
+
+  it('leaves the version out of the response', () => {
+    expect(
+      toSetSymbol({ viewBox: '0 0 32 32', paths, version: '3f2a9c1b07de' })
+    ).not.toHaveProperty('version');
+  });
+
+  it('does not change the record it was given', () => {
+    const record = { viewBox: '0 0 32 32', paths, version: '3f2a9c1b07de' };
+
+    toSetSymbol(record);
+
+    expect(record).toEqual({ viewBox: '0 0 32 32', paths, version: '3f2a9c1b07de' });
   });
 });

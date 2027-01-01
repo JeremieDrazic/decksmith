@@ -9,7 +9,7 @@ import {
 } from '@decksmith/schema/card/card-print';
 import { CardKeywordsResponseSchema } from '@decksmith/schema/card/keywords';
 import { CardSearchQuerySchema, CardSearchResponseSchema } from '@decksmith/schema/card/search';
-import { CardSetsResponseSchema } from '@decksmith/schema/card/sets';
+import { CardSetsResponseSchema, SetSymbolSchema } from '@decksmith/schema/card/sets';
 import { UuidSchema } from '@decksmith/schema/primitives/common';
 import { toPaginated } from '@decksmith/schema/primitives/pagination';
 import {
@@ -31,9 +31,9 @@ import {
   toCardPrint,
   toCardSearchResult,
   toCardSet,
+  toSetSymbol,
   toCardWithPrints,
 } from './card-mapper.js';
-import { toSetSymbolSvg } from './to-set-symbol-svg.js';
 
 const OracleIdParamsSchema = z.object({ oracleId: UuidSchema });
 
@@ -43,17 +43,15 @@ const SetSymbolParamsSchema = z.object({ code: z.string().regex(/^[a-z0-9]{1,10}
 /** `v` is the `symbolVersion` the sets list gave for this set. */
 const SetSymbolQuerySchema = z.object({ v: z.string().max(64).optional() });
 
-/** A symbol asked for with its current version never changes at that address: kept for a year. */
+/**
+ * A symbol asked for with its current version never changes at that address: kept for a year.
+ * `public` holds while every client gets the same response: the CORS origin is one fixed value and
+ * the route sets no cookie. If the allowed origin ever depends on the request, add `Vary: Origin`.
+ */
 const KEPT_FOR_EVER = 'public, max-age=31536000, immutable';
 
 /** Asked for without its version, or with an older one: served, but not kept. */
 const NOT_KEPT = 'no-cache';
-
-/**
- * The symbol is an image the API draws: it loads nothing and runs nothing, even opened on its own
- * in a tab.
- */
-const NOTHING_LOADED = "default-src 'none'; style-src 'unsafe-inline'";
 
 /**
  * The symbols have their own budget, apart from the 100 requests a minute of the other routes: a
@@ -120,24 +118,20 @@ const cardRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.get(
-    '/sets/:code/symbol.svg',
+    '/sets/:code/symbol',
     {
       schema: {
         params: SetSymbolParamsSchema,
         querystring: SetSymbolQuerySchema,
-        produces: ['image/svg+xml'],
-        response: { 200: z.string().describe('The symbol, as an SVG document') },
+        response: { 200: SetSymbolSchema },
       },
       config: { rateLimit: SET_SYMBOL_RATE_LIMIT },
     },
     async (request, reply) => {
       const symbol = await getCardSetSymbol(request.params.code);
       return reply
-        .type('image/svg+xml; charset=utf-8')
         .header('cache-control', request.query.v === symbol.version ? KEPT_FOR_EVER : NOT_KEPT)
-        .header('x-content-type-options', 'nosniff')
-        .header('content-security-policy', NOTHING_LOADED)
-        .send(toSetSymbolSvg(symbol));
+        .send(toSetSymbol(symbol));
     }
   );
 

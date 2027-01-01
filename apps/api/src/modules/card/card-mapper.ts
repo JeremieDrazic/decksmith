@@ -2,7 +2,7 @@ import type { PrismaCardFace, PrismaCardPrint } from '@decksmith/db';
 import type { CardFace, CardSearchResult, Legalities } from '@decksmith/schema/card/card';
 import type { CardImages, CardPrint, CardWithPrints } from '@decksmith/schema/card/card-print';
 import type { Prices } from '@decksmith/schema/card/prices';
-import type { CardSet } from '@decksmith/schema/card/sets';
+import type { CardSet, SetSymbol } from '@decksmith/schema/card/sets';
 import type { Color, Rarity } from '@decksmith/schema/primitives/enums';
 import type {
   AutocompleteRow,
@@ -181,4 +181,15 @@ export function toCardSet(record: CardSetRecord): CardSet {
     releasedAt: record.releasedAt ? record.releasedAt.toISOString().slice(0, 10) : null,
     symbolVersion: record.symbolVersion,
   };
+}
+
+/**
+ * Convert a set's symbol from `getCardSetSymbol` to the API DTO: the drawing, without its version
+ * (the version is how the client asked for it, and is part of the address).
+ *
+ * @param record - A symbol from `getCardSetSymbol`
+ * @returns The symbol as the `/cards/sets/:code/symbol` endpoint returns it
+ */
+export function toSetSymbol(record: SetSymbol & { version: string }): SetSymbol {
+  return { viewBox: record.viewBox, paths: record.paths };
 }

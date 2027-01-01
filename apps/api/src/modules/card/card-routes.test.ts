@@ -339,9 +339,9 @@ describe('GET /api/v1/cards/sets', () => {
   });
 });
 
-describe('GET /api/v1/cards/sets/:code/symbol.svg', () => {
+describe('GET /api/v1/cards/sets/:code/symbol', () => {
   const SOURCE = 'https://svgs.scryfall.io/sets/dsk.svg?1727668800';
-  const SYMBOL_URL = '/api/v1/cards/sets/dsk/symbol.svg';
+  const SYMBOL_URL = '/api/v1/cards/sets/dsk/symbol';
   const symbolRow = {
     iconViewBox: '0 0 32 32',
     iconPaths: [{ d: 'M0 0h32v32z', evenOdd: true }],
@@ -361,21 +361,18 @@ describe('GET /api/v1/cards/sets/:code/symbol.svg', () => {
     return set?.symbolVersion ?? '';
   }
 
-  it('serves the symbol as an SVG, kept for ever when asked with the version of the list', async () => {
+  it('serves the drawing, kept for ever when asked with the version of the list', async () => {
     const version = await currentVersion();
     vi.mocked(prisma.mtgSet.findUnique).mockResolvedValue(symbolRow as never);
 
     const response = await asGuest(getApp(), 'GET', `${SYMBOL_URL}?v=${version}`);
 
     expect(response.statusCode).toBe(200);
-    expect(response.headers['content-type']).toBe('image/svg+xml; charset=utf-8');
     expect(response.headers['cache-control']).toBe('public, max-age=31536000, immutable');
-    expect(response.headers['x-content-type-options']).toBe('nosniff');
-    expect(response.headers['content-security-policy']).toContain("default-src 'none'");
-    expect(response.body).toBe(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
-        '<path d="M0 0h32v32z" fill-rule="evenodd"/></svg>'
-    );
+    expect(response.json()).toEqual({
+      viewBox: '0 0 32 32',
+      paths: [{ d: 'M0 0h32v32z', evenOdd: true }],
+    });
     expect(prisma.mtgSet.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({ where: { code: 'dsk' } })
     );
@@ -407,12 +404,16 @@ describe('GET /api/v1/cards/sets/:code/symbol.svg', () => {
     expect(unknown.json()).toMatchObject({ code: 'SET_SYMBOL_NOT_FOUND' });
     expect(unknown.headers['cache-control']).toBeUndefined();
     expect(bare.statusCode).toBe(404);
+    expect(bare.json()).toMatchObject({ code: 'SET_SYMBOL_NOT_FOUND' });
   });
 
-  it('rejects a code that is not a set code, without reading the database', async () => {
-    const response = await asGuest(getApp(), 'GET', '/api/v1/cards/sets/DSK%2F..%2Fx/symbol.svg');
+  it('rejects a code that is not a set code, and a version too long, without reading the database', async () => {
+    const response = await asGuest(getApp(), 'GET', '/api/v1/cards/sets/DSK%2F..%2Fx/symbol');
+
+    const longVersion = await asGuest(getApp(), 'GET', `${SYMBOL_URL}?v=${'a'.repeat(65)}`);
 
     expect(response.statusCode).toBe(400);
+    expect(longVersion.statusCode).toBe(400);
     expect(prisma.mtgSet.findUnique).not.toHaveBeenCalled();
   });
 
