@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.8](https://github.com/JeremieDrazic/decksmith/compare/v1.20.7...v1.20.8) (2027-01-01)
+
+
+### Performance Improvements
+
+* **web:** the active-filter chips of /cards read the URL themselves ([#350](https://github.com/JeremieDrazic/decksmith/issues/350)) ([bce1592](https://github.com/JeremieDrazic/decksmith/commit/bce159238b8309d23bffbb3c51f71eb9ba4e3c69))
+
 ## [1.20.7](https://github.com/JeremieDrazic/decksmith/compare/v1.20.6...v1.20.7) (2027-01-01)
 
 
