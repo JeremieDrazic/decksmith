@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.11](https://github.com/JeremieDrazic/decksmith/compare/v1.20.10...v1.20.11) (2027-01-01)
+
+
+### Bug Fixes
+
+* **api:** the reference lists are revalidated, not cached for an hour ([#362](https://github.com/JeremieDrazic/decksmith/issues/362)) ([518b03f](https://github.com/JeremieDrazic/decksmith/commit/518b03f939e355b28a2adb6836cb01335b043758))
+
 ## [1.20.10](https://github.com/JeremieDrazic/decksmith/compare/v1.20.9...v1.20.10) (2027-01-01)
 
 
