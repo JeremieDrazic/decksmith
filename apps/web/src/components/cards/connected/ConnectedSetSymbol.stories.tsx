@@ -43,6 +43,14 @@ export const WithoutSymbol: Story = {
   },
 };
 
+/** Where the code is already written beside it, a symbol that cannot be drawn leaves nothing. */
+export const WithoutFallback: Story = {
+  args: { code: 'nodraw', fallback: 'none' },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot=set-symbol]')).toBeNull());
+  },
+};
+
 /** The drawing could not be fetched: the code takes its place, never an empty square. */
 export const DrawingNotFetched: Story = {
   args: { code: 'nodraw' },

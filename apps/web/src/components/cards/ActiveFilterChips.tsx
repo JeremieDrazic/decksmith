@@ -187,7 +187,7 @@ function activeChips(
   }
   // One chip per edition: its symbol and its uppercased code (e.g. "FDN"); the full name lives in
   // the picker. The code is the chip's text, so the symbol is decorative, and an edition without
-  // a symbol (or not in the list) gets none rather than its code twice.
+  // a symbol (none, not in the list, or not fetched) gets nothing rather than its code twice.
   for (const code of sets) {
     const version = cardSets.find((cardSet) => cardSet.code === code)?.symbolVersion ?? null;
     add(
@@ -196,7 +196,11 @@ function activeChips(
       { sets: sets.filter((item) => item !== code) },
       version === null
         ? undefined
-        : { symbol: <ConnectedSetSymbol code={code} version={version} size={pipSize} /> }
+        : {
+            symbol: (
+              <ConnectedSetSymbol code={code} version={version} size={pipSize} fallback="none" />
+            ),
+          }
     );
   }
   // An unknown finish from a hand-edited URL falls back to the raw string.

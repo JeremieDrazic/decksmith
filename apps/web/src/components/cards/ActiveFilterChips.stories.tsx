@@ -216,6 +216,31 @@ export const WithSets: Story = {
   },
 };
 
+/** An edition whose symbol cannot be fetched keeps its chip, with its code once and no symbol. */
+export const WithEditionWhoseSymbolFails: Story = {
+  args: {
+    filters: { colors: [], identity: [], rarities: [], sets: ['nodraw'] },
+    sets: [
+      {
+        code: 'nodraw',
+        name: 'No drawing',
+        setType: 'expansion',
+        parentCode: null,
+        releasedAt: '2024-01-01',
+        symbolVersion: '000000000000',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot=set-symbol]')).toBeNull());
+    await expect(canvas.getAllByText('NODRAW')).toHaveLength(1);
+    await expect(
+      canvas.getByRole('button', { name: 'Remove Edition: NODRAW filter' })
+    ).toBeInTheDocument();
+  },
+};
+
 export const WithFinish: Story = {
   args: {
     filters: { colors: [], identity: [], rarities: [], finishes: ['foil', 'etched'], sets: [] },

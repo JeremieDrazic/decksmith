@@ -14,25 +14,25 @@ import { SetSymbol, type SetSymbolProps } from '@decksmith/web-ui';
  * @param code - The edition's code, e.g. "dsk".
  * @param version - Its `symbolVersion` from the sets list, or `null` when it has no symbol.
  * @param size - Square size, from the shared icon scale.
+ * @param fallback - What stands in for a symbol that cannot be drawn: the edition's code
+ *   (default), or nothing where the code is already written beside it (a filter chip).
  */
 export function ConnectedSetSymbol({
   code,
   version,
   size,
+  fallback = 'code',
 }: {
   code: string;
   version: string | null;
   size?: SetSymbolProps['size'];
+  fallback?: 'code' | 'none';
 }) {
   const { data, isPending } = useSetSymbol(code, version);
+  // A query that asks for nothing (no version) is "pending" for ever: only a real fetch counts.
+  const pending = version !== null && isPending;
 
-  return (
-    <SetSymbol
-      icon={data ?? null}
-      // A query that asks for nothing (no version) is "pending" for ever: only a real fetch counts.
-      pending={version !== null && isPending}
-      code={code}
-      size={size}
-    />
-  );
+  if (!data && !pending && fallback === 'none') return null;
+
+  return <SetSymbol icon={data ?? null} pending={pending} code={code} size={size} />;
 }
