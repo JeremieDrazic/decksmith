@@ -9,6 +9,7 @@ import type { CardFilterCriterion } from './card-filter-criterion.types';
 import type { CardFilters } from './card-filters.types';
 import { CardFilterControl } from './CardFilterControl';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
+import { withCardsApi } from './connected/with-cards-api.fixture';
 
 const SETS = SAMPLE_CARD_SETS.slice(0, 2);
 
@@ -52,7 +53,9 @@ const meta = {
     keywords: KEYWORDS,
     wide: true,
   },
+  // The edition symbols fetch their own drawing: a query cache and a stub API client.
   decorators: [
+    withCardsApi,
     (Story) => (
       <div className="max-w-sm">
         <Story />

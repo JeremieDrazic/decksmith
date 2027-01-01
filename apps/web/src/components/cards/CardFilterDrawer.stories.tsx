@@ -9,6 +9,7 @@ import { StoryFilterPanel } from './card-filter-panel.fixture';
 import type { CardFilters } from './card-filters.types';
 import { CardFilterDrawer } from './CardFilterDrawer';
 import { CardFiltersTrigger } from './CardFiltersTrigger';
+import { withCardsApi } from './connected/with-cards-api.fixture';
 
 /**
  * Stateful host: the drawer is a shell, so the story fills its slots with the presentational
@@ -55,6 +56,8 @@ const meta = {
     children: null,
     wide: true,
   },
+  // The edition symbols fetch their own drawing: a query cache and a stub API client.
+  decorators: [withCardsApi],
 } satisfies Meta<typeof CardFilterDrawer>;
 
 export default meta;

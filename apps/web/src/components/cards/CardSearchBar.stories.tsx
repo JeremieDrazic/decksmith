@@ -11,6 +11,7 @@ import type { CardFilters } from './card-filters.types';
 import { CardQuickFilters } from './CardQuickFilters';
 import { CardSearchBar } from './CardSearchBar';
 import { SAMPLE_CARD_SETS } from './card-sets.fixture';
+import { withCardsApi } from './connected/with-cards-api.fixture';
 
 const SETS = SAMPLE_CARD_SETS.slice(0, 2);
 
@@ -70,7 +71,9 @@ const meta = {
     chips: null,
     wide: true,
   },
+  // The edition symbols fetch their own drawing: a query cache and a stub API client.
   decorators: [
+    withCardsApi,
     (Story) => (
       <div className="w-[56rem] max-w-full">
         <Story />

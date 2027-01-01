@@ -10,18 +10,12 @@ import {
 } from '@tanstack/react-router';
 import { createContext, use, useState, type ComponentType, type ReactNode } from 'react';
 
-import { createApiClient } from '@decksmith/api-client';
 import { ApiClientProvider } from '@decksmith/query';
-import type { CardSearchQuery, CardSearchResponse } from '@decksmith/schema/card/search';
-import { toPaginated } from '@decksmith/schema/primitives/pagination';
-import { noop } from '@decksmith/utils';
 
 import type { CardsSearch } from '../cards-search.types';
-import { SAMPLE_CARD_SETS } from '../card-sets.fixture';
 import { validateCardsSearch } from '../validate-cards-search/validate-cards-search';
 
-/** The keyword vocabulary the stub API answers with. */
-const SAMPLE_KEYWORDS = ['Flying', 'Trample', 'Haste'];
+import { createStubApiClient } from './stub-api-client.fixture';
 
 /** The story being shown, handed to the route's component through React, not a closure. */
 const StoryContent = createContext<ReactNode>(null);
@@ -58,39 +52,6 @@ function createCardsStoryRouter(search: Partial<CardsSearch>) {
     history: createMemoryHistory({ initialEntries: [`/cards/${defaultStringifySearch(search)}`] }),
     defaultStructuralSharing: true,
   });
-}
-
-/** The result counts the stub API answers with: one for any colour filter, one without. */
-const TOTAL_WITH_COLOURS = 42;
-const TOTAL_UNFILTERED = 128;
-/** A search for this colour never answers: a story can then look at the page while it loads. */
-const NEVER_ANSWERED_COLOUR = 'G';
-
-/**
- * An API client that answers from fixtures and never reaches a server: the two reference lists,
- * and a search with no card and a total that depends on the colours asked for, so a story can
- * see the count follow the URL (and, for one colour, see a search that is still loading).
- */
-function createStubApiClient() {
-  const client = createApiClient('http://story.invalid');
-  return {
-    ...client,
-    cards: {
-      ...client.cards,
-      getSets: () => Promise.resolve(SAMPLE_CARD_SETS),
-      getKeywords: () => Promise.resolve(SAMPLE_KEYWORDS),
-      search: (query: CardSearchQuery): Promise<CardSearchResponse> =>
-        query.colors?.includes(NEVER_ANSWERED_COLOUR)
-          ? new Promise(noop)
-          : Promise.resolve(
-              toPaginated<CardSearchResponse['data'][number]>([], {
-                total: query.colors?.length ? TOTAL_WITH_COLOURS : TOTAL_UNFILTERED,
-                page: query.page,
-                limit: query.limit,
-              })
-            ),
-    },
-  };
 }
 
 function CardsRouteHost({
