@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
-
 import { prisma } from '@decksmith/db';
+
+import { toSymbolVersion } from './to-symbol-version.js';
 
 // The distinct vocabularies that populate the `/cards` filter selects — the set/edition list and
 // the keyword list. Both are small, full-table aggregates read once and filtered client-side, so
@@ -50,22 +50,6 @@ function compareSetsNewestFirst(a: SetSortKey, b: SetSortKey): number {
  */
 function blankToNull(value: string | null | undefined): string | null {
   return value === undefined || value === null || value === '' ? null : value;
-}
-
-/** Length of a symbol version: enough hex digits of the digest to tell two symbols apart. */
-const SYMBOL_VERSION_LENGTH = 12;
-
-/**
- * The version of a set's stored symbol, or `null` when it has none. The sets sync records
- * `icon_source_uri` (Scryfall's own versioned address of the icon) only with a symbol it could
- * parse, and fetches a symbol again only when that address changes: the address therefore says
- * both whether there is a symbol and which one. It is hashed so the contract carries a short opaque
- * token and not a provider's URL.
- */
-function toSymbolVersion(iconSourceUri: string | null | undefined): string | null {
-  const uri = blankToNull(iconSourceUri);
-  if (uri === null) return null;
-  return createHash('sha256').update(uri).digest('hex').slice(0, SYMBOL_VERSION_LENGTH);
 }
 
 /**
