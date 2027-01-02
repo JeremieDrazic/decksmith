@@ -32,16 +32,17 @@ about to do.
 
 ## Before you write code
 
-| You are about to touch                   | Read first                                                                                                                                          |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any code                                 | [coding-rules.md](apps/docs/agents/coding-rules.md), [testing.md](apps/docs/agents/testing.md)                                                      |
-| A new file of a kind that has a model    | [references.md](apps/docs/agents/references.md) — read its reference and match its shape                                                            |
-| Package imports, a new package           | [architecture.md](apps/docs/agents/architecture.md)                                                                                                 |
-| `apps/api`, `packages/services`, Fastify | [fastify.md](apps/docs/context/pitfalls/fastify.md)                                                                                                 |
-| Auth, Supabase, the database             | [supabase.md](apps/docs/context/pitfalls/supabase.md)                                                                                               |
-| A component, a screen, styles            | [design-rules.md](apps/docs/agents/design-rules.md), [DESIGN.md](apps/docs/design/DESIGN.md), [frontend.md](apps/docs/context/pitfalls/frontend.md) |
-| TypeScript config, tooling, build        | [typescript.md](apps/docs/context/pitfalls/typescript.md)                                                                                           |
-| `package.json`, the pnpm catalog         | [dependencies.md](apps/docs/agents/dependencies.md)                                                                                                 |
+| You are about to touch                      | Read first                                                                                                                                          |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any code                                    | [coding-rules.md](apps/docs/agents/coding-rules.md), [testing.md](apps/docs/agents/testing.md)                                                      |
+| A new file of a kind that has a model       | [references.md](apps/docs/agents/references.md) — read its reference and match its shape                                                            |
+| Package imports, a new package              | [architecture.md](apps/docs/agents/architecture.md)                                                                                                 |
+| `apps/api`, `packages/services`, Fastify    | [fastify.md](apps/docs/context/pitfalls/fastify.md)                                                                                                 |
+| A query, a read route, what the sync stores | [backend-performance.md](apps/docs/agents/backend-performance.md)                                                                                   |
+| Auth, Supabase, the database                | [supabase.md](apps/docs/context/pitfalls/supabase.md)                                                                                               |
+| A component, a screen, styles               | [design-rules.md](apps/docs/agents/design-rules.md), [DESIGN.md](apps/docs/design/DESIGN.md), [frontend.md](apps/docs/context/pitfalls/frontend.md) |
+| TypeScript config, tooling, build           | [typescript.md](apps/docs/context/pitfalls/typescript.md)                                                                                           |
+| `package.json`, the pnpm catalog            | [dependencies.md](apps/docs/agents/dependencies.md)                                                                                                 |
 
 ## Before you open a pull request
 

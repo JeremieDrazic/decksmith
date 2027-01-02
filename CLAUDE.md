@@ -8,6 +8,7 @@
 @apps/docs/agents/architecture.md
 @apps/docs/agents/coding-rules.md
 @apps/docs/agents/design-rules.md
+@apps/docs/agents/backend-performance.md
 @apps/docs/agents/testing.md
 @apps/docs/agents/delivering.md
 @apps/docs/agents/dependencies.md

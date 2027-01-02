@@ -16,6 +16,9 @@
 - **If you changed a `packages/services` raw-SQL query** (`$queryRaw` / `Prisma.sql`), run
   `pnpm test:integration` against a throwaway local Postgres (your local Supabase stack) — these
   tests need a database, so they are not in `pnpm verify`; CI runs them in their own job (#143 §5).
+- **If you added or changed a query or a read route**, walk the checklist of
+  [backend-performance.md](./backend-performance.md): round trips counted, pages read with the real
+  volume for the worst values, both given in the PR. A local timing is not a measure.
 - **If your change touches a journey** a journey test covers (sign-in, a milestone step), run
   `pnpm e2e` before opening the PR — so CI is not the first place a break shows. Journey tests run
   the assembled stack and need it up (`supabase start` + `pnpm dev:app`), so they are **not** in

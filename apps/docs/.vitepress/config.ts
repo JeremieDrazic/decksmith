@@ -47,6 +47,7 @@ export default withMermaid({
           { text: 'Architecture', link: '/agents/architecture' },
           { text: 'Coding Rules', link: '/agents/coding-rules' },
           { text: 'Design Rules', link: '/agents/design-rules' },
+          { text: 'Backend Performance', link: '/agents/backend-performance' },
           { text: 'Testing', link: '/agents/testing' },
           { text: 'Delivering', link: '/agents/delivering' },
           { text: 'Dependencies', link: '/agents/dependencies' },
