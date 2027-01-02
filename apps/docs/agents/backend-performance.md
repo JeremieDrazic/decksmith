@@ -67,13 +67,32 @@ below are how to see them anyway.
    filter): that is the cold read. How to read the logs: [database.md](../deployment/database.md) §
    Reading production timings.
 
+## Query budgets
+
+The rules above are checked by a machine for the reads of the card browser, the way render budgets
+check the screens. `query-budgets.integration.test.ts` in `packages/services` holds one row per
+read: its name, a ceiling of statements, a ceiling of pages, the call. CI fails above a ceiling.
+
+- **Statements** are exact and checked on any database with a real volume, so
+  `pnpm test:integration` on a development database refuses a second query.
+- **Pages** are checked in CI, on a synthetic catalog the size and shape of production's (35,000
+  cards, 108,000 prints, 900 editions, one of them old and large), the same on every run. With the
+  fix of the filtered search taken out, its row reads 35,420 pages against a ceiling of 800.
+- `QUERY_BUDGET_REPORT=1 pnpm test:integration` prints the measures, on a copy of production too:
+  that is the figure to give in a PR.
+
+A new read gets its row in the same PR, with the worst values it can be asked (rule 3). Raising a
+ceiling is a decision: the PR says why. Three rows read the whole table today (a broad filter, such
+as one colour): their ceilings record a cost, they do not approve it.
+
 ## Before you call a read route done
 
 - [ ] How many round trips does one request make? Say the number in the PR.
 - [ ] How many pages does it read, with the real volume, for its worst values (rule 3)? Give the
       figure in the PR's **Learned** section, before and after when you change a query.
 - [ ] Does it aggregate over a whole table? Then it is the sync's job (rule 4).
-- [ ] A raw-SQL query has its integration test on a real Postgres ([testing.md](./testing.md)).
+- [ ] A raw-SQL query has its integration test on a real Postgres ([testing.md](./testing.md)), and
+      the read has its row in the query budgets.
 - [ ] After the deploy: its server time in the production logs, warm, after a pause, and on a value
       never asked before. A slowness found there is never closed with "it is a cold start": count
       the pages, find the cause.
