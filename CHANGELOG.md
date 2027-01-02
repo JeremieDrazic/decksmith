@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.6](https://github.com/JeremieDrazic/decksmith/compare/v1.24.5...v1.24.6) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deploy:** a deploy no longer cuts the API or the web app ([#389](https://github.com/JeremieDrazic/decksmith/issues/389)) ([74c018c](https://github.com/JeremieDrazic/decksmith/commit/74c018cb6c051fb36cf7688e1a3b1ef4accc372e))
+
 ## [1.24.5](https://github.com/JeremieDrazic/decksmith/compare/v1.24.4...v1.24.5) (2027-01-02)
 
 
