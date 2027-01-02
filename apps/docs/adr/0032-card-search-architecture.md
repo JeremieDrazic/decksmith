@@ -214,6 +214,41 @@ endpoints, never a cross-domain SQL union.
 - The views are not Prisma models (Prisma does not manage them): created by a hand-written
   migration, read with `$queryRaw`, covered by the services' integration tests on a real Postgres.
 
+### 2027-01-02: A filtered search starts from the cards that match
+
+- In production a search on one edition took 4.2 s (Spider-Man) and 11 s (Ice Age) the first time,
+  then 40 to 140 ms. The search sorts newest first and asks for twenty cards. Postgres chose to walk
+  the cards in that order and test the edition on each one until it had twenty: for a set of 1995
+  that is nearly every card, 34,000 pages (270 MB) read one by one. The index on `cards.sets` was
+  not used. It bets that the matches are spread evenly along the sort order, and an edition is the
+  opposite: all its cards share one date.
+- Now the query has three steps: the cards that match (`matched`, from the filter's own index), the
+  page of them in order, then the displayed print of those twenty. `matched` is `MATERIALIZED` so
+  that Postgres cannot fold it back into the plan above. The total is counted on `matched` in the
+  same statement: the filter is evaluated once where two queries evaluated it twice.
+- Pages read for one search, page and count together, on the local copy of the data:
+
+  | Search                          | Before | After |
+  | ------------------------------- | -----: | ----: |
+  | Edition of 1995, newest first   | 34,653 |   502 |
+  | Edition of 2024, newest first   |  5,546 |   376 |
+  | Text search, by relevance       |  5,586 |   786 |
+  | Keyword and mana value, by name |  4,322 | 3,310 |
+  | Rarity common (12,000 cards)    |  5,206 | 5,108 |
+  | No filter                       |  5,329 | 5,329 |
+
+  The results are the same: thirty pages compared (ten searches, three depths), same cards, same
+  order, same displayed print.
+
+- **Cost:** a broad filter sorts all its matches where the index walk found its page early. The
+  count was already reading each of them, so the total read does not grow (rarity common above).
+  With no filter nothing changes: `matched` is inlined and the sort index gives the page.
+- A page past the last one has no row to carry the total: a second query counts, only then.
+- **Rejected: a combined index** (edition and date). A GIN index on an array cannot also give a sort
+  order. **Rejected: extended statistics.** They do not describe how an array's values follow
+  another column. **Not treated here:** with no filter the total still reads the whole table (5,200
+  pages) to count it.
+
 ## References
 
 - [card-search.md](../specs/card-search.md) — feature spec (predates implementation; sync and

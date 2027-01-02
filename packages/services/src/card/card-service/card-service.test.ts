@@ -183,7 +183,7 @@ describe('resolveSort', () => {
 // ---------------------------------------------------------------------------
 
 describe('searchCards', () => {
-  it('returns the page rows and the total count (two queries)', async () => {
+  it('returns the page rows and the total count, from one statement', async () => {
     const rows = [
       {
         oracle_id: 'o1',
@@ -195,20 +195,51 @@ describe('searchCards', () => {
         image_url: 'https://img/bolt.png',
       },
     ];
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce(rows) // data query
-      .mockResolvedValueOnce([{ count: 128n }] as never); // count query
+    // Each row of the page carries the total of the matches.
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce(rows.map((row) => ({ ...row, total: 128n })));
 
     const result = await searchCards({ page: 1, limit: 20 });
 
     expect(result.rows).toEqual(rows);
     expect(result.total).toBe(128);
+    expect(prisma.$queryRaw).toHaveBeenCalledOnce();
+  });
+
+  it('reports zero, without counting, when the first page is empty', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
+
+    const result = await searchCards({ page: 1, limit: 20, colors: ['G'] });
+
+    expect(result).toEqual({ rows: [], total: 0 });
+    expect(prisma.$queryRaw).toHaveBeenCalledOnce();
+  });
+
+  it('counts the matches when the page is past the last one', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([]) // no row to carry the total
+      .mockResolvedValueOnce([{ count: 41n }] as never);
+
+    const result = await searchCards({ page: 4, limit: 20, colors: ['G'] });
+
+    expect(result).toEqual({ rows: [], total: 41 });
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
+  });
+
+  it('computes the matching cards first when there is a filter, never without one', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
+
+    await searchCards({ page: 1, limit: 20, sets: ['ice'] });
+    await searchCards({ page: 1, limit: 20 });
+
+    const [filtered, unfiltered] = vi
+      .mocked(prisma.$queryRaw)
+      .mock.calls.map((call) => JSON.stringify(call));
+    expect(filtered).toContain('"MATERIALIZED"');
+    expect(unfiltered).toContain('"NOT MATERIALIZED"');
   });
 
   it('combines keywords with `&&` (overlap) by default (OR)', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ count: 0n }] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
 
     await searchCards({ page: 1, limit: 20, keywords: ['Flying', 'Trample'], keywordsOp: 'or' });
 
@@ -219,9 +250,7 @@ describe('searchCards', () => {
   });
 
   it('puts a print of a filtered edition first when picking the displayed print', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ count: 0n }] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
 
     await searchCards({ page: 1, limit: 20, sets: ['lrw'] });
 
@@ -232,29 +261,21 @@ describe('searchCards', () => {
     expect(dataQuery).not.toContain('EXISTS (SELECT 1 FROM card_prints p');
   });
 
-  it('asks for one print that meets two print-level filters together, in both queries', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ count: 0n }] as never);
+  it('asks for one print that meets two print-level filters together', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
 
     await searchCards({ page: 1, limit: 20, sets: ['lrw'], rarities: ['rare'] });
 
-    const [dataQuery, countQuery] = vi
-      .mocked(prisma.$queryRaw)
-      .mock.calls.map((call) => JSON.stringify(call));
-    for (const query of [dataQuery, countQuery]) {
-      expect(query).toContain(
-        'EXISTS (SELECT 1 FROM card_prints p WHERE p.oracle_id = c.oracle_id AND '
-      );
-      expect(query).toContain('p.set_code = ANY(');
-      expect(query).toContain('p.rarity = ANY(');
-    }
+    const query = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    expect(query).toContain(
+      'EXISTS (SELECT 1 FROM card_prints p WHERE p.oracle_id = c.oracle_id AND '
+    );
+    expect(query).toContain('p.set_code = ANY(');
+    expect(query).toContain('p.rarity = ANY(');
   });
 
   it('picks the newest print when no print-level filter is active', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ count: 0n }] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
 
     await searchCards({ page: 1, limit: 20, sets: [], colors: ['G'] });
 
@@ -265,9 +286,7 @@ describe('searchCards', () => {
   });
 
   it('combines keywords with `@>` (contains all) when keywordsOp is AND', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ count: 0n }] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
 
     await searchCards({ page: 1, limit: 20, keywords: ['Flying', 'Trample'], keywordsOp: 'and' });
 

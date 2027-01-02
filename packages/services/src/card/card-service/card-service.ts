@@ -12,6 +12,7 @@ import { makeContainsPattern } from '@decksmith/utils';
 
 import { ServiceError } from '../../errors.js';
 
+import { buildPrintOrder } from './build-print-order.js';
 import { printMatches } from './print-matches.js';
 
 /**
@@ -262,29 +263,24 @@ function buildSearchWhere(params: CardSearchQuery): Prisma.Sql {
 }
 
 /**
- * Builds the ORDER BY fragment for the resolved sort. `relevance` ranks by
- * full-text score (`ts_rank` over the same expression as the index); the rest
- * come from a typed map (so a new sort value forces an entry — exhaustive).
- * `query` is defined whenever sort is `relevance` (guaranteed by `resolveSort`).
+ * Builds the ORDER BY fragment for the resolved sort, from a typed map (so a new sort value forces
+ * an entry — exhaustive). `relevance` is the full-text score the search computes for each matching
+ * card ({@link searchCards}).
  *
- * Every branch ends with `c.oracle_id ASC` as a deterministic tie-breaker: the
- * primary keys (release date, rank, name, cmc) all have ties, and without a
- * unique last key Postgres orders tied rows arbitrarily — which makes LIMIT/OFFSET
- * pagination duplicate or drop rows across pages. The `name`/`released` indexes
- * carry the same trailing `oracle_id` so the sort stays index-backed.
+ * Every branch ends with `c.oracle_id ASC` as a deterministic tie-breaker: the primary keys
+ * (release date, rank, name, cmc) all have ties, and without a unique last key Postgres orders tied
+ * rows arbitrarily — which makes LIMIT/OFFSET pagination duplicate or drop rows across pages. The
+ * `name`/`released` indexes carry the same trailing `oracle_id` so the sort stays index-backed.
  */
-function buildOrderBy(sort: CardSort, query: string | undefined): Prisma.Sql {
-  if (sort === CardSortSchema.enum.relevance) {
-    return Prisma.sql`ts_rank(${ftsExpression()}, plainto_tsquery('english', ${query})) DESC, c.oracle_id ASC`;
-  }
-
-  const staticOrderBy: Record<Exclude<CardSort, 'relevance'>, Prisma.Sql> = {
+function buildOrderBy(sort: CardSort): Prisma.Sql {
+  const orderBy: Record<CardSort, Prisma.Sql> = {
+    relevance: Prisma.sql`c.relevance DESC, c.oracle_id ASC`,
     name: Prisma.sql`c.name ASC, c.oracle_id ASC`,
     cmc: Prisma.sql`c.cmc ASC, c.oracle_id ASC`,
     released: Prisma.sql`c.first_released_at DESC NULLS LAST, c.oracle_id ASC`,
   };
 
-  return staticOrderBy[sort];
+  return orderBy[sort];
 }
 
 /**
@@ -319,50 +315,54 @@ export type CardSearchResultSet = {
 };
 
 /**
- * Orders a card's prints (`card_prints p`) to pick the one a search row displays: the most recent.
- *
- * Edition, rarity and finish belong to a print, so with one of these filters a print that matches
- * it comes first: without this a search for Lorwyn (2007) showed each card under its latest
- * reprint, in another edition and at that reprint's price. With several, {@link buildSearchWhere}
- * has kept only the cards with one print that meets them all, and that print sorts first here.
- * `IS TRUE` because a comparison with NULL is NULL, which sorts before `true`.
- *
- * @param params - The search query; only its print-level filters are read
- * @returns The ORDER BY fragment of the displayed-print subquery
- */
-function buildPrintOrder(params: CardSearchQuery): Prisma.Sql {
-  const matchesFirst = printMatches(params).map((match) => Prisma.sql`(${match}) IS TRUE DESC`);
-  return Prisma.join([...matchesFirst, Prisma.sql`p.released_at DESC NULLS LAST, p.id`], ', ');
-}
-
-/**
  * Searches cards (single-table, ADR-0032): one grid-ready row per matching card
  * with its displayed print's image ({@link buildPrintOrder}), plus the total
  * match count for pagination.
  *
- * Sort defaults to relevance when a query is present, otherwise released
- * (newest-first); see {@link resolveSort}. Both queries share the same WHERE
- * fragment.
+ * Sort defaults to relevance when a query is present, otherwise released (newest-first); see
+ * {@link resolveSort}.
  *
- * The page query and the count query are independent, so they run concurrently
- * (`Promise.all`) — the total matches the page rather than being awaited after it.
+ * One statement, in three steps: the cards that match (`matched`), the page of them in order
+ * (`page`), then the displayed print of those few. The total is counted on `matched`, so the
+ * filter is evaluated once for the page and the count.
+ *
+ * With a filter, `matched` is `MATERIALIZED`: computed first, from the filter's own index, then
+ * sorted. Left free, Postgres walks the sort index and tests the filter on each card until it has
+ * a page. It bets the matches are spread evenly along the order, which an edition is not: for a
+ * 1995 set it read all 34,000 cards, newest first, to find twenty (11 s on a cold production
+ * database). With no filter there is nothing to find: the CTE is inlined, the sort index gives the
+ * page directly and the count is a plain count of the table.
  */
 export async function searchCards(params: CardSearchQuery): Promise<CardSearchResultSet> {
   const where = buildSearchWhere(params);
   const sort = resolveSort(params.sort, params.query !== undefined);
-  const orderBy = buildOrderBy(sort, params.query);
+  const orderBy = buildOrderBy(sort);
   const printOrder = buildPrintOrder(params);
   const offset = (params.page - 1) * params.limit;
+  const fence = where === Prisma.empty ? Prisma.sql`NOT MATERIALIZED` : Prisma.sql`MATERIALIZED`;
+  // `query` is defined whenever the sort is `relevance` (guaranteed by `resolveSort`).
+  const relevance =
+    sort === CardSortSchema.enum.relevance
+      ? Prisma.sql`, ts_rank(${ftsExpression()}, plainto_tsquery('english', ${params.query})) AS relevance`
+      : Prisma.empty;
 
-  const [rows, [{ count }]] = await Promise.all([
-    prisma.$queryRaw<CardSearchRow[]>`
+  const pageRows = await prisma.$queryRaw<(CardSearchRow & { total: bigint })[]>`
+      WITH matched AS ${fence} (
+        SELECT c.oracle_id, c.name, c.mana_cost, c.type_line, c.colors, c.cmc,
+          c.first_released_at${relevance}
+        FROM cards c
+        ${where}
+      ), page AS (
+        SELECT * FROM matched c ORDER BY ${orderBy} LIMIT ${params.limit} OFFSET ${offset}
+      )
       SELECT
         c.oracle_id, c.name, c.mana_cost, c.type_line, c.colors, c.cmc,
         recent.image_uris -> 'front' ->> 'normal' AS image_url,
         recent.id AS print_id,
         recent.set_code, recent.set_name, recent.collector_number, recent.rarity,
-        recent.prices ->> 'eur' AS eur
-      FROM cards c
+        recent.prices ->> 'eur' AS eur,
+        (SELECT COUNT(*) FROM matched) AS total
+      FROM page c
       LEFT JOIN LATERAL (
         SELECT p.id, p.set_code, p.set_name, p.collector_number, p.rarity, p.image_uris, p.prices
         FROM card_prints p
@@ -370,14 +370,19 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
         ORDER BY ${printOrder}
         LIMIT 1
       ) recent ON true
-      ${where}
       ORDER BY ${orderBy}
-      LIMIT ${params.limit} OFFSET ${offset}
-    `,
-    prisma.$queryRaw<[{ count: bigint }]>`
-      SELECT COUNT(*) AS count FROM cards c ${where}
-    `,
-  ]);
+    `;
 
-  return { rows, total: Number(count) };
+  const [first] = pageRows;
+  if (first) {
+    const rows = pageRows.map(({ total: _total, ...row }) => row);
+    return { rows, total: Number(first.total) };
+  }
+  // No row carries the total. On the first page nothing matches; past it, the page is beyond the
+  // last one and the matches still have to be counted.
+  if (offset === 0) return { rows: [], total: 0 };
+  const [{ count }] = await prisma.$queryRaw<[{ count: bigint }]>`
+    SELECT COUNT(*) AS count FROM cards c ${where}
+  `;
+  return { rows: [], total: Number(count) };
 }

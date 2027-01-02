@@ -107,9 +107,7 @@ beforeEach(() => {
 
 describe('GET /api/v1/cards/search', () => {
   it('returns 200 without authentication (public endpoint)', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([searchRow] as never)
-      .mockResolvedValueOnce([{ count: 1n }] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([{ ...searchRow, total: 1n }] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/search?query=bolt');
 
@@ -124,9 +122,7 @@ describe('GET /api/v1/cards/search', () => {
   });
 
   it('maps the rows to search-result DTOs inside the pagination envelope', async () => {
-    vi.mocked(prisma.$queryRaw)
-      .mockResolvedValueOnce([searchRow] as never)
-      .mockResolvedValueOnce([{ count: 1n }] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([{ ...searchRow, total: 1n }] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/search?query=bolt');
     const body = res.json<{ data: { oracleId: string; imageUrl: string; print: unknown }[] }>();

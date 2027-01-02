@@ -35,6 +35,24 @@ them breaks the separation of concerns.
 
 ---
 
+## A filter with `ORDER BY … LIMIT` may walk the whole table
+
+**Mistake:** `WHERE sets && $1 ORDER BY first_released_at DESC LIMIT 20` looks cheap: an index on
+the filter, an index on the sort, twenty rows. Postgres used the sort index and tested the filter on
+each card. For an edition of 1995 it read 34,000 pages to find twenty cards: 20 ms locally, 11 s in
+production (2027-01-02).
+
+**Why it's wrong:** with a `LIMIT`, the planner assumes the matching rows are spread evenly along
+the sort order and expects to stop early. When the filter and the sort are linked (an edition has
+one date), the matches are all at one end.
+
+**Fix:** select the matching rows first, in a `WITH … AS MATERIALIZED` step, then sort and limit
+them (`searchCards`, [ADR-0032](../../adr/0032-card-search-architecture.md)). Check a query that
+filters and sorts with its **rarest and oldest** value, not a common one, and read the pages in
+`EXPLAIN (ANALYZE, BUFFERS)`: `Rows Removed by Filter` in the tens of thousands is this mistake.
+
+---
+
 ## An aggregate over a whole table is not computed per request
 
 **Mistake:** `GET /cards/sets` grouped all 104,000 prints and `GET /cards/keywords` counted the
