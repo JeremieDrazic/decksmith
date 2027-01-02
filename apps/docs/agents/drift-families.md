@@ -30,6 +30,7 @@ This file is two things:
 | Silent dependencies     | A package added without a decision                                                | Knip, `pnpm review`                                   |
 | Crossed boundaries      | Prisma in the web app, business logic in a route                                  | Architecture walls (`pnpm walls:prove`)               |
 | Wasted renders          | A click that renders components showing nothing new                               | Re-render rules, a Profiler measure in the PR, review |
+| Slow by design          | A request that reads a whole table, asks the database twice, or reopens its line  | Backend performance rules, pages counted in the PR    |
 
 The mechanisms:
 
@@ -58,6 +59,19 @@ The mechanisms:
 ---
 
 ## Recorded incidents
+
+### Slow by design — fast on a laptop, seconds in production (2027-01-02)
+
+**What happened:** on `/cards` in production the edition list took 2.6 to 12 s, a search on one
+edition 4 to 11 s, and nearly every click paid 130 to 450 ms to reopen a database connection. Each
+was fast locally and every check was green. The causes were ordinary: an aggregate over a whole
+table on each request, a filter with `ORDER BY … LIMIT` that walked every row, two queries where one
+does, a pool left on its default idle timeout. All were found in production, one symptom at a time.
+
+**The rule it became:** [backend-performance.md](./backend-performance.md): count the round trips,
+judge a query by the pages it reads, try a filter with its worst values, let the sync compute what
+only the sync changes, keep connections open, a cache last, and measure in production split by the
+pause before the request. Each incident is filed in `context/pitfalls/supabase.md`.
 
 ### The wrong tool — an effect doing CSS's job (2026-12, #143)
 

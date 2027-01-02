@@ -112,6 +112,21 @@ The step runs after the restart. If the disk is already full before the pull, th
 and the step never runs: free the space once by hand (`docker image prune -a -f`), then re-run the
 deploy.
 
+## Reading production timings
+
+The API logs one line when a request arrives (`req.url`) and one when it answers (`responseTime`, in
+ms, and `res.statusCode`), joined by `reqId`. On the server, read-only:
+
+```bash
+cd ~/apps/decksmith && docker compose logs --no-log-prefix --since 30m api
+```
+
+The logs start when the container did, so at the last deploy. Read the times of one route in three
+situations, never as an average ([backend-performance.md](../agents/backend-performance.md), rule
+8): right after another request, after a pause of more than ten seconds, and for a value never asked
+before. The first is the query's own time, the second shows a connection being reopened, the third
+shows what the database reads from disk.
+
 ## One-time setup (run by Jérémie, with production credentials)
 
 > **Order matters — do this BEFORE merging the PR that introduces this flow.** Once merged, the
