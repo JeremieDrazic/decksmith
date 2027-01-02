@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.3](https://github.com/JeremieDrazic/decksmith/compare/v1.24.2...v1.24.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **services:** several print-level filters match one print that meets them all ([#382](https://github.com/JeremieDrazic/decksmith/issues/382)) ([256780c](https://github.com/JeremieDrazic/decksmith/commit/256780cd43f5cacc50f2c2b7ea19ce4cf1c234b4))
+
 ## [1.24.2](https://github.com/JeremieDrazic/decksmith/compare/v1.24.1...v1.24.2) (2027-01-01)
 
 
