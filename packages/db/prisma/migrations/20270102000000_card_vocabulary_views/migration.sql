@@ -8,7 +8,7 @@
 --
 -- Not Prisma models: Prisma does not manage materialized views, so they are read with $queryRaw.
 -- Each has a unique index, which REFRESH ... CONCURRENTLY needs to refresh without blocking readers.
--- Same exposure as the tables they are built from (cards, card_prints): public reference data.
+-- Read and refreshed only by the role that creates them here (the API and the worker).
 
 -- One row per edition that has at least one print, with a name and a date taken from its prints
 -- (used when the sets table does not know the edition yet, ADR-0036).
@@ -33,3 +33,11 @@ WHERE nullif(trim("keyword"), '') IS NOT NULL
 GROUP BY trim("keyword");
 
 CREATE UNIQUE INDEX "card_keyword_counts_keyword_key" ON "card_keyword_counts" ("keyword");
+
+-- Supabase opens every object of `public` to its REST roles. Nothing reads these views that way
+-- (the front only talks to the API), so close them. A plain Postgres (CI) has no such roles.
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+        REVOKE ALL ON "card_print_sets", "card_keyword_counts" FROM anon, authenticated;
+    END IF;
+END $$;

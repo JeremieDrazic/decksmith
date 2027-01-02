@@ -10,7 +10,8 @@ import { prisma } from './client.js';
  * a test fixture after it seeds or cleans its rows. Without it the lists stay as they were.
  *
  * `CONCURRENTLY` keeps the previous content readable while the new one is computed, so a request
- * never waits for a refresh.
+ * never waits for a refresh. Only the views' owner may refresh them: the caller connects with the
+ * role that ran the migration (one `DATABASE_URL` for the migration, the API and the worker).
  */
 export async function refreshCardVocabularies(): Promise<void> {
   await prisma.$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY card_print_sets`;
