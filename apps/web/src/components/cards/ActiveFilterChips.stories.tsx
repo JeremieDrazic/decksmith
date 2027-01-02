@@ -241,6 +241,25 @@ export const WithEditionWhoseSymbolFails: Story = {
   },
 };
 
+const EVERY_RARITY = ['common', 'uncommon', 'rare', 'mythic', 'special', 'bonus'] as const;
+
+export const WithEveryRarity: Story = {
+  args: {
+    filters: { colors: [], identity: [], rarities: [...EVERY_RARITY], sets: [] },
+  },
+  // Each of the six rarities is written out ("Rarity: Mythic"), with one gem in its colour before
+  // the criterion. The colour adds to the name and never stands for it: no second gem by the value.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('group', { name: '6 active filters' })).toBeInTheDocument();
+    for (const name of ['Common', 'Uncommon', 'Rare', 'Mythic', 'Special', 'Bonus']) {
+      const chip = canvas.getByRole('button', { name: `Edit Rarity: ${name}` });
+      await expect(within(chip).getByText(name)).toBeVisible();
+      await expect(chip.querySelectorAll('svg')).toHaveLength(1);
+    }
+  },
+};
+
 export const WithFinish: Story = {
   args: {
     filters: { colors: [], identity: [], rarities: [], finishes: ['foil', 'etched'], sets: [] },

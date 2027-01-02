@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, within } from 'storybook/test';
 
 import type { MatchOp } from '@decksmith/schema/card/search';
 
@@ -100,6 +100,8 @@ export const Interaction: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Creature' }));
     await expect(canvas.getByRole('button', { name: 'Remove Creature' })).toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: 'Creature' })).toBeNull();
+    // Focus goes back to the input, so typing goes on without another click.
+    await expect(input).toHaveFocus();
 
     // A case-variant duplicate is rejected (dedupe is case-insensitive) and announced in
     // the status region — still a single Creature term.
@@ -113,6 +115,14 @@ export const Interaction: Story = {
     await expect(canvas.getByRole('button', { name: 'Remove Goblin' })).toBeInTheDocument();
     await expect(input).toHaveValue('');
 
+    // The Enter that confirms an IME composition (Japanese, Chinese…) belongs to the composition:
+    // it does not commit the half-typed term.
+    await userEvent.type(input, 'ゴブ');
+    await fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    await expect(canvas.queryByRole('button', { name: 'Remove ゴブ' })).toBeNull();
+    await expect(input).toHaveValue('ゴブ');
+    await userEvent.clear(input);
+
     // Backspace on an empty input removes the last term (Goblin), keeping Creature.
     await userEvent.type(input, '{Backspace}');
     await expect(canvas.queryByRole('button', { name: 'Remove Goblin' })).toBeNull();
@@ -121,5 +131,7 @@ export const Interaction: Story = {
     // The tag's dismiss removes it by pointer.
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Creature' }));
     await expect(canvas.queryByRole('button', { name: 'Remove Creature' })).toBeNull();
+    // The cross is gone with its chip: focus is on the input, never lost to the page.
+    await expect(input).toHaveFocus();
   },
 };

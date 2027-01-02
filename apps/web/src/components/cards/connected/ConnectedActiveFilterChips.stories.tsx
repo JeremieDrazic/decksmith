@@ -103,8 +103,18 @@ export const Mobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole('status', { name: 'URL' })).toHaveTextContent('colors');
-    await expect(
-      await canvas.findByRole('group', { name: '3 active filters' })
-    ).toBeInTheDocument();
+    const row = await canvas.findByRole('group', { name: '3 active filters' });
+    // On a phone the chips stay on one row that scrolls sideways inside the bar: they never wrap,
+    // and the page itself never scrolls sideways.
+    const tops = within(row)
+      .getAllByRole('button', { name: /^Edit / })
+      .map((chip) => Math.round(chip.getBoundingClientRect().top));
+    await expect(new Set(tops).size).toBe(1);
+    await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    // Both targets of a chip are 44px tall there.
+    const remove = within(row).getByRole('button', { name: 'Remove Rarity: Mythic filter' });
+    await expect(remove.getBoundingClientRect().height).toBe(44);
+    await expect(remove.getBoundingClientRect().width).toBe(44);
   },
 };
