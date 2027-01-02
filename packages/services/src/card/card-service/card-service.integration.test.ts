@@ -278,6 +278,49 @@ describe('listCardSets (precomputed from the prints)', () => {
   });
 });
 
+describe('listCardSets (set details stored with the list)', () => {
+  const code = EXPECTED_NEWEST_PRINT.set_code;
+
+  /** The edition as the list gives it now. */
+  async function listed() {
+    const sets = await listCardSets();
+    return sets.find((set) => set.code === code);
+  }
+
+  it('details an edition from the sets table once the list is refreshed', async () => {
+    await prisma.mtgSet.create({
+      data: {
+        code,
+        name: 'Itest Reference Name',
+        setType: 'expansion',
+        parentSetCode: 'zqparent',
+        releasedAt: new Date('2023-05-01'),
+        iconSourceUri: 'https://svgs.scryfall.io/sets/itest.svg?1',
+      },
+    });
+
+    try {
+      // Written after the last refresh: the list still shows the edition as its prints name it.
+      const before = await listed();
+      expect(before?.name).toBe(EXPECTED_NEWEST_PRINT.set_name);
+
+      await refreshCardVocabularies();
+      expect(await listed()).toEqual({
+        code,
+        name: 'Itest Reference Name',
+        setType: 'expansion',
+        parentCode: 'zqparent',
+        // The set's own date wins over its latest print's (2023-06-01).
+        releasedAt: new Date('2023-05-01'),
+        symbolVersion: expect.stringMatching(/^[0-9a-f]{12}$/) as string,
+      });
+    } finally {
+      await prisma.mtgSet.delete({ where: { code } });
+      await refreshCardVocabularies();
+    }
+  });
+});
+
 describe('searchCards — pagination', () => {
   it('pages stably across a tie, using the oracle_id tie-break', async () => {
     const page1 = await searchCards(

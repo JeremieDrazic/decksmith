@@ -23,8 +23,20 @@ export type CardSetRecord = {
   symbolVersion: string | null;
 };
 
-/** A row of `card_print_sets`: one edition that has prints, named and dated from them. */
-type PrintSetRow = { set_code: string; set_name: string | null; released_at: Date | null };
+/**
+ * A row of `card_print_sets`: one edition that has prints. `set_name` and `released_at` come from
+ * its prints; the rest is what the `sets` reference table says, `null` when it lacks the edition.
+ */
+type PrintSetRow = {
+  set_code: string;
+  set_name: string | null;
+  released_at: Date | null;
+  reference_name: string | null;
+  set_type: string | null;
+  parent_set_code: string | null;
+  reference_released_at: Date | null;
+  icon_source_uri: string | null;
+};
 
 /** A set before its order is resolved. */
 type SetSortKey = { code: string; releasedAt: Date | null };
@@ -53,8 +65,8 @@ function compareSetsNewestFirst(a: SetSortKey, b: SetSortKey): number {
  * the next one, so one blank column never makes the response schema (non-empty strings) reject
  * the whole list.
  */
-function blankToNull(value: string | null | undefined): string | null {
-  return value === undefined || value === null || value === '' ? null : value;
+function blankToNull(value: string | null): string | null {
+  return value === null || value === '' ? null : value;
 }
 
 /**
@@ -67,44 +79,32 @@ function blankToNull(value: string | null | undefined): string | null {
  * only adds details. There is no foreign key between the two (ADR-0036), so a print's set the sets
  * sync has not recorded yet still appears, named from its prints (or its uppercased code) with
  * `null` details. The release date is the set's own when recorded (a promo set's prints can be
- * dated later than the set), else its latest print's. Two queries merged in JS, not a join: both
- * lists are a few hundred rows.
+ * dated later than the set), else its latest print's.
  *
- * `card_print_sets` is precomputed: the list is as of the last `refreshCardVocabularies`, which
- * the worker runs at the end of each sync.
+ * `card_print_sets` is precomputed, set details included: one query, about thirty pages read. The
+ * `sets` table itself is not read here (it carries the symbols' path data, 2.7 MB). The list is as
+ * of the last `refreshCardVocabularies`, which the worker runs after it writes sets, and again
+ * after it writes cards and prints.
  *
  * @returns The distinct sets, newest release first (undated last)
  */
 export async function listCardSets(): Promise<CardSetRecord[]> {
-  const printed = await prisma.$queryRaw<PrintSetRow[]>`
-    SELECT set_code, set_name, released_at FROM card_print_sets
+  const rows = await prisma.$queryRaw<PrintSetRow[]>`
+    SELECT set_code, set_name, released_at,
+      reference_name, set_type, parent_set_code, reference_released_at, icon_source_uri
+    FROM card_print_sets
   `;
-  // The symbols themselves are not read: 1.8 MB of path data that the list does not send.
-  const known = await prisma.mtgSet.findMany({
-    where: { code: { in: printed.map((row) => row.set_code) } },
-    select: {
-      code: true,
-      name: true,
-      setType: true,
-      parentSetCode: true,
-      releasedAt: true,
-      iconSourceUri: true,
-    },
-  });
-  const byCode = new Map(known.map((set) => [set.code, set]));
 
-  return printed
-    .map((row): CardSetRecord => {
-      const set = byCode.get(row.set_code);
-      return {
-        code: row.set_code,
-        name: blankToNull(set?.name) ?? blankToNull(row.set_name) ?? row.set_code.toUpperCase(),
-        setType: blankToNull(set?.setType),
-        parentCode: blankToNull(set?.parentSetCode),
-        releasedAt: set?.releasedAt ?? row.released_at,
-        symbolVersion: toSymbolVersion(set?.iconSourceUri),
-      };
-    })
+  return rows
+    .map((row): CardSetRecord => ({
+      code: row.set_code,
+      name:
+        blankToNull(row.reference_name) ?? blankToNull(row.set_name) ?? row.set_code.toUpperCase(),
+      setType: blankToNull(row.set_type),
+      parentCode: blankToNull(row.parent_set_code),
+      releasedAt: row.reference_released_at ?? row.released_at,
+      symbolVersion: toSymbolVersion(row.icon_source_uri),
+    }))
     .sort(compareSetsNewestFirst);
 }
 

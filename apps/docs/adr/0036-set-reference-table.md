@@ -217,6 +217,8 @@ it, and asks before each use whether it changed.
 - The list still starts from the prints' set codes (decision unchanged), but no longer groups the
   prints on each request: it reads `card_print_sets`, a materialized view the worker refreshes after
   a sync. See [ADR-0032](./0032-card-search-architecture.md), Evolution History.
+- That view also holds each edition's details from this table, so the list does not read `sets` (and
+  its symbols) on a request. The sets sync refreshes the view after it writes.
 
 ## References
 

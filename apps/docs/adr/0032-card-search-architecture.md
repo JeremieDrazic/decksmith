@@ -83,7 +83,9 @@ The edition list and the keyword list of the browser are aggregates over every p
 They follow the same rule as the fields above: derived data that only the sync changes is computed
 by the sync, not by a request. Each is a materialized view (`card_print_sets`,
 `card_keyword_counts`): the stored result of the aggregate, refreshed by the worker at the end of a
-sync (`refreshCardVocabularies` in `packages/db`). A request reads a few hundred rows.
+sync (`refreshCardVocabularies` in `packages/db`). A request reads a few hundred rows. The edition
+view also holds what the `sets` table says of each edition (name, type, parent, date, symbol
+address), so the list is one query and the worker refreshes it after the sets sync too.
 
 **3. Full-text via a generated `tsvector` column + GIN; prefix autocomplete separately indexed.**
 
@@ -134,10 +136,10 @@ finalized in implementation (Evolution History).
 
 - **Aggregate drift** if the sync writes prints without recomputing the parent aggregate. Mitigated
   by idempotent per-`oracleId` recomputation on every sync — a full re-sync always reconciles.
-- **A stale list** if something writes cards or prints and does not call `refreshCardVocabularies`
-  afterwards: the edition and keyword lists then stay as of the last refresh (out of date, never
-  wrong about what they held). The worker calls it after every sync, the test fixtures after they
-  seed; `aggregate:once` in the worker recomputes them by hand.
+- **A stale list** if something writes cards, prints or sets and does not call
+  `refreshCardVocabularies` afterwards: the edition and keyword lists then stay as of the last
+  refresh (out of date, never wrong about what they held). The worker calls it after every sync, the
+  test fixtures after they seed; `aggregate:once` in the worker recomputes them by hand.
 - **Premature-optimization critique.** Defended by framing the decision as model coherence rather
   than performance; documented explicitly so the reasoning is auditable.
 - Backfilling the new fields requires a one-off full re-sync after the schema migration (acceptable:
@@ -248,6 +250,23 @@ endpoints, never a cross-domain SQL union.
   order. **Rejected: extended statistics.** They do not describe how an array's values follow
   another column. **Not treated here:** with no filter the total still reads the whole table (5,200
   pages) to count it.
+
+### 2027-01-02: The edition list is one query
+
+- `GET /cards/sets` still took 140 to 205 ms of server time in production, where the keyword list
+  takes 30: it read the precomputed editions, then the `sets` table for their details. Two round
+  trips to the database (about 30 ms each), the second with 900 codes as parameters, over a table
+  that carries the symbols' drawings: 2.7 MB read for five short columns.
+- The view now holds those five columns. One query, 32 pages (256 kB) where the two read 344. The
+  response is the same, byte for byte (902 editions).
+- The view only changes when it is refreshed, so the sets sync now refreshes it as well: on a day
+  when the card dump did not change, the card sync is skipped and nothing else would carry a renamed
+  set to the list. On a day when it did change, the lists are computed twice.
+- **The migration** builds the new view beside the old one, then swaps them: the aggregate takes
+  seconds in production and the old view stays readable meanwhile. Its first three columns keep
+  their name and meaning, so the API version that serves during the deploy reads it unchanged.
+- **Rejected: a join at request time.** One round trip too, but it still reads the 2.7 MB of the
+  `sets` table on every call.
 
 ## References
 

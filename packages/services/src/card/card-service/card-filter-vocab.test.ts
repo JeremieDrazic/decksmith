@@ -15,47 +15,53 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('listCardSets', () => {
-  const DSK_ROW = {
-    code: 'dsk',
-    name: 'Duskmourn: House of Horror',
-    setType: 'expansion',
-    parentSetCode: null,
-    releasedAt: new Date('2024-09-27'),
-    iconSourceUri: 'https://svgs.scryfall.io/sets/dsk.svg?1727668800',
+  /** What the `sets` reference table says of Duskmourn, as the view carries it. */
+  const DSK_REFERENCE = {
+    reference_name: 'Duskmourn: House of Horror',
+    set_type: 'expansion',
+    parent_set_code: null,
+    reference_released_at: new Date('2024-09-27'),
+    icon_source_uri: 'https://svgs.scryfall.io/sets/dsk.svg?1727668800',
+  };
+  /** An edition the `sets` table does not know: every reference column is NULL. */
+  const UNKNOWN = {
+    reference_name: null,
+    set_type: null,
+    parent_set_code: null,
+    reference_released_at: null,
+    icon_source_uri: null,
   };
   /** A short lowercase hex token. */
   const VERSION = /^[0-9a-f]{12}$/;
 
-  it('details each printed set from the sets table', async () => {
+  it('details each printed set from the reference columns, in one query', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'dsk', set_name: 'Duskmourn', released_at: new Date('2024-09-20') },
-      { set_code: 'pdsk', set_name: 'Duskmourn Promos', released_at: null },
-    ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
-      DSK_ROW,
       {
-        ...DSK_ROW,
-        code: 'pdsk',
-        name: 'Duskmourn: House of Horror Promos',
-        setType: 'promo',
-        parentSetCode: 'dsk',
+        set_code: 'dsk',
+        set_name: 'Duskmourn',
+        released_at: new Date('2024-09-20'),
+        ...DSK_REFERENCE,
+      },
+      {
+        set_code: 'pdsk',
+        set_name: 'Duskmourn Promos',
+        released_at: null,
+        ...DSK_REFERENCE,
+        reference_name: 'Duskmourn: House of Horror Promos',
+        set_type: 'promo',
+        parent_set_code: 'dsk',
       },
     ] as never);
 
     const result = await listCardSets();
 
-    // The symbols' path data is never read for the list.
-    expect(prisma.mtgSet.findMany).toHaveBeenCalledWith({
-      where: { code: { in: ['dsk', 'pdsk'] } },
-      select: {
-        code: true,
-        name: true,
-        setType: true,
-        parentSetCode: true,
-        releasedAt: true,
-        iconSourceUri: true,
-      },
-    });
+    // One statement on the precomputed view. The `sets` table, with the symbols' path data, is
+    // not read.
+    expect(prisma.$queryRaw).toHaveBeenCalledOnce();
+    expect(JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0])).toContain(
+      'FROM card_print_sets'
+    );
+    expect(prisma.mtgSet.findMany).not.toHaveBeenCalled();
     expect(result).toEqual([
       {
         code: 'dsk',
@@ -78,10 +84,9 @@ describe('listCardSets', () => {
 
   it('keeps a printed set the sets sync has not recorded, named from its prints', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'new', set_name: 'New Set', released_at: new Date('2024-02-09') },
-      { set_code: 'lea', set_name: null, released_at: new Date('1993-08-05') },
+      { set_code: 'new', set_name: 'New Set', released_at: new Date('2024-02-09'), ...UNKNOWN },
+      { set_code: 'lea', set_name: null, released_at: new Date('1993-08-05'), ...UNKNOWN },
     ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     const result = await listCardSets();
 
@@ -106,25 +111,19 @@ describe('listCardSets', () => {
   });
 
   it('versions a symbol by its source address, and gives none to a set without one', async () => {
+    const printed = { set_name: null, released_at: null, ...DSK_REFERENCE };
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'dsk', set_name: null, released_at: null },
-      { set_code: 'pdsk', set_name: null, released_at: null },
-      { set_code: 'fdn', set_name: null, released_at: null },
-      { set_code: 'lea', set_name: null, released_at: null },
-      { set_code: 'leb', set_name: null, released_at: null },
-    ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
-      DSK_ROW,
+      { ...printed, set_code: 'dsk' },
       // A child set shares its parent's symbol: same address, same version.
-      { ...DSK_ROW, code: 'pdsk' },
+      { ...printed, set_code: 'pdsk' },
       // The same file, changed at the source: another version.
       {
-        ...DSK_ROW,
-        code: 'fdn',
-        iconSourceUri: 'https://svgs.scryfall.io/sets/dsk.svg?1730000000',
+        ...printed,
+        set_code: 'fdn',
+        icon_source_uri: 'https://svgs.scryfall.io/sets/dsk.svg?1730000000',
       },
-      { ...DSK_ROW, code: 'lea', iconSourceUri: null },
-      { ...DSK_ROW, code: 'leb', iconSourceUri: '' },
+      { ...printed, set_code: 'lea', icon_source_uri: null },
+      { ...printed, set_code: 'leb', icon_source_uri: '' },
     ] as never);
 
     const sets = await listCardSets();
@@ -139,10 +138,15 @@ describe('listCardSets', () => {
 
   it('falls back past blank values from the sets table', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'dsk', set_name: 'Duskmourn', released_at: null },
-    ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
-      { ...DSK_ROW, name: '', setType: '', parentSetCode: '' },
+      {
+        set_code: 'dsk',
+        set_name: 'Duskmourn',
+        released_at: null,
+        ...DSK_REFERENCE,
+        reference_name: '',
+        set_type: '',
+        parent_set_code: '',
+      },
     ] as never);
 
     const [set] = await listCardSets();
@@ -152,10 +156,9 @@ describe('listCardSets', () => {
 
   it('sorts by the set release date over its latest print date', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'dsk', set_name: null, released_at: new Date('2025-06-01') },
-      { set_code: 'fdn', set_name: null, released_at: new Date('2024-11-15') },
+      { set_code: 'dsk', set_name: null, released_at: new Date('2025-06-01'), ...DSK_REFERENCE },
+      { set_code: 'fdn', set_name: null, released_at: new Date('2024-11-15'), ...UNKNOWN },
     ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([DSK_ROW] as never);
 
     const result = await listCardSets();
 
@@ -166,12 +169,11 @@ describe('listCardSets', () => {
   it('orders newest-first, undated last, ties by code', async () => {
     const sameDay = new Date('2024-02-09');
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'undated', set_name: 'Undated', released_at: null },
-      { set_code: 'zzz', set_name: 'Zzz', released_at: sameDay },
-      { set_code: 'old', set_name: 'Old', released_at: new Date('1993-08-05') },
-      { set_code: 'aaa', set_name: 'Aaa', released_at: sameDay },
+      { set_code: 'undated', set_name: 'Undated', released_at: null, ...UNKNOWN },
+      { set_code: 'zzz', set_name: 'Zzz', released_at: sameDay, ...UNKNOWN },
+      { set_code: 'old', set_name: 'Old', released_at: new Date('1993-08-05'), ...UNKNOWN },
+      { set_code: 'aaa', set_name: 'Aaa', released_at: sameDay, ...UNKNOWN },
     ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     const result = await listCardSets();
 
@@ -180,7 +182,6 @@ describe('listCardSets', () => {
 
   it('returns an empty list when there are no prints', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     expect(await listCardSets()).toEqual([]);
   });
