@@ -85,14 +85,19 @@ pnpm --filter @decksmith/db db:migrate:dev --name add_decks
 
 The production API image drops the Prisma CLI to stay small, so migrations run from a dedicated
 one-shot image (`apps/api/Dockerfile`, `migrate` stage → `decksmith-migrate`). In
-`deploy/compose.yml` the `migrate` service runs `prisma migrate deploy` and exits; the `api` and
-`worker` services wait on its successful exit
-(`depends_on: condition: service_completed_successfully`). A failed migration exits non-zero, so the
-new app never starts against a half-migrated database.
+`deploy/compose.yml` the `migrate` service runs `prisma migrate deploy` and exits.
+`deploy/rollout.sh` runs it first and stops on a failure, so the new app never starts against a
+half-migrated database; the `api` and `worker` services also wait on its successful exit
+(`depends_on: condition: service_completed_successfully`).
 
-> **If a migration fails**, the `migrate` container is left `Exited(1)` and a bare deploy re-run
-> with the same image tag won't retry it (compose sees no config change). Force a fresh run:
-> `cd ~/apps/decksmith && docker compose rm -f migrate && docker compose up -d`.
+**A migration runs while the previous version is still serving**, since a deploy no longer cuts the
+API ([reverse-proxy.md](./reverse-proxy.md#deploying-without-a-cut)). It must therefore leave the
+previous version working: adding a table, a column with a default or an index is fine. Removing or
+renaming something the running code reads takes two deploys: the first stops using it, the second
+removes it.
+
+> **If a migration fails**, nothing was replaced: the previous version keeps serving. Fix the
+> migration and merge; or re-run the deploy job, which runs the `migrate` container again.
 
 ### The deploy removes the images of earlier deploys
 

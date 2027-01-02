@@ -1,6 +1,6 @@
 # ADR-0026: Reverse Proxy & Deployment Topology (Traefik)
 
-**Last Updated:** 2026-07-24  
+**Last Updated:** 2027-01-02  
 **Status:** Active  
 **Context:** Decksmith
 
@@ -116,6 +116,32 @@ proxy network and its image tag.
   the proxy is cheap to recreate.
 
 ## Evolution History
+
+### 2027-01-02: A deploy no longer cuts the API or the web app
+
+- `docker compose up -d` replaces a container by stopping it first. Measured on the deploy of
+  1.24.5: `/api` and the web app answered 404 for 33 seconds (the migration, then the start and the
+  first health check of the new containers). Every merge to `main` is a deploy.
+- `deploy/rollout.sh` now replaces `api` and `web` one after the other: the new container starts
+  next to the old one, Traefik routes to it once Docker reports it healthy, the old one is
+  **drained** (its health check is made to fail while it still answers, so Traefik drops it), then
+  stopped. Migrations run first, while the previous version serves.
+- **Why the drain:** Traefik learns that a container left from Docker's events and applies them with
+  a throttle of 2 s. A container stopped without a drain still receives requests for that long; they
+  hang, or reach whichever container Docker gave its address to (seen in rehearsal: a request for
+  the API answered by the new web container).
+- **Cost:** the two services set no `container_name` (two containers cannot share one), so their
+  names carry a number; a deploy takes about a minute longer; a migration must stay compatible with
+  the version it replaces ([database.md](../deployment/database.md)). A change of a Traefik label
+  still cuts the service for the seconds the two versions coexist: Traefik refuses one router
+  defined two ways.
+- **Rejected:** a `retry` middleware in Traefik (it answers a refused connection, not a request that
+  hangs or lands on another container); the `docker-rollout` plugin (the same steps, as a tool to
+  install and keep up to date on the server); a second proxy layer or blue/green stacks (two of
+  everything for a one-person project).
+- A new container that does not become healthy is removed and the previous version keeps serving:
+  the deploy fails without an outage. The script ends by checking, from inside the web container,
+  that it reaches the API at the version just deployed.
 
 ### 2026-07-24: Single-subdomain, path-based topology
 
