@@ -105,6 +105,19 @@ networks:
    issuing/renewing the wildcard cert automatically. No DNS change needed (wildcard `*.<domain>`
    already resolves to the VPS).
 
+### Calling another container: by its container name
+
+The `proxy` network is shared by every project. A container attached to it resolves the service
+names of **all** of them, and a compose service name is also a network alias: two projects with a
+service called `api` both answer to `api` there. A container on both `proxy` and its own private
+network gets either one, and only the other project's while its own is restarting.
+
+So a container that is on `proxy` never calls another one by a bare service name (`http://api:3000`,
+`redis:6379`). It uses the **container name**, set with `container_name:` and prefixed by the
+project (`http://decksmith-api:3000`): Docker refuses two containers with the same name on one host.
+A container that is only on its private network (the worker) sees no other project and may keep the
+short name.
+
 ### Path-based routing (multiple services under one subdomain)
 
 To put an API under a project subdomain (same origin as its web app — ideal for cookie auth), add a
@@ -162,6 +175,11 @@ Reverses in seconds. Re-enable Traefik by reversing the two commands.
 - **A long `docker run … --label …` pasted over SSH gets mangled** (line wrapping + backticks in
   `Host(...)` rules break the shell). Always define containers in a `compose.yml` and transfer the
   file, rather than pasting long inline commands.
+- **Every signed-in user is sent back to the login page, and sign-in itself answers 200**
+  (2027-01-02) — the web server was asking another project's API who is signed in: both had a
+  service called `api` on `proxy`. Read which server a container really talks to with
+  `docker exec <container> netstat -tn` (an address in `proxy`'s range, not the private one), and
+  see "Calling another container" above.
 - **`acme.json` must be `chmod 600`** or Traefik refuses to start. After switching staging↔prod,
   reset it: `: > letsencrypt/acme.json && chmod 600 letsencrypt/acme.json`.
 

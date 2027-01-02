@@ -10,6 +10,7 @@ import type {
   ResetPasswordInput,
   ResetPasswordResponse,
 } from '@decksmith/schema/auth';
+import { USER_NOT_FOUND } from '@decksmith/schema/errors/codes';
 import type { User } from '@decksmith/schema/user/user';
 
 import { isApiError } from '../../errors/errors.js';
@@ -80,8 +81,9 @@ export function createAuthModule(fetcher: Fetcher) {
     /**
      * Return the currently authenticated user, or null if not logged in.
      *
-     * A 401 response is a normal "not authenticated" state — not an error.
-     * Any other non-2xx response (500, network failure) still throws.
+     * A 401 response is a normal "not authenticated" state — not an error. So is the API's
+     * own "profile not found" 404. Any other non-2xx response (500, a 404 that is not that
+     * one, network failure) still throws.
      *
      * Pass `headers` to forward the incoming `Cookie` header when calling
      * from a server function during SSR (the server has no browser cookie jar).
@@ -96,11 +98,15 @@ export function createAuthModule(fetcher: Fetcher) {
           headers: init?.headers,
         });
       } catch (error) {
-        // 401 = not authenticated. 404 = the Supabase session is valid but the
+        // 401 = not authenticated. USER_NOT_FOUND = the Supabase session is valid but the
         // user's profile row is gone (e.g. deleted account). Both mean "no usable
         // session" → return null so the route guards redirect to /login instead of
         // letting an ApiError bubble to the router's error boundary (a crash screen).
-        if (isApiError(error) && (error.statusCode === 401 || error.statusCode === 404)) {
+        //
+        // Any other 404 is NOT "signed out": it means the request did not reach this route
+        // (wrong server, wrong path). Read as "signed out", it sends every signed-in user back
+        // to /login with no error anywhere (2027-01-02), so it throws.
+        if (isApiError(error) && (error.statusCode === 401 || error.code === USER_NOT_FOUND)) {
           return null;
         }
         throw error;
