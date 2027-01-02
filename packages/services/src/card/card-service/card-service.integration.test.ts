@@ -290,6 +290,42 @@ describe('searchCards — pagination', () => {
     expect(page1.total).toBe(3);
     expect(page1.rows.map((r) => r.oracle_id)).toEqual(['itest-pag-a', 'itest-pag-b']);
     expect(page2.rows.map((r) => r.oracle_id)).toEqual(['itest-pag-c']);
+    expect(page2.total).toBe(3);
+  });
+
+  it('still reports the total on a page past the last one', async () => {
+    const page3 = await searchCards(
+      search({ query: TOKEN.paginate, sort: 'released', limit: 2, page: 3 })
+    );
+
+    expect(page3).toEqual({ rows: [], total: 3 });
+  });
+
+  it('reports zero for a search nothing matches', async () => {
+    expect(await searchCards(search({ query: 'itestnosuchtoken' }))).toEqual({
+      rows: [],
+      total: 0,
+    });
+  });
+
+  it('sorts a filtered result by each sort, with the same cards and total', async () => {
+    const byRelease = await searchCards(search({ query: TOKEN.paginate, sort: 'released' }));
+    const byName = await searchCards(search({ query: TOKEN.paginate, sort: 'name' }));
+    const byCmc = await searchCards(search({ query: TOKEN.paginate, sort: 'cmc' }));
+    const byRelevance = await searchCards(search({ query: TOKEN.paginate, sort: 'relevance' }));
+
+    const ids = byRelease.rows.map((r) => r.oracle_id).sort();
+    for (const result of [byName, byCmc, byRelevance]) {
+      expect(result.total).toBe(3);
+      expect(result.rows.map((r) => r.oracle_id).sort()).toEqual(ids);
+    }
+    const names = byName.rows.map((r) => r.name);
+    expect(names).toEqual([...names].sort());
+    const costs = byCmc.rows.map((r) => r.cmc);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+    // A search row holds what the grid shows, and nothing of how it was ranked or counted.
+    expect(byRelevance.rows[0]).not.toHaveProperty('total');
+    expect(byRelevance.rows[0]).not.toHaveProperty('relevance');
   });
 });
 
