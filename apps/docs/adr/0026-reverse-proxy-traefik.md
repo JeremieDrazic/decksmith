@@ -131,14 +131,17 @@ proxy network and its image tag.
   hang, or reach whichever container Docker gave its address to (seen in rehearsal: a request for
   the API answered by the new web container).
 - **Cost:** the two services set no `container_name` (two containers cannot share one), so their
-  names carry a number; a deploy takes about a minute longer; a migration must stay compatible with
-  the version it replaces ([database.md](../deployment/database.md)). A change of a Traefik label
-  still cuts the service for the seconds the two versions coexist: Traefik refuses one router
+  names carry a number; a deploy takes one to two minutes longer; a migration must stay compatible
+  with the version it replaces ([database.md](../deployment/database.md)). A change of a Traefik
+  label still cuts the service for the seconds the two versions coexist: Traefik refuses one router
   defined two ways.
 - **Rejected:** a `retry` middleware in Traefik (it answers a refused connection, not a request that
   hangs or lands on another container); the `docker-rollout` plugin (the same steps, as a tool to
   install and keep up to date on the server); a second proxy layer or blue/green stacks (two of
   everything for a one-person project).
+- **Not covered:** the web server calls the API directly, by name, not through Traefik. A page
+  rendered at the instant the old API stops can still fail once. Accepted: a fraction of a second
+  per deploy, against a retry layer in the API client.
 - A new container that does not become healthy is removed and the previous version keeps serving:
   the deploy fails without an outage. The script ends by checking, from inside the web container,
   that it reaches the API at the version just deployed.

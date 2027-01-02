@@ -92,9 +92,10 @@ half-migrated database; the `api` and `worker` services also wait on its success
 
 **A migration runs while the previous version is still serving**, since a deploy no longer cuts the
 API ([reverse-proxy.md](./reverse-proxy.md#deploying-without-a-cut)). It must therefore leave the
-previous version working: adding a table, a column with a default or an index is fine. Removing or
-renaming something the running code reads takes two deploys: the first stops using it, the second
-removes it.
+previous version working: adding a table, a nullable column or one with a default, or an index on a
+small table is fine (on a large one, `CREATE INDEX CONCURRENTLY`: a plain one blocks writes while it
+builds). Removing or renaming something the running code reads, or adding a required column with no
+default, takes two deploys: the first makes the code ready, the second changes the schema.
 
 > **If a migration fails**, nothing was replaced: the previous version keeps serving. Fix the
 > migration and merge; or re-run the deploy job, which runs the `migrate` container again.

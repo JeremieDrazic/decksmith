@@ -57,7 +57,10 @@ drain() {
     echo "rollout: $container predates the drain flag, stopped without draining"
     return
   fi
-  docker exec "$container" touch "$DRAIN_FLAG"
+  if ! docker exec "$container" touch "$DRAIN_FLAG"; then
+    echo "rollout: $container cannot be drained (not running?), stopped without draining" >&2
+    return
+  fi
   until [ "$(docker inspect --format '{{.State.Health.Status}}' "$container")" = unhealthy ]; do
     if [ "$waited" -ge "$DRAIN_TIMEOUT_S" ]; then
       echo "rollout: $container is still healthy after ${DRAIN_TIMEOUT_S}s, stopped without draining" >&2
@@ -131,6 +134,11 @@ seen=$(docker compose exec -T web node -e '
 ')
 if [ "$seen" != "200 $expected" ]; then
   echo "rollout: the web server does not reach its API (expected \"200 $expected\", got \"$seen\")" >&2
+  exit 1
+fi
+# And it must render a page: its health check only fetches a static file.
+if ! docker compose exec -T web sh -c 'wget -qO /dev/null "http://127.0.0.1:$PORT/login"'; then
+  echo "rollout: the web server does not render /login" >&2
   exit 1
 fi
 echo "rollout: done, web reaches API $expected"

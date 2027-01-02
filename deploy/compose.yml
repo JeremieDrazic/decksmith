@@ -20,14 +20,16 @@ name: decksmith
 #   - In: `start_interval` checks every second while a container starts, so a new one is routed a
 #     second or two after it listens.
 #   - Out: each check first looks for the file /tmp/draining. The rollout creates it in the old
-#     container, which turns unhealthy after `retries` checks (15 s) while it still answers;
+#     container, which turns unhealthy after `retries` checks (20 s) while it still answers;
 #     Traefik drops it, and only then is it stopped. Stopped without that, Traefik keeps sending
 #     requests to its address for up to 2 s, and Docker may already have given that address to
 #     another container.
+# With one container per service, "unhealthy" means Traefik routes to nothing: four failed checks
+# of 5 s each are asked for before that, so a slow moment on the server is not an outage.
 x-rollout-health: &rollout-health
   interval: 5s
-  timeout: 3s
-  retries: 3
+  timeout: 5s
+  retries: 4
   start_period: 60s
   start_interval: 1s
 

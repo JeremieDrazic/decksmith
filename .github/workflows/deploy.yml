@@ -323,6 +323,9 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           envs: IMAGE_TAG
+          # The action's default is 10 minutes. A rollout is a pull of about 2 GB, the migration,
+          # then about a minute per rolled service: cut half-way, it leaves two versions running.
+          command_timeout: 20m
           script: |
             set -euo pipefail
             cd ~/apps/decksmith
