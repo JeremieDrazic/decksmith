@@ -10,6 +10,29 @@
 # Fixed project name → deterministic network/resource names regardless of the directory it runs from.
 name: decksmith
 
+# The two services a browser reaches (api, web) are replaced with no cut by deploy/rollout.sh: the
+# new container starts NEXT TO the old one, and the old one goes once the new one takes the
+# traffic. Two containers of one service cannot share a name, so these services set no
+# `container_name` (theirs are decksmith-api-1, -2…: use `docker compose logs api`).
+#
+# Their health check is what tells Traefik who gets requests: it routes to a healthy container
+# only, and learns of a change from Docker's health events.
+#   - In: `start_interval` checks every second while a container starts, so a new one is routed a
+#     second or two after it listens.
+#   - Out: each check first looks for the file /tmp/draining. The rollout creates it in the old
+#     container, which turns unhealthy after `retries` checks (20 s) while it still answers;
+#     Traefik drops it, and only then is it stopped. Stopped without that, Traefik keeps sending
+#     requests to its address for up to 2 s, and Docker may already have given that address to
+#     another container.
+# With one container per service, "unhealthy" means Traefik routes to nothing: four failed checks
+# of 5 s each are asked for before that, so a slow moment on the server is not an outage.
+x-rollout-health: &rollout-health
+  interval: 5s
+  timeout: 5s
+  retries: 4
+  start_period: 60s
+  start_interval: 1s
+
 # Cap container logs so they can't fill the shared VPS disk: 3 files × 10 MB max per container.
 # `&default-logging` defines a reusable block; each service references it with `*default-logging`.
 x-logging: &default-logging
@@ -39,11 +62,19 @@ services:
 
   api:
     image: ghcr.io/jeremiedrazic/decksmith-api:${IMAGE_TAG:-latest}
-    container_name: decksmith-api
     restart: unless-stopped
     logging: *default-logging
     env_file: .env
-    networks: [proxy, internal]
+    healthcheck:
+      <<: *rollout-health
+      test:
+        ['CMD-SHELL', '[ ! -e /tmp/draining ] && wget -qO- "http://127.0.0.1:$$PORT/api/health"']
+    networks:
+      proxy: {}
+      # The name the web server calls (API_URL below). Declared on `internal` ONLY, and prefixed by
+      # the project: see the web service for why it is never the bare service name `api`.
+      internal:
+        aliases: [decksmith-api]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -58,16 +89,21 @@ services:
   # Web SSR server (TanStack Start / node). Reaches the API in-cluster over `internal`;
   # the browser hits /api same-origin (relative), so cookies stay same-origin.
   #
-  # API_URL names the API by its CONTAINER name, never by its service name. This container is
-  # also on the shared `proxy` network, where every project's services are visible: another
+  # API_URL names the API by a project-prefixed alias, never by its service name. This container
+  # is also on the shared `proxy` network, where every project's services are visible: another
   # project has an `api` too, and `http://api:3000` reached it whenever ours was not up yet
-  # (2027-01-02: every signed-in user was sent back to /login). A container name is unique on
-  # the host, so it cannot name anything else.
+  # (2027-01-02: every signed-in user was sent back to /login). `decksmith-api` exists on
+  # `internal` only, and answers for every API container during a rollout.
   web:
     image: ghcr.io/jeremiedrazic/decksmith-web:${IMAGE_TAG:-latest}
-    container_name: decksmith-web
     restart: unless-stopped
     logging: *default-logging
+    # A static file, not a page: a page asks the API who is signed in, and every call the web
+    # server makes counts against one rate limit (they all come from this container).
+    healthcheck:
+      <<: *rollout-health
+      test:
+        ['CMD-SHELL', '[ ! -e /tmp/draining ] && wget -qO- "http://127.0.0.1:$$PORT/favicon.svg"']
     environment:
       - API_URL=http://decksmith-api:3000
     networks: [proxy, internal]
@@ -159,7 +195,7 @@ networks:
     external: true
   # Project-private network for service-to-service calls (web → api, worker → redis). A service
   # that is ALSO on `proxy` (api, web) resolves names on both networks: it must call another
-  # service by its container name (`decksmith-…`), never by a bare service name.
+  # service by a project-prefixed name (`decksmith-…`), never by a bare service name.
   internal: {}
 
 volumes:

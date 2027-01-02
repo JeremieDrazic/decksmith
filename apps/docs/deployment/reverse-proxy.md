@@ -105,18 +105,58 @@ networks:
    issuing/renewing the wildcard cert automatically. No DNS change needed (wildcard `*.<domain>`
    already resolves to the VPS).
 
-### Calling another container: by its container name
+### Calling another container: by a project-prefixed name
 
 The `proxy` network is shared by every project. A container attached to it resolves the service
 names of **all** of them, and a compose service name is also a network alias: two projects with a
 service called `api` both answer to `api` there. A container on both `proxy` and its own private
-network gets either one, and only the other project's while its own is restarting.
+network gets either one, in no guaranteed order, and only the other project's while its own is not
+up.
 
-So a container that is on `proxy` never calls another one by a bare service name (`http://api:3000`,
-`redis:6379`). It uses the **container name**, set with `container_name:` and prefixed by the
-project (`http://decksmith-api:3000`): Docker refuses two containers with the same name on one host.
-A container that is only on its private network (the worker) sees no other project and may keep the
-short name.
+So a container that is on `proxy` never calls another one by a bare service name
+(`http://api:3000`). It uses a name prefixed by the project, declared as an alias on the private
+network only:
+
+```yaml
+api:
+  networks:
+    proxy: {}
+    internal:
+      aliases: [decksmith-api] # web calls http://decksmith-api:3000
+```
+
+The prefix is a convention, not something Docker enforces: keep it to the project's own name. A
+container that is only on its private network (the worker, which calls `redis`) sees no other
+project and may keep the short name.
+
+### Deploying without a cut
+
+`deploy/rollout.sh` replaces the two containers a browser reaches, `api` then `web`, with no moment
+without a healthy one. The deploy workflow copies it next to `compose.yml` and runs it.
+
+```
+old ────────────── serving ──────────────┐ drained ┐ stopped
+new      starting ┐ healthy ── serving ──┴─────────┴──────────►
+                  └ Traefik adds it      └ Traefik drops the old one
+```
+
+1. Migrations run first, while the previous version serves.
+2. A container of the new version starts next to the old one (`--scale <service>=2`).
+3. When Docker reports it healthy, Traefik routes to it. If it never does, it is removed, the old
+   one keeps serving and the deploy fails.
+4. The old container is drained: the script creates `/tmp/draining` in it, its health check fails,
+   Traefik drops it while it still answers. Then it is stopped.
+5. The rest (worker, static sites) is replaced in place, and the script checks that the web
+   container reaches the API at the deployed version.
+
+What this asks of the compose file: a rolled service sets no `container_name`, and its health check
+starts with the drain flag (`x-rollout-health` in `deploy/compose.yml`). A change of a Traefik label
+on a rolled service still cuts it for a few seconds: Traefik refuses a router defined two ways while
+both versions run.
+
+To rehearse it locally with the real images: a folder with `compose.yml`, `rollout.sh` and a `.env`
+pointing at the local stack, a `proxy` network, a Traefik container, and
+`DOCKER_DEFAULT_PLATFORM=linux/amd64` on an Apple Silicon Mac (the images are built for the server).
 
 ### Path-based routing (multiple services under one subdomain)
 
@@ -178,7 +218,7 @@ Reverses in seconds. Re-enable Traefik by reversing the two commands.
 - **Every signed-in user is sent back to the login page, and sign-in itself answers 200**
   (2027-01-02) — the web server was asking another project's API who is signed in: both had a
   service called `api` on `proxy`. Read which server a container really talks to with
-  `docker exec <container> netstat -tn` (an address in `proxy`'s range, not the private one), and
+  `docker compose exec web netstat -tn` (an address in `proxy`'s range, not the private one), and
   see "Calling another container" above.
 - **`acme.json` must be `chmod 600`** or Traefik refuses to start. After switching staging↔prod,
   reset it: `: > letsencrypt/acme.json && chmod 600 letsencrypt/acme.json`.

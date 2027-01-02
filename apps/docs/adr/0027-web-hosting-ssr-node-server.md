@@ -38,8 +38,8 @@ API base URL resolves per execution context (`apps/web/src/lib/api-client.ts`):
   same-origin relative (`/api/...`). Same origin keeps auth cookies same-origin, no cross-subdomain
   handling.
 - **SSR server:** the runtime `API_URL` env (`http://decksmith-api:3000`), reaching the API
-  container over the project-private `internal` compose network. The host is the API's container
-  name, not its service name: see the 2027-01-02 entry below.
+  container over the project-private `internal` compose network. The host is a project-prefixed
+  alias, not the service name: see the 2027-01-02 entry below.
 
 Unblock the nitro bug with the **production `node_modules` workaround**: the image ships a pruned
 prod dependency tree (`pnpm deploy --filter @decksmith/web --prod --ignore-scripts --legacy`)
@@ -113,7 +113,7 @@ is the same `pnpm deploy` technique already used by the API image (`apps/api/Doc
   upgrade and re-test `node .output/server/index.mjs` **outside the workspace** (the monorepo
   `node_modules` masks the bug).
 
-### 2027-01-02: The SSR server names the API by its container name
+### 2027-01-02: The SSR server names the API by a name no other project has
 
 - `API_URL` was `http://api:3000`. The web container is on two networks, `internal` and the shared
   `proxy`, and resolves names on both. Another project on the server also has a service called
@@ -123,12 +123,15 @@ is the same `pnpm deploy` technique already used by the API image (`apps/api/Doc
   it and kept reusing it. That API answered 404 to "who is signed in", which the client read as
   "nobody": every signed-in user was sent back to `/login`, with no error logged anywhere. Sign-in
   itself returned 200, because the browser reaches the API through Traefik, by route.
-- `API_URL` is now `http://decksmith-api:3000`. A container name is unique on the host, so it can
-  name nothing else. While the API is down the name does not resolve and the call fails, loudly.
+- `API_URL` is now `http://decksmith-api:3000`. First the API's container name; the same day it
+  became a network alias declared on `internal` only, because a deploy without a cut runs two API
+  containers side by side and a container name cannot be shared
+  ([ADR-0026](./0026-reverse-proxy-traefik.md)). While no API is up the name does not resolve and
+  the call fails, loudly.
 - `auth.me()` reads a 404 as "signed out" only when it carries the API's own `USER_NOT_FOUND`. Any
   other 404 throws: a request that did not reach the route is an error, not a signed-out user.
 - The rule is in [reverse-proxy.md](../deployment/reverse-proxy.md): a container on `proxy` calls
-  another container by its container name.
+  another container by a project-prefixed name.
 
 ## References
 

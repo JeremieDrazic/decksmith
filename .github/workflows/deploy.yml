@@ -303,32 +303,35 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.sha }}
 
-      # Keep the VPS copy of compose.yml in sync with the repo on every deploy.
-      - name: Sync compose file to VPS
+      # Keep the VPS copies of compose.yml and rollout.sh in sync with the repo on every deploy.
+      - name: Sync deploy files to VPS
         uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: deploy/compose.yml
+          source: deploy/compose.yml,deploy/rollout.sh
           target: ~/apps/decksmith/
-          strip_components: 1 # drop the deploy/ prefix → lands as ~/apps/decksmith/compose.yml
+          strip_components: 1 # drop the deploy/ prefix → lands in ~/apps/decksmith/
 
-      # Pin the deployed commit SHA in the server .env, then pull + restart.
-      - name: Pull and restart
+      # Pin the deployed commit SHA in the server .env, then replace the containers with no cut:
+      # new one up and healthy, old one drained, then stopped (deploy/rollout.sh, ADR-0026).
+      - name: Roll out
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           envs: IMAGE_TAG
+          # The action's default is 10 minutes. A rollout is a pull of about 2 GB, the migration,
+          # then about a minute per rolled service: cut half-way, it leaves two versions running.
+          command_timeout: 20m
           script: |
             set -euo pipefail
             cd ~/apps/decksmith
             sed -i '/^IMAGE_TAG=/d' .env
             echo "IMAGE_TAG=$IMAGE_TAG" >> .env
-            docker compose pull
-            docker compose up -d
+            bash rollout.sh
         env:
           IMAGE_TAG: ${{ needs.release.outputs.sha }}
 

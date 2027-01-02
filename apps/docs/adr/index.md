@@ -36,7 +36,7 @@ evolution history.
 | [0023](./0023-auth-guard-ssr-beforeload.md)               | Auth Guard via beforeLoad + SSR Cookie Forwarding     | Active | 2026-07-08 |
 | [0024](./0024-service-layer-architecture.md)              | Service Layer Architecture                            | Active | 2026-07-14 |
 | [0025](./0025-i18n-strategy.md)                           | Internationalisation Strategy                         | Active | 2026-07-14 |
-| [0026](./0026-reverse-proxy-traefik.md)                   | Reverse Proxy & Deployment Topology (Traefik)         | Active | 2026-07-21 |
+| [0026](./0026-reverse-proxy-traefik.md)                   | Reverse Proxy & Deployment Topology (Traefik)         | Active | 2027-01-02 |
 | [0027](./0027-web-hosting-ssr-node-server.md)             | Web Hosting — TanStack Start SSR Node Server          | Active | 2027-01-02 |
 | [0028](./0028-release-versioning.md)                      | Release & Versioning — release-please                 | Active | 2026-12-30 |
 | [0029](./0029-multi-face-card-modeling.md)                | Multi-Face Card Modeling & Scryfall Fields            | Active | 2026-07-30 |
