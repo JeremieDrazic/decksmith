@@ -67,7 +67,7 @@ milliseconds).
 
 **Fix:** data that only the sync changes is computed by the sync and stored
 ([ADR-0032](../../adr/0032-card-search-architecture.md)): a column on the card, or a materialized
-view refreshed by the worker (`refreshCardVocabularies`). Whatever writes cards or prints outside
-the sync (a fixture, a script) calls that refresh afterwards. The views exist only in a database
-built by the migrations (`db:migrate:deploy`): `db:push` does not create them. Check a new read-only
-route on production data before calling it done: its server time is in the API logs.
+view refreshed by the worker (`refreshCardVocabularies`). Whatever writes cards, prints or sets
+outside the sync (a fixture, a script) calls that refresh afterwards. The views exist only in a
+database built by the migrations (`db:migrate:deploy`): `db:push` does not create them. Check a new
+read-only route on production data before calling it done: its server time is in the API logs.
