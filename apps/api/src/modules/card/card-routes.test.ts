@@ -240,20 +240,30 @@ describe('GET /api/v1/cards/:oracleId/prints', () => {
   });
 });
 
+/** A row of `card_print_sets` for an edition the `sets` table does not know. */
+function printSetRow(code: string, name: string, releasedAt: Date | null) {
+  return {
+    set_code: code,
+    set_name: name,
+    released_at: releasedAt,
+    reference_name: null,
+    set_type: null,
+    parent_set_code: null,
+    reference_released_at: null,
+    icon_source_uri: null,
+  };
+}
+
 describe('GET /api/v1/cards/sets', () => {
   it('returns 200 with each set detailed from the sets table, newest-first', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'lea', set_name: 'Limited Edition Alpha', released_at: new Date('1993-08-05') },
-      { set_code: 'm11', set_name: 'Magic 2011', released_at: new Date('2010-07-16') },
-    ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
+      printSetRow('lea', 'Limited Edition Alpha', new Date('1993-08-05')),
       {
-        code: 'm11',
-        name: 'Magic 2011',
-        setType: 'core',
-        parentSetCode: null,
-        releasedAt: new Date('2010-07-16'),
-        iconSourceUri: 'https://svgs.scryfall.io/sets/m11.svg?1727668800',
+        ...printSetRow('m11', 'Magic 2011', new Date('2010-07-16')),
+        reference_name: 'Magic 2011',
+        set_type: 'core',
+        reference_released_at: new Date('2010-07-16'),
+        icon_source_uri: 'https://svgs.scryfall.io/sets/m11.svg?1727668800',
       },
     ] as never);
 
@@ -284,9 +294,8 @@ describe('GET /api/v1/cards/sets', () => {
 
   it('answers 304 with no body to a client that holds the current list', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'm11', set_name: 'Magic 2011', released_at: new Date('2010-07-16') },
+      printSetRow('m11', 'Magic 2011', new Date('2010-07-16')),
     ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
     const url = '/api/v1/cards/sets';
     const first = await asGuest(getApp(), 'GET', url);
     const etag = String(first.headers.etag);
@@ -300,14 +309,13 @@ describe('GET /api/v1/cards/sets', () => {
   });
 
   it('sends the list again when it changed since the client cached it', async () => {
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
     vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([
-      { set_code: 'm11', set_name: 'Magic 2011', released_at: new Date('2010-07-16') },
+      printSetRow('m11', 'Magic 2011', new Date('2010-07-16')),
     ] as never);
     const url = '/api/v1/cards/sets';
     const first = await asGuest(getApp(), 'GET', url);
     vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([
-      { set_code: 'm12', set_name: 'Magic 2012', released_at: new Date('2011-07-15') },
+      printSetRow('m12', 'Magic 2012', new Date('2011-07-15')),
     ] as never);
 
     const changed = await getApp().inject({
@@ -323,7 +331,6 @@ describe('GET /api/v1/cards/sets', () => {
 
   it('returns 200 with an empty list when there are no prints', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     const res = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
 
@@ -344,10 +351,7 @@ describe('GET /api/v1/cards/sets/:code/symbol', () => {
   /** The version the sets list gives for the set whose symbol comes from `SOURCE`. */
   async function currentVersion(): Promise<string> {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
-      { set_code: 'dsk', set_name: 'Duskmourn', released_at: null },
-    ] as never);
-    vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
-      { code: 'dsk', name: 'Duskmourn', iconSourceUri: SOURCE },
+      { ...printSetRow('dsk', 'Duskmourn', null), icon_source_uri: SOURCE },
     ] as never);
     const list = await asGuest(getApp(), 'GET', '/api/v1/cards/sets');
     const [set] = list.json<{ symbolVersion: string }[]>();

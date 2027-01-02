@@ -6,7 +6,9 @@ const mocks = vi.hoisted(() => ({
   readStoredIcons: vi.fn(),
   fetchIcons: vi.fn(),
   bulkUpsertSets: vi.fn(),
+  refreshCardVocabularies: vi.fn(),
 }));
+vi.mock('@decksmith/db', () => ({ refreshCardVocabularies: mocks.refreshCardVocabularies }));
 vi.mock('@decksmith/scryfall', () => ({ getSets: mocks.getSets }));
 vi.mock('./read-stored-icons.js', () => ({ readStoredIcons: mocks.readStoredIcons }));
 vi.mock('./fetch-icons.js', () => ({ fetchIcons: mocks.fetchIcons }));
@@ -42,12 +44,19 @@ describe('runScryfallSetSync', () => {
         iconSourceUri: SET.iconSourceUri,
       }),
     ]);
+    // The edition list is precomputed with the set details: it is recomputed after the write.
+    expect(mocks.refreshCardVocabularies).toHaveBeenCalledOnce();
+    expect(mocks.bulkUpsertSets.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.refreshCardVocabularies.mock.invocationCallOrder[0] ?? 0
+    );
   });
 
   it('propagates a /sets failure without writing anything', async () => {
     mocks.bulkUpsertSets.mockClear();
+    mocks.refreshCardVocabularies.mockClear();
     mocks.getSets.mockRejectedValue(new Error('Scryfall 503'));
     await expect(runScryfallSetSync()).rejects.toThrow('Scryfall 503');
     expect(mocks.bulkUpsertSets).not.toHaveBeenCalled();
+    expect(mocks.refreshCardVocabularies).not.toHaveBeenCalled();
   });
 });

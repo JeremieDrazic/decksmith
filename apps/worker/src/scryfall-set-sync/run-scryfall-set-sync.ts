@@ -1,3 +1,4 @@
+import { refreshCardVocabularies } from '@decksmith/db';
 import { getSets } from '@decksmith/scryfall';
 
 import { buildSetRows } from './build-set-rows.js';
@@ -12,6 +13,10 @@ import { readStoredIcons } from './read-stored-icons.js';
  * changed. Runs before the card dump, every day, whether or not the dump changed (a set can be
  * announced before its cards). Idempotent: an upsert on the set code.
  *
+ * The edition list the browser reads is precomputed with these details (`card_print_sets`,
+ * ADR-0032), so it is recomputed here: on a day when the dump did not change, the card sync is
+ * skipped and nothing else would carry a renamed set or a new symbol to the list.
+ *
  * @returns The number of sets written and of icons downloaded
  */
 export async function runScryfallSetSync(): Promise<{ sets: number; icons: number }> {
@@ -19,6 +24,7 @@ export async function runScryfallSetSync(): Promise<{ sets: number; icons: numbe
   const stored = await readStoredIcons();
   const fetched = await fetchIcons(iconsToFetch(sets, stored));
   await bulkUpsertSets(buildSetRows(sets, stored, fetched));
+  await refreshCardVocabularies();
   console.info(`[scryfall-set-sync] ${sets.length} sets, ${fetched.size} icons downloaded`);
   return { sets: sets.length, icons: fetched.size };
 }
