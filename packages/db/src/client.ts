@@ -1,6 +1,10 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from './generated/prisma/client.js';
+import { POOL_SIZE } from './pool-size.js';
+
+/** How long a connection may be silent before the first keep-alive probe. */
+const KEEP_ALIVE_AFTER_MS = 10_000;
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
@@ -9,10 +13,16 @@ function createClient(): PrismaClient {
   if (!connectionString) {
     throw new Error('Missing required environment variable: DATABASE_URL');
   }
-  // Cap the client-side pool: we connect through Supabase's session-mode pooler, where each open
-  // connection holds a dedicated server connection and the free tier's budget is small. 5 gives one
-  // API instance enough concurrency; revisit if we ever run multiple replicas.
-  const adapter = new PrismaPg({ connectionString, max: 5 });
+  const adapter = new PrismaPg({
+    connectionString,
+    max: POOL_SIZE.max,
+    // Below this count the pool sets no idle timer: these connections stay open.
+    min: POOL_SIZE.keptOpen,
+    // A connection that stays open for hours must not go quiet: TCP keep-alive probes let the
+    // network path see it is in use, and tell us when the other end is gone.
+    keepAlive: true,
+    keepAliveInitialDelayMillis: KEEP_ALIVE_AFTER_MS,
+  });
   return new PrismaClient({ adapter });
 }
 

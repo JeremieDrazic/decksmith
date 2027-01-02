@@ -7,7 +7,7 @@ console.info('[worker] scryfall-card-sync worker started');
 
 function shutdown(signal: string): void {
   console.info(`[worker] received ${signal}, shutting down…`);
-  // Once close() drops the Redis connections there are no open handles left, so
+  // Once close() drops the Redis and database connections there are no open handles left, so
   // the process exits on its own — no explicit process.exit needed.
   handle.close().catch((error: unknown) => {
     console.error('[worker] error during shutdown:', error);
