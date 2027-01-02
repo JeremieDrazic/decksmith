@@ -14,6 +14,11 @@ const CARD_COUNT = 35_000;
 const SET_COUNT = 900;
 /** Below this the database is a fixture, not a volume. */
 const VOLUME_FLOOR = 20_000;
+/**
+ * How long the fill may take. Prisma ends a transaction after 5 s by default; the fill takes 2 s on
+ * a laptop and 9 s on a CI runner.
+ */
+const FILL_TIMEOUT_MS = 120_000;
 /** The first synthetic card: its presence says the catalog is this file's. */
 const MARKER_ID = 'vol-1';
 
@@ -131,10 +136,13 @@ export async function seedVolume(): Promise<Volume> {
   if (!process.env['CI'] && process.env['QUERY_BUDGET_SEED'] !== '1') return 'none';
 
   // Both or neither: a catalog with cards and no prints would pass for a volume on the next run.
-  await prisma.$transaction([
-    prisma.$executeRawUnsafe(INSERT_CARDS),
-    prisma.$executeRawUnsafe(INSERT_PRINTS),
-  ]);
+  await prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRawUnsafe(INSERT_CARDS);
+      await tx.$executeRawUnsafe(INSERT_PRINTS);
+    },
+    { timeout: FILL_TIMEOUT_MS }
+  );
   await refreshCardVocabularies();
   // Fresh statistics and a visibility map: what autovacuum gives the planner in production.
   await prisma.$executeRawUnsafe('VACUUM (ANALYZE) cards');
