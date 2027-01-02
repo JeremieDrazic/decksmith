@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.9](https://github.com/JeremieDrazic/decksmith/compare/v1.24.8...v1.24.9) (2027-01-02)
+
+
+### Performance Improvements
+
+* **services:** the catalog total of /cards is stored by the sync ([#400](https://github.com/JeremieDrazic/decksmith/issues/400)) ([df04d93](https://github.com/JeremieDrazic/decksmith/commit/df04d930ba5f711becd84ace0c3b3f116cab56b5))
+
 ## [1.24.8](https://github.com/JeremieDrazic/decksmith/compare/v1.24.7...v1.24.8) (2027-01-02)
 
 
