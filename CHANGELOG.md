@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.4](https://github.com/JeremieDrazic/decksmith/compare/v1.24.3...v1.24.4) (2027-01-02)
+
+
+### Performance Improvements
+
+* **services:** the edition and keyword lists are precomputed by the sync ([#385](https://github.com/JeremieDrazic/decksmith/issues/385)) ([0388fb0](https://github.com/JeremieDrazic/decksmith/commit/0388fb00478f3a13ea52e5775e482e52676e64b3))
+
 ## [1.24.3](https://github.com/JeremieDrazic/decksmith/compare/v1.24.2...v1.24.3) (2027-01-02)
 
 
