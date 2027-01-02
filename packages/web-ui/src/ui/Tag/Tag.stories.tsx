@@ -58,6 +58,15 @@ export const Sizes: Story = {
       <Tag size="md">Medium</Tag>
     </div>
   ),
+  // A tag is a label, not a control: it has its own two heights (20 and 24px), off the control
+  // scale a chip follows.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heightOf = (text: string) =>
+      canvas.getByText(text).closest('[data-slot="tag"]')?.getBoundingClientRect().height;
+    await expect(heightOf('Small')).toBe(20);
+    await expect(heightOf('Medium')).toBe(24);
+  },
 };
 
 export const Dismissible: Story = {
