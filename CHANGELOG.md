@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.7](https://github.com/JeremieDrazic/decksmith/compare/v1.24.6...v1.24.7) (2027-01-02)
+
+
+### Performance Improvements
+
+* **services:** a filtered search starts from the cards that match ([#390](https://github.com/JeremieDrazic/decksmith/issues/390)) ([c56e096](https://github.com/JeremieDrazic/decksmith/commit/c56e09686a422d2eeb97c2455b2c5c2f2c1fa93c))
+
 ## [1.24.6](https://github.com/JeremieDrazic/decksmith/compare/v1.24.5...v1.24.6) (2027-01-02)
 
 
