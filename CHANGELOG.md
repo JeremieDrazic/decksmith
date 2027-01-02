@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.5](https://github.com/JeremieDrazic/decksmith/compare/v1.24.4...v1.24.5) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deploy:** the web server asks its own API who is signed in ([#387](https://github.com/JeremieDrazic/decksmith/issues/387)) ([b36330e](https://github.com/JeremieDrazic/decksmith/commit/b36330e5fd981b9420edee96f38d3468f085cc2c))
+
 ## [1.24.4](https://github.com/JeremieDrazic/decksmith/compare/v1.24.3...v1.24.4) (2027-01-02)
 
 
