@@ -110,6 +110,36 @@ describe('auth.me', () => {
     expect(result).toBeNull();
   });
 
+  it('throws on a 404 that is not the profile one (the request reached another server)', async () => {
+    // What Fastify answers for a route it does not have: a 404 with no `code`.
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () =>
+        HttpResponse.json(
+          {
+            statusCode: 404,
+            error: 'Not Found',
+            message: 'Route GET:/api/v1/auth/me not found',
+          },
+          { status: 404 }
+        )
+      )
+    );
+
+    await expect(auth.me()).rejects.toSatisfy(
+      (e: unknown) => e instanceof ApiError && e.statusCode === 404
+    );
+  });
+
+  it('throws on a 404 with no JSON body', async () => {
+    server.use(
+      http.get(`${BASE_URL}/api/v1/auth/me`, () => new HttpResponse('Not Found', { status: 404 }))
+    );
+
+    await expect(auth.me()).rejects.toSatisfy(
+      (e: unknown) => e instanceof ApiError && e.statusCode === 404
+    );
+  });
+
   it('throws ApiError on unexpected server errors', async () => {
     server.use(
       http.get(`${BASE_URL}/api/v1/auth/me`, () =>

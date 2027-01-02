@@ -57,13 +57,19 @@ services:
 
   # Web SSR server (TanStack Start / node). Reaches the API in-cluster over `internal`;
   # the browser hits /api same-origin (relative), so cookies stay same-origin.
+  #
+  # API_URL names the API by its CONTAINER name, never by its service name. This container is
+  # also on the shared `proxy` network, where every project's services are visible: another
+  # project has an `api` too, and `http://api:3000` reached it whenever ours was not up yet
+  # (2027-01-02: every signed-in user was sent back to /login). A container name is unique on
+  # the host, so it cannot name anything else.
   web:
     image: ghcr.io/jeremiedrazic/decksmith-web:${IMAGE_TAG:-latest}
     container_name: decksmith-web
     restart: unless-stopped
     logging: *default-logging
     environment:
-      - API_URL=http://api:3000
+      - API_URL=http://decksmith-api:3000
     networks: [proxy, internal]
     labels:
       - traefik.enable=true
@@ -151,8 +157,9 @@ networks:
   # Shared with the Traefik stack — how the proxy discovers and reaches this container.
   proxy:
     external: true
-  # Project-private network for service-to-service calls (web → api, worker → redis),
-  # isolated from the shared proxy network's DNS namespace.
+  # Project-private network for service-to-service calls (web → api, worker → redis). A service
+  # that is ALSO on `proxy` (api, web) resolves names on both networks: it must call another
+  # service by its container name (`decksmith-…`), never by a bare service name.
   internal: {}
 
 volumes:
