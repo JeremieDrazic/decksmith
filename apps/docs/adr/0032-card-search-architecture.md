@@ -268,6 +268,26 @@ endpoints, never a cross-domain SQL union.
 - **Rejected: a join at request time.** One round trip too, but it still reads the 2.7 MB of the
   `sets` table on every call.
 
+### 2027-01-02: The catalog total is stored, and what a broad filter costs
+
+- The query budgets (`backend-performance.md`) showed that the default page of `/cards`, with no
+  filter, read up to 5,300 pages: twenty cards cost about a hundred, the rest was the total above
+  the grid, counted on every visit. The total of the whole catalog changes once a day, so the sync
+  now stores it: `card_catalog_totals`, a materialized view of one row, refreshed with the two
+  lists. The default page reads 120 pages on a copy of production (5,323 before).
+- Between a write and the next refresh the total is the stored one. Only the sync writes cards, and
+  it refreshes when it ends.
+- **A broad filter still reads the whole table** (one colour, one rarity, a format: about 5,300
+  pages). Measured: its twenty cards cost about 80 pages; the cost is the total, which has to visit
+  every matching card, and they are spread over every page of a table whose rows are wide. With the
+  table in memory that is 10 to 20 ms; from disk it is seconds (4.2 s seen in production).
+- **Not done, and why.** A covering index (the filter columns beside the key) brings the count to
+  about 1,000 pages, but the planner only takes it while the index stays under a quarter of the
+  table, and ignored a wider one: the kind of plan that changes silently. A narrow search table
+  would be robust at about 1,000 pages too, for a redesign of where the search reads. Neither gets
+  under a second from disk. Keeping the 41 MB table in memory does, with no code: that is the
+  database's location and size (#396), decided first.
+
 ## References
 
 - [card-search.md](../specs/card-search.md) — feature spec (predates implementation; sync and

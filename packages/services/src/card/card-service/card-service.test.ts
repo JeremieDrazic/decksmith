@@ -238,6 +238,34 @@ describe('searchCards', () => {
     expect(unfiltered).toContain('"NOT MATERIALIZED"');
   });
 
+  it('counts the matches of a filter, and reads the stored catalog total without one', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
+
+    await searchCards({ page: 1, limit: 20, sets: ['ice'] });
+    await searchCards({ page: 1, limit: 20 });
+
+    const [filtered, unfiltered] = vi
+      .mocked(prisma.$queryRaw)
+      .mock.calls.map((call) => JSON.stringify(call));
+    expect(filtered).toContain('COUNT(*) FROM matched');
+    expect(filtered).not.toContain('card_catalog_totals');
+    expect(unfiltered).toContain('card_catalog_totals');
+    expect(unfiltered).not.toContain('COUNT(*)');
+  });
+
+  it('reads the stored catalog total on a page past the last one, with no filter', async () => {
+    vi.mocked(prisma.$queryRaw)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ count: 35_289 }] as never);
+
+    const result = await searchCards({ page: 9999, limit: 20 });
+
+    expect(result).toEqual({ rows: [], total: 35_289 });
+    expect(JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[1])).toContain(
+      'card_catalog_totals'
+    );
+  });
+
   it('combines keywords with `&&` (overlap) by default (OR)', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValueOnce([]);
 

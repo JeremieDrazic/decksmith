@@ -59,10 +59,10 @@ const { oldEdition, mostPrinted } = await worstValues();
 type Budget = [name: string, statements: number, pages: number, work: () => Promise<unknown>];
 
 const BUDGETS: Budget[] = [
-  // The default page. Most of its pages are the total shown above the grid: every card counted.
-  ['search, no filter', 1, 600, () => searchCards(search())],
-  ['search, no filter, by name', 1, 600, () => searchCards(search({ sort: 'name' }))],
-  ['search, no filter, page 50', 1, 2000, () => searchCards(search({ page: 50 }))],
+  // The default page: twenty cards from the sort index, and the catalog total the sync stored.
+  ['search, no filter', 1, 220, () => searchCards(search())],
+  ['search, no filter, by name', 1, 220, () => searchCards(search({ sort: 'name' }))],
+  ['search, no filter, page 50', 1, 1700, () => searchCards(search({ page: 50 }))],
   // The oldest edition, a large one: sorted newest first, every other card comes before its own.
   ['search, old edition', 1, 800, () => searchCards(search({ sets: [oldEdition] }))],
   [

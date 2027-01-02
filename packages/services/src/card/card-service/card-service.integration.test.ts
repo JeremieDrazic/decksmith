@@ -344,6 +344,45 @@ describe('searchCards — pagination', () => {
     expect(page3).toEqual({ rows: [], total: 3 });
   });
 
+  it('reads the catalog total the last refresh stored when there is no filter', async () => {
+    const [{ count }] = await prisma.$queryRaw<[{ count: number }]>`
+      SELECT count(*)::integer AS count FROM cards
+    `;
+
+    const firstPage = await searchCards({ page: 1, limit: 2 });
+    const pastTheEnd = await searchCards({ page: count + 1, limit: 2 });
+
+    expect(firstPage.rows).toHaveLength(2);
+    expect(firstPage.total).toBe(count);
+    expect(pastTheEnd).toEqual({ rows: [], total: count });
+  });
+
+  it('keeps the stored catalog total until the next refresh', async () => {
+    const before = await searchCards({ page: 1, limit: 1 });
+    await prisma.card.create({
+      data: {
+        oracleId: 'itest-unrefreshed',
+        name: 'Unrefreshed',
+        cmc: 0,
+        layout: 'normal',
+        legalities: {},
+        scryfallUri: 'https://scryfall.test/itest-unrefreshed',
+      },
+    });
+
+    try {
+      const stale = await searchCards({ page: 1, limit: 1 });
+      await refreshCardVocabularies();
+      const refreshed = await searchCards({ page: 1, limit: 1 });
+
+      expect(stale.total).toBe(before.total);
+      expect(refreshed.total).toBe(before.total + 1);
+    } finally {
+      await prisma.card.delete({ where: { oracleId: 'itest-unrefreshed' } });
+      await refreshCardVocabularies();
+    }
+  });
+
   it('reports zero for a search nothing matches', async () => {
     expect(await searchCards(search({ query: 'itestnosuchtoken' }))).toEqual({
       rows: [],

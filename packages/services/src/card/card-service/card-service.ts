@@ -331,7 +331,7 @@ export type CardSearchResultSet = {
  * a page. It bets the matches are spread evenly along the order, which an edition is not: for a
  * 1995 set it read all 34,000 cards, newest first, to find twenty (11 s on a cold production
  * database). With no filter there is nothing to find: the CTE is inlined, the sort index gives the
- * page directly and the count is a plain count of the table.
+ * page directly, and the total is the catalog's, stored by the sync (`card_catalog_totals`).
  */
 export async function searchCards(params: CardSearchQuery): Promise<CardSearchResultSet> {
   const where = buildSearchWhere(params);
@@ -339,14 +339,19 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
   const orderBy = buildOrderBy(sort);
   const printOrder = buildPrintOrder(params);
   const offset = (params.page - 1) * params.limit;
-  const fence = where === Prisma.empty ? Prisma.sql`NOT MATERIALIZED` : Prisma.sql`MATERIALIZED`;
+  const unfiltered = where === Prisma.empty;
+  const fence = unfiltered ? Prisma.sql`NOT MATERIALIZED` : Prisma.sql`MATERIALIZED`;
+  // With no filter the total is the whole catalog: the sync counts it once and stores it.
+  const total = unfiltered
+    ? Prisma.sql`SELECT card_count FROM card_catalog_totals`
+    : Prisma.sql`SELECT COUNT(*) FROM matched`;
   // `query` is defined whenever the sort is `relevance` (guaranteed by `resolveSort`).
   const relevance =
     sort === CardSortSchema.enum.relevance
       ? Prisma.sql`, ts_rank(${ftsExpression()}, plainto_tsquery('english', ${params.query})) AS relevance`
       : Prisma.empty;
 
-  const pageRows = await prisma.$queryRaw<(CardSearchRow & { total: bigint })[]>`
+  const pageRows = await prisma.$queryRaw<(CardSearchRow & { total: bigint | number })[]>`
       WITH matched AS ${fence} (
         SELECT c.oracle_id, c.name, c.mana_cost, c.type_line, c.colors, c.cmc,
           c.first_released_at${relevance}
@@ -361,7 +366,7 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
         recent.id AS print_id,
         recent.set_code, recent.set_name, recent.collector_number, recent.rarity,
         recent.prices ->> 'eur' AS eur,
-        (SELECT COUNT(*) FROM matched) AS total
+        (${total}) AS total
       FROM page c
       LEFT JOIN LATERAL (
         SELECT p.id, p.set_code, p.set_name, p.collector_number, p.rarity, p.image_uris, p.prices
@@ -381,8 +386,8 @@ export async function searchCards(params: CardSearchQuery): Promise<CardSearchRe
   // No row carries the total. On the first page nothing matches; past it, the page is beyond the
   // last one and the matches still have to be counted.
   if (offset === 0) return { rows: [], total: 0 };
-  const [{ count }] = await prisma.$queryRaw<[{ count: bigint }]>`
-    SELECT COUNT(*) AS count FROM cards c ${where}
+  const [{ count }] = await prisma.$queryRaw<[{ count: bigint | number }]>`
+    WITH matched AS (SELECT 1 FROM cards c ${where}) SELECT (${total}) AS count
   `;
   return { rows: [], total: Number(count) };
 }

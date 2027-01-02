@@ -83,7 +83,7 @@ read: its name, a ceiling of statements, a ceiling of pages, the call. CI fails 
 
 A new read gets its row in the same PR, with the worst values it can be asked (rule 3). Raising a
 ceiling is a decision: the PR says why. Three rows read the whole table today (a broad filter, such
-as one colour): their ceilings record a cost, they do not approve it.
+as one colour): their ceilings record a cost, they do not approve it (ADR-0032, 2027-01-02).
 
 ## Before you call a read route done
 
