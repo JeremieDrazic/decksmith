@@ -1,6 +1,6 @@
 # ADR-0036: Set Reference Table — Editions, Symbols and Grouping
 
-**Last Updated:** 2027-01-01  
+**Last Updated:** 2027-01-02  
 **Status:** Active  
 **Context:** Decksmith
 
@@ -211,6 +211,12 @@ it, and asks before each use whether it changed.
   scroll through the whole list does not use up the budget of the other routes.
 - A child set shares its parent's symbol but has its own address: the same drawing can be fetched
   under two codes. Accepted: a symbol is small and is fetched once.
+
+### 2027-01-02: The sets that have prints are precomputed
+
+- The list still starts from the prints' set codes (decision unchanged), but no longer groups the
+  prints on each request: it reads `card_print_sets`, a materialized view the worker refreshes after
+  a sync. See [ADR-0032](./0032-card-search-architecture.md), Evolution History.
 
 ## References
 

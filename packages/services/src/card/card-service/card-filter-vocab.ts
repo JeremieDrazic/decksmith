@@ -3,9 +3,11 @@ import { prisma } from '@decksmith/db';
 import { toSymbolVersion } from './to-symbol-version.js';
 
 // The distinct vocabularies that populate the `/cards` filter selects — the set/edition list and
-// the keyword list. Both are small, full-table aggregates read once and filtered client-side, so
-// they live beside the search service but apart from it (keeping card-service.ts focused on the
-// search query itself).
+// the keyword list. Both are aggregates over every print and every card, so they are not computed
+// here: the worker stores their result in two materialized views at the end of a sync (ADR-0032,
+// `refreshCardVocabularies` in `@decksmith/db`), and a request reads a few hundred rows. They live
+// beside the search service but apart from it (keeping card-service.ts focused on the search query
+// itself).
 
 /**
  * One MTG set cards have been printed in — the value {@link listCardSets} returns. Everything but
@@ -20,6 +22,9 @@ export type CardSetRecord = {
   releasedAt: Date | null;
   symbolVersion: string | null;
 };
+
+/** A row of `card_print_sets`: one edition that has prints, named and dated from them. */
+type PrintSetRow = { set_code: string; set_name: string | null; released_at: Date | null };
 
 /** A set before its order is resolved. */
 type SetSortKey = { code: string; releasedAt: Date | null };
@@ -57,24 +62,26 @@ function blankToNull(value: string | null | undefined): string | null {
  * filter, with what the `sets` table knows about each: name, type, parent set, release date and
  * the version of its symbol (ADR-0036).
  *
- * The list is the sets that have prints (grouped by `card_prints.set_code`, the value the
- * `?sets=` filter sends), so the filter never offers an empty edition; the `sets` table only adds
- * details. There is no foreign key between the two (ADR-0036), so a print's set the sets sync has
- * not recorded yet still appears, named from its prints (or its uppercased code) with `null`
- * details. The release date is the set's own when recorded (a promo set's prints can be dated
- * later than the set), else its latest print's. Two queries merged in JS, not a join: both lists
- * are a few hundred rows.
+ * The list is the sets that have prints (`card_print_sets`: the prints grouped by `set_code`, the
+ * value the `?sets=` filter sends), so the filter never offers an empty edition; the `sets` table
+ * only adds details. There is no foreign key between the two (ADR-0036), so a print's set the sets
+ * sync has not recorded yet still appears, named from its prints (or its uppercased code) with
+ * `null` details. The release date is the set's own when recorded (a promo set's prints can be
+ * dated later than the set), else its latest print's. Two queries merged in JS, not a join: both
+ * lists are a few hundred rows.
+ *
+ * `card_print_sets` is precomputed: the list is as of the last `refreshCardVocabularies`, which
+ * the worker runs at the end of each sync.
  *
  * @returns The distinct sets, newest release first (undated last)
  */
 export async function listCardSets(): Promise<CardSetRecord[]> {
-  const groups = await prisma.cardPrint.groupBy({
-    by: ['setCode'],
-    _max: { setName: true, releasedAt: true },
-  });
+  const printed = await prisma.$queryRaw<PrintSetRow[]>`
+    SELECT set_code, set_name, released_at FROM card_print_sets
+  `;
   // The symbols themselves are not read: 1.8 MB of path data that the list does not send.
   const known = await prisma.mtgSet.findMany({
-    where: { code: { in: groups.map((group) => group.setCode) } },
+    where: { code: { in: printed.map((row) => row.set_code) } },
     select: {
       code: true,
       name: true,
@@ -86,23 +93,22 @@ export async function listCardSets(): Promise<CardSetRecord[]> {
   });
   const byCode = new Map(known.map((set) => [set.code, set]));
 
-  return groups
-    .map((group): CardSetRecord => {
-      const set = byCode.get(group.setCode);
+  return printed
+    .map((row): CardSetRecord => {
+      const set = byCode.get(row.set_code);
       return {
-        code: group.setCode,
-        name:
-          blankToNull(set?.name) ?? blankToNull(group._max.setName) ?? group.setCode.toUpperCase(),
+        code: row.set_code,
+        name: blankToNull(set?.name) ?? blankToNull(row.set_name) ?? row.set_code.toUpperCase(),
         setType: blankToNull(set?.setType),
         parentCode: blankToNull(set?.parentSetCode),
-        releasedAt: set?.releasedAt ?? group._max.releasedAt,
+        releasedAt: set?.releasedAt ?? row.released_at,
         symbolVersion: toSymbolVersion(set?.iconSourceUri),
       };
     })
     .sort(compareSetsNewestFirst);
 }
 
-/** A keyword row as selected from the DB — one unnested keyword value. */
+/** A keyword row as selected from `card_keyword_counts`. */
 type KeywordRow = { keyword: string };
 
 /**
@@ -122,26 +128,25 @@ const MIN_CARDS_FOR_KEYWORD = 5;
 /**
  * Lists the keyword abilities worth browsing by, alphabetically, for the keyword browse filter.
  *
- * Unnests the aggregated `cards.keywords` arrays and keeps a value only when it appears on at
- * least {@link MIN_CARDS_FOR_KEYWORD} cards, so the vocabulary stays data-driven (no hand-kept
- * catalog to drift) while shedding Scryfall's long tail of card-specific flavour "keywords". The
- * values are the raw English Scryfall keywords — the `/cards` keyword filter sends them back
- * verbatim, so case is preserved (localisation is the separate epic). `nullif(trim(keyword), '')`
- * drops any blank entry; grouping by the trimmed value merges whitespace variants.
+ * `card_keyword_counts` holds each value of the `cards.keywords` arrays with the number of cards
+ * that carry it (trimmed, blanks dropped, whitespace variants merged). A value is kept only when it
+ * is on at least {@link MIN_CARDS_FOR_KEYWORD} cards, so the vocabulary stays data-driven (no
+ * hand-kept catalog to drift) while shedding Scryfall's long tail of card-specific flavour
+ * "keywords". The values are the raw English Scryfall keywords — the `/cards` keyword filter sends
+ * them back verbatim, so case is preserved (localisation is the separate epic).
  *
- * Ordered by the trimmed value: Scryfall keywords are title-case, so this is alphabetical in
- * practice.
+ * Scryfall keywords are title-case, so the order is alphabetical in practice. The counts are
+ * precomputed: the list is as of the last `refreshCardVocabularies`, which the worker runs at the
+ * end of each sync.
  *
  * @returns Every keyword on at least {@link MIN_CARDS_FOR_KEYWORD} cards, A→Z.
  */
 export async function listCardKeywords(): Promise<string[]> {
   const rows = await prisma.$queryRaw<KeywordRow[]>`
-    SELECT trim(keyword) AS keyword
-    FROM cards, unnest(keywords) AS keyword
-    WHERE nullif(trim(keyword), '') IS NOT NULL
-    GROUP BY trim(keyword)
-    HAVING count(*) >= ${MIN_CARDS_FOR_KEYWORD}
-    ORDER BY trim(keyword)
+    SELECT keyword
+    FROM card_keyword_counts
+    WHERE card_count >= ${MIN_CARDS_FOR_KEYWORD}
+    ORDER BY keyword
   `;
 
   return rows.map((row) => row.keyword);

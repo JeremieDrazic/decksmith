@@ -9,7 +9,7 @@
 // passed in rather than imported at module load, so the stack env is validated before any client is
 // constructed.
 
-import type { PrismaClient } from '@decksmith/db';
+import { type PrismaClient, refreshCardVocabularies } from '@decksmith/db';
 
 /** The name token unique to this fixture — searching it returns exactly these cards. */
 export const CARD_TOKEN = 'Zqtest';
@@ -156,4 +156,8 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       releasedAt: new Date('2024-01-01'),
     })),
   });
+
+  // The edition and keyword lists are precomputed: without this the pickers would not offer the
+  // fixture's editions and keywords.
+  await refreshCardVocabularies();
 }

@@ -6,7 +6,7 @@
 // holds the full Scryfall sync (your local stack) — and cleanup deletes just these rows, never a
 // TRUNCATE that would wipe your working data.
 
-import { type PrismaClient } from '@decksmith/db';
+import { type PrismaClient, refreshCardVocabularies } from '@decksmith/db';
 
 /** Made-up tokens, one per concern, so each test isolates exactly its own fixture rows. */
 export const TOKEN = {
@@ -265,15 +265,28 @@ export const EXPECTED_OLDER_PRINT = {
   eur: '1.00',
 } as const;
 
-/** Deletes only this fixture's rows (prints first — `onDelete: Restrict` on the card relation). */
-export async function cleanCardFixture(prisma: PrismaClient): Promise<void> {
+/** Deletes this fixture's rows, without recomputing the lists built from them. */
+async function deleteCardFixture(prisma: PrismaClient): Promise<void> {
+  // Prints first: `onDelete: Restrict` on the card relation.
   await prisma.cardPrint.deleteMany({ where: { oracleId: { in: FIXTURE_ORACLE_IDS } } });
   await prisma.card.deleteMany({ where: { oracleId: { in: FIXTURE_ORACLE_IDS } } });
 }
 
-/** Removes any fixture rows left over from a previous run, then inserts the fixture. */
+/**
+ * Deletes only this fixture's rows, then recomputes the edition and keyword lists, so the fixture's
+ * editions and keywords do not stay in the lists of your working database.
+ */
+export async function cleanCardFixture(prisma: PrismaClient): Promise<void> {
+  await deleteCardFixture(prisma);
+  await refreshCardVocabularies();
+}
+
+/**
+ * Removes any fixture rows left over from a previous run, inserts the fixture, then recomputes the
+ * edition and keyword lists: they are precomputed, and only show rows written before a refresh.
+ */
 export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
-  await cleanCardFixture(prisma);
+  await deleteCardFixture(prisma);
 
   await prisma.card.createMany({
     data: CARDS.map((c) => ({
@@ -310,4 +323,6 @@ export async function seedCardFixture(prisma: PrismaClient): Promise<void> {
       imageUris: p.imageUris ?? undefined,
     })),
   });
+
+  await refreshCardVocabularies();
 }

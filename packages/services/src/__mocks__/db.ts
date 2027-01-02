@@ -35,7 +35,6 @@ export const prisma = {
   },
   cardPrint: {
     findMany: vi.fn(),
-    groupBy: vi.fn(),
   },
   mtgSet: {
     findMany: vi.fn(),

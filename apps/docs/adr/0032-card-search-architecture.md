@@ -78,6 +78,13 @@ finish filters are active, the search also requires one `CardPrint` that meets t
 on `card_prints`, after the array conditions, which stay and stay index-backed). With a single
 print-level filter the search still reads `cards` alone.
 
+**The filter lists are precomputed by the sync too** (amended 2027-01-02, see Evolution History).
+The edition list and the keyword list of the browser are aggregates over every print and every card.
+They follow the same rule as the fields above: derived data that only the sync changes is computed
+by the sync, not by a request. Each is a materialized view (`card_print_sets`,
+`card_keyword_counts`): the stored result of the aggregate, refreshed by the worker at the end of a
+sync (`refreshCardVocabularies` in `packages/db`). A request reads a few hundred rows.
+
 **3. Full-text via a generated `tsvector` column + GIN; prefix autocomplete separately indexed.**
 
 Card search filters resolve against `cards` alone: `tsvector` GIN for text; array overlap (GIN) for
@@ -127,6 +134,10 @@ finalized in implementation (Evolution History).
 
 - **Aggregate drift** if the sync writes prints without recomputing the parent aggregate. Mitigated
   by idempotent per-`oracleId` recomputation on every sync — a full re-sync always reconciles.
+- **A stale list** if something writes cards or prints and does not call `refreshCardVocabularies`
+  afterwards: the edition and keyword lists then stay as of the last refresh (out of date, never
+  wrong about what they held). The worker calls it after every sync, the test fixtures after they
+  seed; `aggregate:once` in the worker recomputes them by hand.
 - **Premature-optimization critique.** Defended by framing the decision as model coherence rather
   than performance; documented explicitly so the reasoning is auditable.
 - Backfilling the new fields requires a one-off full re-sync after the schema migration (acceptable:
@@ -184,6 +195,24 @@ endpoints, never a cross-domain SQL union.
   count query pays one index probe per card the lists let through. "Lorwyn + rare": 0.95 → 1.4 ms.
   The broadest combination, "common + nonfoil" (12,296 cards): 30 → 110 ms.
 - The displayed print is then the one that meets them all: it sorts first in the order above.
+
+### 2027-01-02: The edition and keyword lists are precomputed
+
+- In production `GET /cards/sets` took 2.6 to 12 s and `GET /cards/keywords` 1.8 to 7.6 s, on every
+  page load (server time, from the API logs). Each request aggregated a whole table: 104,000 prints
+  (233 MB) for the editions, 35,000 cards (41 MB) for the keywords. The same queries take 44 ms and
+  20 ms on a development machine, which is why nothing showed before production.
+- #362 had made it worse: the browser stopped keeping the lists for an hour and asks on each visit
+  whether they changed, and the server recomputed the whole list to answer.
+- Now two materialized views hold the result, refreshed by the worker after a sync. Measured
+  locally: 64 kB to read in place of 233 MB; the routes answer in 8 ms and 2 ms (69 ms and 19 ms
+  before). The content of both lists is unchanged (902 editions, 327 keywords).
+- **Rejected: an index on `card_prints.set_code`** (#200). It would shorten the edition aggregate,
+  which would still walk 104,000 entries per request and fall back to the table right after a sync;
+  no index helps the keyword count. **Rejected: a cache in the API's memory.** It empties at every
+  deploy, and the first request after each one would wait for the full query again.
+- The views are not Prisma models (Prisma does not manage them): created by a hand-written
+  migration, read with `$queryRaw`, covered by the services' integration tests on a real Postgres.
 
 ## References
 

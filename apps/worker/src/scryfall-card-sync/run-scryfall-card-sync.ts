@@ -1,4 +1,4 @@
-import { prisma } from '@decksmith/db';
+import { prisma, refreshCardVocabularies } from '@decksmith/db';
 import { fetchBulkStream, getBulkDataInfo, streamNormalizedCards } from '@decksmith/scryfall';
 import { chunkAsyncIterable } from '@decksmith/utils';
 
@@ -75,6 +75,8 @@ export async function runScryfallCardSync(): Promise<void> {
 
     const aggregatedCount = await aggregateCardAttributes();
     reporter.aggregated(aggregatedCount);
+    // Cards and prints are final: recompute the edition and keyword lists the browser reads.
+    await refreshCardVocabularies();
 
     await prisma.syncState.update({
       where: { source: SYNC_SOURCE },
