@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.24.8](https://github.com/JeremieDrazic/decksmith/compare/v1.24.7...v1.24.8) (2027-01-02)
+
+
+### Performance Improvements
+
+* **db:** the database connections stay open between requests ([#394](https://github.com/JeremieDrazic/decksmith/issues/394)) ([1a9fd57](https://github.com/JeremieDrazic/decksmith/commit/1a9fd5771b0fc982ac5653e2d5599b84ea1a27fb))
+* **services:** the edition list reads one stored result ([#392](https://github.com/JeremieDrazic/decksmith/issues/392)) ([d0534cb](https://github.com/JeremieDrazic/decksmith/commit/d0534cba1548dcf690f2e1eb8583cb3b245cda90))
+
 ## [1.24.7](https://github.com/JeremieDrazic/decksmith/compare/v1.24.6...v1.24.7) (2027-01-02)
 
 
