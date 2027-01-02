@@ -41,7 +41,9 @@ jobs:
   # Service integration tests against a REAL Postgres (#143 §5): the $queryRaw queries (full-text,
   # trigram, array/JSON filters, the image join, pagination) that mocked Prisma cannot exercise.
   # Its own job because it needs a database — `pnpm verify` stays infra-free, so it is not run there
-  # or in the pre-commit hook. A throwaway service container, seeded with a tiny fixture.
+  # or in the pre-commit hook. A throwaway service container, seeded with a tiny fixture, then filled
+  # with a synthetic catalog the size of production's for the query budgets: what each read may
+  # cost the database, in statements and in pages read (apps/docs/agents/backend-performance.md).
   integration:
     name: Integration (services, real Postgres)
     runs-on: ubuntu-latest
@@ -71,6 +73,23 @@ jobs:
       # Node resolves them to their built dist/ — build the service's dependency graph first.
       - name: Build the service's workspace dependencies
         run: pnpm --filter "@decksmith/services^..." build
+      # The query budgets ask Postgres what a call cost. It keeps that record (pg_stat_statements)
+      # only when the module is loaded at start, and a service container takes no start command:
+      # write the setting, restart the container, then create the extension. The last line reads
+      # the record: creating the extension succeeds even when the module is not loaded.
+      - name: Load pg_stat_statements (for the query budgets)
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          # Same user and database as the service above.
+          in_db() { docker exec "$POSTGRES_CONTAINER" psql -U postgres -d decksmith_test -v ON_ERROR_STOP=1 -qAt -c "$1"; }
+          export -f in_db
+          in_db "ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements'"
+          docker restart "$POSTGRES_CONTAINER"
+          timeout 60 bash -c 'until in_db "SELECT 1" >/dev/null 2>&1; do sleep 1; done' \
+            || { docker logs --tail 30 "$POSTGRES_CONTAINER"; exit 1; }
+          in_db "CREATE EXTENSION IF NOT EXISTS pg_stat_statements"
+          in_db "SELECT count(*) FROM pg_stat_statements"
       - name: Apply the schema (baseline migration + the search indexes)
         run: |
           pnpm --filter @decksmith/db db:migrate:deploy
