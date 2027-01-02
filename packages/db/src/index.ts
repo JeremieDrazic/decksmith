@@ -1,4 +1,5 @@
 export { prisma } from './client.js';
+export { POOL_SIZE } from './pool-size.js';
 export { refreshCardVocabularies } from './refresh-card-vocabularies.js';
 export { supabase } from './supabase.js';
 export { SUPABASE_USER_ALREADY_EXISTS } from './supabase-error-codes.js';

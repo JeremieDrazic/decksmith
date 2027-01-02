@@ -1,3 +1,4 @@
+import { prisma } from '@decksmith/db';
 import { Queue, Worker } from 'bullmq';
 
 import { createRedisConnection } from '../redis.js';
@@ -76,6 +77,9 @@ export async function startScryfallCardSyncWorker(): Promise<ScryfallCardSyncHan
     await queue.close();
     queueConnection.disconnect();
     workerConnection.disconnect();
+    // The database pool keeps connections open between syncs (`POOL_SIZE.keptOpen`): close them,
+    // or the process stays alive until Docker kills it.
+    await prisma.$disconnect();
   };
 
   return { queue, worker, close };
