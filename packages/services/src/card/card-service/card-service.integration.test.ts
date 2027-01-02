@@ -2,18 +2,18 @@
 //
 // What mocked Prisma cannot prove and these tests do: that the SQL is valid, that full-text ranking
 // weights name above oracle text, that trigram autocomplete orders by match position, that the
-// array / JSON filters and the newest-print image join behave, and that pagination is stable on a
-// tie. Each test queries a made-up token unique to its fixture rows (see card-fixture.ts), so it is
+// array / JSON filters and the newest-print image join behave, that pagination is stable on a
+// tie, and that the two precomputed lists (materialized views) exist and follow a refresh. Each test queries a made-up token unique to its fixture rows (see card-fixture.ts), so it is
 // deterministic even against a database that also holds the real Scryfall sync.
 //
 // Requires DATABASE_URL at a throwaway local Postgres — guarded by test-support/integration-env.ts.
 // Run with `pnpm test:integration`; not part of `pnpm verify`.
 
-import { prisma } from '@decksmith/db';
+import { prisma, refreshCardVocabularies } from '@decksmith/db';
 import type { CardSearchQuery } from '@decksmith/schema/card/search';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { listCardKeywords } from './card-filter-vocab.js';
+import { listCardKeywords, listCardSets } from './card-filter-vocab.js';
 import { autocompleteCards, searchCards, type CardSearchRow } from './card-service.js';
 import {
   cleanCardFixture,
@@ -29,6 +29,12 @@ import {
 /** A search query with page/limit defaulted, so each test states only what it exercises. */
 function search(overrides: Partial<CardSearchQuery> & { query: string }): CardSearchQuery {
   return { page: 1, limit: 20, ...overrides };
+}
+
+/** The codes the edition list offers. */
+async function listedCodes(): Promise<string[]> {
+  const sets = await listCardSets();
+  return sets.map((set) => set.code);
 }
 
 beforeAll(async () => {
@@ -229,6 +235,46 @@ describe('listCardKeywords', () => {
     expect(all).not.toContain(KEYWORDS.dropped);
     expect(all).not.toContain(KEYWORDS.a);
     expect(all).not.toContain(KEYWORDS.b);
+  });
+});
+
+describe('listCardSets (precomputed from the prints)', () => {
+  it('lists an edition that has prints, named and dated from them when `sets` lacks it', async () => {
+    const sets = await listCardSets();
+
+    expect(sets.find((set) => set.code === EXPECTED_NEWEST_PRINT.set_code)).toEqual({
+      code: EXPECTED_NEWEST_PRINT.set_code,
+      name: EXPECTED_NEWEST_PRINT.set_name,
+      setType: null,
+      parentCode: null,
+      releasedAt: new Date('2023-06-01'),
+      symbolVersion: null,
+    });
+  });
+
+  it('shows a print written after the last refresh only once the lists are refreshed', async () => {
+    const late = { scryfallId: 'itest-print-late', setCode: 'zqlate' };
+    await prisma.cardPrint.create({
+      data: {
+        ...late,
+        oracleId: 'itest-img',
+        collectorNumber: '900',
+        rarity: 'common',
+        finishes: ['nonfoil'],
+        prices: {},
+      },
+    });
+
+    try {
+      // The list is the stored result of the last refresh: the new print is not in it yet.
+      expect(await listedCodes()).not.toContain(late.setCode);
+
+      await refreshCardVocabularies();
+      expect(await listedCodes()).toContain(late.setCode);
+    } finally {
+      await prisma.cardPrint.delete({ where: { scryfallId: late.scryfallId } });
+      await refreshCardVocabularies();
+    }
   });
 });
 

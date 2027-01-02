@@ -27,9 +27,9 @@ describe('listCardSets', () => {
   const VERSION = /^[0-9a-f]{12}$/;
 
   it('details each printed set from the sets table', async () => {
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'dsk', _max: { setName: 'Duskmourn', releasedAt: new Date('2024-09-20') } },
-      { setCode: 'pdsk', _max: { setName: 'Duskmourn Promos', releasedAt: null } },
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { set_code: 'dsk', set_name: 'Duskmourn', released_at: new Date('2024-09-20') },
+      { set_code: 'pdsk', set_name: 'Duskmourn Promos', released_at: null },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
       DSK_ROW,
@@ -77,9 +77,9 @@ describe('listCardSets', () => {
   });
 
   it('keeps a printed set the sets sync has not recorded, named from its prints', async () => {
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'new', _max: { setName: 'New Set', releasedAt: new Date('2024-02-09') } },
-      { setCode: 'lea', _max: { setName: null, releasedAt: new Date('1993-08-05') } },
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { set_code: 'new', set_name: 'New Set', released_at: new Date('2024-02-09') },
+      { set_code: 'lea', set_name: null, released_at: new Date('1993-08-05') },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
@@ -106,12 +106,12 @@ describe('listCardSets', () => {
   });
 
   it('versions a symbol by its source address, and gives none to a set without one', async () => {
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'dsk', _max: { setName: null, releasedAt: null } },
-      { setCode: 'pdsk', _max: { setName: null, releasedAt: null } },
-      { setCode: 'fdn', _max: { setName: null, releasedAt: null } },
-      { setCode: 'lea', _max: { setName: null, releasedAt: null } },
-      { setCode: 'leb', _max: { setName: null, releasedAt: null } },
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { set_code: 'dsk', set_name: null, released_at: null },
+      { set_code: 'pdsk', set_name: null, released_at: null },
+      { set_code: 'fdn', set_name: null, released_at: null },
+      { set_code: 'lea', set_name: null, released_at: null },
+      { set_code: 'leb', set_name: null, released_at: null },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
       DSK_ROW,
@@ -138,8 +138,8 @@ describe('listCardSets', () => {
   });
 
   it('falls back past blank values from the sets table', async () => {
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'dsk', _max: { setName: 'Duskmourn', releasedAt: null } },
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { set_code: 'dsk', set_name: 'Duskmourn', released_at: null },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([
       { ...DSK_ROW, name: '', setType: '', parentSetCode: '' },
@@ -151,9 +151,9 @@ describe('listCardSets', () => {
   });
 
   it('sorts by the set release date over its latest print date', async () => {
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'dsk', _max: { setName: null, releasedAt: new Date('2025-06-01') } },
-      { setCode: 'fdn', _max: { setName: null, releasedAt: new Date('2024-11-15') } },
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { set_code: 'dsk', set_name: null, released_at: new Date('2025-06-01') },
+      { set_code: 'fdn', set_name: null, released_at: new Date('2024-11-15') },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([DSK_ROW] as never);
 
@@ -165,11 +165,11 @@ describe('listCardSets', () => {
 
   it('orders newest-first, undated last, ties by code', async () => {
     const sameDay = new Date('2024-02-09');
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([
-      { setCode: 'undated', _max: { setName: 'Undated', releasedAt: null } },
-      { setCode: 'zzz', _max: { setName: 'Zzz', releasedAt: sameDay } },
-      { setCode: 'old', _max: { setName: 'Old', releasedAt: new Date('1993-08-05') } },
-      { setCode: 'aaa', _max: { setName: 'Aaa', releasedAt: sameDay } },
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([
+      { set_code: 'undated', set_name: 'Undated', released_at: null },
+      { set_code: 'zzz', set_name: 'Zzz', released_at: sameDay },
+      { set_code: 'old', set_name: 'Old', released_at: new Date('1993-08-05') },
+      { set_code: 'aaa', set_name: 'Aaa', released_at: sameDay },
     ] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
@@ -179,7 +179,7 @@ describe('listCardSets', () => {
   });
 
   it('returns an empty list when there are no prints', async () => {
-    vi.mocked(prisma.cardPrint.groupBy).mockResolvedValue([] as never);
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
     vi.mocked(prisma.mtgSet.findMany).mockResolvedValue([] as never);
 
     expect(await listCardSets()).toEqual([]);
@@ -191,7 +191,18 @@ describe('listCardSets', () => {
 // ---------------------------------------------------------------------------
 
 describe('listCardKeywords', () => {
-  it('maps the unnested rows to a flat list of keyword values', async () => {
+  it('reads the precomputed counts, with the floor as a bound value', async () => {
+    vi.mocked(prisma.$queryRaw).mockResolvedValue([] as never);
+
+    await listCardKeywords();
+
+    const query = JSON.stringify(vi.mocked(prisma.$queryRaw).mock.calls[0]);
+    expect(query).toContain('FROM card_keyword_counts');
+    expect(query).toContain('WHERE card_count >= ');
+    expect(vi.mocked(prisma.$queryRaw).mock.calls[0]?.slice(1)).toEqual([5]);
+  });
+
+  it('maps the rows to a flat list of keyword values', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([
       { keyword: 'Flying' },
       { keyword: 'Trample' },

@@ -1,0 +1,19 @@
+import { prisma } from './client.js';
+
+/**
+ * Recomputes the two precomputed reference lists of the card browser: the editions that have
+ * prints (`card_print_sets`) and the keywords with their card counts (`card_keyword_counts`).
+ *
+ * Both are materialized views (ADR-0032): the stored result of an aggregate over all prints and
+ * all cards, which a request then reads in place of the tables. They only change when this runs,
+ * so **whatever writes cards or prints calls it afterwards**: the worker at the end of a sync, and
+ * a test fixture after it seeds or cleans its rows. Without it the lists stay as they were.
+ *
+ * `CONCURRENTLY` keeps the previous content readable while the new one is computed, so a request
+ * never waits for a refresh. Only the views' owner may refresh them: the caller connects with the
+ * role that ran the migration (one `DATABASE_URL` for the migration, the API and the worker).
+ */
+export async function refreshCardVocabularies(): Promise<void> {
+  await prisma.$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY card_print_sets`;
+  await prisma.$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY card_keyword_counts`;
+}
